@@ -8,6 +8,7 @@ import time
 import pytest
 
 from app.research.contracts import Mode, Question, budget_for
+from app.research.checkpoint import policy_stamp
 from app.research.evidence import quote_record, source_id
 from app.research.service import Research
 
@@ -134,3 +135,41 @@ async def test_altered_synthesis_checkpoint_cannot_reuse_the_verifier_decision(c
         damaged["synthesis_done"] = False
     restored = engine(question, saved=damaged)
     assert not restored.resumed and not restored.claims and restored.result_quality == "partial"
+
+
+@pytest.mark.parametrize("version", [2, 3])
+async def test_legacy_complete_label_still_requires_current_objective_coverage(version):
+    question = "List four distinct facts about the Gannet ferry."
+    _, saved = await answer(question, [0, 1, 2])
+    saved.update(version=version, policy=policy_stamp(version), quality="complete")
+    saved.pop("synthesis_digest")
+    if version == 2:
+        saved.pop("scope")
+    reader = engine(question, saved=saved)
+    assert reader.resumed
+    result = await reader.run()
+    assert len(result["claims"]) == 3
+    assert result["verification"]["outcome"] == "verified_partial"
+    assert result["verification"]["missing"] == ["fact_count"]
+    assert result["verification"]["fact_requirements"] == [
+        {"minimum": 4, "maximum": None, "verified": 3, "gap": "fact_count"}]
+
+
+async def test_answer_after_pause_uses_only_still_valid_citations():
+    question = "List two facts about the Gannet ferry."
+    _, saved = await answer(question, [0, 1])
+    reader = engine(question, saved=saved)
+
+    async def emit(stage, *args, **kwargs):
+        if stage == "answering":
+            reference = reader.claims[1]["evidence"][0]
+            reader.evidence[reference]["quote"] = "The old publication was withdrawn."
+
+    reader.emit = emit
+    result = await reader.run()
+    assert result["quality"] == "partial"
+    assert result["verification"]["fact_requirements"][0]["verified"] == 1
+    assert result["metrics"]["invalid_citation_claims"] == 1
+    assert OBSERVED[0] in result["answer"]
+    assert OBSERVED[1] not in result["answer"]
+    assert "withdrawn" not in result["answer"]

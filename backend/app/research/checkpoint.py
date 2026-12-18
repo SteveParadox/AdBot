@@ -14,8 +14,11 @@ from .policy import PublicPolicy
 from .ranking import Independence
 from .shared_cache import digest
 
-VERSION = 3
+VERSION = 4
 MAX_CHECKPOINT_BYTES = 8 * 1024 * 1024
+# Largest allowed synthesis profile has three batches. Each Summary schema
+# accepts at most fourteen proposals before mode-specific pruning.
+MAX_SAVED_CLAIMS = 3 * 14
 COUNTERS = ("provider_requests", "provider_failures", "provider_ms", "provider_rate_limits")
 
 
@@ -30,8 +33,18 @@ def scope_stamp(engine):
                    engine.mode.value, engine.country, engine.freshness])
 
 
+def _synthesis_digest(scope, state):
+    """Detect accidental substitution of verifier output at a storage boundary.
+
+    The job lease is the trust boundary. A matching digest never bypasses
+    citation, conflict, freshness or objective checks when work resumes.
+    """
+    return digest([scope, state["search_done"], state["synthesis_done"], state["quality"],
+                   state["model_failed"], state["claims"], state["synthesis_state"]])
+
+
 def capture(engine):
-    return {
+    state = {
         "version": VERSION, "policy": policy_stamp(), "scope": scope_stamp(engine),
         "next_round": engine.next_round, "search_done": engine.search_done,
         "pending_ranked": engine.pending_ranked, "round_page_limit": engine.round_page_limit,
@@ -47,6 +60,8 @@ def capture(engine):
         "synthesis_state": engine.synthesis_state, "synthesis_done": engine.synthesis_done,
         "metrics": engine.metrics,
     }
+    state["synthesis_digest"] = _synthesis_digest(state["scope"], state)
+    return state
 
 
 def freeze(engine):
@@ -68,13 +83,24 @@ def restore(engine, state):
     """
     # Legacy v2 states were stored under the same owner-fenced job lease.
     # All newly written states are also bound to the effective request.
-    if not isinstance(state, dict) or state.get("version") not in (2, VERSION):
+    if not isinstance(state, dict) or state.get("version") not in (2, 3, VERSION):
         return False
     if state.get("policy") != policy_stamp(state["version"]):
         return False
-    if (state["version"] == VERSION or "scope" in state) and state.get("scope") != scope_stamp(engine):
+    scope = scope_stamp(engine)
+    if (state["version"] >= 3 or "scope" in state) and state.get("scope") != scope:
         return False
     try:
+        progress = state["synthesis_state"] or {}
+        accepted = progress.get("accepted", [])
+        if (state["quality"] not in ("complete", "partial")
+                or not isinstance(state["claims"], list) or len(state["claims"]) > MAX_SAVED_CLAIMS
+                or not isinstance(accepted, list) or len(accepted) > MAX_SAVED_CLAIMS
+                or any(type(state[key]) is not bool for key in ("search_done", "synthesis_done", "model_failed"))):
+            return False
+        if ((state["version"] == VERSION or "synthesis_digest" in state)
+                and state.get("synthesis_digest") != _synthesis_digest(scope, state)):
+            return False
         if not 0 <= state["next_round"] <= engine.budget.rounds:
             return False
         if len(state["sources"]) > engine.budget.pages or len(state["attempted"]) > engine.budget.pages * 3:
@@ -106,7 +132,6 @@ def restore(engine, state):
             return False
         if any(p["evidence_id"] not in state["evidence"] for p in state["products"]):
             return False
-        progress = state["synthesis_state"] or {}
         offered = set()
         for row in progress.get("presented", []):
             observed = state["evidence"][row["id"]]
@@ -115,9 +140,9 @@ def restore(engine, state):
                     or row.get("date") != observed.get("published_at")):
                 return False
             offered.add(row["id"])
-        if any(not set(claim["evidence"]) <= offered for claim in progress.get("accepted", [])):
+        if any(not set(claim["evidence"]) <= offered for claim in accepted):
             return False
-        if any(i not in state["evidence"] for c in state["claims"] + progress.get("accepted", []) for i in c["evidence"]):
+        if any(i not in state["evidence"] for c in state["claims"] + accepted for i in c["evidence"]):
             return False
         independence = Independence()
         index = state["independence"]
