@@ -2,6 +2,7 @@
 
 import argparse
 import json
+from itertools import permutations
 from pathlib import Path
 from statistics import median
 from xml.etree import ElementTree
@@ -76,10 +77,46 @@ def report(directory):
         print(f"CPU ms per 100 rows                  median {median(cpu):.3f}   p95 {cpu[28]:.3f}")
 
 
+def paired_windows(path):
+    record = json.loads(path.read_text())
+    rows = record["cpu_ns"]
+    arms = ("before", "after", "batch")
+    if (record["unique_inputs"], record["batch"], record["repetitions"]) != (1000, 100, 6):
+        raise ValueError("Unexpected capture workload")
+    if [tuple(row["order"]) for row in rows] != list(permutations(arms)) * 10:
+        raise ValueError("Incomplete or unbalanced capture comparison")
+    for arm in arms:
+        times = sorted(row[arm] / 1e6 for row in rows)
+        print(f"{arm:10} paired CPU ms per 100 rows median {median(times):.3f}   p95 {times[56]:.3f}")
+    savings = [100 * (1 - row["batch"] / row["after"]) for row in rows]
+    print(f"Median CPU saving vs privacy pin {median(savings):.2f}%, faster in {sum(s > 0 for s in savings)}/60")
+
+
+def independent_windows(path):
+    rows = [json.loads(line) for line in path.read_text().splitlines() if line]
+    runs = [row for row in rows if row["rotation"] > 0]
+    arms = ("before", "after", "batch")
+    orders = [tuple(row["arm"] for row in runs if row["rotation"] == i) for i in range(1, 7)]
+    if set(orders) != set(permutations(arms)) or len(runs) != 18:
+        raise ValueError("Incorrect independent process rotation")
+    for arm in arms:
+        times = sorted(ns / 1e6 for row in runs if row["arm"] == arm for ns in row["cpu_ns"])
+        if len(times) != 180:
+            raise ValueError("Missing independent process samples")
+        print(f"{arm:10} independent CPU ms per 100 rows median {median(times):.3f}   p95 {times[170]:.3f}")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--collect", type=Path, help="Directory with two JUnit XML files, probe outputs and ten timings")
+    parser.add_argument("--paired", type=Path, help="Grade only the output of a three-tree windows.py run")
     args = parser.parse_args()
-    if args.collect:
+    if args.paired:
+        paired_windows(args.paired)
+    elif args.collect:
         collect(args.collect)
-    report(args.collect or HERE)
+        report(args.collect)
+    else:
+        report(HERE)
+        independent_windows(HERE / "windows.jsonl")
+        paired_windows(HERE / "windows-paired.json")
