@@ -13,6 +13,7 @@ from courlan import extract_domain
 from .comparison import comparison_number_supported
 from .integrity import (claim_freshness, freshness_status, observed_offer_time,
                         offer_is_current, quoted_support)
+from .offer_observations import volatile
 from .policy import PublicPolicy, canonical_key
 from .retrieval import clean
 from .ranking import lexical_scores, source_signals, supporting_groups
@@ -98,9 +99,20 @@ def pdf_evidence(doc, source, question):
     return list(unique.values())
 
 
-def text_evidence(doc, source, question):
+def _offer_text(rows, doc):
+    for row in rows:
+        if row["kind"] == "quote" and volatile(row["quote"]):
+            row["offer_observation"] = {
+                "observed_at": observed_offer_time(doc.retrieved, doc.cache_headers),
+                "valid_until": None, "volatile_fields": True,
+            }
+    return rows
+
+
+def text_evidence(doc, source, question, *, shopping=False):
     if doc.metadata.get("document_type") == "pdf":
-        return pdf_evidence(doc, source, question)
+        rows = pdf_evidence(doc, source, question)
+        return _offer_text(rows, doc) if shopping else rows
     keywords = terms(question) | terms(source["query"])
     scored = []
     for block_number, block in enumerate(doc.blocks, 1):
@@ -112,7 +124,10 @@ def text_evidence(doc, source, question):
             # cannot make an otherwise unrelated short field relevant.
             field = (score > context_score and 8 <= len(quote) < 35
                      and re.fullmatch(r"[^:]{2,}:\s+\S.*", quote))
-            if score and (35 <= len(quote) <= 460 or field):
+            # Concise stock and price corrections in the same passage may
+            # qualify or contradict a longer statement about a product.
+            commercial = shopping and 4 <= len(quote) <= 460 and volatile(quote)
+            if score and (35 <= len(quote) <= 460 or field or commercial):
                 scored.append((score, block_number, offset, quote))
     relevance = lexical_scores(question, [row[3] for row in scored])
     scored = [row for _, row in sorted(zip(relevance, scored), key=lambda pair: (-pair[0], -pair[1][0], pair[1][1], pair[1][2]))]
@@ -120,7 +135,7 @@ def text_evidence(doc, source, question):
     for _, block, offset, quote in scored:
         if quote.casefold() not in unique:
             unique[quote.casefold()] = quote_record(source, quote, f"normalized-text:block-{block}:sentence-{offset}")
-        if len(unique) == 4:
+        if len(unique) == (8 if shopping else 4):
             break
     tables = sorted(_table_candidates(doc.table_rows, keywords), key=lambda row: -row[0])
     for _, _, quote, location, kind in tables:
@@ -128,7 +143,8 @@ def text_evidence(doc, source, question):
             unique[quote] = quote_record(source, quote, location, kind)
         if len(unique) == 12:
             break
-    return list(unique.values())
+    rows = list(unique.values())
+    return _offer_text(rows, doc) if shopping else rows
 
 
 AVAILABILITY = {

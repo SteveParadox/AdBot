@@ -27,7 +27,7 @@ from .ranking import Independence, source_signals, supporting_groups, supporting
 from .retrieval import Fetcher
 from .scope import checks as scope_checks
 from .search import Hit, ProviderPool, rank_hits, terms
-from . import shopping_review
+from . import offer_observations, shopping_review
 from .shopping_request import distinct, purchase_request
 from .synthesis import (batch_rows, evidence_rows, fits, objective_checks, offered_evidence,
                         profile_for, report_markdown, unique_claims)
@@ -655,7 +655,7 @@ class Research:
         # should not collapse independently observed offers.
         self.independence.add(source, doc.blocks, compare_content=self.mode != Mode.SHOPPING)
         self.metrics["shared_origin_sources"] = self.independence.apply(self.sources)
-        records = text_evidence(doc, source, self.contextual_question())
+        records = text_evidence(doc, source, self.contextual_question(), shopping=self.mode == Mode.SHOPPING)
         if self.mode == Mode.SHOPPING:
             products, structured = product_evidence(doc, source, self.country)
             structured_by_id = {item["id"]: item for item in structured}
@@ -737,6 +737,8 @@ class Research:
         batches = progress.get("batches", 0)
         max_batches = min(max(0, profile.batches - batches),
                           max(0, (self.budget.calls - self.metrics["model_calls"]) // 2))
+        if self.mode == Mode.SHOPPING and max_batches > 1:
+            remaining = offer_observations.interleave_evidence(remaining)
         batch_prompt = SYNTHESIS + (
             " This is one bounded evidence batch, not the entire research corpus. "
             "Only propose claims supported by this batch. Prefer complementary findings, preserve "
@@ -846,6 +848,11 @@ class Research:
             from ..cognition.memory.embeddings import recall
             recalled = await recall(self.owner, "workspace", self.question.question)
             self.long_term_hints = recalled["items"]
+            if self.mode == Mode.SHOPPING:
+                # Older versions could have stored a changing retail price
+                # or condition as a fact, before offer timestamps existed.
+                self.long_term_hints = [row for row in self.long_term_hints
+                                        if not offer_observations.volatile(row.get("content", ""))]
             self.metrics["memory_input_tokens_upper_bound"] = recalled["tokens_upper_bound"]
             self.metrics["memory_retrieval_ms"] = recalled.get("retrieval_ms", 0)
 
@@ -1059,8 +1066,8 @@ class Research:
                 self.notes.append(f"Fact requirement {i} has {count} distinct supported facts. "
                                   f"The requested maximum is {row['maximum']}.")
         inventory = checks.get("shopping")
-        if inventory and inventory["price_conflicts"]:
-            self.notes.append("A listed price conflicts with another statement on the same page. "
+        if inventory and inventory["offer_conflicts"]:
+            self.notes.append("A listed offer conflicts with another statement on the same page. "
                               "The disputed offer is excluded from the verified count.")
         if inventory and inventory["shortfall"]:
             self.notes.append(f"Verified {inventory['verified']} distinct {inventory['unit']} with eligible offers. "
