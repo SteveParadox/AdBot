@@ -98,3 +98,31 @@ async def test_nonfinite_value_without_refusal_must_not_validate(peers, monkeypa
     calls = simulate(monkeypatch, httpx.Response(200, content=raw), reply(content='{"status":"second"}'))
     assert (await ModelClient().request("route", {}, Reply, Ledger())).status == "second"
     assert len(calls) == 2
+
+
+@pytest.mark.parametrize("body", [
+    b'{"choices":[{"finish_reason":"safety"}],"usage":{"prompt_tokens":1,"prompt_tokens":2}}',
+    b'{"choices":[{"finish_reason":"safety"}],"choices":[]}',
+    b'{"choices":[],"choices":[{"message":{"refusal":"declined"}}]}',
+    b'{"error":{"refusal":"declined"}}',
+    b'{"error":{"status":"blocked"}}',
+])
+async def test_repeated_metadata_cannot_mask_a_refusal(peers, monkeypatch, body):
+    calls = simulate(monkeypatch, httpx.Response(200, content=body), reply())
+    client, ledger = ModelClient(), Ledger()
+    with pytest.raises(ModelRefusal):
+        await client.request("verify", {}, Reply, ledger)
+    assert len(calls) == 1
+    ledger.confirm_estimate(peers, client)
+
+
+async def test_failed_generation_with_bad_usage_keeps_estimate_without_learning_a_feature(peers, monkeypatch):
+    body = (b'{"error":{"code":"json_validate_failed","failed_generation":"unsupported response_format"},'
+            b'"usage":{"prompt_tokens":NaN}}')
+    calls = simulate(monkeypatch, httpx.Response(400, content=body), reply(), reply())
+    ledger = Ledger()
+    for _ in range(2):
+        await ModelClient().request("route", {}, Reply, ledger)
+    assert ledger.charged[0] == ledger.admitted[0]
+    assert calls[-1]["response_format"]["type"] == "json_schema"
+    assert all("unsupported response_format" not in json.dumps(request) for request in calls)

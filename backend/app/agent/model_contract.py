@@ -2,6 +2,7 @@
 import copy
 from functools import lru_cache
 import hashlib
+from itertools import chain
 import json
 import math
 import re
@@ -130,8 +131,8 @@ def validate_response(message, schema):
     return schema.model_validate_json(json.dumps(value, allow_nan=False))
 
 
-def _malformed_refusal(raw, *, native):
-    """Read only refusal signals if a malformed number invalidated a reply.
+def _invalid_metadata(raw):
+    """Preserve repeated fields only for refusal and generated-cost signals.
 
     No output, capability hints or usage counts from this path can be accepted.
     Skip numeric conversion entirely, including oversized integers.
@@ -140,24 +141,33 @@ def _malformed_refusal(raw, *, native):
         return None
 
     try:
-        data = json.loads(raw, object_pairs_hook=unique_fields,
+        return json.loads(raw, object_pairs_hook=tuple,
                           parse_constant=discard, parse_float=discard, parse_int=discard)
     except (ValueError, RecursionError):
-        return False
-    return isinstance(data, dict) and (
-        explicit_refusal(data, native=native) or _blocked_error(data)
-        or isinstance(data.get("error"), dict) and explicit_refusal(data["error"], native=native)
-    )
+        return None
+
+
+def _fields(value, *names):
+    # Strict JSON objects are dicts. The read-only metadata pass uses tuples
+    # of pairs to retain every occurrence without conflating them with arrays.
+    if isinstance(value, dict):
+        for name in names:
+            if name in value:
+                yield value[name]
+    elif isinstance(value, tuple):
+        for name, item in value:
+            if name in names:
+                yield item
 
 
 def parse_envelope(raw, *, native=False):
     try:
         data = _json(raw)
     except ValueError:
-        if _malformed_refusal(raw, native=native):
+        if explicit_refusal(_invalid_metadata(raw), native=native):
             raise ModelRefusal("Model declined to return a usable response") from None
         raise
-    if not isinstance(data, dict) or (data.get("error") is not None and not explicit_refusal(data, native=False)):
+    if not isinstance(data, dict) or (data.get("error") is not None and not explicit_refusal(data, native=native)):
         raise TypeError("Invalid model response envelope")
     return data
 
@@ -168,8 +178,13 @@ def _blocked(value):
     }
 
 
-def _blocked_error(error):
-    return isinstance(error, dict) and any(_blocked(error.get(field)) for field in ("code", "type", "reason"))
+def _generated(value):
+    for item in chain((value,), _fields(value, "error")):
+        if any(code in ("tool_use_failed", "json_validate_failed") for code in _fields(item, "code")):
+            return True
+        if any(True for _ in _fields(item, "failed_generation", "generation", "output", "completion")):
+            return True
+    return False
 
 
 def rejection_diagnostic(raw):
@@ -185,40 +200,42 @@ def rejection_diagnostic(raw):
     try:
         value = _json(raw)
     except (ValueError, RecursionError):
-        if _malformed_refusal(raw, native=False):
+        markers = _invalid_metadata(raw)
+        if explicit_refusal(markers, native=False):
             return "", False, True
+        if _generated(markers):
+            return "", True, False
         # Several compatible endpoints use plain text for unsupported parameters.
         text = raw.decode("utf-8", errors="replace").strip()
         return (text if len(text) <= 512 and not any(c in text for c in "{}[]\n") else ""), False, False
     if not isinstance(value, dict):
         return "", False, False
     error = value.get("error", value)
-    if explicit_refusal(value, native=False) or _blocked_error(value):
+    if explicit_refusal(value, native=False):
         return "", False, True
-    generation_fields = ("failed_generation", "generation", "output", "completion")
-    if not isinstance(error, dict):
-        return "", any(key in value for key in generation_fields), False
-    code = error.get("code")
-    if error is not value and explicit_refusal(error, native=False):
-        return "", False, True
-    if code in ("tool_use_failed", "json_validate_failed"):
-        return code, True, False
-    if any(key in error or key in value for key in generation_fields):
+    if isinstance(error, dict) and error.get("code") in ("tool_use_failed", "json_validate_failed"):
+        return error["code"], True, False
+    if _generated(value):
         return "", True, False
+    if not isinstance(error, dict):
+        return "", False, False
     fields = (error.get(k) for k in ("code", "type", "param", "message"))
     return " ".join(value for value in fields if isinstance(value, str) and len(value) <= 512), False, False
 
 
 def explicit_refusal(data, *, native):
-    if data.get("refusal") or _blocked(data.get("status")) or _blocked_error(data.get("error")):
-        return True
-    choices = [data] if native else data.get("choices")
-    if isinstance(choices, list):
-        for choice in choices:
-            if isinstance(choice, dict):
-                message = choice.get("message")
-                stop = choice.get("done_reason" if native else "finish_reason")
-                if _blocked(stop) or (isinstance(message, dict) and message.get("refusal")):
+    for envelope in chain((data,), _fields(data, "error")):
+        if any(_fields(envelope, "refusal")) or any(
+                _blocked(token) for token in _fields(envelope, "status", "code", "type", "reason")):
+            return True
+        groups = ([envelope],) if native else _fields(envelope, "choices")
+        for choices in groups:
+            if not isinstance(choices, list):
+                continue
+            for choice in choices:
+                if any(_blocked(v) for v in _fields(choice, "done_reason" if native else "finish_reason")):
+                    return True
+                if any(any(_fields(msg, "refusal")) for msg in _fields(choice, "message")):
                     return True
     return False
 
