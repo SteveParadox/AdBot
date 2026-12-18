@@ -497,12 +497,21 @@ async def _serve(stop):
         if not stop.is_set():
             return claim()
 
+    async def redis_wakeup():
+        try:
+            # A Redis server timeout does not bound a stalled connection.
+            async with asyncio.timeout(3):
+                await redis.blpop("adbot:wakeup", timeout=1)
+        except Exception:
+            await asyncio.sleep(1)
+
     routing = manager()
     io = IOExecutor(settings().max_io_threads)
     resources = ResourceMonitor()
     resource_sample = {}
     tasks = set()
     pickup = None
+    wakeup = None
     redis = None
     config_task = None
     from .automation import pulse
@@ -556,14 +565,22 @@ async def _serve(stop):
                     if item is None:
                         break
                     tasks.add(asyncio.create_task(execute(*item, io=io)))
+                # A finished delivery can unblock another queued job even
+                # without a new submission. Always return to the normal SQL
+                # claim, policy and resource checks before refilling a slot.
                 if redis:
-                    # Redis is a wakeup accelerator; the SQL queue is authoritative.
-                    try:
-                        await redis.blpop("adbot:wakeup", timeout=1)
-                    except Exception:
-                        await asyncio.sleep(1)
+                    # Retain a single pending read across local completions.
+                    # Cancelling BLPOP on every completion drops connections.
+                    if wakeup is None:
+                        wakeup = asyncio.create_task(redis_wakeup())
+                    await asyncio.wait(tasks | {wakeup}, timeout=1, return_when=asyncio.FIRST_COMPLETED)
+                    if wakeup.done():
+                        wakeup.result()
+                        wakeup = None
+                elif tasks:
+                    await asyncio.wait(tasks, timeout=.5, return_when=asyncio.FIRST_COMPLETED)
                 else:
-                    await asyncio.sleep(0.5)
+                    await asyncio.sleep(.5)
                 failures=0
             except SQLAlchemyError:
                 failures+=1
@@ -574,6 +591,8 @@ async def _serve(stop):
 
     finally:
         stop.set()
+        if wakeup is not None:
+            tasks.add(wakeup)
         for task in tasks:
             task.cancel()
         if pickup is not None:
