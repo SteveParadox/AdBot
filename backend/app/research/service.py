@@ -23,11 +23,12 @@ from .integrity import WINDOWS, claim_freshness, offer_is_current
 from .memory import build_context
 from .navigation import possible_continuation, rank_links, safe_link, table_continuation
 from .policy import PublicPolicy, canonical_key
-from .ranking import Independence, source_signals, supporting_groups
+from .ranking import Independence, source_signals, supporting_groups, supporting_lineages
 from .retrieval import Fetcher
 from .scope import checks as scope_checks
 from .search import Hit, ProviderPool, rank_hits, terms
-from .synthesis import batch_rows, evidence_rows, fits, offered_evidence, profile_for, report_markdown, unique_claims
+from .synthesis import (batch_rows, evidence_rows, fits, objective_checks, offered_evidence,
+                        profile_for, report_markdown, unique_claims)
 from .tables import coverage as table_coverage
 
 INSTRUCTIONS = (
@@ -883,6 +884,12 @@ class Research:
         # Recovery rebuilds the graph under today's policy and freshness window.
         self.synthesis_done = True
         await self.save_checkpoint()
+        await self.prepare_answer()
+
+    async def prepare_answer(self):
+        # Wait for the last possible pause before checking the live evidence.
+        # There is no model or IO callback between this audit and rendering.
+        await self.stage("answering", "Preparing the answer")
         self.audit_final_claims()
 
     def finalize_synthesis(self, evidence, rejected_citations, proposed_count):
@@ -943,7 +950,8 @@ class Research:
         # Reapply the answer-wide source requirement after citation pruning
         # and on recovered final batches, including quick and technical modes.
         used = {i for claim in valid for i in claim["evidence"]}
-        if used and len(supporting_groups(used, retained, self.sources)) < 2:
+        lineages = supporting_lineages(used, retained, self.sources)
+        if used and len(set(lineages.values())) < 2:
             self.result_quality = "partial"
             note = "The answer relies on fewer than two potentially independent source groups."
             if note not in self.notes:
@@ -960,6 +968,8 @@ class Research:
         facts = [c for c in valid if c["kind"] == "fact"]
         if self.mode != Mode.SHOPPING:
             observed = {i: retained[i] for fact in facts for i in fact["evidence"]}
+            self.evidence_graph["objective_checks"] = objective_checks(
+                self.question.question, facts, observed, lineages)
             tables = table_coverage(self.question.question, self.sources, retained, observed)
             if tables:
                 self.evidence_graph["table_coverage"] = tables
@@ -1003,14 +1013,58 @@ class Research:
             if self.metrics.get("claims_proposed"):
                 self.metrics["citation_coverage"] = 0.0
 
-    async def finish(self, answer):
-        await self.stage("answering", "Preparing the answer")
+    def verify_objective(self):
+        """Reconcile answer coverage with all preceding retrieval and claim checks."""
+        checks = self.evidence_graph["objective_checks"]
+        missing = list(checks["missing"])
+        if self.evidence_graph["conflicts"]:
+            missing.append("conflicting_evidence")
+        if self.metrics["invalid_citation_claims"]:
+            missing.append("invalid_citations")
+        if self.metrics.get("unverified_scope"):
+            missing.append("geographic_or_temporal_scope")
+        if not missing and self.result_quality != "complete":
+            missing.append("incomplete_research")
+        if missing:
+            self.result_quality = "partial"
+        for i, row in enumerate(checks["fact_requirements"], 1):
+            count = row["verified"]
+            if row["gap"] == "fact_count":
+                self.notes.append(f"Fact requirement {i} has {count} distinct supported facts. "
+                                  f"The requested minimum is {row['minimum']}.")
+            elif row["gap"] == "maximum_fact_count":
+                self.notes.append(f"Fact requirement {i} has {count} distinct supported facts. "
+                                  f"The requested maximum is {row['maximum']}.")
+        if set(checks["missing"]) - {"fact_count", "maximum_fact_count"}:
+            self.notes.append("The cited facts do not establish all requested details or source requirements.")
+        self.metrics["objective_gaps"] = len(missing)
+        if not missing:
+            outcome = "verified_complete"
+        elif "conflicting_evidence" in missing:
+            outcome = "unresolved"
+        elif ("factual_evidence" in missing or checks["fact_requirements"] and
+              not any(row["verified"] for row in checks["fact_requirements"])):
+            outcome = "insufficient_evidence"
+        else:
+            outcome = "verified_partial"
+        return {**checks, "basis": "cited_observations", "complete": not missing, "outcome": outcome,
+                "missing": missing}
+
+    async def finish(self, answer=None):
+        verification = None
+        if self.mode == Mode.DIRECT:
+            await self.stage("answering", "Preparing the answer")
+        else:
+            if self.mode != Mode.SHOPPING:
+                verification = self.verify_objective()
+            answer = report_markdown(self.claims, self.evidence, self.sources, self.mode)
         self.metrics["first_answer_ms"] = round((time.monotonic() - self.started) * 1000)
         self.metrics["total_ms"] = self.metrics["first_answer_ms"]
         self.metrics.update(search_requests=self.search_count, pages_attempted=self.page_count,
                             sources_retrieved=len(self.sources), tokens_charged=self.token_count)
         return {
             "answer": answer, "quality": self.result_quality, "notes": self.notes,
+            **({"verification": verification} if verification else {}),
             "conversation_memory": {key: self.context[key] for key in ("version", "country", "freshness", "slots", "topic")},
             "conversation_context": {key: self.context[key] for key in ("anchor_id", "references", "unresolved", "constraints", "country", "freshness")},
             "queries": self.queries, "search_results": list(self.hits.values()), "sources": list(self.sources.values()),
@@ -1117,7 +1171,7 @@ class Research:
         if not self.synthesis_done:
             await self.synthesize()
         else:
-            self.audit_final_claims()
+            await self.prepare_answer()
         if self.metrics["shared_origin_sources"]:
             self.notes.append("Some sources share text or publisher declarations and were grouped as a possible common origin.")
         if any(source.get("metadata", {}).get("extraction_truncated") for source in self.sources.values()):
@@ -1154,4 +1208,4 @@ class Research:
         if self.model_failed:
             self.notes.append("The configured model did not finish every research stage.")
             self.result_quality = "partial"
-        return await self.finish(report_markdown(self.claims, self.evidence, self.sources, self.mode))
+        return await self.finish()
