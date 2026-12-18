@@ -1,0 +1,18 @@
+[
+{"requested":"month","observed":"month","offered":"vertical","additional":"none","same_actor":true,"value":"€43 per month","expected_dispute":false,"detected":false,"publishable":true,"gaps":[],"feedback":[]},
+{"requested":"month","observed":"year","offered":"vertical","additional":"none","same_actor":true,"value":"€43 per year","expected_dispute":false,"detected":false,"publishable":false,"gaps":["question_focus"],"feedback":[]},
+{"requested":"year","observed":"month","offered":"vertical","additional":"none","same_actor":true,"value":"€43 per month","expected_dispute":false,"detected":false,"publishable":false,"gaps":["question_focus"],"feedback":[]},
+{"requested":"year","observed":"year","offered":"vertical","additional":"none","same_actor":true,"value":"€43 per year","expected_dispute":false,"detected":false,"publishable":true,"gaps":[],"feedback":[]},
+{"requested":"month","observed":"month","offered":"horizontal","additional":"none","same_actor":true,"value":"€43 per month","expected_dispute":false,"detected":false,"publishable":true,"gaps":[],"feedback":[]},
+{"requested":"month","observed":"year","offered":"horizontal","additional":"none","same_actor":true,"value":"€43 per year","expected_dispute":false,"detected":false,"publishable":false,"gaps":["question_focus"],"feedback":[]},
+{"requested":"year","observed":"month","offered":"horizontal","additional":"none","same_actor":true,"value":"€43 per month","expected_dispute":false,"detected":false,"publishable":false,"gaps":["question_focus"],"feedback":[]},
+{"requested":"year","observed":"year","offered":"horizontal","additional":"none","same_actor":true,"value":"€43 per year","expected_dispute":false,"detected":false,"publishable":true,"gaps":[],"feedback":[]},
+{"requested":"month","observed":"month","offered":"field","additional":"none","same_actor":true,"value":"€43 per month","expected_dispute":false,"detected":false,"publishable":false,"gaps":["question_focus"],"feedback":[]},
+{"requested":"month","observed":"year","offered":"field","additional":"none","same_actor":true,"value":"€43 per year","expected_dispute":false,"detected":false,"publishable":false,"gaps":["question_focus"],"feedback":[]},
+{"requested":"year","observed":"month","offered":"field","additional":"none","same_actor":true,"value":"€43 per month","expected_dispute":false,"detected":false,"publishable":false,"gaps":["question_focus"],"feedback":[]},
+{"requested":"year","observed":"year","offered":"field","additional":"none","same_actor":true,"value":"€43 per year","expected_dispute":false,"detected":false,"publishable":false,"gaps":["question_focus"],"feedback":[]},
+{"requested":"month","observed":"month","offered":"prose","additional":"none","same_actor":true,"value":"€43 per month","expected_dispute":false,"detected":false,"publishable":false,"gaps":["question_focus"],"feedback":[]},
+{"requested":"month","observed":"year","offered":"prose","additional":"none","same_actor":true,"value":"€43 per year","expected_dispute":false,"detected":false,"publishable":false,"gaps":["question_focus"],"feedback":[]},
+{"requested":"year","observed":"month","offered":"prose","additional":"none","same_actor":true,"value":"€43 per month","expected_dispute":false,"detected":false,"publishable":false,"gaps":["question_focus"],"feedback":[]},
+{"requested":"year","observed":"year","offered":"prose","additional":"none","same_actor":true,"value":"€43 per year","expected_dispute":false,"detected":false,"publishable":false,"gaps":["question_focus"],"feedback":[]}
+]

@@ -1,0 +1,731 @@
+{
+  "distinct_cases": 93,
+  "grades_by_group": {
+    "accounting": {
+      "after": {
+        "pass": 3
+      },
+      "before": {
+        "pass": 3
+      },
+      "main": {
+        "fail": 2,
+        "pass": 1
+      }
+    },
+    "cache": {
+      "after": {
+        "pass": 3
+      },
+      "before": {
+        "pass": 3
+      },
+      "main": {
+        "fail": 1,
+        "pass": 2
+      }
+    },
+    "control": {
+      "after": {
+        "pass": 8
+      },
+      "before": {
+        "fail": 4,
+        "pass": 4
+      },
+      "main": {
+        "fail": 5,
+        "pass": 3
+      }
+    },
+    "efficiency": {
+      "after": {
+        "pass": 6
+      },
+      "before": {
+        "pass": 6
+      },
+      "main": {
+        "fail": 3,
+        "pass": 2,
+        "unsupported": 1
+      }
+    },
+    "extraction": {
+      "after": {
+        "pass": 3
+      },
+      "before": {
+        "fail": 1,
+        "pass": 2
+      },
+      "main": {
+        "fail": 2,
+        "unsupported": 1
+      }
+    },
+    "generation": {
+      "after": {
+        "pass": 6
+      },
+      "before": {
+        "fail": 4,
+        "pass": 2
+      },
+      "main": {
+        "fail": 5,
+        "pass": 1
+      }
+    },
+    "privacy": {
+      "after": {
+        "pass": 6
+      },
+      "before": {
+        "pass": 6
+      },
+      "main": {
+        "pass": 1,
+        "unsupported": 5
+      }
+    },
+    "quota": {
+      "after": {
+        "pass": 6
+      },
+      "before": {
+        "pass": 6
+      },
+      "main": {
+        "fail": 2,
+        "pass": 4
+      }
+    },
+    "refusal": {
+      "after": {
+        "pass": 6
+      },
+      "before": {
+        "fail": 3,
+        "pass": 3
+      },
+      "main": {
+        "fail": 3,
+        "pass": 3
+      }
+    },
+    "research": {
+      "after": {
+        "pass": 4
+      },
+      "before": {
+        "fail": 3,
+        "pass": 1
+      },
+      "main": {
+        "fail": 3,
+        "pass": 1
+      }
+    },
+    "routing": {
+      "after": {
+        "pass": 17
+      },
+      "before": {
+        "pass": 17
+      },
+      "main": {
+        "fail": 2,
+        "pass": 13,
+        "unsupported": 2
+      }
+    },
+    "runner": {
+      "after": {
+        "pass": 10
+      },
+      "before": {
+        "fail": 3,
+        "pass": 7
+      },
+      "main": {
+        "fail": 4,
+        "pass": 6
+      }
+    },
+    "wire": {
+      "after": {
+        "pass": 12
+      },
+      "before": {
+        "pass": 12
+      },
+      "main": {
+        "fail": 5,
+        "pass": 7
+      }
+    },
+    "worker": {
+      "after": {
+        "pass": 3
+      },
+      "before": {
+        "fail": 2,
+        "pass": 1
+      },
+      "main": {
+        "fail": 2,
+        "pass": 1
+      }
+    }
+  },
+  "per_trial": {
+    "after": {
+      "body_bytes": 140342,
+      "failed_by_severity": {},
+      "grades": {
+        "pass": 93
+      },
+      "mock_requests": 134
+    },
+    "before": {
+      "body_bytes": 150768,
+      "failed_by_severity": {
+        "high": 15,
+        "medium": 5
+      },
+      "grades": {
+        "fail": 20,
+        "pass": 73
+      },
+      "mock_requests": 139
+    },
+    "main": {
+      "body_bytes": 133288,
+      "failed_by_severity": {
+        "high": 30,
+        "medium": 9
+      },
+      "grades": {
+        "fail": 39,
+        "pass": 45,
+        "unsupported": 9
+      },
+      "mock_requests": 127
+    }
+  },
+  "raw_sha256": {
+    "after-1.jsonl": "46678b2c21adb495bd41fb888da396205a3ed65d9546f817262715071d2b93c2",
+    "after-2.jsonl": "d43288ff3a93b80268cf91d8392ddf4242c1d6f11b686932eea44bf3da7c0b24",
+    "after-3.jsonl": "9071ce6814b799118bb4778c52a341473e58aaf1b5651b30374291acea064920",
+    "before-1.jsonl": "fe9398866614e2c2e9661c4f3cb1e43adcbe8b05f595819f52ff126e59b37b23",
+    "before-2.jsonl": "97de2553b7386cd6322f0646556f92ca2d9db627f90bc2ed3c7fcfae9a1e5983",
+    "before-3.jsonl": "9f369c35b29eb5f059924cae7998082aa5d5190a3d2c85ed8c59758906f8b343",
+    "main-1.jsonl": "afd7c08c9158ba79f9e54187b089a96a71984c84831d92763aec2b541732d293",
+    "main-2.jsonl": "4d5fda875680412f8c9bb8a9d6d475186dd7e83d8ed8d9c289d5615f5ca93a79",
+    "main-3.jsonl": "3a9251d9ea6eb22e052646ef7576795c84c49768488d5f4af901680865762ba2"
+  },
+  "shared_cases": 84,
+  "shared_per_trial": {
+    "after": {
+      "body_bytes": 123711,
+      "failed_by_severity": {},
+      "grades": {
+        "pass": 84
+      },
+      "mock_requests": 125
+    },
+    "before": {
+      "body_bytes": 134137,
+      "failed_by_severity": {
+        "high": 15,
+        "medium": 5
+      },
+      "grades": {
+        "fail": 20,
+        "pass": 64
+      },
+      "mock_requests": 130
+    },
+    "main": {
+      "body_bytes": 133288,
+      "failed_by_severity": {
+        "high": 30,
+        "medium": 9
+      },
+      "grades": {
+        "fail": 39,
+        "pass": 45
+      },
+      "mock_requests": 127
+    }
+  },
+  "transitions": {
+    "agent-cancel-before-admit": {
+      "after": "pass",
+      "before": "fail",
+      "main": "fail"
+    },
+    "agent-cancel-handoff": {
+      "after": "pass",
+      "before": "fail",
+      "main": "fail"
+    },
+    "agent-failure-metrics": {
+      "after": "pass",
+      "before": "pass",
+      "main": "pass"
+    },
+    "agent-pause-handoff": {
+      "after": "pass",
+      "before": "fail",
+      "main": "fail"
+    },
+    "ambiguous-network": {
+      "after": "pass",
+      "before": "pass",
+      "main": "pass"
+    },
+    "ambiguous-server": {
+      "after": "pass",
+      "before": "pass",
+      "main": "fail"
+    },
+    "bad-generation-alone-long": {
+      "after": "pass",
+      "before": "fail",
+      "main": "fail"
+    },
+    "bad-reasoning": {
+      "after": "pass",
+      "before": "pass",
+      "main": "fail"
+    },
+    "bad-total": {
+      "after": "pass",
+      "before": "pass",
+      "main": "fail"
+    },
+    "bad-usage-type": {
+      "after": "pass",
+      "before": "pass",
+      "main": "pass"
+    },
+    "bounded-capability-adaptation": {
+      "after": "pass",
+      "before": "pass",
+      "main": "pass"
+    },
+    "budget-concurrent-single-call": {
+      "after": "pass",
+      "before": "pass",
+      "main": "pass"
+    },
+    "call-budget-before-wire": {
+      "after": "pass",
+      "before": "pass",
+      "main": "pass"
+    },
+    "cancel-during-shared-admission": {
+      "after": "pass",
+      "before": "fail",
+      "main": "fail"
+    },
+    "cancel-in-flight": {
+      "after": "pass",
+      "before": "pass",
+      "main": "pass"
+    },
+    "cancel-in-settlement": {
+      "after": "pass",
+      "before": "pass",
+      "main": "pass"
+    },
+    "clock-rollback": {
+      "after": "pass",
+      "before": "pass",
+      "main": "fail"
+    },
+    "concurrent-rpm": {
+      "after": "pass",
+      "before": "pass",
+      "main": "pass"
+    },
+    "concurrent-tpm": {
+      "after": "pass",
+      "before": "pass",
+      "main": "pass"
+    },
+    "crawl-extraction-cancel": {
+      "after": "pass",
+      "before": "fail",
+      "main": "fail"
+    },
+    "deadline-after-admission": {
+      "after": "pass",
+      "before": "pass",
+      "main": "fail"
+    },
+    "delay-longest-exhausted": {
+      "after": "pass",
+      "before": "pass",
+      "main": "fail"
+    },
+    "different-objectives": {
+      "after": "pass",
+      "before": "pass",
+      "main": "pass"
+    },
+    "disabled-model": {
+      "after": "pass",
+      "before": "pass",
+      "main": "pass"
+    },
+    "duplicate-answer-field": {
+      "after": "pass",
+      "before": "pass",
+      "main": "pass"
+    },
+    "duplicate-envelope": {
+      "after": "pass",
+      "before": "pass",
+      "main": "pass"
+    },
+    "durable-calls": {
+      "after": "pass",
+      "before": "pass",
+      "main": "pass"
+    },
+    "error-refusal": {
+      "after": "pass",
+      "before": "pass",
+      "main": "fail"
+    },
+    "error-refusal-long": {
+      "after": "pass",
+      "before": "fail",
+      "main": "fail"
+    },
+    "event-interruption": {
+      "after": "pass",
+      "before": "pass",
+      "main": "fail"
+    },
+    "explicit-refusal": {
+      "after": "pass",
+      "before": "pass",
+      "main": "pass"
+    },
+    "extraction-double-ledger": {
+      "after": "pass",
+      "before": "pass",
+      "main": "fail"
+    },
+    "extraction-local-only": {
+      "after": "pass",
+      "before": "pass",
+      "main": "unsupported"
+    },
+    "filtered-baseline": {
+      "after": "pass",
+      "before": "pass",
+      "main": "unsupported"
+    },
+    "filtered-ineligible-score": {
+      "after": "pass",
+      "before": "pass",
+      "main": "unsupported"
+    },
+    "finish-tool": {
+      "after": "pass",
+      "before": "pass",
+      "main": "pass"
+    },
+    "groq-long-json": {
+      "after": "pass",
+      "before": "fail",
+      "main": "fail"
+    },
+    "groq-long-tool": {
+      "after": "pass",
+      "before": "fail",
+      "main": "fail"
+    },
+    "groq-short-json": {
+      "after": "pass",
+      "before": "pass",
+      "main": "fail"
+    },
+    "groq-short-tool": {
+      "after": "pass",
+      "before": "pass",
+      "main": "fail"
+    },
+    "immovable-tpm": {
+      "after": "pass",
+      "before": "pass",
+      "main": "pass"
+    },
+    "invalid-local-endpoint": {
+      "after": "pass",
+      "before": "pass",
+      "main": "unsupported"
+    },
+    "large-reply": {
+      "after": "pass",
+      "before": "pass",
+      "main": "pass"
+    },
+    "legacy-handoff-is-one-way": {
+      "after": "pass",
+      "before": "pass",
+      "main": "unsupported"
+    },
+    "local-only-no-remote-recovery": {
+      "after": "pass",
+      "before": "pass",
+      "main": "unsupported"
+    },
+    "local-purpose-denial": {
+      "after": "pass",
+      "before": "pass",
+      "main": "unsupported"
+    },
+    "local-purpose-isolation": {
+      "after": "pass",
+      "before": "pass",
+      "main": "unsupported"
+    },
+    "missing-receipt": {
+      "after": "pass",
+      "before": "pass",
+      "main": "pass"
+    },
+    "narrow-tpm": {
+      "after": "pass",
+      "before": "pass",
+      "main": "fail"
+    },
+    "native-profile-context": {
+      "after": "pass",
+      "before": "pass",
+      "main": "unsupported"
+    },
+    "no-wait-after-inference-limit": {
+      "after": "pass",
+      "before": "fail",
+      "main": "fail"
+    },
+    "no-wait-after-task-limit": {
+      "after": "pass",
+      "before": "fail",
+      "main": "fail"
+    },
+    "normal": {
+      "after": "pass",
+      "before": "pass",
+      "main": "pass"
+    },
+    "old-window-refunds": {
+      "after": "pass",
+      "before": "pass",
+      "main": "pass"
+    },
+    "partial-receipt-large-total": {
+      "after": "pass",
+      "before": "pass",
+      "main": "fail"
+    },
+    "permanent-auth": {
+      "after": "pass",
+      "before": "pass",
+      "main": "fail"
+    },
+    "recency-and-relevance": {
+      "after": "pass",
+      "before": "pass",
+      "main": "fail"
+    },
+    "refusal-exponent": {
+      "after": "pass",
+      "before": "fail",
+      "main": "pass"
+    },
+    "refusal-not-a-number": {
+      "after": "pass",
+      "before": "fail",
+      "main": "pass"
+    },
+    "research-cancel-handoff": {
+      "after": "pass",
+      "before": "pass",
+      "main": "pass"
+    },
+    "research-pause-handoff": {
+      "after": "pass",
+      "before": "fail",
+      "main": "fail"
+    },
+    "research-rejection-ample": {
+      "after": "pass",
+      "before": "fail",
+      "main": "fail"
+    },
+    "research-rejection-tight": {
+      "after": "pass",
+      "before": "fail",
+      "main": "fail"
+    },
+    "response-health-digest": {
+      "after": "pass",
+      "before": "pass",
+      "main": "fail"
+    },
+    "review-private-chain": {
+      "after": "pass",
+      "before": "pass",
+      "main": "pass"
+    },
+    "review-promotion": {
+      "after": "pass",
+      "before": "pass",
+      "main": "pass"
+    },
+    "review-reject-bad-p95": {
+      "after": "pass",
+      "before": "pass",
+      "main": "pass"
+    },
+    "review-reject-changed-rpm": {
+      "after": "pass",
+      "before": "pass",
+      "main": "fail"
+    },
+    "review-reject-changed-tpm": {
+      "after": "pass",
+      "before": "pass",
+      "main": "fail"
+    },
+    "review-reject-different-signature": {
+      "after": "pass",
+      "before": "pass",
+      "main": "pass"
+    },
+    "review-reject-duplicate-approval": {
+      "after": "pass",
+      "before": "pass",
+      "main": "pass"
+    },
+    "review-reject-expired-approval": {
+      "after": "pass",
+      "before": "pass",
+      "main": "pass"
+    },
+    "review-reject-false-success": {
+      "after": "pass",
+      "before": "pass",
+      "main": "pass"
+    },
+    "review-reject-higher-cost-at-tie": {
+      "after": "pass",
+      "before": "pass",
+      "main": "pass"
+    },
+    "review-reject-unknown-cost-at-tie": {
+      "after": "pass",
+      "before": "pass",
+      "main": "pass"
+    },
+    "review-reject-wrong-complexity": {
+      "after": "pass",
+      "before": "pass",
+      "main": "pass"
+    },
+    "review-reject-wrong-mode": {
+      "after": "pass",
+      "before": "pass",
+      "main": "pass"
+    },
+    "reviewed-correction": {
+      "after": "pass",
+      "before": "pass",
+      "main": "pass"
+    },
+    "rpm-on-rejection": {
+      "after": "pass",
+      "before": "pass",
+      "main": "pass"
+    },
+    "safety-stop": {
+      "after": "pass",
+      "before": "pass",
+      "main": "fail"
+    },
+    "settlement-error-direct": {
+      "after": "pass",
+      "before": "pass",
+      "main": "pass"
+    },
+    "settlement-error-through-runner": {
+      "after": "pass",
+      "before": "fail",
+      "main": "fail"
+    },
+    "single-json-recovery": {
+      "after": "pass",
+      "before": "fail",
+      "main": "pass"
+    },
+    "strict-profile-ceiling": {
+      "after": "pass",
+      "before": "pass",
+      "main": "pass"
+    },
+    "task-overspend-stop": {
+      "after": "pass",
+      "before": "pass",
+      "main": "pass"
+    },
+    "temporary-outage-recovery": {
+      "after": "pass",
+      "before": "pass",
+      "main": "pass"
+    },
+    "unfinished": {
+      "after": "pass",
+      "before": "pass",
+      "main": "fail"
+    },
+    "viewport-deduplication": {
+      "after": "pass",
+      "before": "pass",
+      "main": "fail"
+    },
+    "visual-rank-compatibility": {
+      "after": "pass",
+      "before": "pass",
+      "main": "pass"
+    },
+    "worker-acknowledged-pause": {
+      "after": "pass",
+      "before": "fail",
+      "main": "fail"
+    },
+    "worker-retry-ceiling": {
+      "after": "pass",
+      "before": "pass",
+      "main": "pass"
+    },
+    "worker-terminal-event-count": {
+      "after": "pass",
+      "before": "fail",
+      "main": "fail"
+    },
+    "wrong-role": {
+      "after": "pass",
+      "before": "pass",
+      "main": "fail"
+    }
+  },
+  "trials": 3
+}

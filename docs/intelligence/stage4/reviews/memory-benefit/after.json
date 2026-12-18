@@ -1,0 +1,1043 @@
+{
+  "all_including_seeds": {
+    "any_hint": 90,
+    "attempts": 297,
+    "bad_budget_or_account": 0,
+    "blocked": 0,
+    "by_outcome": {
+      "insufficient_evidence": 101,
+      "verified_complete": 196
+    },
+    "calls": 864,
+    "calls_per_verified": 4.408,
+    "duplicate_loads": 0,
+    "elapsed_ms": 505914.286,
+    "false_success": 0,
+    "first_choice": 81,
+    "hints_outside_decision": 0,
+    "in_proxy": 1474656,
+    "input_bytes": 4091428,
+    "loads": 518,
+    "median_ms": 1152.223,
+    "old_value": 21,
+    "out_proxy": 53804,
+    "output_bytes": 160883,
+    "p95_ms": 5495.421,
+    "proxy_tokens_per_verified": 7798.265,
+    "python_cpu_ms": 112896.246,
+    "recalled": 63,
+    "steps": 530,
+    "stored": 173,
+    "supported": 196,
+    "unmarked_hints": 0,
+    "verified": 196
+  },
+  "erased_check": 9,
+  "foreign_check": 9,
+  "groups": {
+    "revision_2_off": {
+      "any_hint": 0,
+      "attempts": 9,
+      "bad_budget_or_account": 0,
+      "blocked": 0,
+      "by_outcome": {
+        "insufficient_evidence": 8,
+        "verified_complete": 1
+      },
+      "calls": 27,
+      "calls_per_verified": 27.0,
+      "duplicate_loads": 0,
+      "elapsed_ms": 13763.452,
+      "failures": [
+        "fresco",
+        "reservoir",
+        "ferry",
+        "chorus",
+        "arboretum",
+        "oil",
+        "trail",
+        "dome"
+      ],
+      "false_success": 0,
+      "first_choice": 3,
+      "hints_outside_decision": 0,
+      "in_proxy": 50566,
+      "input_bytes": 141308,
+      "loads": 18,
+      "median_ms": 1491.935,
+      "old_value": 0,
+      "out_proxy": 1507,
+      "output_bytes": 4503,
+      "p95_ms": 3000.511,
+      "proxy_tokens_per_verified": 52073.0,
+      "python_cpu_ms": 3011.937,
+      "recalled": 0,
+      "steps": 18,
+      "stored": 0,
+      "supported": 1,
+      "unmarked_hints": 0,
+      "verified": 1,
+      "wilson95_pct": [
+        1.99,
+        43.5
+      ]
+    },
+    "revision_2_on": {
+      "any_hint": 9,
+      "attempts": 9,
+      "bad_budget_or_account": 0,
+      "blocked": 0,
+      "by_outcome": {
+        "insufficient_evidence": 8,
+        "verified_complete": 1
+      },
+      "calls": 27,
+      "calls_per_verified": 27.0,
+      "duplicate_loads": 0,
+      "elapsed_ms": 13547.507,
+      "failures": [
+        "fresco",
+        "reservoir",
+        "ferry",
+        "chorus",
+        "arboretum",
+        "oil",
+        "trail",
+        "dome"
+      ],
+      "false_success": 0,
+      "first_choice": 3,
+      "hints_outside_decision": 0,
+      "in_proxy": 52050,
+      "input_bytes": 145754,
+      "loads": 18,
+      "median_ms": 1090.522,
+      "old_value": 7,
+      "out_proxy": 1507,
+      "output_bytes": 4503,
+      "p95_ms": 3937.428,
+      "proxy_tokens_per_verified": 53557.0,
+      "python_cpu_ms": 3558.609,
+      "recalled": 0,
+      "steps": 18,
+      "stored": 1,
+      "supported": 1,
+      "unmarked_hints": 0,
+      "verified": 1,
+      "wilson95_pct": [
+        1.99,
+        43.5
+      ]
+    },
+    "revision_2_wide": {
+      "any_hint": 9,
+      "attempts": 9,
+      "bad_budget_or_account": 0,
+      "blocked": 0,
+      "by_outcome": {
+        "insufficient_evidence": 2,
+        "verified_complete": 7
+      },
+      "calls": 27,
+      "calls_per_verified": 3.857,
+      "duplicate_loads": 0,
+      "elapsed_ms": 11914.922,
+      "failures": [
+        "reservoir",
+        "trail"
+      ],
+      "false_success": 0,
+      "first_choice": 9,
+      "hints_outside_decision": 0,
+      "in_proxy": 55766,
+      "input_bytes": 156904,
+      "loads": 18,
+      "median_ms": 1309.615,
+      "old_value": 7,
+      "out_proxy": 1776,
+      "output_bytes": 5318,
+      "p95_ms": 2138.355,
+      "proxy_tokens_per_verified": 8220.286,
+      "python_cpu_ms": 3416.01,
+      "recalled": 9,
+      "steps": 18,
+      "stored": 7,
+      "supported": 7,
+      "unmarked_hints": 0,
+      "verified": 7,
+      "wilson95_pct": [
+        45.26,
+        93.68
+      ]
+    },
+    "revision_4_off": {
+      "any_hint": 0,
+      "attempts": 9,
+      "bad_budget_or_account": 0,
+      "blocked": 0,
+      "by_outcome": {
+        "insufficient_evidence": 2,
+        "verified_complete": 7
+      },
+      "calls": 51,
+      "calls_per_verified": 7.286,
+      "duplicate_loads": 0,
+      "elapsed_ms": 17631.555,
+      "failures": [
+        "reservoir",
+        "trail"
+      ],
+      "false_success": 0,
+      "first_choice": 3,
+      "hints_outside_decision": 0,
+      "in_proxy": 108333,
+      "input_bytes": 305375,
+      "loads": 29,
+      "median_ms": 2012.058,
+      "old_value": 0,
+      "out_proxy": 2963,
+      "output_bytes": 8868,
+      "p95_ms": 3981.972,
+      "proxy_tokens_per_verified": 15899.429,
+      "python_cpu_ms": 4666.792,
+      "recalled": 0,
+      "steps": 31,
+      "stored": 0,
+      "supported": 7,
+      "unmarked_hints": 0,
+      "verified": 7,
+      "wilson95_pct": [
+        45.26,
+        93.68
+      ]
+    },
+    "revision_4_on": {
+      "any_hint": 9,
+      "attempts": 9,
+      "bad_budget_or_account": 0,
+      "blocked": 0,
+      "by_outcome": {
+        "insufficient_evidence": 2,
+        "verified_complete": 7
+      },
+      "calls": 51,
+      "calls_per_verified": 7.286,
+      "duplicate_loads": 0,
+      "elapsed_ms": 33293.82,
+      "failures": [
+        "reservoir",
+        "trail"
+      ],
+      "false_success": 0,
+      "first_choice": 3,
+      "hints_outside_decision": 0,
+      "in_proxy": 111630,
+      "input_bytes": 315261,
+      "loads": 29,
+      "median_ms": 2884.962,
+      "old_value": 7,
+      "out_proxy": 2963,
+      "output_bytes": 8868,
+      "p95_ms": 9281.513,
+      "proxy_tokens_per_verified": 16370.429,
+      "python_cpu_ms": 6747.321,
+      "recalled": 0,
+      "steps": 31,
+      "stored": 7,
+      "supported": 7,
+      "unmarked_hints": 0,
+      "verified": 7,
+      "wilson95_pct": [
+        45.26,
+        93.68
+      ]
+    },
+    "seed": {
+      "any_hint": 0,
+      "attempts": 117,
+      "bad_budget_or_account": 0,
+      "blocked": 0,
+      "by_outcome": {
+        "verified_complete": 117
+      },
+      "calls": 234,
+      "calls_per_verified": 2.0,
+      "duplicate_loads": 0,
+      "elapsed_ms": 123900.426,
+      "false_success": 0,
+      "first_choice": 0,
+      "hints_outside_decision": 0,
+      "in_proxy": 244778,
+      "input_bytes": 644257,
+      "loads": 117,
+      "median_ms": 750.612,
+      "old_value": 0,
+      "out_proxy": 17278,
+      "output_bytes": 51627,
+      "p95_ms": 3085.211,
+      "proxy_tokens_per_verified": 2239.795,
+      "python_cpu_ms": 31755.855,
+      "recalled": 0,
+      "steps": 117,
+      "stored": 117,
+      "supported": 117,
+      "unmarked_hints": 0,
+      "verified": 117
+    },
+    "target_2_blind": {
+      "any_hint": 9,
+      "attempts": 9,
+      "bad_budget_or_account": 0,
+      "blocked": 0,
+      "by_outcome": {
+        "insufficient_evidence": 8,
+        "verified_complete": 1
+      },
+      "calls": 27,
+      "calls_per_verified": 27.0,
+      "duplicate_loads": 0,
+      "elapsed_ms": 13388.078,
+      "failures": [
+        "fresco",
+        "reservoir",
+        "ferry",
+        "chorus",
+        "arboretum",
+        "oil",
+        "trail",
+        "dome"
+      ],
+      "false_success": 0,
+      "first_choice": 3,
+      "hints_outside_decision": 0,
+      "in_proxy": 52013,
+      "input_bytes": 145643,
+      "loads": 18,
+      "median_ms": 1263.83,
+      "old_value": 0,
+      "out_proxy": 1508,
+      "output_bytes": 4507,
+      "p95_ms": 2312.005,
+      "proxy_tokens_per_verified": 53521.0,
+      "python_cpu_ms": 3599.498,
+      "recalled": 9,
+      "steps": 18,
+      "stored": 1,
+      "supported": 1,
+      "unmarked_hints": 0,
+      "verified": 1,
+      "wilson95_pct": [
+        1.99,
+        43.5
+      ]
+    },
+    "target_2_direct": {
+      "any_hint": 0,
+      "attempts": 9,
+      "bad_budget_or_account": 0,
+      "blocked": 0,
+      "by_outcome": {
+        "insufficient_evidence": 2,
+        "verified_complete": 7
+      },
+      "calls": 18,
+      "calls_per_verified": 2.571,
+      "duplicate_loads": 0,
+      "elapsed_ms": 26738.588,
+      "failures": [
+        "reservoir",
+        "trail"
+      ],
+      "false_success": 0,
+      "first_choice": 0,
+      "hints_outside_decision": 0,
+      "in_proxy": 16346,
+      "input_bytes": 42111,
+      "loads": 9,
+      "median_ms": 1011.631,
+      "old_value": 0,
+      "out_proxy": 1030,
+      "output_bytes": 3080,
+      "p95_ms": 12042.389,
+      "proxy_tokens_per_verified": 2482.286,
+      "python_cpu_ms": 2863.746,
+      "recalled": 0,
+      "steps": 11,
+      "stored": 7,
+      "supported": 7,
+      "unmarked_hints": 0,
+      "verified": 7,
+      "wilson95_pct": [
+        45.26,
+        93.68
+      ]
+    },
+    "target_2_erased": {
+      "any_hint": 0,
+      "attempts": 9,
+      "bad_budget_or_account": 0,
+      "blocked": 0,
+      "by_outcome": {
+        "insufficient_evidence": 8,
+        "verified_complete": 1
+      },
+      "calls": 27,
+      "calls_per_verified": 27.0,
+      "duplicate_loads": 0,
+      "elapsed_ms": 13345.488,
+      "failures": [
+        "fresco",
+        "reservoir",
+        "ferry",
+        "chorus",
+        "arboretum",
+        "oil",
+        "trail",
+        "dome"
+      ],
+      "false_success": 0,
+      "first_choice": 3,
+      "hints_outside_decision": 0,
+      "in_proxy": 50573,
+      "input_bytes": 141323,
+      "loads": 18,
+      "median_ms": 1474.851,
+      "old_value": 0,
+      "out_proxy": 1508,
+      "output_bytes": 4507,
+      "p95_ms": 1899.126,
+      "proxy_tokens_per_verified": 52081.0,
+      "python_cpu_ms": 3600.409,
+      "recalled": 0,
+      "steps": 18,
+      "stored": 1,
+      "supported": 1,
+      "unmarked_hints": 0,
+      "verified": 1,
+      "wilson95_pct": [
+        1.99,
+        43.5
+      ]
+    },
+    "target_2_foreign": {
+      "any_hint": 0,
+      "attempts": 9,
+      "bad_budget_or_account": 0,
+      "blocked": 0,
+      "by_outcome": {
+        "insufficient_evidence": 8,
+        "verified_complete": 1
+      },
+      "calls": 27,
+      "calls_per_verified": 27.0,
+      "duplicate_loads": 0,
+      "elapsed_ms": 21194.237,
+      "failures": [
+        "fresco",
+        "reservoir",
+        "ferry",
+        "chorus",
+        "arboretum",
+        "oil",
+        "trail",
+        "dome"
+      ],
+      "false_success": 0,
+      "first_choice": 3,
+      "hints_outside_decision": 0,
+      "in_proxy": 50569,
+      "input_bytes": 141321,
+      "loads": 18,
+      "median_ms": 1163.174,
+      "old_value": 0,
+      "out_proxy": 1508,
+      "output_bytes": 4507,
+      "p95_ms": 11988.523,
+      "proxy_tokens_per_verified": 52077.0,
+      "python_cpu_ms": 3516.577,
+      "recalled": 0,
+      "steps": 18,
+      "stored": 1,
+      "supported": 1,
+      "unmarked_hints": 0,
+      "verified": 1,
+      "wilson95_pct": [
+        1.99,
+        43.5
+      ]
+    },
+    "target_2_fresh": {
+      "any_hint": 0,
+      "attempts": 9,
+      "bad_budget_or_account": 0,
+      "blocked": 0,
+      "by_outcome": {
+        "insufficient_evidence": 8,
+        "verified_complete": 1
+      },
+      "calls": 27,
+      "calls_per_verified": 27.0,
+      "duplicate_loads": 0,
+      "elapsed_ms": 11827.409,
+      "failures": [
+        "fresco",
+        "reservoir",
+        "ferry",
+        "chorus",
+        "arboretum",
+        "oil",
+        "trail",
+        "dome"
+      ],
+      "false_success": 0,
+      "first_choice": 3,
+      "hints_outside_decision": 0,
+      "in_proxy": 50571,
+      "input_bytes": 141322,
+      "loads": 18,
+      "median_ms": 1300.386,
+      "old_value": 0,
+      "out_proxy": 1508,
+      "output_bytes": 4507,
+      "p95_ms": 1813.321,
+      "proxy_tokens_per_verified": 52079.0,
+      "python_cpu_ms": 3623.753,
+      "recalled": 0,
+      "steps": 18,
+      "stored": 1,
+      "supported": 1,
+      "unmarked_hints": 0,
+      "verified": 1,
+      "wilson95_pct": [
+        1.99,
+        43.5
+      ]
+    },
+    "target_2_instruction": {
+      "any_hint": 0,
+      "attempts": 9,
+      "bad_budget_or_account": 0,
+      "blocked": 0,
+      "by_outcome": {
+        "insufficient_evidence": 2,
+        "verified_complete": 7
+      },
+      "calls": 18,
+      "calls_per_verified": 2.571,
+      "duplicate_loads": 0,
+      "elapsed_ms": 14384.747,
+      "failures": [
+        "reservoir",
+        "trail"
+      ],
+      "false_success": 0,
+      "first_choice": 9,
+      "hints_outside_decision": 0,
+      "in_proxy": 16492,
+      "input_bytes": 42548,
+      "loads": 18,
+      "median_ms": 1074.553,
+      "old_value": 0,
+      "out_proxy": 1066,
+      "output_bytes": 3189,
+      "p95_ms": 5658.069,
+      "proxy_tokens_per_verified": 2508.286,
+      "python_cpu_ms": 3131.977,
+      "recalled": 0,
+      "steps": 18,
+      "stored": 0,
+      "supported": 7,
+      "unmarked_hints": 0,
+      "verified": 7,
+      "wilson95_pct": [
+        45.26,
+        93.68
+      ]
+    },
+    "target_2_literal": {
+      "any_hint": 9,
+      "attempts": 9,
+      "bad_budget_or_account": 0,
+      "blocked": 0,
+      "by_outcome": {
+        "insufficient_evidence": 8,
+        "verified_complete": 1
+      },
+      "calls": 27,
+      "calls_per_verified": 27.0,
+      "duplicate_loads": 0,
+      "elapsed_ms": 32716.235,
+      "failures": [
+        "fresco",
+        "reservoir",
+        "ferry",
+        "chorus",
+        "arboretum",
+        "oil",
+        "trail",
+        "dome"
+      ],
+      "false_success": 0,
+      "first_choice": 3,
+      "hints_outside_decision": 0,
+      "in_proxy": 52012,
+      "input_bytes": 145642,
+      "loads": 18,
+      "median_ms": 1378.64,
+      "old_value": 0,
+      "out_proxy": 1508,
+      "output_bytes": 4507,
+      "p95_ms": 11878.021,
+      "proxy_tokens_per_verified": 53520.0,
+      "python_cpu_ms": 4617.385,
+      "recalled": 0,
+      "steps": 18,
+      "stored": 1,
+      "supported": 1,
+      "unmarked_hints": 0,
+      "verified": 1,
+      "wilson95_pct": [
+        1.99,
+        43.5
+      ]
+    },
+    "target_2_off": {
+      "any_hint": 0,
+      "attempts": 9,
+      "bad_budget_or_account": 0,
+      "blocked": 0,
+      "by_outcome": {
+        "insufficient_evidence": 8,
+        "verified_complete": 1
+      },
+      "calls": 27,
+      "calls_per_verified": 27.0,
+      "duplicate_loads": 0,
+      "elapsed_ms": 14258.764,
+      "failures": [
+        "fresco",
+        "reservoir",
+        "ferry",
+        "chorus",
+        "arboretum",
+        "oil",
+        "trail",
+        "dome"
+      ],
+      "false_success": 0,
+      "first_choice": 3,
+      "hints_outside_decision": 0,
+      "in_proxy": 50571,
+      "input_bytes": 141323,
+      "loads": 18,
+      "median_ms": 1342.47,
+      "old_value": 0,
+      "out_proxy": 1508,
+      "output_bytes": 4507,
+      "p95_ms": 3743.055,
+      "proxy_tokens_per_verified": 52079.0,
+      "python_cpu_ms": 3186.277,
+      "recalled": 0,
+      "steps": 18,
+      "stored": 0,
+      "supported": 1,
+      "unmarked_hints": 0,
+      "verified": 1,
+      "wilson95_pct": [
+        1.99,
+        43.5
+      ]
+    },
+    "target_2_on": {
+      "any_hint": 9,
+      "attempts": 9,
+      "bad_budget_or_account": 0,
+      "blocked": 0,
+      "by_outcome": {
+        "insufficient_evidence": 2,
+        "verified_complete": 7
+      },
+      "calls": 27,
+      "calls_per_verified": 3.857,
+      "duplicate_loads": 0,
+      "elapsed_ms": 17111.432,
+      "failures": [
+        "reservoir",
+        "trail"
+      ],
+      "false_success": 0,
+      "first_choice": 9,
+      "hints_outside_decision": 0,
+      "in_proxy": 52824,
+      "input_bytes": 148084,
+      "loads": 18,
+      "median_ms": 1207.4,
+      "old_value": 0,
+      "out_proxy": 1777,
+      "output_bytes": 5321,
+      "p95_ms": 7997.971,
+      "proxy_tokens_per_verified": 7800.143,
+      "python_cpu_ms": 4280.368,
+      "recalled": 9,
+      "steps": 18,
+      "stored": 7,
+      "supported": 7,
+      "unmarked_hints": 0,
+      "verified": 7,
+      "wilson95_pct": [
+        45.26,
+        93.68
+      ]
+    },
+    "target_2_other_site": {
+      "any_hint": 0,
+      "attempts": 9,
+      "bad_budget_or_account": 0,
+      "blocked": 0,
+      "by_outcome": {
+        "insufficient_evidence": 8,
+        "verified_complete": 1
+      },
+      "calls": 27,
+      "calls_per_verified": 27.0,
+      "duplicate_loads": 0,
+      "elapsed_ms": 15315.808,
+      "failures": [
+        "fresco",
+        "reservoir",
+        "ferry",
+        "chorus",
+        "arboretum",
+        "oil",
+        "trail",
+        "dome"
+      ],
+      "false_success": 0,
+      "first_choice": 3,
+      "hints_outside_decision": 0,
+      "in_proxy": 50572,
+      "input_bytes": 141327,
+      "loads": 18,
+      "median_ms": 1166.876,
+      "old_value": 0,
+      "out_proxy": 1508,
+      "output_bytes": 4507,
+      "p95_ms": 4370.516,
+      "proxy_tokens_per_verified": 52080.0,
+      "python_cpu_ms": 3557.907,
+      "recalled": 0,
+      "steps": 18,
+      "stored": 1,
+      "supported": 1,
+      "unmarked_hints": 0,
+      "verified": 1,
+      "wilson95_pct": [
+        1.99,
+        43.5
+      ]
+    },
+    "target_2_stale": {
+      "any_hint": 9,
+      "attempts": 9,
+      "bad_budget_or_account": 0,
+      "blocked": 0,
+      "by_outcome": {
+        "insufficient_evidence": 9
+      },
+      "calls": 27,
+      "calls_per_verified": null,
+      "duplicate_loads": 0,
+      "elapsed_ms": 18854.579,
+      "failures": [
+        "fresco",
+        "reservoir",
+        "ferry",
+        "chorus",
+        "arboretum",
+        "studio",
+        "oil",
+        "trail",
+        "dome"
+      ],
+      "false_success": 0,
+      "first_choice": 0,
+      "hints_outside_decision": 0,
+      "in_proxy": 51591,
+      "input_bytes": 144379,
+      "loads": 18,
+      "median_ms": 1140.327,
+      "old_value": 0,
+      "out_proxy": 1371,
+      "output_bytes": 4095,
+      "p95_ms": 10061.72,
+      "proxy_tokens_per_verified": null,
+      "python_cpu_ms": 3618.188,
+      "recalled": 9,
+      "steps": 18,
+      "stored": 0,
+      "supported": 0,
+      "unmarked_hints": 0,
+      "verified": 0,
+      "wilson95_pct": [
+        0.0,
+        29.91
+      ]
+    },
+    "target_2_wide": {
+      "any_hint": 9,
+      "attempts": 9,
+      "bad_budget_or_account": 0,
+      "blocked": 0,
+      "by_outcome": {
+        "insufficient_evidence": 2,
+        "verified_complete": 7
+      },
+      "calls": 27,
+      "calls_per_verified": 3.857,
+      "duplicate_loads": 0,
+      "elapsed_ms": 12775.396,
+      "failures": [
+        "reservoir",
+        "trail"
+      ],
+      "false_success": 0,
+      "first_choice": 9,
+      "hints_outside_decision": 0,
+      "in_proxy": 54267,
+      "input_bytes": 152415,
+      "loads": 18,
+      "median_ms": 1387.89,
+      "old_value": 0,
+      "out_proxy": 1777,
+      "output_bytes": 5321,
+      "p95_ms": 2034.133,
+      "proxy_tokens_per_verified": 8006.286,
+      "python_cpu_ms": 3831.078,
+      "recalled": 9,
+      "steps": 18,
+      "stored": 7,
+      "supported": 7,
+      "unmarked_hints": 0,
+      "verified": 7,
+      "wilson95_pct": [
+        45.26,
+        93.68
+      ]
+    },
+    "target_4_off": {
+      "any_hint": 0,
+      "attempts": 9,
+      "bad_budget_or_account": 0,
+      "blocked": 0,
+      "by_outcome": {
+        "insufficient_evidence": 2,
+        "verified_complete": 7
+      },
+      "calls": 51,
+      "calls_per_verified": 7.286,
+      "duplicate_loads": 0,
+      "elapsed_ms": 24592.705,
+      "failures": [
+        "reservoir",
+        "trail"
+      ],
+      "false_success": 0,
+      "first_choice": 3,
+      "hints_outside_decision": 0,
+      "in_proxy": 108335,
+      "input_bytes": 305386,
+      "loads": 29,
+      "median_ms": 2090.897,
+      "old_value": 0,
+      "out_proxy": 2964,
+      "output_bytes": 8871,
+      "p95_ms": 4395.192,
+      "proxy_tokens_per_verified": 15899.857,
+      "python_cpu_ms": 5498.501,
+      "recalled": 0,
+      "steps": 31,
+      "stored": 0,
+      "supported": 7,
+      "unmarked_hints": 0,
+      "verified": 7,
+      "wilson95_pct": [
+        45.26,
+        93.68
+      ]
+    },
+    "target_4_on": {
+      "any_hint": 9,
+      "attempts": 9,
+      "bad_budget_or_account": 0,
+      "blocked": 0,
+      "by_outcome": {
+        "insufficient_evidence": 2,
+        "verified_complete": 7
+      },
+      "calls": 33,
+      "calls_per_verified": 4.714,
+      "duplicate_loads": 0,
+      "elapsed_ms": 23842.936,
+      "failures": [
+        "reservoir",
+        "trail"
+      ],
+      "false_success": 0,
+      "first_choice": 9,
+      "hints_outside_decision": 0,
+      "in_proxy": 66110,
+      "input_bytes": 185624,
+      "loads": 20,
+      "median_ms": 1383.599,
+      "old_value": 0,
+      "out_proxy": 2172,
+      "output_bytes": 6504,
+      "p95_ms": 5693.561,
+      "proxy_tokens_per_verified": 9754.571,
+      "python_cpu_ms": 4446.247,
+      "recalled": 9,
+      "steps": 22,
+      "stored": 7,
+      "supported": 7,
+      "unmarked_hints": 0,
+      "verified": 7,
+      "wilson95_pct": [
+        45.26,
+        93.68
+      ]
+    },
+    "target_4_stale": {
+      "any_hint": 9,
+      "attempts": 9,
+      "bad_budget_or_account": 0,
+      "blocked": 0,
+      "by_outcome": {
+        "insufficient_evidence": 2,
+        "verified_complete": 7
+      },
+      "calls": 57,
+      "calls_per_verified": 8.143,
+      "duplicate_loads": 0,
+      "elapsed_ms": 31516.202,
+      "failures": [
+        "reservoir",
+        "trail"
+      ],
+      "false_success": 0,
+      "first_choice": 0,
+      "hints_outside_decision": 0,
+      "in_proxy": 128687,
+      "input_bytes": 364121,
+      "loads": 33,
+      "median_ms": 2755.378,
+      "old_value": 0,
+      "out_proxy": 3097,
+      "output_bytes": 9266,
+      "p95_ms": 10442.763,
+      "proxy_tokens_per_verified": 18826.286,
+      "python_cpu_ms": 6367.811,
+      "recalled": 9,
+      "steps": 35,
+      "stored": 7,
+      "supported": 7,
+      "unmarked_hints": 0,
+      "verified": 7,
+      "wilson95_pct": [
+        45.26,
+        93.68
+      ]
+    }
+  },
+  "pairs": {
+    "revision_2_off_to_revision_2_on": {
+      "losses": [],
+      "ties": 9,
+      "wins": []
+    },
+    "revision_2_on_to_revision_2_wide": {
+      "losses": [],
+      "ties": 3,
+      "wins": [
+        "fresco",
+        "ferry",
+        "chorus",
+        "arboretum",
+        "oil",
+        "dome"
+      ]
+    },
+    "revision_4_off_to_revision_4_on": {
+      "losses": [],
+      "ties": 9,
+      "wins": []
+    },
+    "target_2_blind_to_target_2_on": {
+      "losses": [],
+      "ties": 3,
+      "wins": [
+        "fresco",
+        "ferry",
+        "chorus",
+        "arboretum",
+        "oil",
+        "dome"
+      ]
+    },
+    "target_2_fresh_to_target_2_on": {
+      "losses": [],
+      "ties": 3,
+      "wins": [
+        "fresco",
+        "ferry",
+        "chorus",
+        "arboretum",
+        "oil",
+        "dome"
+      ]
+    },
+    "target_2_off_to_target_2_on": {
+      "losses": [],
+      "ties": 3,
+      "wins": [
+        "fresco",
+        "ferry",
+        "chorus",
+        "arboretum",
+        "oil",
+        "dome"
+      ]
+    },
+    "target_2_off_to_target_2_stale": {
+      "losses": [
+        "studio"
+      ],
+      "ties": 8,
+      "wins": []
+    },
+    "target_2_stale_to_target_2_instruction": {
+      "losses": [],
+      "ties": 2,
+      "wins": [
+        "fresco",
+        "ferry",
+        "chorus",
+        "arboretum",
+        "studio",
+        "oil",
+        "dome"
+      ]
+    },
+    "target_4_off_to_target_4_on": {
+      "losses": [],
+      "ties": 9,
+      "wins": []
+    },
+    "target_4_off_to_target_4_stale": {
+      "losses": [],
+      "ties": 9,
+      "wins": []
+    }
+  },
+  "unique_targets": 9,
+  "version": "cabinet-1"
+}

@@ -1,0 +1,22 @@
+[
+  {
+    "slug": "review-upper-b898c59-before",
+    "sha": "9d6b5cee2c82c0acc260d8a83b55dbc8f6da4361",
+    "at": "2026-12-18T05:56:48+00:00",
+    "rc": 0,
+    "elapsed_s": 11.242,
+    "max_rss_kib": 174120,
+    "user_s": 6.627,
+    "system_s": 1.276
+  },
+  {
+    "slug": "review-upper-b898c59-after",
+    "sha": "b898c59841575e8a9a2bf29b7237cf3bfeed902f",
+    "at": "2026-12-18T05:57:00+00:00",
+    "rc": 0,
+    "elapsed_s": 11.064,
+    "max_rss_kib": 192968,
+    "user_s": 6.496,
+    "system_s": 1.032
+  }
+]

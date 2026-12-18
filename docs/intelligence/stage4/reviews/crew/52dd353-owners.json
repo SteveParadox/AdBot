@@ -1,0 +1,22 @@
+[
+{"test":"scaffold","subject":"Arctic Fold","quoted_actor":"Arctic Fold Travel","pattern":"{} is priced at €81.","gaps":[],"publishable":true,"feedback":[]},
+{"test":"night","subject":"Night Rail","quoted_actor":"Night Rail","pattern":"{} costs £19.","gaps":[],"publishable":true,"feedback":[]},
+{"test":"shipping","subject":"Harbour Stone","quoted_actor":"Stone Harbour","pattern":"The price of {} is $315.","gaps":[],"publishable":true,"feedback":[]},
+{"test":"camera","subject":"Muse","quoted_actor":"Muse","pattern":"The price of {} is €89.","gaps":[],"publishable":true,"feedback":[]},
+{"test":"sport","subject":"Polar Kit","quoted_actor":"Polar Kit Replacement","pattern":"{} costs £32.","gaps":[],"publishable":true,"feedback":[]},
+{"test":"wings","subject":"Twin Finch","quoted_actor":"Twin Finch","pattern":"The price of {} is €90.","gaps":[],"publishable":true,"feedback":[]},
+{"test":"season","subject":"Summer Bloom","quoted_actor":"Summer Bloom","pattern":"The weight of {} is 215 g.","gaps":[],"publishable":true,"feedback":[]},
+{"test":"altitude","subject":"Cold Peak","quoted_actor":"Peak Cold","pattern":"The height of {} is 410 m.","gaps":[],"publishable":true,"feedback":[]},
+{"test":"lamp","subject":"Base Lamp","quoted_actor":"Base Floor Lamp","pattern":"The width of {} is 36 cm.","gaps":[],"publishable":true,"feedback":[]},
+{"test":"storage","subject":"Orchid Rack","quoted_actor":"Orchid Rack","pattern":"The length of {} is 185 cm.","gaps":[],"publishable":true,"feedback":[]},
+{"test":"furniture","subject":"Arctic Fold","quoted_actor":"Arctic Fold","pattern":"{} is priced at €81.","gaps":[],"publishable":true,"feedback":[]},
+{"test":"engine","subject":"Night Rail","quoted_actor":"Night Electric Rail","pattern":"{} costs £19.","gaps":[],"publishable":true,"feedback":[]},
+{"test":"beach","subject":"Harbour Stone","quoted_actor":"Harbour Stone","pattern":"The price of {} is $315.","gaps":[],"publishable":true,"feedback":[]},
+{"test":"accessory","subject":"Muse","quoted_actor":"Strap for Muse","pattern":"The price of {} is €89.","gaps":[],"publishable":true,"feedback":[]},
+{"test":"winter","subject":"Polar Kit","quoted_actor":"Polar Kit","pattern":"{} costs £32.","gaps":[],"publishable":true,"feedback":[]},
+{"test":"chicks","subject":"Twin Finch","quoted_actor":"Twin Finch Plus","pattern":"The price of {} is €90.","gaps":["question_focus"],"publishable":false,"feedback":[]},
+{"test":"petals","subject":"Summer Bloom","quoted_actor":"Summer Bloom Junior","pattern":"The weight of {} is 215 g.","gaps":[],"publishable":true,"feedback":[]},
+{"test":"mountain","subject":"Cold Peak","quoted_actor":"Cold Peak","pattern":"The height of {} is 410 m.","gaps":[],"publishable":true,"feedback":[]},
+{"test":"light","subject":"Base Lamp","quoted_actor":"Base Lamp","pattern":"The width of {} is 36 cm.","gaps":[],"publishable":true,"feedback":[]},
+{"test":"frame","subject":"Orchid Rack","quoted_actor":"Frame for Orchid Rack","pattern":"The length of {} is 185 cm.","gaps":[],"publishable":true,"feedback":[]}
+]

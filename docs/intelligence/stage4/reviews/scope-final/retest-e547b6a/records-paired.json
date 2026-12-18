@@ -1,0 +1,274 @@
+{
+  "decision_changes": {
+    "S10": {
+      "credited": [
+        0,
+        1
+      ]
+    },
+    "S11": {
+      "complete": [
+        false,
+        true
+      ],
+      "credited": [
+        0,
+        2
+      ],
+      "outcome": [
+        "verified_partial",
+        "verified_complete"
+      ],
+      "quality": [
+        "partial",
+        "complete"
+      ]
+    },
+    "S12": {
+      "credited": [
+        0,
+        1
+      ]
+    },
+    "S13": {
+      "complete": [
+        false,
+        true
+      ],
+      "credited": [
+        0,
+        2
+      ],
+      "outcome": [
+        "verified_partial",
+        "verified_complete"
+      ],
+      "quality": [
+        "partial",
+        "complete"
+      ]
+    },
+    "S14": {
+      "complete": [
+        true,
+        false
+      ],
+      "credited": [
+        2,
+        0
+      ],
+      "outcome": [
+        "verified_complete",
+        "verified_partial"
+      ],
+      "quality": [
+        "complete",
+        "partial"
+      ]
+    },
+    "S15": {
+      "complete": [
+        true,
+        false
+      ],
+      "credited": [
+        2,
+        1
+      ],
+      "outcome": [
+        "verified_complete",
+        "verified_partial"
+      ],
+      "quality": [
+        "complete",
+        "partial"
+      ]
+    },
+    "S22": {
+      "complete": [
+        true,
+        false
+      ],
+      "credited": [
+        2,
+        1
+      ],
+      "outcome": [
+        "verified_complete",
+        "unresolved"
+      ],
+      "quality": [
+        "complete",
+        "partial"
+      ]
+    },
+    "S27": {
+      "complete": [
+        true,
+        false
+      ],
+      "credited": [
+        2,
+        1
+      ],
+      "outcome": [
+        "verified_complete",
+        "unresolved"
+      ],
+      "quality": [
+        "complete",
+        "partial"
+      ]
+    },
+    "S32": {
+      "complete": [
+        true,
+        false
+      ],
+      "credited": [
+        2,
+        1
+      ],
+      "outcome": [
+        "verified_complete",
+        "unresolved"
+      ],
+      "quality": [
+        "complete",
+        "partial"
+      ]
+    },
+    "S34": {
+      "complete": [
+        true,
+        false
+      ],
+      "credited": [
+        2,
+        1
+      ],
+      "outcome": [
+        "verified_complete",
+        "unresolved"
+      ],
+      "quality": [
+        "complete",
+        "partial"
+      ]
+    },
+    "S35": {
+      "complete": [
+        true,
+        false
+      ],
+      "credited": [
+        2,
+        1
+      ],
+      "outcome": [
+        "verified_complete",
+        "verified_partial"
+      ],
+      "quality": [
+        "complete",
+        "partial"
+      ]
+    },
+    "S41": {
+      "complete": [
+        true,
+        false
+      ],
+      "credited": [
+        2,
+        1
+      ],
+      "outcome": [
+        "verified_complete",
+        "verified_partial"
+      ],
+      "quality": [
+        "complete",
+        "partial"
+      ]
+    },
+    "S43": {
+      "complete": [
+        true,
+        false
+      ],
+      "credited": [
+        2,
+        1
+      ],
+      "outcome": [
+        "verified_complete",
+        "verified_partial"
+      ],
+      "quality": [
+        "complete",
+        "partial"
+      ]
+    },
+    "S47": {
+      "complete": [
+        true,
+        false
+      ],
+      "credited": [
+        2,
+        1
+      ],
+      "outcome": [
+        "verified_complete",
+        "unresolved"
+      ],
+      "quality": [
+        "complete",
+        "partial"
+      ]
+    }
+  },
+  "decisions": {
+    "verified_complete to unresolved": 5,
+    "verified_complete to verified_complete": 14,
+    "verified_complete to verified_partial": 5,
+    "verified_partial to verified_complete": 2,
+    "verified_partial to verified_partial": 22
+  },
+  "diagnostic_changes": {
+    "S22": [
+      "semantic",
+      "observed",
+      "claims"
+    ],
+    "S27": [
+      "semantic",
+      "observed",
+      "claims"
+    ],
+    "S32": [
+      "semantic",
+      "claims"
+    ],
+    "S33": [
+      "semantic",
+      "observed",
+      "claims"
+    ],
+    "S34": [
+      "semantic",
+      "observed",
+      "claims"
+    ],
+    "S47": [
+      "semantic",
+      "observed",
+      "claims"
+    ],
+    "S48": [
+      "semantic"
+    ]
+  },
+  "pairs": 48
+}

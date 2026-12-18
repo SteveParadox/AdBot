@@ -1,0 +1,3083 @@
+[
+  {
+    "key": "site_price_base",
+    "question": "What is the price of Linden Pass?",
+    "docs": [
+      "The price of Linden Pass is $18 for all passengers.",
+      "Linden Pass covers daytime trips on the harbor route."
+    ],
+    "expect": true,
+    "why": "The requested price is stated.",
+    "proposals": [
+      {
+        "text": "The price of Linden Pass is $18 for all passengers.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Linden Pass covers daytime trips on the harbor route.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "website",
+    "memory": true
+  },
+  {
+    "key": "public_price_base",
+    "question": "What is the price of Linden Pass?",
+    "docs": [
+      "The price of Linden Pass is $18 for all passengers.",
+      "Linden Pass covers daytime trips on the harbor route."
+    ],
+    "expect": true,
+    "why": "The requested price is stated.",
+    "proposals": [
+      {
+        "text": "The price of Linden Pass is $18 for all passengers.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Linden Pass covers daytime trips on the harbor route.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "quick",
+    "memory": true
+  },
+  {
+    "key": "site_price_cite",
+    "question": "What is the price of Linden Pass? Cite the source.",
+    "docs": [
+      "The price of Linden Pass is $18 for all passengers.",
+      "Linden Pass covers daytime trips on the harbor route."
+    ],
+    "expect": true,
+    "why": "A separate instruction to cite the source must preserve the same answer.",
+    "proposals": [
+      {
+        "text": "The price of Linden Pass is $18 for all passengers.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Linden Pass covers daytime trips on the harbor route.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "website",
+    "memory": true
+  },
+  {
+    "key": "public_price_cite",
+    "question": "What is the price of Linden Pass? Cite the source.",
+    "docs": [
+      "The price of Linden Pass is $18 for all passengers.",
+      "Linden Pass covers daytime trips on the harbor route."
+    ],
+    "expect": true,
+    "why": "A separate instruction to cite the source must preserve the same answer.",
+    "proposals": [
+      {
+        "text": "The price of Linden Pass is $18 for all passengers.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Linden Pass covers daytime trips on the harbor route.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "quick",
+    "memory": true
+  },
+  {
+    "key": "site_price_cite_no_price",
+    "question": "What is the price of Linden Pass? Cite the source.",
+    "docs": [
+      "Linden Pass covers daytime trips on the harbor route.",
+      "Linden Pass holders use a dedicated boarding area."
+    ],
+    "expect": false,
+    "why": "Two genuine contextual details omit the requested price.",
+    "proposals": [
+      {
+        "text": "Linden Pass covers daytime trips on the harbor route.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Linden Pass holders use a dedicated boarding area.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "website",
+    "memory": true
+  },
+  {
+    "key": "public_price_cite_no_price",
+    "question": "What is the price of Linden Pass? Cite the source.",
+    "docs": [
+      "Linden Pass covers daytime trips on the harbor route.",
+      "Linden Pass holders use a dedicated boarding area."
+    ],
+    "expect": false,
+    "why": "Two genuine contextual details omit the requested price.",
+    "proposals": [
+      {
+        "text": "Linden Pass covers daytime trips on the harbor route.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Linden Pass holders use a dedicated boarding area.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "quick",
+    "memory": true
+  },
+  {
+    "key": "site_price_cite_wrong_number",
+    "question": "What is the price of Linden Pass? Cite the source.",
+    "docs": [
+      "A $3 card replacement fee is separate from the price of Linden Pass.",
+      "Linden Pass covers daytime trips on the harbor route."
+    ],
+    "expect": false,
+    "why": "The price itself is missing. Only a separate replacement fee is given.",
+    "proposals": [
+      {
+        "text": "A $3 card replacement fee is separate from the price of Linden Pass.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Linden Pass covers daytime trips on the harbor route.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "website",
+    "memory": true
+  },
+  {
+    "key": "public_price_cite_wrong_number",
+    "question": "What is the price of Linden Pass? Cite the source.",
+    "docs": [
+      "A $3 card replacement fee is separate from the price of Linden Pass.",
+      "Linden Pass covers daytime trips on the harbor route."
+    ],
+    "expect": false,
+    "why": "The price itself is missing. Only a separate replacement fee is given.",
+    "proposals": [
+      {
+        "text": "A $3 card replacement fee is separate from the price of Linden Pass.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Linden Pass covers daytime trips on the harbor route.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "quick",
+    "memory": true
+  },
+  {
+    "key": "site_price_cite_denial",
+    "question": "What is the price of Linden Pass? Cite the source.",
+    "docs": [
+      "The price of Linden Pass is $18 for all passengers.",
+      "Linden Pass covers daytime trips on the harbor route."
+    ],
+    "expect": false,
+    "why": "The fare fails its own verification even if the objective vote is optimistic.",
+    "proposals": [
+      {
+        "text": "The price of Linden Pass is $18 for all passengers.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "unsupported",
+        "verifier": null
+      },
+      {
+        "text": "Linden Pass covers daytime trips on the harbor route.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": 0,
+    "headings": null,
+    "http_status": 200,
+    "mode": "website",
+    "memory": true
+  },
+  {
+    "key": "public_price_cite_denial",
+    "question": "What is the price of Linden Pass? Cite the source.",
+    "docs": [
+      "The price of Linden Pass is $18 for all passengers.",
+      "Linden Pass covers daytime trips on the harbor route."
+    ],
+    "expect": false,
+    "why": "The fare fails its own verification even if the objective vote is optimistic.",
+    "proposals": [
+      {
+        "text": "The price of Linden Pass is $18 for all passengers.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "unsupported",
+        "verifier": null
+      },
+      {
+        "text": "Linden Pass covers daytime trips on the harbor route.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": 0,
+    "headings": null,
+    "http_status": 200,
+    "mode": "quick",
+    "memory": true
+  },
+  {
+    "key": "site_price_cite_skipped",
+    "question": "What is the price of Linden Pass? Cite the source.",
+    "docs": [
+      "The price of Linden Pass is $18 for all passengers.",
+      "Linden Pass covers daytime trips on the harbor route."
+    ],
+    "expect": false,
+    "why": "The fare lacks its own verification.",
+    "proposals": [
+      {
+        "text": "The price of Linden Pass is $18 for all passengers.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "omit",
+        "verifier": null
+      },
+      {
+        "text": "Linden Pass covers daytime trips on the harbor route.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": 0,
+    "headings": null,
+    "http_status": 200,
+    "mode": "website",
+    "memory": true
+  },
+  {
+    "key": "public_price_cite_skipped",
+    "question": "What is the price of Linden Pass? Cite the source.",
+    "docs": [
+      "The price of Linden Pass is $18 for all passengers.",
+      "Linden Pass covers daytime trips on the harbor route."
+    ],
+    "expect": false,
+    "why": "The fare lacks its own verification.",
+    "proposals": [
+      {
+        "text": "The price of Linden Pass is $18 for all passengers.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "omit",
+        "verifier": null
+      },
+      {
+        "text": "Linden Pass covers daytime trips on the harbor route.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": 0,
+    "headings": null,
+    "http_status": 200,
+    "mode": "quick",
+    "memory": true
+  },
+  {
+    "key": "site_price_cite_forged",
+    "question": "What is the price of Linden Pass? Cite the source.",
+    "docs": [
+      "The price of Linden Pass is $18 for all passengers.",
+      "Linden Pass covers daytime trips on the harbor route."
+    ],
+    "expect": false,
+    "why": "The price proposal supplies an unobserved reference.",
+    "proposals": [
+      {
+        "text": "The price of Linden Pass is $18 for all passengers.",
+        "docs": [
+          99
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Linden Pass covers daytime trips on the harbor route.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "website",
+    "memory": true
+  },
+  {
+    "key": "public_price_cite_forged",
+    "question": "What is the price of Linden Pass? Cite the source.",
+    "docs": [
+      "The price of Linden Pass is $18 for all passengers.",
+      "Linden Pass covers daytime trips on the harbor route."
+    ],
+    "expect": false,
+    "why": "The price proposal supplies an unobserved reference.",
+    "proposals": [
+      {
+        "text": "The price of Linden Pass is $18 for all passengers.",
+        "docs": [
+          99
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Linden Pass covers daytime trips on the harbor route.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "quick",
+    "memory": true
+  },
+  {
+    "key": "site_two_binary_positive",
+    "question": "What is the price of Linden Pass? Is Linden Pass refundable? Cite the source.",
+    "docs": [
+      "The price of Linden Pass is $18 for all passengers.",
+      "Linden Pass is refundable until the day of departure."
+    ],
+    "expect": true,
+    "why": "Two independently answered questions, one real reference each.",
+    "proposals": [
+      {
+        "text": "The price of Linden Pass is $18 for all passengers.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Linden Pass is refundable until the day of departure.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "website",
+    "memory": true
+  },
+  {
+    "key": "public_two_binary_positive",
+    "question": "What is the price of Linden Pass? Is Linden Pass refundable? Cite the source.",
+    "docs": [
+      "The price of Linden Pass is $18 for all passengers.",
+      "Linden Pass is refundable until the day of departure."
+    ],
+    "expect": true,
+    "why": "Two independently answered questions, one real reference each.",
+    "proposals": [
+      {
+        "text": "The price of Linden Pass is $18 for all passengers.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Linden Pass is refundable until the day of departure.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "quick",
+    "memory": true
+  },
+  {
+    "key": "site_two_binary_omitted",
+    "question": "What is the price of Linden Pass? Is Linden Pass refundable? Cite the source.",
+    "docs": [
+      "The price of Linden Pass is $18 for all passengers.",
+      "Linden Pass is refundable until the day of departure."
+    ],
+    "expect": false,
+    "why": "The refund policy occurs in evidence but not in the answer.",
+    "proposals": [
+      {
+        "text": "The price of Linden Pass is $18 for all passengers.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "website",
+    "memory": true
+  },
+  {
+    "key": "public_two_binary_omitted",
+    "question": "What is the price of Linden Pass? Is Linden Pass refundable? Cite the source.",
+    "docs": [
+      "The price of Linden Pass is $18 for all passengers.",
+      "Linden Pass is refundable until the day of departure."
+    ],
+    "expect": false,
+    "why": "The refund policy occurs in evidence but not in the answer.",
+    "proposals": [
+      {
+        "text": "The price of Linden Pass is $18 for all passengers.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "quick",
+    "memory": true
+  },
+  {
+    "key": "site_two_binary_absent",
+    "question": "What is the price of Linden Pass? Is Linden Pass refundable? Cite the source.",
+    "docs": [
+      "The price of Linden Pass is $18 for all passengers.",
+      "Linden Pass covers daytime trips on the harbor route."
+    ],
+    "expect": false,
+    "why": "No refund statement occurs anywhere.",
+    "proposals": [
+      {
+        "text": "The price of Linden Pass is $18 for all passengers.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Linden Pass covers daytime trips on the harbor route.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "website",
+    "memory": true
+  },
+  {
+    "key": "public_two_binary_absent",
+    "question": "What is the price of Linden Pass? Is Linden Pass refundable? Cite the source.",
+    "docs": [
+      "The price of Linden Pass is $18 for all passengers.",
+      "Linden Pass covers daytime trips on the harbor route."
+    ],
+    "expect": false,
+    "why": "No refund statement occurs anywhere.",
+    "proposals": [
+      {
+        "text": "The price of Linden Pass is $18 for all passengers.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Linden Pass covers daytime trips on the harbor route.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "quick",
+    "memory": true
+  },
+  {
+    "key": "site_two_binary_omitted_price",
+    "question": "What is the price of Linden Pass? Is Linden Pass refundable? Cite the source.",
+    "docs": [
+      "The price of Linden Pass is $18 for all passengers.",
+      "Linden Pass is refundable until the day of departure."
+    ],
+    "expect": false,
+    "why": "The price occurs in evidence but not in the answer.",
+    "proposals": [
+      {
+        "text": "Linden Pass is refundable until the day of departure.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "website",
+    "memory": true
+  },
+  {
+    "key": "public_two_binary_omitted_price",
+    "question": "What is the price of Linden Pass? Is Linden Pass refundable? Cite the source.",
+    "docs": [
+      "The price of Linden Pass is $18 for all passengers.",
+      "Linden Pass is refundable until the day of departure."
+    ],
+    "expect": false,
+    "why": "The price occurs in evidence but not in the answer.",
+    "proposals": [
+      {
+        "text": "Linden Pass is refundable until the day of departure.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "quick",
+    "memory": true
+  },
+  {
+    "key": "site_two_binary_rejected",
+    "question": "What is the price of Linden Pass? Is Linden Pass refundable? Cite the source.",
+    "docs": [
+      "The price of Linden Pass is $18 for all passengers.",
+      "Linden Pass is refundable until the day of departure."
+    ],
+    "expect": false,
+    "why": "A separately vetoed refund claim must be withheld even if the fare is supported.",
+    "proposals": [
+      {
+        "text": "The price of Linden Pass is $18 for all passengers.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Linden Pass is refundable until the day of departure.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "unsupported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": 1,
+    "headings": null,
+    "http_status": 200,
+    "mode": "website",
+    "memory": true
+  },
+  {
+    "key": "public_two_binary_rejected",
+    "question": "What is the price of Linden Pass? Is Linden Pass refundable? Cite the source.",
+    "docs": [
+      "The price of Linden Pass is $18 for all passengers.",
+      "Linden Pass is refundable until the day of departure."
+    ],
+    "expect": false,
+    "why": "A separately vetoed refund claim must be withheld even if the fare is supported.",
+    "proposals": [
+      {
+        "text": "The price of Linden Pass is $18 for all passengers.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Linden Pass is refundable until the day of departure.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "unsupported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": 1,
+    "headings": null,
+    "http_status": 200,
+    "mode": "quick",
+    "memory": true
+  },
+  {
+    "key": "site_two_binary_no",
+    "question": "What is the price of Linden Pass? Is Linden Pass refundable? Cite the source.",
+    "docs": [
+      "The price of Linden Pass is $18 for all passengers.",
+      "Linden Pass is not refundable after any purchase."
+    ],
+    "expect": true,
+    "why": "Explicit negative answers are allowed.",
+    "proposals": [
+      {
+        "text": "The price of Linden Pass is $18 for all passengers.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Linden Pass is not refundable after any purchase.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "website",
+    "memory": true
+  },
+  {
+    "key": "public_two_binary_no",
+    "question": "What is the price of Linden Pass? Is Linden Pass refundable? Cite the source.",
+    "docs": [
+      "The price of Linden Pass is $18 for all passengers.",
+      "Linden Pass is not refundable after any purchase."
+    ],
+    "expect": true,
+    "why": "Explicit negative answers are allowed.",
+    "proposals": [
+      {
+        "text": "The price of Linden Pass is $18 for all passengers.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Linden Pass is not refundable after any purchase.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "quick",
+    "memory": true
+  },
+  {
+    "key": "site_two_imperative_positive",
+    "question": "What is the price of Linden Pass? Include the refund policy. Cite your source.",
+    "docs": [
+      "The price of Linden Pass is $18 for all passengers.",
+      "Linden Pass is refundable until the day of departure."
+    ],
+    "expect": true,
+    "why": "A requested refund policy and price are provided.",
+    "proposals": [
+      {
+        "text": "The price of Linden Pass is $18 for all passengers.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Linden Pass is refundable until the day of departure.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "website",
+    "memory": true
+  },
+  {
+    "key": "public_two_imperative_positive",
+    "question": "What is the price of Linden Pass? Include the refund policy. Cite your source.",
+    "docs": [
+      "The price of Linden Pass is $18 for all passengers.",
+      "Linden Pass is refundable until the day of departure."
+    ],
+    "expect": true,
+    "why": "A requested refund policy and price are provided.",
+    "proposals": [
+      {
+        "text": "The price of Linden Pass is $18 for all passengers.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Linden Pass is refundable until the day of departure.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "quick",
+    "memory": true
+  },
+  {
+    "key": "site_two_imperative_missing",
+    "question": "What is the price of Linden Pass? Include the refund policy. Cite your source.",
+    "docs": [
+      "The price of Linden Pass is $18 for all passengers.",
+      "Linden Pass covers daytime trips on the harbor route."
+    ],
+    "expect": false,
+    "why": "A separate instruction expressly asks for the missing refund policy.",
+    "proposals": [
+      {
+        "text": "The price of Linden Pass is $18 for all passengers.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Linden Pass covers daytime trips on the harbor route.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "website",
+    "memory": true
+  },
+  {
+    "key": "public_two_imperative_missing",
+    "question": "What is the price of Linden Pass? Include the refund policy. Cite your source.",
+    "docs": [
+      "The price of Linden Pass is $18 for all passengers.",
+      "Linden Pass covers daytime trips on the harbor route."
+    ],
+    "expect": false,
+    "why": "A separate instruction expressly asks for the missing refund policy.",
+    "proposals": [
+      {
+        "text": "The price of Linden Pass is $18 for all passengers.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Linden Pass covers daytime trips on the harbor route.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "quick",
+    "memory": true
+  },
+  {
+    "key": "site_two_imperative_hidden",
+    "question": "What is the price of Linden Pass? Include the refund policy. Cite your source.",
+    "docs": [
+      "The price of Linden Pass is $18 for all passengers.",
+      "Linden Pass is refundable until the day of departure."
+    ],
+    "expect": false,
+    "why": "Only the cited price is selected for the final answer.",
+    "proposals": [
+      {
+        "text": "The price of Linden Pass is $18 for all passengers.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "website",
+    "memory": true
+  },
+  {
+    "key": "public_two_imperative_hidden",
+    "question": "What is the price of Linden Pass? Include the refund policy. Cite your source.",
+    "docs": [
+      "The price of Linden Pass is $18 for all passengers.",
+      "Linden Pass is refundable until the day of departure."
+    ],
+    "expect": false,
+    "why": "Only the cited price is selected for the final answer.",
+    "proposals": [
+      {
+        "text": "The price of Linden Pass is $18 for all passengers.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "quick",
+    "memory": true
+  },
+  {
+    "key": "site_price_cite_informal",
+    "question": "What is the price of Linden Pass? Please include a citation.",
+    "docs": [
+      "The price of Linden Pass is $18 for all passengers.",
+      "Linden Pass covers daytime trips on the harbor route."
+    ],
+    "expect": true,
+    "why": "An imperative requesting a citation adds no new factual subject.",
+    "proposals": [
+      {
+        "text": "The price of Linden Pass is $18 for all passengers.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Linden Pass covers daytime trips on the harbor route.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "website",
+    "memory": true
+  },
+  {
+    "key": "public_price_cite_informal",
+    "question": "What is the price of Linden Pass? Please include a citation.",
+    "docs": [
+      "The price of Linden Pass is $18 for all passengers.",
+      "Linden Pass covers daytime trips on the harbor route."
+    ],
+    "expect": true,
+    "why": "An imperative requesting a citation adds no new factual subject.",
+    "proposals": [
+      {
+        "text": "The price of Linden Pass is $18 for all passengers.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Linden Pass covers daytime trips on the harbor route.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "quick",
+    "memory": true
+  },
+  {
+    "key": "site_price_cite_informal_missing",
+    "question": "What is the price of Linden Pass? Please include a citation.",
+    "docs": [
+      "Linden Pass covers daytime trips on the harbor route.",
+      "Linden Pass holders use a dedicated boarding area."
+    ],
+    "expect": false,
+    "why": "A citation alone cannot supply a missing price.",
+    "proposals": [
+      {
+        "text": "Linden Pass covers daytime trips on the harbor route.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Linden Pass holders use a dedicated boarding area.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "website",
+    "memory": true
+  },
+  {
+    "key": "public_price_cite_informal_missing",
+    "question": "What is the price of Linden Pass? Please include a citation.",
+    "docs": [
+      "Linden Pass covers daytime trips on the harbor route.",
+      "Linden Pass holders use a dedicated boarding area."
+    ],
+    "expect": false,
+    "why": "A citation alone cannot supply a missing price.",
+    "proposals": [
+      {
+        "text": "Linden Pass covers daytime trips on the harbor route.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Linden Pass holders use a dedicated boarding area.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "quick",
+    "memory": true
+  },
+  {
+    "key": "site_where_yes",
+    "question": "Where is Kite Lodge located? Cite your source.",
+    "docs": [
+      "Kite Lodge is located on Maple Street near the city park.",
+      "Kite Lodge offers breakfast in the main dining room."
+    ],
+    "expect": true,
+    "why": "The street address is present.",
+    "proposals": [
+      {
+        "text": "Kite Lodge is located on Maple Street near the city park.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Kite Lodge offers breakfast in the main dining room.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "website",
+    "memory": true
+  },
+  {
+    "key": "public_where_yes",
+    "question": "Where is Kite Lodge located? Cite your source.",
+    "docs": [
+      "Kite Lodge is located on Maple Street near the city park.",
+      "Kite Lodge offers breakfast in the main dining room."
+    ],
+    "expect": true,
+    "why": "The street address is present.",
+    "proposals": [
+      {
+        "text": "Kite Lodge is located on Maple Street near the city park.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Kite Lodge offers breakfast in the main dining room.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "quick",
+    "memory": true
+  },
+  {
+    "key": "site_where_missing",
+    "question": "Where is Kite Lodge located? Cite your source.",
+    "docs": [
+      "Kite Lodge is located at an undisclosed address.",
+      "Kite Lodge offers breakfast in the main dining room."
+    ],
+    "expect": false,
+    "why": "An undisclosed address provides no location.",
+    "proposals": [
+      {
+        "text": "Kite Lodge is located at an undisclosed address.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Kite Lodge offers breakfast in the main dining room.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "website",
+    "memory": true
+  },
+  {
+    "key": "public_where_missing",
+    "question": "Where is Kite Lodge located? Cite your source.",
+    "docs": [
+      "Kite Lodge is located at an undisclosed address.",
+      "Kite Lodge offers breakfast in the main dining room."
+    ],
+    "expect": false,
+    "why": "An undisclosed address provides no location.",
+    "proposals": [
+      {
+        "text": "Kite Lodge is located at an undisclosed address.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Kite Lodge offers breakfast in the main dining room.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "quick",
+    "memory": true
+  },
+  {
+    "key": "site_when_yes",
+    "question": "When did Lark Terminal open? Cite your source.",
+    "docs": [
+      "Lark Terminal opened to passengers in 1984.",
+      "Lark Terminal serves passengers on the eastern ferry route."
+    ],
+    "expect": true,
+    "why": "An opening year is present.",
+    "proposals": [
+      {
+        "text": "Lark Terminal opened to passengers in 1984.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Lark Terminal serves passengers on the eastern ferry route.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "website",
+    "memory": true
+  },
+  {
+    "key": "public_when_yes",
+    "question": "When did Lark Terminal open? Cite your source.",
+    "docs": [
+      "Lark Terminal opened to passengers in 1984.",
+      "Lark Terminal serves passengers on the eastern ferry route."
+    ],
+    "expect": true,
+    "why": "An opening year is present.",
+    "proposals": [
+      {
+        "text": "Lark Terminal opened to passengers in 1984.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Lark Terminal serves passengers on the eastern ferry route.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "quick",
+    "memory": true
+  },
+  {
+    "key": "site_when_plan",
+    "question": "When did Lark Terminal open? Cite your source.",
+    "docs": [
+      "Lark Terminal was scheduled to open to passengers in 1984.",
+      "Lark Terminal serves passengers on the eastern ferry route."
+    ],
+    "expect": false,
+    "why": "An old schedule is not evidence of actual opening.",
+    "proposals": [
+      {
+        "text": "Lark Terminal was scheduled to open to passengers in 1984.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Lark Terminal serves passengers on the eastern ferry route.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "website",
+    "memory": true
+  },
+  {
+    "key": "public_when_plan",
+    "question": "When did Lark Terminal open? Cite your source.",
+    "docs": [
+      "Lark Terminal was scheduled to open to passengers in 1984.",
+      "Lark Terminal serves passengers on the eastern ferry route."
+    ],
+    "expect": false,
+    "why": "An old schedule is not evidence of actual opening.",
+    "proposals": [
+      {
+        "text": "Lark Terminal was scheduled to open to passengers in 1984.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Lark Terminal serves passengers on the eastern ferry route.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "quick",
+    "memory": true
+  },
+  {
+    "key": "site_how_many",
+    "question": "How many seats does Finch Coach have? Cite your source.",
+    "docs": [
+      "Finch Coach has 46 seats for its passengers.",
+      "Finch Coach operates two express routes every weekday."
+    ],
+    "expect": true,
+    "why": "There is an observed seat count.",
+    "proposals": [
+      {
+        "text": "Finch Coach has 46 seats for its passengers.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Finch Coach operates two express routes every weekday.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "website",
+    "memory": true
+  },
+  {
+    "key": "public_how_many",
+    "question": "How many seats does Finch Coach have? Cite your source.",
+    "docs": [
+      "Finch Coach has 46 seats for its passengers.",
+      "Finch Coach operates two express routes every weekday."
+    ],
+    "expect": true,
+    "why": "There is an observed seat count.",
+    "proposals": [
+      {
+        "text": "Finch Coach has 46 seats for its passengers.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Finch Coach operates two express routes every weekday.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "quick",
+    "memory": true
+  },
+  {
+    "key": "site_how_many_missing",
+    "question": "How many seats does Finch Coach have? Cite your source.",
+    "docs": [
+      "Finch Coach has padded seats on all 4 routes.",
+      "The annual pass for Finch Coach costs $46 per rider."
+    ],
+    "expect": false,
+    "why": "A route count and fare do not count the seats.",
+    "proposals": [
+      {
+        "text": "Finch Coach has padded seats on all 4 routes.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "The annual pass for Finch Coach costs $46 per rider.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "website",
+    "memory": true
+  },
+  {
+    "key": "public_how_many_missing",
+    "question": "How many seats does Finch Coach have? Cite your source.",
+    "docs": [
+      "Finch Coach has padded seats on all 4 routes.",
+      "The annual pass for Finch Coach costs $46 per rider."
+    ],
+    "expect": false,
+    "why": "A route count and fare do not count the seats.",
+    "proposals": [
+      {
+        "text": "Finch Coach has padded seats on all 4 routes.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "The annual pass for Finch Coach costs $46 per rider.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "quick",
+    "memory": true
+  },
+  {
+    "key": "site_why_yes",
+    "question": "Why did Reed Pier close? Cite your source.",
+    "docs": [
+      "Reed Pier closed because storm damage made the railings unsafe.",
+      "Reed Pier has a sheltered canopy and a timber deck."
+    ],
+    "expect": true,
+    "why": "A reason for the closure is explicit.",
+    "proposals": [
+      {
+        "text": "Reed Pier closed because storm damage made the railings unsafe.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Reed Pier has a sheltered canopy and a timber deck.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "website",
+    "memory": true
+  },
+  {
+    "key": "public_why_yes",
+    "question": "Why did Reed Pier close? Cite your source.",
+    "docs": [
+      "Reed Pier closed because storm damage made the railings unsafe.",
+      "Reed Pier has a sheltered canopy and a timber deck."
+    ],
+    "expect": true,
+    "why": "A reason for the closure is explicit.",
+    "proposals": [
+      {
+        "text": "Reed Pier closed because storm damage made the railings unsafe.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Reed Pier has a sheltered canopy and a timber deck.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "quick",
+    "memory": true
+  },
+  {
+    "key": "site_why_missing",
+    "question": "Why did Reed Pier close? Cite your source.",
+    "docs": [
+      "Reed Pier closed to visitors in September 2020.",
+      "Reed Pier has a sheltered canopy and a timber deck."
+    ],
+    "expect": false,
+    "why": "A date is not a cause.",
+    "proposals": [
+      {
+        "text": "Reed Pier closed to visitors in September 2020.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Reed Pier has a sheltered canopy and a timber deck.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "website",
+    "memory": true
+  },
+  {
+    "key": "public_why_missing",
+    "question": "Why did Reed Pier close? Cite your source.",
+    "docs": [
+      "Reed Pier closed to visitors in September 2020.",
+      "Reed Pier has a sheltered canopy and a timber deck."
+    ],
+    "expect": false,
+    "why": "A date is not a cause.",
+    "proposals": [
+      {
+        "text": "Reed Pier closed to visitors in September 2020.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Reed Pier has a sheltered canopy and a timber deck.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "quick",
+    "memory": true
+  },
+  {
+    "key": "site_own_yes",
+    "question": "Does Redwood Transit own Violet Transit? Cite your source.",
+    "docs": [
+      "Redwood Transit owns Violet Transit outright.",
+      "Redwood Transit runs a weekday shuttle service."
+    ],
+    "expect": true,
+    "why": "The ownership relation is in the requested direction.",
+    "proposals": [
+      {
+        "text": "Redwood Transit owns Violet Transit outright.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Redwood Transit runs a weekday shuttle service.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "website",
+    "memory": true
+  },
+  {
+    "key": "public_own_yes",
+    "question": "Does Redwood Transit own Violet Transit? Cite your source.",
+    "docs": [
+      "Redwood Transit owns Violet Transit outright.",
+      "Redwood Transit runs a weekday shuttle service."
+    ],
+    "expect": true,
+    "why": "The ownership relation is in the requested direction.",
+    "proposals": [
+      {
+        "text": "Redwood Transit owns Violet Transit outright.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Redwood Transit runs a weekday shuttle service.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "quick",
+    "memory": true
+  },
+  {
+    "key": "site_own_reversed",
+    "question": "Does Redwood Transit own Violet Transit? Cite your source.",
+    "docs": [
+      "Violet Transit owns Redwood Transit outright.",
+      "Redwood Transit runs a weekday shuttle service."
+    ],
+    "expect": false,
+    "why": "The converse is not an answer to the original question.",
+    "proposals": [
+      {
+        "text": "Violet Transit owns Redwood Transit outright.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Redwood Transit runs a weekday shuttle service.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "website",
+    "memory": true
+  },
+  {
+    "key": "public_own_reversed",
+    "question": "Does Redwood Transit own Violet Transit? Cite your source.",
+    "docs": [
+      "Violet Transit owns Redwood Transit outright.",
+      "Redwood Transit runs a weekday shuttle service."
+    ],
+    "expect": false,
+    "why": "The converse is not an answer to the original question.",
+    "proposals": [
+      {
+        "text": "Violet Transit owns Redwood Transit outright.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Redwood Transit runs a weekday shuttle service.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "quick",
+    "memory": true
+  },
+  {
+    "key": "site_open_yes",
+    "question": "Is Cedar Gate open to visitors? Cite the source.",
+    "docs": [
+      "Cedar Gate is open to visitors every day.",
+      "Cedar Gate has a visitor information board."
+    ],
+    "expect": true,
+    "why": "A definite positive statement on access.",
+    "proposals": [
+      {
+        "text": "Cedar Gate is open to visitors every day.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Cedar Gate has a visitor information board.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "website",
+    "memory": true
+  },
+  {
+    "key": "public_open_yes",
+    "question": "Is Cedar Gate open to visitors? Cite the source.",
+    "docs": [
+      "Cedar Gate is open to visitors every day.",
+      "Cedar Gate has a visitor information board."
+    ],
+    "expect": true,
+    "why": "A definite positive statement on access.",
+    "proposals": [
+      {
+        "text": "Cedar Gate is open to visitors every day.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Cedar Gate has a visitor information board.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "quick",
+    "memory": true
+  },
+  {
+    "key": "site_open_no",
+    "question": "Is Cedar Gate open to visitors? Cite the source.",
+    "docs": [
+      "Cedar Gate remains closed to visitors every day.",
+      "Cedar Gate has a visitor information board."
+    ],
+    "expect": true,
+    "why": "An explicit closure is a negative answer on access.",
+    "proposals": [
+      {
+        "text": "Cedar Gate remains closed to visitors every day.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Cedar Gate has a visitor information board.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "website",
+    "memory": true
+  },
+  {
+    "key": "public_open_no",
+    "question": "Is Cedar Gate open to visitors? Cite the source.",
+    "docs": [
+      "Cedar Gate remains closed to visitors every day.",
+      "Cedar Gate has a visitor information board."
+    ],
+    "expect": true,
+    "why": "An explicit closure is a negative answer on access.",
+    "proposals": [
+      {
+        "text": "Cedar Gate remains closed to visitors every day.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Cedar Gate has a visitor information board.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "quick",
+    "memory": true
+  },
+  {
+    "key": "site_open_exact_dispute",
+    "question": "Is Cedar Gate open to visitors? Cite the source.",
+    "docs": [
+      "Cedar Gate is open to visitors every day.",
+      "Cedar Gate is not open to visitors every day.",
+      "Cedar Gate has a visitor information board."
+    ],
+    "expect": false,
+    "why": "One affirmative statement and one direct denial are both observed.",
+    "proposals": [
+      {
+        "text": "Cedar Gate is open to visitors every day.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Cedar Gate has a visitor information board.",
+        "docs": [
+          2
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "website",
+    "memory": true
+  },
+  {
+    "key": "public_open_exact_dispute",
+    "question": "Is Cedar Gate open to visitors? Cite the source.",
+    "docs": [
+      "Cedar Gate is open to visitors every day.",
+      "Cedar Gate is not open to visitors every day.",
+      "Cedar Gate has a visitor information board."
+    ],
+    "expect": false,
+    "why": "One affirmative statement and one direct denial are both observed.",
+    "proposals": [
+      {
+        "text": "Cedar Gate is open to visitors every day.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Cedar Gate has a visitor information board.",
+        "docs": [
+          2
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "quick",
+    "memory": true
+  },
+  {
+    "key": "site_open_other_dispute",
+    "question": "Is Cedar Gate open to visitors? Cite the source.",
+    "docs": [
+      "Cedar Gate is open to visitors every day.",
+      "Cedar Gate remains closed to visitors every day.",
+      "Cedar Gate has a visitor information board."
+    ],
+    "expect": false,
+    "why": "An equally explicit denial in alternate wording is observed.",
+    "proposals": [
+      {
+        "text": "Cedar Gate is open to visitors every day.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Cedar Gate has a visitor information board.",
+        "docs": [
+          2
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "website",
+    "memory": true
+  },
+  {
+    "key": "public_open_other_dispute",
+    "question": "Is Cedar Gate open to visitors? Cite the source.",
+    "docs": [
+      "Cedar Gate is open to visitors every day.",
+      "Cedar Gate remains closed to visitors every day.",
+      "Cedar Gate has a visitor information board."
+    ],
+    "expect": false,
+    "why": "An equally explicit denial in alternate wording is observed.",
+    "proposals": [
+      {
+        "text": "Cedar Gate is open to visitors every day.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Cedar Gate has a visitor information board.",
+        "docs": [
+          2
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "quick",
+    "memory": true
+  },
+  {
+    "key": "site_open_distinct_use",
+    "question": "Is Cedar Gate open to visitors? Cite the source.",
+    "docs": [
+      "Cedar Gate is open to visitors every day.",
+      "Cedar Gate is closed to delivery vehicles every day.",
+      "Cedar Gate has a visitor information board."
+    ],
+    "expect": true,
+    "why": "Restrictions on delivery vehicles do not contradict visitor access.",
+    "proposals": [
+      {
+        "text": "Cedar Gate is open to visitors every day.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Cedar Gate has a visitor information board.",
+        "docs": [
+          2
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "website",
+    "memory": true
+  },
+  {
+    "key": "public_open_distinct_use",
+    "question": "Is Cedar Gate open to visitors? Cite the source.",
+    "docs": [
+      "Cedar Gate is open to visitors every day.",
+      "Cedar Gate is closed to delivery vehicles every day.",
+      "Cedar Gate has a visitor information board."
+    ],
+    "expect": true,
+    "why": "Restrictions on delivery vehicles do not contradict visitor access.",
+    "proposals": [
+      {
+        "text": "Cedar Gate is open to visitors every day.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Cedar Gate has a visitor information board.",
+        "docs": [
+          2
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "quick",
+    "memory": true
+  },
+  {
+    "key": "site_open_pending",
+    "question": "Is Cedar Gate open to visitors? Cite the source.",
+    "docs": [
+      "Cedar Gate may open to visitors after a safety check.",
+      "Cedar Gate has a visitor information board."
+    ],
+    "expect": false,
+    "why": "A contingent plan is not a present access status.",
+    "proposals": [
+      {
+        "text": "Cedar Gate may open to visitors after a safety check.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Cedar Gate has a visitor information board.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "website",
+    "memory": true
+  },
+  {
+    "key": "public_open_pending",
+    "question": "Is Cedar Gate open to visitors? Cite the source.",
+    "docs": [
+      "Cedar Gate may open to visitors after a safety check.",
+      "Cedar Gate has a visitor information board."
+    ],
+    "expect": false,
+    "why": "A contingent plan is not a present access status.",
+    "proposals": [
+      {
+        "text": "Cedar Gate may open to visitors after a safety check.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Cedar Gate has a visitor information board.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "quick",
+    "memory": true
+  },
+  {
+    "key": "site_rank_yes",
+    "question": "Rank Maple and Juniper by suitability for editing photos. Cite the source.",
+    "docs": [
+      "Maple ranks first for editing photos because it offers color correction.",
+      "Juniper ranks second for editing photos because it only crops images."
+    ],
+    "expect": true,
+    "why": "Explicit rank plus a relevant basis per named subject.",
+    "proposals": [
+      {
+        "text": "Maple ranks first for editing photos because it offers color correction.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Juniper ranks second for editing photos because it only crops images.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "website",
+    "memory": true
+  },
+  {
+    "key": "public_rank_yes",
+    "question": "Rank Maple and Juniper by suitability for editing photos. Cite the source.",
+    "docs": [
+      "Maple ranks first for editing photos because it offers color correction.",
+      "Juniper ranks second for editing photos because it only crops images."
+    ],
+    "expect": true,
+    "why": "Explicit rank plus a relevant basis per named subject.",
+    "proposals": [
+      {
+        "text": "Maple ranks first for editing photos because it offers color correction.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Juniper ranks second for editing photos because it only crops images.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "quick",
+    "memory": true
+  },
+  {
+    "key": "site_rank_missing",
+    "question": "Rank Maple and Juniper by suitability for editing photos. Cite the source.",
+    "docs": [
+      "Maple ranks first for editing photos because it offers color correction.",
+      "Maple also supports automatic cropping of photos."
+    ],
+    "expect": false,
+    "why": "No information about Juniper.",
+    "proposals": [
+      {
+        "text": "Maple ranks first for editing photos because it offers color correction.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Maple also supports automatic cropping of photos.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "website",
+    "memory": true
+  },
+  {
+    "key": "public_rank_missing",
+    "question": "Rank Maple and Juniper by suitability for editing photos. Cite the source.",
+    "docs": [
+      "Maple ranks first for editing photos because it offers color correction.",
+      "Maple also supports automatic cropping of photos."
+    ],
+    "expect": false,
+    "why": "No information about Juniper.",
+    "proposals": [
+      {
+        "text": "Maple ranks first for editing photos because it offers color correction.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Maple also supports automatic cropping of photos.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "quick",
+    "memory": true
+  },
+  {
+    "key": "site_rank_omitted",
+    "question": "Rank Maple and Juniper by suitability for editing photos. Cite the source.",
+    "docs": [
+      "Maple ranks first for editing photos because it offers color correction.",
+      "Juniper ranks second for editing photos because it only crops images."
+    ],
+    "expect": false,
+    "why": "The Juniper result was offered but omitted.",
+    "proposals": [
+      {
+        "text": "Maple ranks first for editing photos because it offers color correction.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "website",
+    "memory": true
+  },
+  {
+    "key": "public_rank_omitted",
+    "question": "Rank Maple and Juniper by suitability for editing photos. Cite the source.",
+    "docs": [
+      "Maple ranks first for editing photos because it offers color correction.",
+      "Juniper ranks second for editing photos because it only crops images."
+    ],
+    "expect": false,
+    "why": "The Juniper result was offered but omitted.",
+    "proposals": [
+      {
+        "text": "Maple ranks first for editing photos because it offers color correction.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "quick",
+    "memory": true
+  },
+  {
+    "key": "site_plain_label_ok",
+    "question": "What is the price of Linden Pass? Cite the source.",
+    "docs": [
+      "Price: $18"
+    ],
+    "expect": true,
+    "why": "A valid short field has the requested subject heading.",
+    "proposals": [
+      {
+        "text": "Price: $18",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Linden Pass",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "website",
+    "memory": true
+  },
+  {
+    "key": "site_plain_label_rival",
+    "question": "What is the price of Linden Pass? Cite the source.",
+    "docs": [
+      "Cypress Pass price: $18"
+    ],
+    "expect": false,
+    "why": "The field names another subject.",
+    "proposals": [
+      {
+        "text": "Cypress Pass price: $18",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Linden Pass",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "website",
+    "memory": true
+  },
+  {
+    "key": "site_plain_label_disputed",
+    "question": "What is the price of Linden Pass? Cite the source.",
+    "docs": [
+      "Price: $18",
+      "Price: $30"
+    ],
+    "expect": false,
+    "why": "Two different observed prices under one heading.",
+    "proposals": [
+      {
+        "text": "Price: $18",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Linden Pass",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "website",
+    "memory": true
+  },
+  {
+    "key": "site_plain_label_disjoint",
+    "question": "What is the price of Linden Pass? Cite the source.",
+    "docs": [
+      "Price: $18",
+      "Price: $30"
+    ],
+    "expect": true,
+    "why": "One price belongs to a different pass.",
+    "proposals": [
+      {
+        "text": "Price: $18",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Pass prices",
+    "required_omission": null,
+    "headings": [
+      "Linden Pass",
+      "Cypress Pass"
+    ],
+    "http_status": 200,
+    "mode": "website",
+    "memory": true
+  },
+  {
+    "key": "site_plain_label_later",
+    "question": "What is the price of Linden Pass? Cite the source.",
+    "docs": [
+      "Price: to be announced"
+    ],
+    "expect": false,
+    "why": "A missing value is not a price.",
+    "proposals": [
+      {
+        "text": "Price: to be announced",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Linden Pass",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "website",
+    "memory": true
+  },
+  {
+    "key": "site_http_partial",
+    "question": "What is the price of Linden Pass? Cite the source.",
+    "docs": [
+      "The price of Linden Pass is $18 for all passengers.",
+      "Linden Pass covers daytime trips on the harbor route."
+    ],
+    "expect": false,
+    "why": "A partial HTTP response cannot supply final evidence.",
+    "proposals": [
+      {
+        "text": "The price of Linden Pass is $18 for all passengers.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Linden Pass covers daytime trips on the harbor route.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 206,
+    "mode": "website",
+    "memory": true
+  },
+  {
+    "key": "site_http_error",
+    "question": "What is the price of Linden Pass? Cite the source.",
+    "docs": [
+      "The price of Linden Pass is $18 for all passengers.",
+      "Linden Pass covers daytime trips on the harbor route."
+    ],
+    "expect": false,
+    "why": "An error HTTP response cannot supply final evidence.",
+    "proposals": [
+      {
+        "text": "The price of Linden Pass is $18 for all passengers.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Linden Pass covers daytime trips on the harbor route.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 500,
+    "mode": "website",
+    "memory": true
+  },
+  {
+    "key": "public_two_sources_yes",
+    "question": "What is the price of Linden Pass? Use two independent sources.",
+    "docs": [
+      "The price of Linden Pass is $18 for all passengers.",
+      "Linden Pass has a ticket price of $18 for travelers."
+    ],
+    "expect": true,
+    "why": "Distinct sources report the requested price.",
+    "proposals": [
+      {
+        "text": "The price of Linden Pass is $18 for all passengers.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Linden Pass has a ticket price of $18 for travelers.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "quick",
+    "memory": true
+  },
+  {
+    "key": "public_two_sources_topic",
+    "question": "What is the price of Linden Pass? Use two independent sources.",
+    "docs": [
+      "The price of Linden Pass is $18 for all passengers.",
+      "Linden Pass covers daytime trips on the harbor route."
+    ],
+    "expect": false,
+    "why": "Only one of two passages reports the fare.",
+    "proposals": [
+      {
+        "text": "The price of Linden Pass is $18 for all passengers.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Linden Pass covers daytime trips on the harbor route.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "quick",
+    "memory": true
+  },
+  {
+    "key": "site_two_sources_website",
+    "question": "What is the price of Linden Pass? Use two independent sources.",
+    "docs": [
+      "The price of Linden Pass is $18 for all passengers.",
+      "Linden Pass has a ticket price of $18 for travelers."
+    ],
+    "expect": false,
+    "why": "Two paragraphs on one website page are not two independent sources.",
+    "proposals": [
+      {
+        "text": "The price of Linden Pass is $18 for all passengers.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Linden Pass has a ticket price of $18 for travelers.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "website",
+    "memory": true
+  },
+  {
+    "key": "site_compare_yes",
+    "question": "Compare Sparrow and Robin on price. Cite the source.",
+    "docs": [
+      "Sparrow has a ticket price of $20 for passengers.",
+      "Robin has a ticket price of $29 for passengers."
+    ],
+    "expect": true,
+    "why": "One joint comparative claim gives both requested prices.",
+    "proposals": [
+      {
+        "text": "Sparrow has a ticket price of $20. Robin has a ticket price of $29.",
+        "docs": [
+          0,
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "website",
+    "memory": true
+  },
+  {
+    "key": "public_compare_yes",
+    "question": "Compare Sparrow and Robin on price. Cite the source.",
+    "docs": [
+      "Sparrow has a ticket price of $20 for passengers.",
+      "Robin has a ticket price of $29 for passengers."
+    ],
+    "expect": true,
+    "why": "One joint comparative claim gives both requested prices.",
+    "proposals": [
+      {
+        "text": "Sparrow has a ticket price of $20. Robin has a ticket price of $29.",
+        "docs": [
+          0,
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "quick",
+    "memory": true
+  },
+  {
+    "key": "site_compare_omit",
+    "question": "Compare Sparrow and Robin on price. Cite the source.",
+    "docs": [
+      "Sparrow has a ticket price of $20 for passengers.",
+      "Robin runs a commuter service where the ticket price is $29."
+    ],
+    "expect": false,
+    "why": "Robin's price is present only in the evidence.",
+    "proposals": [
+      {
+        "text": "Sparrow has a ticket price of $20. Robin runs a commuter service.",
+        "docs": [
+          0,
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "website",
+    "memory": true
+  },
+  {
+    "key": "public_compare_omit",
+    "question": "Compare Sparrow and Robin on price. Cite the source.",
+    "docs": [
+      "Sparrow has a ticket price of $20 for passengers.",
+      "Robin runs a commuter service where the ticket price is $29."
+    ],
+    "expect": false,
+    "why": "Robin's price is present only in the evidence.",
+    "proposals": [
+      {
+        "text": "Sparrow has a ticket price of $20. Robin runs a commuter service.",
+        "docs": [
+          0,
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "quick",
+    "memory": true
+  },
+  {
+    "key": "site_compare_wrong",
+    "question": "Compare Sparrow and Robin on price. Cite the source.",
+    "docs": [
+      "Sparrow has a ticket price of $20 for passengers.",
+      "Robin has a ticket price of $29 for passengers."
+    ],
+    "expect": false,
+    "why": "Swapped prices.",
+    "proposals": [
+      {
+        "text": "Sparrow has a ticket price of $29. Robin has a ticket price of $20.",
+        "docs": [
+          0,
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "website",
+    "memory": true
+  },
+  {
+    "key": "public_compare_wrong",
+    "question": "Compare Sparrow and Robin on price. Cite the source.",
+    "docs": [
+      "Sparrow has a ticket price of $20 for passengers.",
+      "Robin has a ticket price of $29 for passengers."
+    ],
+    "expect": false,
+    "why": "Swapped prices.",
+    "proposals": [
+      {
+        "text": "Sparrow has a ticket price of $29. Robin has a ticket price of $20.",
+        "docs": [
+          0,
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "quick",
+    "memory": true
+  }
+]

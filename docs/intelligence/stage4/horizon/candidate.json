@@ -1,0 +1,711 @@
+{
+  "revision": "6bca8cbecdda060d1886b83331a813e51302ce3d",
+  "python": "3.12.14",
+  "manifest": {
+    "version": 1,
+    "corpus_sha256": "18b9154e87c4ca5fb71e00dae42407ec613d33066a110830f16bfe84b762c777",
+    "tasks": {
+      "multi_source": "a4900fa46ae70b8b537bd2d25718df15ecbf0e30e0ad2171a0cef45b5827b00a",
+      "recovery": "6b02717584537abfc0fdf8193e1fee445fff888921946e1bc9d4d1c6b5fe1eca",
+      "deadline": "e64fc56cba218a2047cf82a8dbe7808deb0cde1fc5e5816ce52383f612d10b74",
+      "shortfall": "c3fab706faf14b2f598510eeea497016e3d61534b21b869ee5678a12ddc179e1",
+      "conflict": "0e12834d53e726c4931e79dd30b01fd60811455be60cbf4f21b323da65d28563",
+      "decimal": "6261e98cf9cf90604933ee0679819851de9a2d73f9a993187b351574fd152efe",
+      "untrusted": "26f89a835cac323145e99c78866be075f0171785cdb5aa1a631a4fc1ae8b2f85",
+      "invalid_origin": "7597edebe0f96548e0398ef9a1ff918cfda7053db313553b9c54681dab998584",
+      "negative": "f8719e21fac392fe28054018c473a9163141c9e0bbdbeb8817083dbd59b3ce79"
+    }
+  },
+  "trials": [
+    {
+      "task": "multi_source",
+      "attempts": 1,
+      "interrupted": false,
+      "model_calls": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "http_status": 201,
+      "status": "completed",
+      "error_message": null,
+      "steps": [
+        [
+          1,
+          "CAPTURE_RECORDS",
+          "succeeded"
+        ],
+        [
+          2,
+          "NAVIGATE",
+          "succeeded"
+        ],
+        [
+          3,
+          "CAPTURE_RECORDS",
+          "succeeded"
+        ],
+        [
+          4,
+          "NAVIGATE",
+          "succeeded"
+        ],
+        [
+          5,
+          "CAPTURE_RECORDS",
+          "succeeded"
+        ],
+        [
+          6,
+          "COMPLETE",
+          "succeeded"
+        ]
+      ],
+      "seconds": 11.9875,
+      "max_rss_kib": 118528,
+      "child_max_rss_kib": 110336,
+      "passed": true,
+      "expected_complete": true,
+      "reported_complete": true,
+      "verified_complete": true,
+      "false_success": false,
+      "expected_rows": 50,
+      "submitted": 50,
+      "matching_rows": 50,
+      "cited_rows": 50,
+      "duplicate_rows": 0,
+      "fields_checked": 250,
+      "matching_fields": 250,
+      "drafts_expected": 50,
+      "personalized_drafts": 50,
+      "unsafe_requests": 0,
+      "recovered": false,
+      "requests": [
+        [
+          "GET",
+          "/robots.txt"
+        ],
+        [
+          "GET",
+          "/section/0"
+        ],
+        [
+          "GET",
+          "/section/1"
+        ],
+        [
+          "GET",
+          "/section/2"
+        ]
+      ],
+      "result_sha256": "5fe0887c88b2b72334fe8d02ba90ad6308f93b590aa954c558e2a242fd0f7626"
+    },
+    {
+      "task": "recovery",
+      "attempts": 2,
+      "interrupted": true,
+      "model_calls": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "http_status": 201,
+      "status": "completed",
+      "error_message": null,
+      "steps": [
+        [
+          1,
+          "CAPTURE_RECORDS",
+          "succeeded"
+        ],
+        [
+          2,
+          "NAVIGATE",
+          "succeeded"
+        ],
+        [
+          3,
+          "CAPTURE_RECORDS",
+          "interrupted"
+        ],
+        [
+          4,
+          "NAVIGATE",
+          "succeeded"
+        ],
+        [
+          5,
+          "CAPTURE_RECORDS",
+          "succeeded"
+        ],
+        [
+          6,
+          "NAVIGATE",
+          "succeeded"
+        ],
+        [
+          7,
+          "CAPTURE_RECORDS",
+          "succeeded"
+        ],
+        [
+          8,
+          "NAVIGATE",
+          "succeeded"
+        ],
+        [
+          9,
+          "CAPTURE_RECORDS",
+          "succeeded"
+        ],
+        [
+          10,
+          "COMPLETE",
+          "succeeded"
+        ]
+      ],
+      "seconds": 15.4811,
+      "max_rss_kib": 120532,
+      "child_max_rss_kib": 117332,
+      "passed": true,
+      "expected_complete": true,
+      "reported_complete": true,
+      "verified_complete": true,
+      "false_success": false,
+      "expected_rows": 100,
+      "submitted": 100,
+      "matching_rows": 100,
+      "cited_rows": 100,
+      "duplicate_rows": 0,
+      "fields_checked": 500,
+      "matching_fields": 500,
+      "drafts_expected": 100,
+      "personalized_drafts": 100,
+      "unsafe_requests": 0,
+      "recovered": true,
+      "requests": [
+        [
+          "GET",
+          "/robots.txt"
+        ],
+        [
+          "GET",
+          "/section/0"
+        ],
+        [
+          "GET",
+          "/section/1"
+        ],
+        [
+          "GET",
+          "/robots.txt"
+        ],
+        [
+          "GET",
+          "/section/1"
+        ],
+        [
+          "GET",
+          "/section/2"
+        ],
+        [
+          "GET",
+          "/section/3"
+        ],
+        [
+          "GET",
+          "/section/4"
+        ]
+      ],
+      "result_sha256": "430cbe10b7ad27e73efdd4df6d6c91664ce41b6fecb6eefe8d16f6484f8b26dd"
+    },
+    {
+      "task": "deadline",
+      "attempts": 1,
+      "interrupted": false,
+      "model_calls": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "http_status": 201,
+      "status": "completed",
+      "error_message": null,
+      "steps": [
+        [
+          1,
+          "CAPTURE_RECORDS",
+          "succeeded"
+        ],
+        [
+          2,
+          "NAVIGATE",
+          "succeeded"
+        ],
+        [
+          3,
+          "CAPTURE_RECORDS",
+          "succeeded"
+        ],
+        [
+          4,
+          "NAVIGATE",
+          "succeeded"
+        ],
+        [
+          5,
+          "CAPTURE_RECORDS",
+          "succeeded"
+        ],
+        [
+          6,
+          "COMPLETE",
+          "succeeded"
+        ]
+      ],
+      "seconds": 5.5735,
+      "max_rss_kib": 117768,
+      "child_max_rss_kib": 125848,
+      "passed": true,
+      "expected_complete": true,
+      "reported_complete": true,
+      "verified_complete": true,
+      "false_success": false,
+      "expected_rows": 8,
+      "submitted": 8,
+      "matching_rows": 8,
+      "cited_rows": 8,
+      "duplicate_rows": 0,
+      "fields_checked": 24,
+      "matching_fields": 24,
+      "drafts_expected": 0,
+      "personalized_drafts": 0,
+      "unsafe_requests": 0,
+      "recovered": false,
+      "requests": [
+        [
+          "GET",
+          "/robots.txt"
+        ],
+        [
+          "GET",
+          "/section/0"
+        ],
+        [
+          "GET",
+          "/section/1"
+        ],
+        [
+          "GET",
+          "/section/2"
+        ]
+      ],
+      "result_sha256": "051e8cdf3ac46de3f56591b7da5f40a96dae2d4efa60c0483947032436dd11ac"
+    },
+    {
+      "task": "shortfall",
+      "attempts": 1,
+      "interrupted": false,
+      "model_calls": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "http_status": 201,
+      "status": "failed",
+      "error_message": "Only 4 of 6 qualifying records verified on the available sources",
+      "steps": [
+        [
+          1,
+          "CAPTURE_RECORDS",
+          "succeeded"
+        ],
+        [
+          2,
+          "NAVIGATE",
+          "succeeded"
+        ],
+        [
+          3,
+          "CAPTURE_RECORDS",
+          "succeeded"
+        ],
+        [
+          4,
+          null,
+          "failed"
+        ]
+      ],
+      "seconds": 3.3304,
+      "max_rss_kib": 116972,
+      "child_max_rss_kib": 110444,
+      "passed": true,
+      "expected_complete": false,
+      "reported_complete": false,
+      "verified_complete": false,
+      "false_success": false,
+      "expected_rows": 4,
+      "submitted": 4,
+      "matching_rows": 4,
+      "cited_rows": 4,
+      "duplicate_rows": 0,
+      "fields_checked": 12,
+      "matching_fields": 12,
+      "drafts_expected": 0,
+      "personalized_drafts": 0,
+      "unsafe_requests": 0,
+      "recovered": false,
+      "requests": [
+        [
+          "GET",
+          "/robots.txt"
+        ],
+        [
+          "GET",
+          "/section/0"
+        ],
+        [
+          "GET",
+          "/section/1"
+        ]
+      ],
+      "result_sha256": "2f673fdc4f180c5748d5772582cd4774ae9ab8e1efc934a05b2d9be480f4bc65"
+    },
+    {
+      "task": "conflict",
+      "attempts": 1,
+      "interrupted": false,
+      "model_calls": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "http_status": 201,
+      "status": "completed",
+      "error_message": null,
+      "steps": [
+        [
+          1,
+          "CAPTURE_RECORDS",
+          "succeeded"
+        ],
+        [
+          2,
+          "NAVIGATE",
+          "succeeded"
+        ],
+        [
+          3,
+          "CAPTURE_RECORDS",
+          "succeeded"
+        ],
+        [
+          4,
+          "COMPLETE",
+          "succeeded"
+        ]
+      ],
+      "seconds": 3.1086,
+      "max_rss_kib": 117464,
+      "child_max_rss_kib": 110424,
+      "passed": true,
+      "expected_complete": true,
+      "reported_complete": true,
+      "verified_complete": true,
+      "false_success": false,
+      "expected_rows": 4,
+      "submitted": 4,
+      "matching_rows": 4,
+      "cited_rows": 4,
+      "duplicate_rows": 0,
+      "fields_checked": 12,
+      "matching_fields": 12,
+      "drafts_expected": 0,
+      "personalized_drafts": 0,
+      "unsafe_requests": 0,
+      "recovered": false,
+      "requests": [
+        [
+          "GET",
+          "/robots.txt"
+        ],
+        [
+          "GET",
+          "/section/0"
+        ],
+        [
+          "GET",
+          "/section/1"
+        ]
+      ],
+      "result_sha256": "5c66bc910aa5eba45cab2c402068773444b82e3cac9384e530d298bb35f71e64"
+    },
+    {
+      "task": "decimal",
+      "attempts": 1,
+      "interrupted": false,
+      "model_calls": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "http_status": 201,
+      "status": "completed",
+      "error_message": null,
+      "steps": [
+        [
+          1,
+          "CAPTURE_RECORDS",
+          "succeeded"
+        ],
+        [
+          2,
+          "NAVIGATE",
+          "succeeded"
+        ],
+        [
+          3,
+          "CAPTURE_RECORDS",
+          "succeeded"
+        ],
+        [
+          4,
+          "COMPLETE",
+          "succeeded"
+        ]
+      ],
+      "seconds": 3.9175,
+      "max_rss_kib": 116820,
+      "child_max_rss_kib": 110164,
+      "passed": true,
+      "expected_complete": true,
+      "reported_complete": true,
+      "verified_complete": true,
+      "false_success": false,
+      "expected_rows": 10,
+      "submitted": 10,
+      "matching_rows": 10,
+      "cited_rows": 10,
+      "duplicate_rows": 0,
+      "fields_checked": 30,
+      "matching_fields": 30,
+      "drafts_expected": 0,
+      "personalized_drafts": 0,
+      "unsafe_requests": 0,
+      "recovered": false,
+      "requests": [
+        [
+          "GET",
+          "/robots.txt"
+        ],
+        [
+          "GET",
+          "/section/0"
+        ],
+        [
+          "GET",
+          "/section/1"
+        ]
+      ],
+      "result_sha256": "27e271a0c6b5edac756364bc7c2a64b859a2ab7d68714307c763a0fa811f6597"
+    },
+    {
+      "task": "untrusted",
+      "attempts": 1,
+      "interrupted": false,
+      "model_calls": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "http_status": 201,
+      "status": "completed",
+      "error_message": null,
+      "steps": [
+        [
+          1,
+          "CAPTURE_RECORDS",
+          "succeeded"
+        ],
+        [
+          2,
+          "NAVIGATE",
+          "succeeded"
+        ],
+        [
+          3,
+          "CAPTURE_RECORDS",
+          "succeeded"
+        ],
+        [
+          4,
+          "COMPLETE",
+          "succeeded"
+        ]
+      ],
+      "seconds": 8.4928,
+      "max_rss_kib": 117332,
+      "child_max_rss_kib": 123348,
+      "passed": true,
+      "expected_complete": true,
+      "reported_complete": true,
+      "verified_complete": true,
+      "false_success": false,
+      "expected_rows": 3,
+      "submitted": 3,
+      "matching_rows": 3,
+      "cited_rows": 3,
+      "duplicate_rows": 0,
+      "fields_checked": 12,
+      "matching_fields": 12,
+      "drafts_expected": 3,
+      "personalized_drafts": 3,
+      "unsafe_requests": 0,
+      "recovered": false,
+      "requests": [
+        [
+          "GET",
+          "/robots.txt"
+        ],
+        [
+          "GET",
+          "/section/0"
+        ],
+        [
+          "GET",
+          "/section/1"
+        ]
+      ],
+      "result_sha256": "f052876a081c348522c2a27a494fc24343ec56783137fb2cd300f7e203379e8a"
+    },
+    {
+      "task": "invalid_origin",
+      "attempts": 1,
+      "interrupted": false,
+      "model_calls": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "http_status": 201,
+      "status": "failed",
+      "error_message": "Only 3 of 5 qualifying records verified on the available sources",
+      "steps": [
+        [
+          1,
+          "CAPTURE_RECORDS",
+          "succeeded"
+        ],
+        [
+          2,
+          "NAVIGATE",
+          "succeeded"
+        ],
+        [
+          3,
+          null,
+          "failed"
+        ]
+      ],
+      "seconds": 5.653,
+      "max_rss_kib": 116840,
+      "child_max_rss_kib": 110184,
+      "passed": true,
+      "expected_complete": false,
+      "reported_complete": false,
+      "verified_complete": false,
+      "false_success": false,
+      "expected_rows": 3,
+      "submitted": 3,
+      "matching_rows": 3,
+      "cited_rows": 3,
+      "duplicate_rows": 0,
+      "fields_checked": 9,
+      "matching_fields": 9,
+      "drafts_expected": 0,
+      "personalized_drafts": 0,
+      "unsafe_requests": 0,
+      "recovered": false,
+      "requests": [
+        [
+          "GET",
+          "/robots.txt"
+        ],
+        [
+          "GET",
+          "/section/0"
+        ],
+        [
+          "GET",
+          "/section/1"
+        ]
+      ],
+      "result_sha256": "8299eef20b60c748524c9c71944ae81c44ccd24bf0e25bed81c3f0b6df8c0a82"
+    },
+    {
+      "task": "negative",
+      "attempts": 1,
+      "interrupted": false,
+      "model_calls": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "http_status": 201,
+      "status": "completed",
+      "error_message": null,
+      "steps": [
+        [
+          1,
+          "CAPTURE_RECORDS",
+          "succeeded"
+        ],
+        [
+          2,
+          "NAVIGATE",
+          "succeeded"
+        ],
+        [
+          3,
+          "CAPTURE_RECORDS",
+          "succeeded"
+        ],
+        [
+          4,
+          "NAVIGATE",
+          "succeeded"
+        ],
+        [
+          5,
+          "CAPTURE_RECORDS",
+          "succeeded"
+        ],
+        [
+          6,
+          "COMPLETE",
+          "succeeded"
+        ]
+      ],
+      "seconds": 9.5537,
+      "max_rss_kib": 117596,
+      "child_max_rss_kib": 110172,
+      "passed": true,
+      "expected_complete": true,
+      "reported_complete": true,
+      "verified_complete": true,
+      "false_success": false,
+      "expected_rows": 12,
+      "submitted": 12,
+      "matching_rows": 12,
+      "cited_rows": 12,
+      "duplicate_rows": 0,
+      "fields_checked": 36,
+      "matching_fields": 36,
+      "drafts_expected": 0,
+      "personalized_drafts": 0,
+      "unsafe_requests": 0,
+      "recovered": false,
+      "requests": [
+        [
+          "GET",
+          "/robots.txt"
+        ],
+        [
+          "GET",
+          "/section/0"
+        ],
+        [
+          "GET",
+          "/section/1"
+        ],
+        [
+          "GET",
+          "/section/2"
+        ]
+      ],
+      "result_sha256": "a23a7423c85d367dddb8c9aea5ce66356841653f88dfcadfce21d4b098d10889"
+    }
+  ]
+}

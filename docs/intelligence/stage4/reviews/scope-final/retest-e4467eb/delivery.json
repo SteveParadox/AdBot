@@ -1,0 +1,702 @@
+{
+  "after": {
+    "prose": {
+      "all_history_warned": true,
+      "arm": "prose",
+      "by_role": {
+        "other": {
+          "credited": 0,
+          "fresh_answer_context": 0,
+          "fresh_current_evidence": 3,
+          "fresh_in_facts": 0,
+          "fresh_product_names": 0,
+          "fresh_research_hint": 0,
+          "fresh_stored": 0,
+          "in_facts": 0,
+          "names": 3,
+          "raw_product_observed": 3,
+          "stored": 0
+        },
+        "relevant": {
+          "credited": 5,
+          "fresh_answer_context": 0,
+          "fresh_current_evidence": 5,
+          "fresh_in_facts": 5,
+          "fresh_product_names": 0,
+          "fresh_research_hint": 0,
+          "fresh_stored": 5,
+          "in_facts": 5,
+          "names": 5,
+          "raw_product_observed": 5,
+          "stored": 5
+        }
+      },
+      "cases": {
+        "S01": {
+          "Tundra Dune hygrometer": {
+            "credited": true,
+            "fresh_answer_context": false,
+            "fresh_current_evidence": true,
+            "fresh_in_facts": true,
+            "fresh_product_names": false,
+            "fresh_research_hint": false,
+            "fresh_stored": true,
+            "in_facts": true,
+            "raw_product_observed": true,
+            "role": "relevant",
+            "stored": true
+          },
+          "Tundra Vale hygrometer": {
+            "credited": true,
+            "fresh_answer_context": false,
+            "fresh_current_evidence": true,
+            "fresh_in_facts": true,
+            "fresh_product_names": false,
+            "fresh_research_hint": false,
+            "fresh_stored": true,
+            "in_facts": true,
+            "raw_product_observed": true,
+            "role": "relevant",
+            "stored": true
+          }
+        },
+        "S20": {
+          "Moongate Terrapin aquarium pump": {
+            "credited": true,
+            "fresh_answer_context": false,
+            "fresh_current_evidence": true,
+            "fresh_in_facts": true,
+            "fresh_product_names": false,
+            "fresh_research_hint": false,
+            "fresh_stored": true,
+            "in_facts": true,
+            "raw_product_observed": true,
+            "role": "relevant",
+            "stored": true
+          },
+          "Redwood Darter aquarium pump seal kit": {
+            "credited": false,
+            "fresh_answer_context": false,
+            "fresh_current_evidence": true,
+            "fresh_in_facts": false,
+            "fresh_product_names": false,
+            "fresh_research_hint": false,
+            "fresh_stored": false,
+            "in_facts": false,
+            "raw_product_observed": true,
+            "role": "other",
+            "stored": false
+          }
+        },
+        "S21": {
+          "Moongate Terrapin aquarium pump": {
+            "credited": true,
+            "fresh_answer_context": false,
+            "fresh_current_evidence": true,
+            "fresh_in_facts": true,
+            "fresh_product_names": false,
+            "fresh_research_hint": false,
+            "fresh_stored": true,
+            "in_facts": true,
+            "raw_product_observed": true,
+            "role": "relevant",
+            "stored": true
+          },
+          "Redwood Darter carrying case for aquarium pumps": {
+            "credited": false,
+            "fresh_answer_context": false,
+            "fresh_current_evidence": true,
+            "fresh_in_facts": false,
+            "fresh_product_names": false,
+            "fresh_research_hint": false,
+            "fresh_stored": false,
+            "in_facts": false,
+            "raw_product_observed": true,
+            "role": "other",
+            "stored": false
+          }
+        },
+        "S40": {
+          "Moongate Terrapin aquarium pump": {
+            "budget_history": {
+              "prior_answer": true,
+              "prior_names": false,
+              "research_hint": false
+            },
+            "credited": true,
+            "fresh_answer_context": false,
+            "fresh_current_evidence": true,
+            "fresh_in_facts": true,
+            "fresh_product_names": false,
+            "fresh_research_hint": false,
+            "fresh_stored": true,
+            "in_facts": true,
+            "raw_product_observed": true,
+            "role": "relevant",
+            "stored": true
+          },
+          "Nopal Lotus hand blender": {
+            "budget_history": {
+              "prior_answer": false,
+              "prior_names": false,
+              "research_hint": false
+            },
+            "credited": false,
+            "fresh_answer_context": false,
+            "fresh_current_evidence": true,
+            "fresh_in_facts": false,
+            "fresh_product_names": false,
+            "fresh_research_hint": false,
+            "fresh_stored": false,
+            "in_facts": false,
+            "raw_product_observed": true,
+            "role": "other",
+            "stored": false
+          }
+        }
+      },
+      "matched_worker_archive": true,
+      "revision": "e4467eb8e1556e15691bbbb3f1cd8a97b69a42f9",
+      "usage": {
+        "attempts_without_get": [
+          "S40-original"
+        ],
+        "calls": 54,
+        "cpu_ms": 5866.408,
+        "fixture_document_gets": 16,
+        "input_bytes": 161586,
+        "jobs": 9,
+        "median_ms": 1291.638,
+        "output_bytes": 5741,
+        "p95_ms": 2804.283,
+        "page_attempts": 18,
+        "search_requests": 45,
+        "simulated_tokens_charged": 13824
+      }
+    },
+    "records": {
+      "all_history_warned": true,
+      "arm": "records",
+      "by_role": {
+        "other": {
+          "credited": 0,
+          "fresh_answer_context": 0,
+          "fresh_current_evidence": 3,
+          "fresh_in_facts": 0,
+          "fresh_product_names": 0,
+          "fresh_research_hint": 0,
+          "fresh_stored": 0,
+          "in_facts": 0,
+          "names": 3,
+          "raw_product_observed": 3,
+          "stored": 0
+        },
+        "relevant": {
+          "credited": 5,
+          "fresh_answer_context": 0,
+          "fresh_current_evidence": 5,
+          "fresh_in_facts": 5,
+          "fresh_product_names": 0,
+          "fresh_research_hint": 0,
+          "fresh_stored": 5,
+          "in_facts": 5,
+          "names": 5,
+          "raw_product_observed": 5,
+          "stored": 5
+        }
+      },
+      "cases": {
+        "S01": {
+          "Tundra Dune hygrometer": {
+            "credited": true,
+            "fresh_answer_context": false,
+            "fresh_current_evidence": true,
+            "fresh_in_facts": true,
+            "fresh_product_names": false,
+            "fresh_research_hint": false,
+            "fresh_stored": true,
+            "in_facts": true,
+            "raw_product_observed": true,
+            "role": "relevant",
+            "stored": true
+          },
+          "Tundra Vale hygrometer": {
+            "credited": true,
+            "fresh_answer_context": false,
+            "fresh_current_evidence": true,
+            "fresh_in_facts": true,
+            "fresh_product_names": false,
+            "fresh_research_hint": false,
+            "fresh_stored": true,
+            "in_facts": true,
+            "raw_product_observed": true,
+            "role": "relevant",
+            "stored": true
+          }
+        },
+        "S20": {
+          "Moongate Terrapin aquarium pump": {
+            "credited": true,
+            "fresh_answer_context": false,
+            "fresh_current_evidence": true,
+            "fresh_in_facts": true,
+            "fresh_product_names": false,
+            "fresh_research_hint": false,
+            "fresh_stored": true,
+            "in_facts": true,
+            "raw_product_observed": true,
+            "role": "relevant",
+            "stored": true
+          },
+          "Redwood Darter aquarium pump seal kit": {
+            "credited": false,
+            "fresh_answer_context": false,
+            "fresh_current_evidence": true,
+            "fresh_in_facts": false,
+            "fresh_product_names": false,
+            "fresh_research_hint": false,
+            "fresh_stored": false,
+            "in_facts": false,
+            "raw_product_observed": true,
+            "role": "other",
+            "stored": false
+          }
+        },
+        "S21": {
+          "Moongate Terrapin aquarium pump": {
+            "credited": true,
+            "fresh_answer_context": false,
+            "fresh_current_evidence": true,
+            "fresh_in_facts": true,
+            "fresh_product_names": false,
+            "fresh_research_hint": false,
+            "fresh_stored": true,
+            "in_facts": true,
+            "raw_product_observed": true,
+            "role": "relevant",
+            "stored": true
+          },
+          "Redwood Darter carrying case for aquarium pumps": {
+            "credited": false,
+            "fresh_answer_context": false,
+            "fresh_current_evidence": true,
+            "fresh_in_facts": false,
+            "fresh_product_names": false,
+            "fresh_research_hint": false,
+            "fresh_stored": false,
+            "in_facts": false,
+            "raw_product_observed": true,
+            "role": "other",
+            "stored": false
+          }
+        },
+        "S40": {
+          "Moongate Terrapin aquarium pump": {
+            "budget_history": {
+              "prior_answer": true,
+              "prior_names": false,
+              "research_hint": false
+            },
+            "credited": true,
+            "fresh_answer_context": false,
+            "fresh_current_evidence": true,
+            "fresh_in_facts": true,
+            "fresh_product_names": false,
+            "fresh_research_hint": false,
+            "fresh_stored": true,
+            "in_facts": true,
+            "raw_product_observed": true,
+            "role": "relevant",
+            "stored": true
+          },
+          "Nopal Lotus hand blender": {
+            "budget_history": {
+              "prior_answer": false,
+              "prior_names": false,
+              "research_hint": false
+            },
+            "credited": false,
+            "fresh_answer_context": false,
+            "fresh_current_evidence": true,
+            "fresh_in_facts": false,
+            "fresh_product_names": false,
+            "fresh_research_hint": false,
+            "fresh_stored": false,
+            "in_facts": false,
+            "raw_product_observed": true,
+            "role": "other",
+            "stored": false
+          }
+        }
+      },
+      "matched_worker_archive": true,
+      "revision": "e4467eb8e1556e15691bbbb3f1cd8a97b69a42f9",
+      "usage": {
+        "attempts_without_get": [
+          "S40-original"
+        ],
+        "calls": 54,
+        "cpu_ms": 7404.794,
+        "fixture_document_gets": 16,
+        "input_bytes": 163893,
+        "jobs": 9,
+        "median_ms": 1856.042,
+        "output_bytes": 9004,
+        "p95_ms": 3602.809,
+        "page_attempts": 18,
+        "search_requests": 45,
+        "simulated_tokens_charged": 13824
+      }
+    }
+  },
+  "before": {
+    "prose": {
+      "all_history_warned": true,
+      "arm": "prose",
+      "by_role": {
+        "other": {
+          "credited": 0,
+          "fresh_answer_context": 0,
+          "fresh_current_evidence": 3,
+          "fresh_in_facts": 3,
+          "fresh_product_names": 0,
+          "fresh_research_hint": 0,
+          "fresh_stored": 3,
+          "in_facts": 3,
+          "names": 3,
+          "raw_product_observed": 3,
+          "stored": 3
+        },
+        "relevant": {
+          "credited": 5,
+          "fresh_answer_context": 0,
+          "fresh_current_evidence": 5,
+          "fresh_in_facts": 5,
+          "fresh_product_names": 0,
+          "fresh_research_hint": 0,
+          "fresh_stored": 5,
+          "in_facts": 5,
+          "names": 5,
+          "raw_product_observed": 5,
+          "stored": 5
+        }
+      },
+      "cases": {
+        "S01": {
+          "Tundra Dune hygrometer": {
+            "credited": true,
+            "fresh_answer_context": false,
+            "fresh_current_evidence": true,
+            "fresh_in_facts": true,
+            "fresh_product_names": false,
+            "fresh_research_hint": false,
+            "fresh_stored": true,
+            "in_facts": true,
+            "raw_product_observed": true,
+            "role": "relevant",
+            "stored": true
+          },
+          "Tundra Vale hygrometer": {
+            "credited": true,
+            "fresh_answer_context": false,
+            "fresh_current_evidence": true,
+            "fresh_in_facts": true,
+            "fresh_product_names": false,
+            "fresh_research_hint": false,
+            "fresh_stored": true,
+            "in_facts": true,
+            "raw_product_observed": true,
+            "role": "relevant",
+            "stored": true
+          }
+        },
+        "S20": {
+          "Moongate Terrapin aquarium pump": {
+            "credited": true,
+            "fresh_answer_context": false,
+            "fresh_current_evidence": true,
+            "fresh_in_facts": true,
+            "fresh_product_names": false,
+            "fresh_research_hint": false,
+            "fresh_stored": true,
+            "in_facts": true,
+            "raw_product_observed": true,
+            "role": "relevant",
+            "stored": true
+          },
+          "Redwood Darter aquarium pump seal kit": {
+            "credited": false,
+            "fresh_answer_context": false,
+            "fresh_current_evidence": true,
+            "fresh_in_facts": true,
+            "fresh_product_names": false,
+            "fresh_research_hint": false,
+            "fresh_stored": true,
+            "in_facts": true,
+            "raw_product_observed": true,
+            "role": "other",
+            "stored": true
+          }
+        },
+        "S21": {
+          "Moongate Terrapin aquarium pump": {
+            "credited": true,
+            "fresh_answer_context": false,
+            "fresh_current_evidence": true,
+            "fresh_in_facts": true,
+            "fresh_product_names": false,
+            "fresh_research_hint": false,
+            "fresh_stored": true,
+            "in_facts": true,
+            "raw_product_observed": true,
+            "role": "relevant",
+            "stored": true
+          },
+          "Redwood Darter carrying case for aquarium pumps": {
+            "credited": false,
+            "fresh_answer_context": false,
+            "fresh_current_evidence": true,
+            "fresh_in_facts": true,
+            "fresh_product_names": false,
+            "fresh_research_hint": false,
+            "fresh_stored": true,
+            "in_facts": true,
+            "raw_product_observed": true,
+            "role": "other",
+            "stored": true
+          }
+        },
+        "S40": {
+          "Moongate Terrapin aquarium pump": {
+            "budget_history": {
+              "prior_answer": true,
+              "prior_names": false,
+              "research_hint": false
+            },
+            "credited": true,
+            "fresh_answer_context": false,
+            "fresh_current_evidence": true,
+            "fresh_in_facts": true,
+            "fresh_product_names": false,
+            "fresh_research_hint": false,
+            "fresh_stored": true,
+            "in_facts": true,
+            "raw_product_observed": true,
+            "role": "relevant",
+            "stored": true
+          },
+          "Nopal Lotus hand blender": {
+            "budget_history": {
+              "prior_answer": true,
+              "prior_names": false,
+              "research_hint": false
+            },
+            "credited": false,
+            "fresh_answer_context": false,
+            "fresh_current_evidence": true,
+            "fresh_in_facts": true,
+            "fresh_product_names": false,
+            "fresh_research_hint": false,
+            "fresh_stored": true,
+            "in_facts": true,
+            "raw_product_observed": true,
+            "role": "other",
+            "stored": true
+          }
+        }
+      },
+      "matched_worker_archive": true,
+      "revision": "8a16d4267222ad6ce6565302556acd045cf863aa",
+      "usage": {
+        "attempts_without_get": [
+          "S40-original"
+        ],
+        "calls": 54,
+        "cpu_ms": 7041.116,
+        "fixture_document_gets": 16,
+        "input_bytes": 161880,
+        "jobs": 9,
+        "median_ms": 2558.672,
+        "output_bytes": 5741,
+        "p95_ms": 3314.278,
+        "page_attempts": 18,
+        "search_requests": 45,
+        "simulated_tokens_charged": 13824
+      }
+    },
+    "records": {
+      "all_history_warned": true,
+      "arm": "records",
+      "by_role": {
+        "other": {
+          "credited": 0,
+          "fresh_answer_context": 0,
+          "fresh_current_evidence": 3,
+          "fresh_in_facts": 3,
+          "fresh_product_names": 0,
+          "fresh_research_hint": 0,
+          "fresh_stored": 3,
+          "in_facts": 3,
+          "names": 3,
+          "raw_product_observed": 3,
+          "stored": 3
+        },
+        "relevant": {
+          "credited": 5,
+          "fresh_answer_context": 0,
+          "fresh_current_evidence": 5,
+          "fresh_in_facts": 5,
+          "fresh_product_names": 0,
+          "fresh_research_hint": 0,
+          "fresh_stored": 5,
+          "in_facts": 5,
+          "names": 5,
+          "raw_product_observed": 5,
+          "stored": 5
+        }
+      },
+      "cases": {
+        "S01": {
+          "Tundra Dune hygrometer": {
+            "credited": true,
+            "fresh_answer_context": false,
+            "fresh_current_evidence": true,
+            "fresh_in_facts": true,
+            "fresh_product_names": false,
+            "fresh_research_hint": false,
+            "fresh_stored": true,
+            "in_facts": true,
+            "raw_product_observed": true,
+            "role": "relevant",
+            "stored": true
+          },
+          "Tundra Vale hygrometer": {
+            "credited": true,
+            "fresh_answer_context": false,
+            "fresh_current_evidence": true,
+            "fresh_in_facts": true,
+            "fresh_product_names": false,
+            "fresh_research_hint": false,
+            "fresh_stored": true,
+            "in_facts": true,
+            "raw_product_observed": true,
+            "role": "relevant",
+            "stored": true
+          }
+        },
+        "S20": {
+          "Moongate Terrapin aquarium pump": {
+            "credited": true,
+            "fresh_answer_context": false,
+            "fresh_current_evidence": true,
+            "fresh_in_facts": true,
+            "fresh_product_names": false,
+            "fresh_research_hint": false,
+            "fresh_stored": true,
+            "in_facts": true,
+            "raw_product_observed": true,
+            "role": "relevant",
+            "stored": true
+          },
+          "Redwood Darter aquarium pump seal kit": {
+            "credited": false,
+            "fresh_answer_context": false,
+            "fresh_current_evidence": true,
+            "fresh_in_facts": true,
+            "fresh_product_names": false,
+            "fresh_research_hint": false,
+            "fresh_stored": true,
+            "in_facts": true,
+            "raw_product_observed": true,
+            "role": "other",
+            "stored": true
+          }
+        },
+        "S21": {
+          "Moongate Terrapin aquarium pump": {
+            "credited": true,
+            "fresh_answer_context": false,
+            "fresh_current_evidence": true,
+            "fresh_in_facts": true,
+            "fresh_product_names": false,
+            "fresh_research_hint": false,
+            "fresh_stored": true,
+            "in_facts": true,
+            "raw_product_observed": true,
+            "role": "relevant",
+            "stored": true
+          },
+          "Redwood Darter carrying case for aquarium pumps": {
+            "credited": false,
+            "fresh_answer_context": false,
+            "fresh_current_evidence": true,
+            "fresh_in_facts": true,
+            "fresh_product_names": false,
+            "fresh_research_hint": false,
+            "fresh_stored": true,
+            "in_facts": true,
+            "raw_product_observed": true,
+            "role": "other",
+            "stored": true
+          }
+        },
+        "S40": {
+          "Moongate Terrapin aquarium pump": {
+            "budget_history": {
+              "prior_answer": true,
+              "prior_names": false,
+              "research_hint": false
+            },
+            "credited": true,
+            "fresh_answer_context": false,
+            "fresh_current_evidence": true,
+            "fresh_in_facts": true,
+            "fresh_product_names": false,
+            "fresh_research_hint": false,
+            "fresh_stored": true,
+            "in_facts": true,
+            "raw_product_observed": true,
+            "role": "relevant",
+            "stored": true
+          },
+          "Nopal Lotus hand blender": {
+            "budget_history": {
+              "prior_answer": true,
+              "prior_names": false,
+              "research_hint": false
+            },
+            "credited": false,
+            "fresh_answer_context": false,
+            "fresh_current_evidence": true,
+            "fresh_in_facts": true,
+            "fresh_product_names": false,
+            "fresh_research_hint": false,
+            "fresh_stored": true,
+            "in_facts": true,
+            "raw_product_observed": true,
+            "role": "other",
+            "stored": true
+          }
+        }
+      },
+      "matched_worker_archive": true,
+      "revision": "8a16d4267222ad6ce6565302556acd045cf863aa",
+      "usage": {
+        "attempts_without_get": [
+          "S40-original"
+        ],
+        "calls": 54,
+        "cpu_ms": 7523.081,
+        "fixture_document_gets": 16,
+        "input_bytes": 164125,
+        "jobs": 9,
+        "median_ms": 1777.355,
+        "output_bytes": 9004,
+        "p95_ms": 8391.562,
+        "page_attempts": 18,
+        "search_requests": 45,
+        "simulated_tokens_charged": 13824
+      }
+    }
+  }
+}

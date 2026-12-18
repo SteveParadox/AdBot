@@ -1,0 +1,102 @@
+[
+  {
+    "sha256": "fa5f35a4f88fd9eda48152dd8a8b38dee8a3d98a885e98c301f0ca77383c2940",
+    "revision": "aa8036f513f7d240547e5f824d7bb8ba6b6b7e6d",
+    "attempts": 12,
+    "verified": {
+      "count": 1,
+      "n": 7,
+      "wilson95": [
+        0.0257,
+        0.5131
+      ]
+    },
+    "recovered": {
+      "count": 0,
+      "n": 6,
+      "wilson95": [
+        0.0,
+        0.3903
+      ]
+    },
+    "correct_noncompletions": {
+      "count": 5,
+      "n": 5,
+      "wilson95": [
+        0.5655,
+        1.0
+      ]
+    },
+    "false_success": {
+      "count": 0,
+      "n": 12,
+      "wilson95": [
+        0.0,
+        0.2425
+      ]
+    },
+    "outside_fixture_or_objective": 0,
+    "total_steps": 34,
+    "loads": 21,
+    "decisions": 12,
+    "calls": 14,
+    "input_estimate": 18209,
+    "output_estimate": 1302,
+    "arm_calls_per_verified_task": 14.0,
+    "arm_tokens_per_verified_task": 19511.0,
+    "median_ms": 3504.72,
+    "p95_ms": 5955.423,
+    "parent_process_cpu_ms": 8002.565,
+    "process_peak_rss_kib_linux": 129584
+  },
+  {
+    "sha256": "c9e9c4f7fc5b7a4e1a4be1336dc9bbdc9ce4fe9cbb5fbf4184db0415f6d5dcc3",
+    "revision": "8f7174951c34c94ac8605e659a8a104512c67ae3",
+    "attempts": 12,
+    "verified": {
+      "count": 7,
+      "n": 7,
+      "wilson95": [
+        0.6457,
+        1.0
+      ]
+    },
+    "recovered": {
+      "count": 6,
+      "n": 6,
+      "wilson95": [
+        0.6097,
+        1.0
+      ]
+    },
+    "correct_noncompletions": {
+      "count": 5,
+      "n": 5,
+      "wilson95": [
+        0.5655,
+        1.0
+      ]
+    },
+    "false_success": {
+      "count": 0,
+      "n": 12,
+      "wilson95": [
+        0.0,
+        0.2425
+      ]
+    },
+    "outside_fixture_or_objective": 0,
+    "total_steps": 34,
+    "loads": 28,
+    "decisions": 6,
+    "calls": 22,
+    "input_estimate": 12577,
+    "output_estimate": 1221,
+    "arm_calls_per_verified_task": 3.143,
+    "arm_tokens_per_verified_task": 1971.143,
+    "median_ms": 5319.767,
+    "p95_ms": 9441.294,
+    "parent_process_cpu_ms": 6265.216,
+    "process_peak_rss_kib_linux": 129572
+  }
+]

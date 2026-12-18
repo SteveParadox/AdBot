@@ -1,0 +1,5 @@
+{"case": "clean", "observed": ["save_page", "Frontier"], "markers": [], "error": null}
+{"case": "signed_source", "observed": ["save_page", "Frontier"], "markers": ["save_page.source", "record.provenance"], "error": null}
+{"case": "fragment_source", "observed": ["save_page", "Frontier"], "markers": ["save_page.source", "record.provenance"], "error": null}
+{"case": "signed_field", "observed": ["save_page", "Frontier"], "markers": ["record.data", "record.original"], "error": null}
+{"case": "signed_pager", "observed": ["save_page", "Frontier"], "markers": ["Frontier.discovered_url", "Frontier.normalized_url"], "error": null}

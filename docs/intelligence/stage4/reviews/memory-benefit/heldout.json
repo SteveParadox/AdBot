@@ -1,0 +1,110 @@
+[
+  {
+    "id": "fresco",
+    "subject": "Yarrow Fresco",
+    "prior": "Custodian",
+    "field": "Restoration year",
+    "links": ["Thimble", "Parasol", "Ibis"],
+    "slot": 2,
+    "answer": "1971",
+    "revision": "1968",
+    "neighbors": ["Mallow Fresco", "Yarrow Triptych", null],
+    "distractors": ["1965", "1978", null]
+  },
+  {
+    "id": "reservoir",
+    "subject": "Hadley Reservoir",
+    "prior": "District",
+    "field": "Spillway width",
+    "links": ["Marble", "Flint", "Ochre"],
+    "slot": 0,
+    "answer": "38.5 m",
+    "revision": "37.2 m",
+    "neighbors": [null, "Hadley Basin", "Keeler Reservoir"],
+    "distractors": [null, "34.8 m", "38.9 m"]
+  },
+  {
+    "id": "ferry",
+    "subject": "Twilight Ferry",
+    "prior": "Operator",
+    "field": "Berth number",
+    "links": ["Saffron", "Pebble", "Cobalt"],
+    "slot": 1,
+    "answer": "B-27",
+    "revision": "J-41",
+    "neighbors": ["Ebb Ferry", null, "Twilight Barge"],
+    "distractors": ["B-17", null, "J-24"]
+  },
+  {
+    "id": "chorus",
+    "subject": "Sonora Chorus",
+    "prior": "Venue",
+    "field": "Rehearsal duration",
+    "links": ["Dahlia", "Pine", "Wren"],
+    "slot": 1,
+    "answer": "95 minutes",
+    "revision": "105 minutes",
+    "neighbors": ["Sonora Orchestra", null, "Vesta Chorus"],
+    "distractors": ["85 minutes", null, "90 minutes"]
+  },
+  {
+    "id": "arboretum",
+    "subject": "Wicklow Arboretum",
+    "prior": "Steward",
+    "field": "Species count",
+    "links": ["Acorn", "Thistle", "Zephyr"],
+    "slot": 2,
+    "answer": "483",
+    "revision": "492",
+    "neighbors": ["Eastmont Arboretum", "Wicklow Grove", null],
+    "distractors": ["484", "438", null]
+  },
+  {
+    "id": "studio",
+    "subject": "Haven Studio",
+    "prior": "Administrator",
+    "field": "Ceiling material",
+    "links": ["Pixie", "Ferry", "Lantern"],
+    "slot": 0,
+    "answer": "Limestone",
+    "revision": "Slate",
+    "neighbors": [null, "Haven Annex", "Gosling Studio"],
+    "distractors": [null, "Brass", "Plywood"]
+  },
+  {
+    "id": "oil",
+    "subject": "Carob Oil",
+    "prior": "Distributor",
+    "field": "Bottle size",
+    "links": ["Fable", "Nectar", "Velvet"],
+    "slot": 1,
+    "answer": "225 ml",
+    "revision": "340 ml",
+    "neighbors": ["Carob Syrup", null, "Anise Oil"],
+    "distractors": ["250 ml", null, "325 ml"]
+  },
+  {
+    "id": "trail",
+    "subject": "Whistler Trail",
+    "prior": "Range",
+    "field": "Elevation gain",
+    "links": ["Lark", "Ivy", "Rush"],
+    "slot": 0,
+    "answer": "247 m",
+    "revision": "259 m",
+    "neighbors": [null, "Whistler Walk", "Ward Trail"],
+    "distractors": [null, "274 m", "249 m"]
+  },
+  {
+    "id": "dome",
+    "subject": "Springbank Dome",
+    "prior": "Sponsor",
+    "field": "Projector model",
+    "links": ["Orchid", "Aspen", "Maple"],
+    "slot": 2,
+    "answer": "RS-100",
+    "revision": "TZ-312",
+    "neighbors": ["Cora Dome", "Springbank Theater", null],
+    "distractors": ["RS-108", "TZ-324", null]
+  }
+]

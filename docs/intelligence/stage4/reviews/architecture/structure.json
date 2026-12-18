@@ -1,0 +1,4865 @@
+[
+  {
+    "clean": true,
+    "files": {
+      "agent/claim_review.py": {
+        "bytes": 10885,
+        "functions": 8,
+        "largest": [
+          {
+            "await_sites": 4,
+            "checkpoint_sites": 0,
+            "decision_nodes": 15,
+            "end": 152,
+            "memory_literals": 2,
+            "name": "review",
+            "span": 67,
+            "start": 86,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 14,
+            "end": 224,
+            "memory_literals": 4,
+            "name": "_confirmed",
+            "span": 49,
+            "start": 176,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 5,
+            "end": 76,
+            "memory_literals": 1,
+            "name": "reserve",
+            "span": 20,
+            "start": 57,
+            "transaction_sites": 1
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 3,
+            "end": 173,
+            "memory_literals": 1,
+            "name": "publishable",
+            "span": 10,
+            "start": 164,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 2,
+            "end": 43,
+            "memory_literals": 0,
+            "name": "analyze",
+            "span": 9,
+            "start": 35,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 2,
+            "end": 54,
+            "memory_literals": 0,
+            "name": "challenge",
+            "span": 9,
+            "start": 46,
+            "transaction_sites": 0
+          }
+        ],
+        "memory_keys": [
+          "adaptive_budget",
+          "claim_review",
+          "completion_digest",
+          "directory",
+          "evidence",
+          "planning",
+          "research_partial"
+        ],
+        "physical_lines": 224,
+        "sha256": "87c89fad586200e41f252b816c17ff785f76b1c161ecd5d44e1cc82d7f897a70"
+      },
+      "agent/classification.py": {
+        "bytes": 13515,
+        "functions": 10,
+        "largest": [
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 16,
+            "end": 166,
+            "memory_literals": 0,
+            "name": "explicit_topic",
+            "span": 46,
+            "start": 121,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 2,
+            "end": 238,
+            "memory_literals": 0,
+            "name": "assessment_payload",
+            "span": 37,
+            "start": 202,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 7,
+            "end": 278,
+            "memory_literals": 0,
+            "name": "apply_assessments",
+            "span": 25,
+            "start": 254,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 5,
+            "end": 111,
+            "memory_literals": 0,
+            "name": "primary_chatbot_role",
+            "span": 13,
+            "start": 99,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 5,
+            "end": 251,
+            "memory_literals": 0,
+            "name": "validate_assessments",
+            "span": 11,
+            "start": 241,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 2,
+            "end": 178,
+            "memory_literals": 0,
+            "name": "non_prompt_excerpt",
+            "span": 10,
+            "start": 169,
+            "transaction_sites": 0
+          }
+        ],
+        "memory_keys": [],
+        "physical_lines": 278,
+        "sha256": "d781a0ef823f39a23e3785545cd3979f95a1ed8c2ff1e55ab287b0984b25ea6c"
+      },
+      "agent/controller.py": {
+        "bytes": 26585,
+        "functions": 17,
+        "largest": [
+          {
+            "await_sites": 30,
+            "checkpoint_sites": 0,
+            "decision_nodes": 54,
+            "end": 450,
+            "memory_literals": 0,
+            "name": "act",
+            "span": 250,
+            "start": 201,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 7,
+            "checkpoint_sites": 0,
+            "decision_nodes": 10,
+            "end": 192,
+            "memory_literals": 0,
+            "name": "route",
+            "span": 67,
+            "start": 126,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 2,
+            "checkpoint_sites": 0,
+            "decision_nodes": 8,
+            "end": 518,
+            "memory_literals": 0,
+            "name": "download",
+            "span": 42,
+            "start": 477,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 5,
+            "end": 475,
+            "memory_literals": 0,
+            "name": "keyboard_policy",
+            "span": 24,
+            "start": 452,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 2,
+            "checkpoint_sites": 0,
+            "decision_nodes": 6,
+            "end": 96,
+            "memory_literals": 1,
+            "name": "observe",
+            "span": 22,
+            "start": 75,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 0,
+            "end": 37,
+            "memory_literals": 0,
+            "name": "__init__",
+            "span": 16,
+            "start": 22,
+            "transaction_sites": 0
+          }
+        ],
+        "memory_keys": [
+          "planning"
+        ],
+        "physical_lines": 518,
+        "sha256": "0b028914febcd8b355c64c108dca6f8054695c210feb1f9d9c68f1dbf324d0c5"
+      },
+      "agent/directory.py": {
+        "bytes": 31701,
+        "functions": 14,
+        "largest": [
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 35,
+            "end": 358,
+            "memory_literals": 0,
+            "name": "advance",
+            "span": 114,
+            "start": 245,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 22,
+            "end": 452,
+            "memory_literals": 0,
+            "name": "traverse",
+            "span": 93,
+            "start": 360,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 6,
+            "end": 511,
+            "memory_literals": 0,
+            "name": "directory_result",
+            "span": 32,
+            "start": 480,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 7,
+            "end": 187,
+            "memory_literals": 0,
+            "name": "_classify",
+            "span": 19,
+            "start": 169,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 5,
+            "end": 477,
+            "memory_literals": 0,
+            "name": "blocker",
+            "span": 13,
+            "start": 465,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 3,
+            "end": 206,
+            "memory_literals": 0,
+            "name": "directory_link",
+            "span": 12,
+            "start": 195,
+            "transaction_sites": 0
+          }
+        ],
+        "memory_keys": [],
+        "physical_lines": 511,
+        "sha256": "34b9c81005cae4455ebf15f448b5e18f54f692b4423042f2c8e9c375f23c1dbd"
+      },
+      "agent/model.py": {
+        "bytes": 66337,
+        "functions": 18,
+        "largest": [
+          {
+            "await_sites": 43,
+            "checkpoint_sites": 0,
+            "decision_nodes": 203,
+            "end": 988,
+            "memory_literals": 0,
+            "name": "request",
+            "span": 837,
+            "start": 152,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 1,
+            "checkpoint_sites": 0,
+            "decision_nodes": 4,
+            "end": 1026,
+            "memory_literals": 0,
+            "name": "warm_local_fallback",
+            "span": 36,
+            "start": 991,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 10,
+            "end": 501,
+            "memory_literals": 0,
+            "name": "rebuild",
+            "span": 30,
+            "start": 472,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 10,
+            "end": 86,
+            "memory_literals": 0,
+            "name": "failure_category",
+            "span": 23,
+            "start": 64,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 0,
+            "end": 150,
+            "memory_literals": 0,
+            "name": "__init__",
+            "span": 16,
+            "start": 135,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 1,
+            "checkpoint_sites": 0,
+            "decision_nodes": 4,
+            "end": 207,
+            "memory_literals": 0,
+            "name": "record_unavailable",
+            "span": 14,
+            "start": 194,
+            "transaction_sites": 0
+          }
+        ],
+        "memory_keys": [],
+        "physical_lines": 1026,
+        "sha256": "3dfe5265e5d0017b7275538c9dc90a015d5e77ebf7946d9195f9fdc05f3bdb52"
+      },
+      "agent/planning.py": {
+        "bytes": 33407,
+        "functions": 19,
+        "largest": [
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 10,
+            "end": 181,
+            "memory_literals": 0,
+            "name": "specification",
+            "span": 88,
+            "start": 94,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 21,
+            "end": 486,
+            "memory_literals": 0,
+            "name": "evaluate",
+            "span": 83,
+            "start": 404,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 4,
+            "end": 281,
+            "memory_literals": 0,
+            "name": "initial_plan",
+            "span": 78,
+            "start": 204,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 15,
+            "end": 581,
+            "memory_literals": 0,
+            "name": "guard",
+            "span": 58,
+            "start": 524,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 19,
+            "end": 390,
+            "memory_literals": 0,
+            "name": "accept_model_plan",
+            "span": 56,
+            "start": 335,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 8,
+            "end": 666,
+            "memory_literals": 0,
+            "name": "replan",
+            "span": 49,
+            "start": 618,
+            "transaction_sites": 0
+          }
+        ],
+        "memory_keys": [],
+        "physical_lines": 710,
+        "sha256": "e1b10d037468dd5d3cb9932f9cf70a28835285091a08e1c9dcb554cf18a740c1"
+      },
+      "agent/research.py": {
+        "bytes": 23466,
+        "functions": 22,
+        "largest": [
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 10,
+            "end": 289,
+            "memory_literals": 0,
+            "name": "capture_evidence",
+            "span": 51,
+            "start": 239,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 10,
+            "end": 453,
+            "memory_literals": 0,
+            "name": "comparison_number_supported",
+            "span": 46,
+            "start": 408,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 9,
+            "end": 236,
+            "memory_literals": 0,
+            "name": "ranked_chunks",
+            "span": 40,
+            "start": 197,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 7,
+            "end": 176,
+            "memory_literals": 0,
+            "name": "comparison_entities",
+            "span": 24,
+            "start": 153,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 4,
+            "end": 331,
+            "memory_literals": 0,
+            "name": "comparison_coverage",
+            "span": 19,
+            "start": 313,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 7,
+            "end": 391,
+            "memory_literals": 0,
+            "name": "verification_failures",
+            "span": 19,
+            "start": 373,
+            "transaction_sites": 0
+          }
+        ],
+        "memory_keys": [],
+        "physical_lines": 453,
+        "sha256": "1d59c61f2695b86e8a9e1764dc32884990c6e42da718774119cc669fea830783"
+      },
+      "agent/runner.py": {
+        "bytes": 157950,
+        "functions": 76,
+        "largest": [
+          {
+            "await_sites": 47,
+            "checkpoint_sites": 7,
+            "decision_nodes": 171,
+            "end": 1764,
+            "memory_literals": 27,
+            "name": "execute_routed_steps",
+            "span": 743,
+            "start": 1022,
+            "transaction_sites": 7
+          },
+          {
+            "await_sites": 10,
+            "checkpoint_sites": 3,
+            "decision_nodes": 62,
+            "end": 693,
+            "memory_literals": 8,
+            "name": "complete",
+            "span": 264,
+            "start": 430,
+            "transaction_sites": 1
+          },
+          {
+            "await_sites": 1,
+            "checkpoint_sites": 0,
+            "decision_nodes": 26,
+            "end": 428,
+            "memory_literals": 1,
+            "name": "extract",
+            "span": 86,
+            "start": 343,
+            "transaction_sites": 1
+          },
+          {
+            "await_sites": 2,
+            "checkpoint_sites": 0,
+            "decision_nodes": 20,
+            "end": 2071,
+            "memory_literals": 6,
+            "name": "research_decision",
+            "span": 86,
+            "start": 1986,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 19,
+            "end": 1910,
+            "memory_literals": 8,
+            "name": "enumeration_decision",
+            "span": 81,
+            "start": 1830,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 3,
+            "checkpoint_sites": 0,
+            "decision_nodes": 14,
+            "end": 2461,
+            "memory_literals": 6,
+            "name": "prepare_plan",
+            "span": 77,
+            "start": 2385,
+            "transaction_sites": 1
+          }
+        ],
+        "memory_keys": [
+          "active_tab",
+          "adaptive_budget",
+          "answers",
+          "claim_review",
+          "comparison_coverage",
+          "comparison_links",
+          "completion_digest",
+          "current_stage",
+          "directory",
+          "discovery_frontier",
+          "discovery_group_signatures",
+          "enumeration_classification_calls",
+          "enumeration_recovery_pending",
+          "enumeration_return_edges",
+          "enumeration_verified_capture",
+          "evidence",
+          "execution_route",
+          "export_artifact",
+          "failed_completion",
+          "failures",
+          "first_evidence_at",
+          "informational_evidence",
+          "model_requests",
+          "model_usage",
+          "observation_telemetry",
+          "page_relevance",
+          "planning",
+          "policy_restrictions",
+          "prevented_repetitions",
+          "provider_failures",
+          "recent_actions",
+          "recover_with_navigation",
+          "rejected_collection_scopes",
+          "rejected_collection_sources",
+          "render_probe",
+          "research_coverage",
+          "research_destinations",
+          "research_partial",
+          "research_verified_candidates",
+          "search_attempts",
+          "search_openers",
+          "semantic_attempts",
+          "semantic_progress",
+          "structured_capture",
+          "summary",
+          "tabs",
+          "terminal_failure_feedback",
+          "terminal_reassessment",
+          "verification_feedback",
+          "visited_urls"
+        ],
+        "physical_lines": 2524,
+        "sha256": "614a426f5b68a9a87a1ebd13e4ad5ca8890fc4630bb02892cd2d3866ffeacfad"
+      },
+      "agent/semantic_observer.py": {
+        "bytes": 32790,
+        "functions": 18,
+        "largest": [
+          {
+            "await_sites": 26,
+            "checkpoint_sites": 0,
+            "decision_nodes": 42,
+            "end": 488,
+            "memory_literals": 0,
+            "name": "observe",
+            "span": 322,
+            "start": 167,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 7,
+            "checkpoint_sites": 0,
+            "decision_nodes": 9,
+            "end": 143,
+            "memory_literals": 0,
+            "name": "collect_scopes",
+            "span": 56,
+            "start": 88,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 7,
+            "checkpoint_sites": 0,
+            "decision_nodes": 11,
+            "end": 403,
+            "memory_literals": 0,
+            "name": "inspect",
+            "span": 48,
+            "start": 356,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 2,
+            "checkpoint_sites": 0,
+            "decision_nodes": 14,
+            "end": 557,
+            "memory_literals": 0,
+            "name": "locate",
+            "span": 47,
+            "start": 511,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 6,
+            "checkpoint_sites": 0,
+            "decision_nodes": 12,
+            "end": 599,
+            "memory_literals": 0,
+            "name": "resolve",
+            "span": 36,
+            "start": 564,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 2,
+            "end": 509,
+            "memory_literals": 0,
+            "name": "control_changes",
+            "span": 20,
+            "start": 490,
+            "transaction_sites": 0
+          }
+        ],
+        "memory_keys": [],
+        "physical_lines": 599,
+        "sha256": "f2b8e6c09c22b6fcd24502167ccb915395b9bd484c0229f7cedbf9ae1916e25c"
+      },
+      "agent/structure.py": {
+        "bytes": 19997,
+        "functions": 12,
+        "largest": [
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 14,
+            "end": 313,
+            "memory_literals": 0,
+            "name": "add_capture",
+            "span": 42,
+            "start": 272,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 11,
+            "end": 258,
+            "memory_literals": 0,
+            "name": "map_group",
+            "span": 32,
+            "start": 227,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 2,
+            "end": 224,
+            "memory_literals": 0,
+            "name": "summarize_structure",
+            "span": 27,
+            "start": 198,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 5,
+            "end": 359,
+            "memory_literals": 0,
+            "name": "scroll_blocked",
+            "span": 22,
+            "start": 338,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 1,
+            "end": 334,
+            "memory_literals": 0,
+            "name": "classification_request",
+            "span": 19,
+            "start": 316,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 3,
+            "end": 373,
+            "memory_literals": 0,
+            "name": "merge_qualified_records",
+            "span": 12,
+            "start": 362,
+            "transaction_sites": 0
+          }
+        ],
+        "memory_keys": [],
+        "physical_lines": 373,
+        "sha256": "02b83f8947c18e3302d96110c552e9880a07ad3a8612f45b7d4ae7e2ee85dbcf"
+      },
+      "cognition/memory/integration.py": {
+        "bytes": 7524,
+        "functions": 5,
+        "largest": [
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 19,
+            "end": 78,
+            "memory_literals": 0,
+            "name": "task_outcome",
+            "span": 69,
+            "start": 10,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 3,
+            "end": 131,
+            "memory_literals": 0,
+            "name": "filter_current",
+            "span": 24,
+            "start": 108,
+            "transaction_sites": 1
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 3,
+            "end": 105,
+            "memory_literals": 0,
+            "name": "migrate_legacy",
+            "span": 11,
+            "start": 95,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 3,
+            "end": 92,
+            "memory_literals": 0,
+            "name": "remove_sources",
+            "span": 7,
+            "start": 86,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 0,
+            "end": 83,
+            "memory_literals": 0,
+            "name": "task_context",
+            "span": 3,
+            "start": 81,
+            "transaction_sites": 1
+          }
+        ],
+        "memory_keys": [],
+        "physical_lines": 131,
+        "sha256": "1abdea2c5b77b101f3e70457ace48e9684ead580b2df73bda48dcf4e8c4bd1e5"
+      },
+      "cognition/strategy.py": {
+        "bytes": 3071,
+        "functions": 3,
+        "largest": [
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 10,
+            "end": 53,
+            "memory_literals": 7,
+            "name": "decide_strategy",
+            "span": 32,
+            "start": 22,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 1,
+            "end": 63,
+            "memory_literals": 0,
+            "name": "remember_strategy",
+            "span": 8,
+            "start": 56,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 0,
+            "end": 19,
+            "memory_literals": 0,
+            "name": "snapshot",
+            "span": 2,
+            "start": 18,
+            "transaction_sites": 0
+          }
+        ],
+        "memory_keys": [
+          "evidence",
+          "evidence_progress",
+          "planning",
+          "recover_with_navigation",
+          "render_probe",
+          "research_coverage",
+          "verification_feedback"
+        ],
+        "physical_lines": 63,
+        "sha256": "de9ac25450f21168f07ec698afb0b95704a4bb7395279eaece06eb9c95873399"
+      },
+      "extraction/service.py": {
+        "bytes": 18449,
+        "functions": 12,
+        "largest": [
+          {
+            "await_sites": 27,
+            "checkpoint_sites": 0,
+            "decision_nodes": 42,
+            "end": 321,
+            "memory_literals": 0,
+            "name": "_capture_windows",
+            "span": 131,
+            "start": 191,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 2,
+            "checkpoint_sites": 0,
+            "decision_nodes": 10,
+            "end": 110,
+            "memory_literals": 0,
+            "name": "enrich",
+            "span": 64,
+            "start": 47,
+            "transaction_sites": 2
+          },
+          {
+            "await_sites": 5,
+            "checkpoint_sites": 0,
+            "decision_nodes": 11,
+            "end": 379,
+            "memory_literals": 0,
+            "name": "extract_page",
+            "span": 56,
+            "start": 324,
+            "transaction_sites": 1
+          },
+          {
+            "await_sites": 13,
+            "checkpoint_sites": 0,
+            "decision_nodes": 8,
+            "end": 188,
+            "memory_literals": 0,
+            "name": "advance_button",
+            "span": 35,
+            "start": 154,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 3,
+            "end": 75,
+            "memory_literals": 0,
+            "name": "account",
+            "span": 23,
+            "start": 53,
+            "transaction_sites": 1
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 2,
+            "end": 33,
+            "memory_literals": 0,
+            "name": "snapshot",
+            "span": 19,
+            "start": 15,
+            "transaction_sites": 0
+          }
+        ],
+        "memory_keys": [],
+        "physical_lines": 387,
+        "sha256": "f000c393f6a0180a6ba90a4b754de474ed70826694a16013b3e8b257a6a4f442"
+      },
+      "jobs.py": {
+        "bytes": 16351,
+        "functions": 10,
+        "largest": [
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 14,
+            "end": 191,
+            "memory_literals": 0,
+            "name": "claim",
+            "span": 86,
+            "start": 106,
+            "transaction_sites": 1
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 10,
+            "end": 248,
+            "memory_literals": 0,
+            "name": "recover_expired",
+            "span": 55,
+            "start": 194,
+            "transaction_sites": 1
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 12,
+            "end": 85,
+            "memory_literals": 0,
+            "name": "make_job",
+            "span": 46,
+            "start": 40,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 8,
+            "end": 328,
+            "memory_literals": 0,
+            "name": "tick",
+            "span": 39,
+            "start": 290,
+            "transaction_sites": 1
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 5,
+            "end": 358,
+            "memory_literals": 0,
+            "name": "cleanup",
+            "span": 28,
+            "start": 331,
+            "transaction_sites": 1
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 1,
+            "end": 267,
+            "memory_literals": 0,
+            "name": "heartbeat",
+            "span": 17,
+            "start": 251,
+            "transaction_sites": 1
+          }
+        ],
+        "memory_keys": [],
+        "physical_lines": 358,
+        "sha256": "baec7ffec6d6799e106913b9f98d29d4e171c7a040f32846c09293c2e32e6979"
+      },
+      "research/evidence.py": {
+        "bytes": 21324,
+        "functions": 14,
+        "largest": [
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 23,
+            "end": 242,
+            "memory_literals": 0,
+            "name": "product_evidence",
+            "span": 84,
+            "start": 159,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 9,
+            "end": 286,
+            "memory_literals": 0,
+            "name": "rank_products",
+            "span": 42,
+            "start": 245,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 13,
+            "end": 359,
+            "memory_literals": 0,
+            "name": "valid_reference",
+            "span": 36,
+            "start": 324,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 9,
+            "end": 85,
+            "memory_literals": 0,
+            "name": "pdf_evidence",
+            "span": 34,
+            "start": 52,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 9,
+            "end": 321,
+            "memory_literals": 0,
+            "name": "select_evidence",
+            "span": 33,
+            "start": 289,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 4,
+            "end": 421,
+            "memory_literals": 0,
+            "name": "citation_markdown",
+            "span": 31,
+            "start": 391,
+            "transaction_sites": 0
+          }
+        ],
+        "memory_keys": [],
+        "physical_lines": 421,
+        "sha256": "95790653e46031b44565571ee1bd3ade113851099f3319348fedd4e6c76d6f32"
+      },
+      "research/graph.py": {
+        "bytes": 10957,
+        "functions": 10,
+        "largest": [
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 15,
+            "end": 257,
+            "memory_literals": 0,
+            "name": "reconcile",
+            "span": 81,
+            "start": 177,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 5,
+            "end": 174,
+            "memory_literals": 0,
+            "name": "claim_links",
+            "span": 41,
+            "start": 134,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 4,
+            "end": 213,
+            "memory_literals": 0,
+            "name": "append",
+            "span": 30,
+            "start": 184,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 9,
+            "end": 59,
+            "memory_literals": 0,
+            "name": "_statements",
+            "span": 29,
+            "start": 31,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 8,
+            "end": 131,
+            "memory_literals": 0,
+            "name": "subject_supported",
+            "span": 28,
+            "start": 104,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 4,
+            "end": 75,
+            "memory_literals": 0,
+            "name": "__init__",
+            "span": 11,
+            "start": 65,
+            "transaction_sites": 0
+          }
+        ],
+        "memory_keys": [],
+        "physical_lines": 257,
+        "sha256": "8f750f825edb8b24528cf83a8933c330874a147ccf50592726fdd32f6942e1ba"
+      },
+      "research/runner.py": {
+        "bytes": 6106,
+        "functions": 10,
+        "largest": [
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 0,
+            "end": 38,
+            "memory_literals": 0,
+            "name": "previous_turns",
+            "span": 22,
+            "start": 17,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 2,
+            "end": 62,
+            "memory_literals": 0,
+            "name": "__init__",
+            "span": 21,
+            "start": 42,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 3,
+            "end": 118,
+            "memory_literals": 0,
+            "name": "persist",
+            "span": 14,
+            "start": 105,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 1,
+            "checkpoint_sites": 0,
+            "decision_nodes": 1,
+            "end": 103,
+            "memory_literals": 0,
+            "name": "run",
+            "span": 8,
+            "start": 96,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 1,
+            "end": 80,
+            "memory_literals": 0,
+            "name": "record_usage",
+            "span": 7,
+            "start": 74,
+            "transaction_sites": 1
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 1,
+            "end": 69,
+            "memory_literals": 0,
+            "name": "event",
+            "span": 6,
+            "start": 64,
+            "transaction_sites": 1
+          }
+        ],
+        "memory_keys": [],
+        "physical_lines": 118,
+        "sha256": "14dd5ec844738dc896a3b4660fd4dc31bbfe01b7d03a6b6714c87a1c25bb2961"
+      },
+      "research/service.py": {
+        "bytes": 63515,
+        "functions": 40,
+        "largest": [
+          {
+            "await_sites": 9,
+            "checkpoint_sites": 0,
+            "decision_nodes": 16,
+            "end": 750,
+            "memory_literals": 0,
+            "name": "synthesize_batches",
+            "span": 124,
+            "start": 627,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 13,
+            "checkpoint_sites": 0,
+            "decision_nodes": 35,
+            "end": 1056,
+            "memory_literals": 0,
+            "name": "run",
+            "span": 119,
+            "start": 938,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 22,
+            "end": 917,
+            "memory_literals": 0,
+            "name": "audit_final_claims",
+            "span": 78,
+            "start": 840,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 9,
+            "checkpoint_sites": 0,
+            "decision_nodes": 15,
+            "end": 506,
+            "memory_literals": 0,
+            "name": "search_round",
+            "span": 71,
+            "start": 436,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 7,
+            "checkpoint_sites": 0,
+            "decision_nodes": 10,
+            "end": 807,
+            "memory_literals": 0,
+            "name": "synthesize",
+            "span": 56,
+            "start": 752,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 1,
+            "checkpoint_sites": 0,
+            "decision_nodes": 14,
+            "end": 297,
+            "memory_literals": 0,
+            "name": "deep_plan",
+            "span": 46,
+            "start": 252,
+            "transaction_sites": 0
+          }
+        ],
+        "memory_keys": [],
+        "physical_lines": 1056,
+        "sha256": "5e2e778fbdfba9e527b34db147a2c36d277fbed6336a50204d162f41cd796320"
+      },
+      "worker.py": {
+        "bytes": 20193,
+        "functions": 8,
+        "largest": [
+          {
+            "await_sites": 8,
+            "checkpoint_sites": 0,
+            "decision_nodes": 59,
+            "end": 278,
+            "memory_literals": 5,
+            "name": "_execute",
+            "span": 244,
+            "start": 35,
+            "transaction_sites": 5
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 33,
+            "end": 276,
+            "memory_literals": 5,
+            "name": "finalize",
+            "span": 133,
+            "start": 144,
+            "transaction_sites": 1
+          },
+          {
+            "await_sites": 18,
+            "checkpoint_sites": 0,
+            "decision_nodes": 18,
+            "end": 375,
+            "memory_literals": 0,
+            "name": "main",
+            "span": 95,
+            "start": 281,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 4,
+            "checkpoint_sites": 0,
+            "decision_nodes": 12,
+            "end": 116,
+            "memory_literals": 0,
+            "name": "watch",
+            "span": 39,
+            "start": 78,
+            "transaction_sites": 1
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 5,
+            "end": 70,
+            "memory_literals": 0,
+            "name": "initialize",
+            "span": 35,
+            "start": 36,
+            "transaction_sites": 3
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 4,
+            "end": 98,
+            "memory_literals": 0,
+            "name": "control_state",
+            "span": 14,
+            "start": 85,
+            "transaction_sites": 0
+          }
+        ],
+        "memory_keys": [
+          "directory",
+          "evidence",
+          "execution_route",
+          "research_partial",
+          "structured_capture"
+        ],
+        "physical_lines": 379,
+        "sha256": "7d27b21cfa5b3b8277f6088816922da8fc4b8966477e44eb72ca5e5f2fabf37a"
+      }
+    },
+    "groups": {
+      "backend/app": {
+        "bytes": 1373344,
+        "files": 111,
+        "functions": 1052,
+        "functions_200_lines_or_more": [
+          "backend/app/agent/controller.py#act",
+          "backend/app/agent/interaction.py#perform",
+          "backend/app/agent/model.py#request",
+          "backend/app/agent/model_context.py#bounded_request_text",
+          "backend/app/agent/runner.py#execute_routed_steps",
+          "backend/app/agent/runner.py#complete",
+          "backend/app/agent/search.py#execute_scoped_search",
+          "backend/app/agent/semantic_observer.py#observe",
+          "backend/app/extraction/persistence.py#save_page",
+          "backend/app/worker.py#_execute"
+        ],
+        "physical_lines": 26778
+      },
+      "backend/app/agent": {
+        "bytes": 620615,
+        "files": 30,
+        "functions": 355,
+        "functions_200_lines_or_more": [
+          "backend/app/agent/controller.py#act",
+          "backend/app/agent/interaction.py#perform",
+          "backend/app/agent/model.py#request",
+          "backend/app/agent/model_context.py#bounded_request_text",
+          "backend/app/agent/runner.py#execute_routed_steps",
+          "backend/app/agent/runner.py#complete",
+          "backend/app/agent/search.py#execute_scoped_search",
+          "backend/app/agent/semantic_observer.py#observe"
+        ],
+        "physical_lines": 11095
+      },
+      "backend/app/cognition": {
+        "bytes": 122060,
+        "files": 21,
+        "functions": 143,
+        "functions_200_lines_or_more": [],
+        "physical_lines": 2442
+      },
+      "backend/app/cognition/memory": {
+        "bytes": 85928,
+        "files": 13,
+        "functions": 100,
+        "functions_200_lines_or_more": [],
+        "physical_lines": 1689
+      },
+      "backend/app/cognition/skills": {
+        "bytes": 27539,
+        "files": 6,
+        "functions": 35,
+        "functions_200_lines_or_more": [],
+        "physical_lines": 563
+      },
+      "backend/app/extraction": {
+        "bytes": 91842,
+        "files": 9,
+        "functions": 69,
+        "functions_200_lines_or_more": [
+          "backend/app/extraction/persistence.py#save_page"
+        ],
+        "physical_lines": 2053
+      },
+      "backend/app/research": {
+        "bytes": 270429,
+        "files": 21,
+        "functions": 242,
+        "functions_200_lines_or_more": [],
+        "physical_lines": 5426
+      },
+      "scripts/adbot_gym": {
+        "bytes": 32241,
+        "files": 5,
+        "functions": 38,
+        "functions_200_lines_or_more": [],
+        "physical_lines": 683
+      },
+      "scripts/adbot_gym4": {
+        "bytes": 0,
+        "files": 0,
+        "functions": 0,
+        "functions_200_lines_or_more": [],
+        "physical_lines": 0
+      }
+    },
+    "sha": "ff02191853056399a96a5e8b033ed2bd6a4c2821"
+  },
+  {
+    "clean": true,
+    "files": {
+      "agent/adaptation.py": {
+        "bytes": 8432,
+        "functions": 3,
+        "largest": [
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 10,
+            "end": 133,
+            "memory_literals": 12,
+            "name": "progress",
+            "span": 68,
+            "start": 66,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 19,
+            "end": 63,
+            "memory_literals": 0,
+            "name": "recommend",
+            "span": 53,
+            "start": 11,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 0,
+            "end": 13,
+            "memory_literals": 0,
+            "name": "choice",
+            "span": 2,
+            "start": 12,
+            "transaction_sites": 0
+          }
+        ],
+        "memory_keys": [
+          "adaptive_budget",
+          "claim_review",
+          "directory",
+          "evidence",
+          "evidence_progress",
+          "model_requests",
+          "planning",
+          "quantity_review",
+          "render_probe",
+          "research_coverage",
+          "structured_capture",
+          "verification_feedback"
+        ],
+        "physical_lines": 133,
+        "sha256": "03d0cce1380358d5dcbf500d68c572a4cb74225fefd2b613cb79ad073c7f77d6"
+      },
+      "agent/claim_review.py": {
+        "bytes": 15368,
+        "functions": 13,
+        "largest": [
+          {
+            "await_sites": 1,
+            "checkpoint_sites": 0,
+            "decision_nodes": 15,
+            "end": 173,
+            "memory_literals": 4,
+            "name": "review",
+            "span": 72,
+            "start": 102,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 19,
+            "end": 300,
+            "memory_literals": 4,
+            "name": "_confirmed",
+            "span": 62,
+            "start": 239,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 2,
+            "decision_nodes": 9,
+            "end": 88,
+            "memory_literals": 0,
+            "name": "investigate",
+            "span": 25,
+            "start": 64,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 4,
+            "end": 216,
+            "memory_literals": 0,
+            "name": "_recheck_legacy",
+            "span": 18,
+            "start": 199,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 5,
+            "end": 236,
+            "memory_literals": 2,
+            "name": "_reviewed",
+            "span": 18,
+            "start": 219,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 1,
+            "decision_nodes": 3,
+            "end": 33,
+            "memory_literals": 0,
+            "name": "analyze",
+            "span": 12,
+            "start": 22,
+            "transaction_sites": 0
+          }
+        ],
+        "memory_keys": [
+          "claim_review",
+          "completion_digest",
+          "directory",
+          "evidence",
+          "planning",
+          "research_partial",
+          "review_stamp"
+        ],
+        "physical_lines": 300,
+        "sha256": "324e8a6ab0fa91dd172972b86b1d96dadab78718c1afae4e815f774c198b02cd"
+      },
+      "agent/classification.py": {
+        "bytes": 13515,
+        "functions": 10,
+        "largest": [
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 16,
+            "end": 166,
+            "memory_literals": 0,
+            "name": "explicit_topic",
+            "span": 46,
+            "start": 121,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 2,
+            "end": 238,
+            "memory_literals": 0,
+            "name": "assessment_payload",
+            "span": 37,
+            "start": 202,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 7,
+            "end": 278,
+            "memory_literals": 0,
+            "name": "apply_assessments",
+            "span": 25,
+            "start": 254,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 5,
+            "end": 111,
+            "memory_literals": 0,
+            "name": "primary_chatbot_role",
+            "span": 13,
+            "start": 99,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 5,
+            "end": 251,
+            "memory_literals": 0,
+            "name": "validate_assessments",
+            "span": 11,
+            "start": 241,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 2,
+            "end": 178,
+            "memory_literals": 0,
+            "name": "non_prompt_excerpt",
+            "span": 10,
+            "start": 169,
+            "transaction_sites": 0
+          }
+        ],
+        "memory_keys": [],
+        "physical_lines": 278,
+        "sha256": "d781a0ef823f39a23e3785545cd3979f95a1ed8c2ff1e55ab287b0984b25ea6c"
+      },
+      "agent/controller.py": {
+        "bytes": 32911,
+        "functions": 21,
+        "largest": [
+          {
+            "await_sites": 30,
+            "checkpoint_sites": 0,
+            "decision_nodes": 57,
+            "end": 512,
+            "memory_literals": 0,
+            "name": "act",
+            "span": 268,
+            "start": 245,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 13,
+            "checkpoint_sites": 0,
+            "decision_nodes": 16,
+            "end": 236,
+            "memory_literals": 0,
+            "name": "route",
+            "span": 101,
+            "start": 136,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 2,
+            "checkpoint_sites": 0,
+            "decision_nodes": 8,
+            "end": 622,
+            "memory_literals": 0,
+            "name": "download",
+            "span": 42,
+            "start": 581,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 7,
+            "checkpoint_sites": 0,
+            "decision_nodes": 4,
+            "end": 547,
+            "memory_literals": 0,
+            "name": "press_unbound_key",
+            "span": 34,
+            "start": 514,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 7,
+            "end": 579,
+            "memory_literals": 0,
+            "name": "keyboard_policy",
+            "span": 31,
+            "start": 549,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 2,
+            "checkpoint_sites": 0,
+            "decision_nodes": 6,
+            "end": 103,
+            "memory_literals": 1,
+            "name": "observe",
+            "span": 22,
+            "start": 82,
+            "transaction_sites": 0
+          }
+        ],
+        "memory_keys": [
+          "planning"
+        ],
+        "physical_lines": 622,
+        "sha256": "2ac721a6f0e718fad8cb151fbd2a506a730899e9c5c3d464767a4425eb40a2a0"
+      },
+      "agent/coordination.py": {
+        "bytes": 12078,
+        "functions": 14,
+        "largest": [
+          {
+            "await_sites": 10,
+            "checkpoint_sites": 1,
+            "decision_nodes": 11,
+            "end": 266,
+            "memory_literals": 0,
+            "name": "dispatch",
+            "span": 57,
+            "start": 210,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 13,
+            "end": 172,
+            "memory_literals": 0,
+            "name": "_transition",
+            "span": 51,
+            "start": 122,
+            "transaction_sites": 1
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 6,
+            "end": 84,
+            "memory_literals": 0,
+            "name": "_capacity",
+            "span": 26,
+            "start": 59,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 5,
+            "checkpoint_sites": 0,
+            "decision_nodes": 4,
+            "end": 192,
+            "memory_literals": 0,
+            "name": "_ready",
+            "span": 18,
+            "start": 175,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 5,
+            "end": 109,
+            "memory_literals": 0,
+            "name": "_ledger",
+            "span": 16,
+            "start": 94,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 2,
+            "checkpoint_sites": 0,
+            "decision_nodes": 2,
+            "end": 207,
+            "memory_literals": 0,
+            "name": "_run_all",
+            "span": 13,
+            "start": 195,
+            "transaction_sites": 0
+          }
+        ],
+        "memory_keys": [
+          "adaptive_budget"
+        ],
+        "physical_lines": 266,
+        "sha256": "58fdf9a79603a9c28a7bdf78024771e3c702830a28cb2f983b0b27f65c110e0e"
+      },
+      "agent/directory.py": {
+        "bytes": 31701,
+        "functions": 14,
+        "largest": [
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 35,
+            "end": 358,
+            "memory_literals": 0,
+            "name": "advance",
+            "span": 114,
+            "start": 245,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 22,
+            "end": 452,
+            "memory_literals": 0,
+            "name": "traverse",
+            "span": 93,
+            "start": 360,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 6,
+            "end": 511,
+            "memory_literals": 0,
+            "name": "directory_result",
+            "span": 32,
+            "start": 480,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 7,
+            "end": 187,
+            "memory_literals": 0,
+            "name": "_classify",
+            "span": 19,
+            "start": 169,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 5,
+            "end": 477,
+            "memory_literals": 0,
+            "name": "blocker",
+            "span": 13,
+            "start": 465,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 3,
+            "end": 206,
+            "memory_literals": 0,
+            "name": "directory_link",
+            "span": 12,
+            "start": 195,
+            "transaction_sites": 0
+          }
+        ],
+        "memory_keys": [],
+        "physical_lines": 511,
+        "sha256": "34b9c81005cae4455ebf15f448b5e18f54f692b4423042f2c8e9c375f23c1dbd"
+      },
+      "agent/model.py": {
+        "bytes": 67275,
+        "functions": 19,
+        "largest": [
+          {
+            "await_sites": 42,
+            "checkpoint_sites": 0,
+            "decision_nodes": 199,
+            "end": 1010,
+            "memory_literals": 0,
+            "name": "request",
+            "span": 838,
+            "start": 173,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 1,
+            "checkpoint_sites": 0,
+            "decision_nodes": 5,
+            "end": 1051,
+            "memory_literals": 0,
+            "name": "warm_local_fallback",
+            "span": 39,
+            "start": 1013,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 10,
+            "end": 545,
+            "memory_literals": 0,
+            "name": "rebuild",
+            "span": 30,
+            "start": 516,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 10,
+            "end": 90,
+            "memory_literals": 0,
+            "name": "failure_category",
+            "span": 23,
+            "start": 68,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 1,
+            "checkpoint_sites": 0,
+            "decision_nodes": 5,
+            "end": 247,
+            "memory_literals": 0,
+            "name": "record_unavailable",
+            "span": 18,
+            "start": 230,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 0,
+            "end": 171,
+            "memory_literals": 0,
+            "name": "__init__",
+            "span": 16,
+            "start": 156,
+            "transaction_sites": 0
+          }
+        ],
+        "memory_keys": [],
+        "physical_lines": 1051,
+        "sha256": "0191f3fa2e10bde87c4e6d95cc858b9c95b295e3ea8610f4bc7e206301eb2ea2"
+      },
+      "agent/planning.py": {
+        "bytes": 37763,
+        "functions": 21,
+        "largest": [
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 23,
+            "end": 562,
+            "memory_literals": 0,
+            "name": "evaluate",
+            "span": 92,
+            "start": 471,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 10,
+            "end": 183,
+            "memory_literals": 0,
+            "name": "specification",
+            "span": 90,
+            "start": 94,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 4,
+            "end": 283,
+            "memory_literals": 0,
+            "name": "initial_plan",
+            "span": 78,
+            "start": 206,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 22,
+            "end": 457,
+            "memory_literals": 0,
+            "name": "accept_model_plan",
+            "span": 67,
+            "start": 391,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 15,
+            "end": 657,
+            "memory_literals": 0,
+            "name": "guard",
+            "span": 58,
+            "start": 600,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 8,
+            "end": 742,
+            "memory_literals": 0,
+            "name": "replan",
+            "span": 49,
+            "start": 694,
+            "transaction_sites": 0
+          }
+        ],
+        "memory_keys": [],
+        "physical_lines": 788,
+        "sha256": "60640a3f277679f3654a02156e8242325309767cb0fdda83e3600c4aa6f95bff"
+      },
+      "agent/research.py": {
+        "bytes": 22291,
+        "functions": 20,
+        "largest": [
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 10,
+            "end": 323,
+            "memory_literals": 0,
+            "name": "capture_evidence",
+            "span": 51,
+            "start": 273,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 9,
+            "end": 270,
+            "memory_literals": 0,
+            "name": "ranked_chunks",
+            "span": 40,
+            "start": 231,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 7,
+            "end": 210,
+            "memory_literals": 0,
+            "name": "comparison_entities",
+            "span": 24,
+            "start": 187,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 4,
+            "end": 365,
+            "memory_literals": 0,
+            "name": "comparison_coverage",
+            "span": 19,
+            "start": 347,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 7,
+            "end": 425,
+            "memory_literals": 0,
+            "name": "verification_failures",
+            "span": 19,
+            "start": 407,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 7,
+            "end": 228,
+            "memory_literals": 0,
+            "name": "comparison_dimensions",
+            "span": 16,
+            "start": 213,
+            "transaction_sites": 0
+          }
+        ],
+        "memory_keys": [],
+        "physical_lines": 439,
+        "sha256": "cdac6ed0ae6efff4a5cb3af34d00358b5a03fce2d1ab0dd4e0039a1b366f7706"
+      },
+      "agent/runner.py": {
+        "bytes": 171794,
+        "functions": 78,
+        "largest": [
+          {
+            "await_sites": 51,
+            "checkpoint_sites": 8,
+            "decision_nodes": 188,
+            "end": 1941,
+            "memory_literals": 30,
+            "name": "execute_routed_steps",
+            "span": 810,
+            "start": 1132,
+            "transaction_sites": 7
+          },
+          {
+            "await_sites": 11,
+            "checkpoint_sites": 3,
+            "decision_nodes": 73,
+            "end": 782,
+            "memory_literals": 11,
+            "name": "complete",
+            "span": 320,
+            "start": 463,
+            "transaction_sites": 1
+          },
+          {
+            "await_sites": 4,
+            "checkpoint_sites": 0,
+            "decision_nodes": 19,
+            "end": 2671,
+            "memory_literals": 7,
+            "name": "prepare_plan",
+            "span": 98,
+            "start": 2574,
+            "transaction_sites": 1
+          },
+          {
+            "await_sites": 1,
+            "checkpoint_sites": 0,
+            "decision_nodes": 26,
+            "end": 461,
+            "memory_literals": 1,
+            "name": "extract",
+            "span": 86,
+            "start": 376,
+            "transaction_sites": 1
+          },
+          {
+            "await_sites": 2,
+            "checkpoint_sites": 0,
+            "decision_nodes": 20,
+            "end": 2254,
+            "memory_literals": 6,
+            "name": "research_decision",
+            "span": 86,
+            "start": 2169,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 19,
+            "end": 2087,
+            "memory_literals": 8,
+            "name": "enumeration_decision",
+            "span": 81,
+            "start": 2007,
+            "transaction_sites": 0
+          }
+        ],
+        "memory_keys": [
+          "active_tab",
+          "adaptive_budget",
+          "answers",
+          "capture_receipts",
+          "claim_review",
+          "comparison_coverage",
+          "comparison_links",
+          "completion_digest",
+          "current_stage",
+          "directory",
+          "discovery_frontier",
+          "discovery_group_signatures",
+          "enumeration_classification_calls",
+          "enumeration_recovery_pending",
+          "enumeration_return_edges",
+          "enumeration_review",
+          "enumeration_verified_capture",
+          "evidence",
+          "execution_route",
+          "export_artifact",
+          "failed_completion",
+          "failures",
+          "first_evidence_at",
+          "informational_evidence",
+          "model_requests",
+          "model_usage",
+          "observation_telemetry",
+          "page_relevance",
+          "planning",
+          "policy_restrictions",
+          "prevented_repetitions",
+          "provider_failures",
+          "quantity_review",
+          "recent_actions",
+          "recover_with_navigation",
+          "rejected_collection_scopes",
+          "rejected_collection_sources",
+          "render_probe",
+          "report_capture",
+          "report_recheck_step",
+          "research_coverage",
+          "research_destinations",
+          "research_partial",
+          "research_verified_candidates",
+          "search_attempts",
+          "search_openers",
+          "semantic_attempts",
+          "semantic_progress",
+          "structured_capture",
+          "summary",
+          "tabs",
+          "terminal_failure_feedback",
+          "terminal_reassessment",
+          "verification_feedback",
+          "visited_urls"
+        ],
+        "physical_lines": 2734,
+        "sha256": "0b3a0c20e27d6c3cc9cd1fc8efc38ad279ddb53bac90edb08283c38a1aeca1c5"
+      },
+      "agent/semantic_observer.py": {
+        "bytes": 36496,
+        "functions": 17,
+        "largest": [
+          {
+            "await_sites": 27,
+            "checkpoint_sites": 0,
+            "decision_nodes": 43,
+            "end": 512,
+            "memory_literals": 0,
+            "name": "observe",
+            "span": 327,
+            "start": 186,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 7,
+            "checkpoint_sites": 0,
+            "decision_nodes": 10,
+            "end": 162,
+            "memory_literals": 0,
+            "name": "collect_scopes",
+            "span": 70,
+            "start": 93,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 4,
+            "checkpoint_sites": 0,
+            "decision_nodes": 19,
+            "end": 599,
+            "memory_literals": 0,
+            "name": "locate",
+            "span": 65,
+            "start": 535,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 7,
+            "checkpoint_sites": 0,
+            "decision_nodes": 11,
+            "end": 425,
+            "memory_literals": 0,
+            "name": "inspect",
+            "span": 49,
+            "start": 377,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 7,
+            "checkpoint_sites": 0,
+            "decision_nodes": 15,
+            "end": 653,
+            "memory_literals": 0,
+            "name": "resolve",
+            "span": 48,
+            "start": 606,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 3,
+            "checkpoint_sites": 0,
+            "decision_nodes": 6,
+            "end": 91,
+            "memory_literals": 0,
+            "name": "frame_allowed",
+            "span": 25,
+            "start": 67,
+            "transaction_sites": 0
+          }
+        ],
+        "memory_keys": [],
+        "physical_lines": 653,
+        "sha256": "d12984dbb26cc1fee5f3973f88b9a85a1cf1af0ee89e4c9abc7ed40dcbfe30db"
+      },
+      "agent/structure.py": {
+        "bytes": 24667,
+        "functions": 12,
+        "largest": [
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 21,
+            "end": 401,
+            "memory_literals": 0,
+            "name": "add_capture",
+            "span": 60,
+            "start": 342,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 22,
+            "end": 328,
+            "memory_literals": 0,
+            "name": "map_group",
+            "span": 59,
+            "start": 270,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 2,
+            "end": 267,
+            "memory_literals": 0,
+            "name": "summarize_structure",
+            "span": 27,
+            "start": 241,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 5,
+            "end": 447,
+            "memory_literals": 0,
+            "name": "scroll_blocked",
+            "span": 22,
+            "start": 426,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 1,
+            "end": 422,
+            "memory_literals": 0,
+            "name": "classification_request",
+            "span": 19,
+            "start": 404,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 2,
+            "end": 234,
+            "memory_literals": 0,
+            "name": "group_signature",
+            "span": 16,
+            "start": 219,
+            "transaction_sites": 0
+          }
+        ],
+        "memory_keys": [],
+        "physical_lines": 447,
+        "sha256": "deea1ea2463ba6078500cac6cf8163b889bf6309d69ebe44ec79f36ca73e53b1"
+      },
+      "cognition/memory/integration.py": {
+        "bytes": 10942,
+        "functions": 6,
+        "largest": [
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 23,
+            "end": 125,
+            "memory_literals": 0,
+            "name": "task_outcome",
+            "span": 90,
+            "start": 36,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 5,
+            "end": 165,
+            "memory_literals": 0,
+            "name": "migrate_legacy",
+            "span": 24,
+            "start": 142,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 3,
+            "end": 191,
+            "memory_literals": 0,
+            "name": "filter_current",
+            "span": 24,
+            "start": 168,
+            "transaction_sites": 1
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 5,
+            "end": 33,
+            "memory_literals": 0,
+            "name": "terminal_receipt_allows_learning",
+            "span": 22,
+            "start": 12,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 3,
+            "end": 139,
+            "memory_literals": 0,
+            "name": "remove_sources",
+            "span": 7,
+            "start": 133,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 0,
+            "end": 130,
+            "memory_literals": 0,
+            "name": "task_context",
+            "span": 3,
+            "start": 128,
+            "transaction_sites": 1
+          }
+        ],
+        "memory_keys": [],
+        "physical_lines": 191,
+        "sha256": "f6fc2e4c092d9f65c3c4d1973eed511d1b8c4db58cd7b8e1d72d2603fc408d1b"
+      },
+      "cognition/skills/runtime.py": {
+        "bytes": 6333,
+        "functions": 4,
+        "largest": [
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 7,
+            "end": 117,
+            "memory_literals": 0,
+            "name": "propose",
+            "span": 33,
+            "start": 85,
+            "transaction_sites": 1
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 3,
+            "end": 40,
+            "memory_literals": 0,
+            "name": "_approved",
+            "span": 25,
+            "start": 16,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 2,
+            "end": 58,
+            "memory_literals": 9,
+            "name": "_current",
+            "span": 16,
+            "start": 43,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 2,
+            "end": 82,
+            "memory_literals": 0,
+            "name": "recheck",
+            "span": 12,
+            "start": 71,
+            "transaction_sites": 0
+          }
+        ],
+        "memory_keys": [
+          "answers",
+          "enumeration_classification_calls",
+          "failures",
+          "planning",
+          "rejected_collection_scopes",
+          "rejected_collection_sources",
+          "research_partial",
+          "structured_capture",
+          "verification_feedback"
+        ],
+        "physical_lines": 117,
+        "sha256": "7459954abc350f24163d06359509fafa65bf3245e8f8c938937bf41fc5aff6a9"
+      },
+      "cognition/strategy.py": {
+        "bytes": 3714,
+        "functions": 3,
+        "largest": [
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 12,
+            "end": 61,
+            "memory_literals": 7,
+            "name": "decide_strategy",
+            "span": 40,
+            "start": 22,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 1,
+            "end": 71,
+            "memory_literals": 0,
+            "name": "remember_strategy",
+            "span": 8,
+            "start": 64,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 0,
+            "end": 19,
+            "memory_literals": 0,
+            "name": "snapshot",
+            "span": 2,
+            "start": 18,
+            "transaction_sites": 0
+          }
+        ],
+        "memory_keys": [
+          "evidence",
+          "evidence_progress",
+          "planning",
+          "recover_with_navigation",
+          "render_probe",
+          "research_coverage",
+          "verification_feedback"
+        ],
+        "physical_lines": 71,
+        "sha256": "b74c03cfb82f9317ca381342f8f0a4cebda64a4f7d38e7e0afc724911ae20d9b"
+      },
+      "extraction/service.py": {
+        "bytes": 18449,
+        "functions": 12,
+        "largest": [
+          {
+            "await_sites": 27,
+            "checkpoint_sites": 0,
+            "decision_nodes": 42,
+            "end": 321,
+            "memory_literals": 0,
+            "name": "_capture_windows",
+            "span": 131,
+            "start": 191,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 2,
+            "checkpoint_sites": 0,
+            "decision_nodes": 10,
+            "end": 110,
+            "memory_literals": 0,
+            "name": "enrich",
+            "span": 64,
+            "start": 47,
+            "transaction_sites": 2
+          },
+          {
+            "await_sites": 5,
+            "checkpoint_sites": 0,
+            "decision_nodes": 11,
+            "end": 379,
+            "memory_literals": 0,
+            "name": "extract_page",
+            "span": 56,
+            "start": 324,
+            "transaction_sites": 1
+          },
+          {
+            "await_sites": 13,
+            "checkpoint_sites": 0,
+            "decision_nodes": 8,
+            "end": 188,
+            "memory_literals": 0,
+            "name": "advance_button",
+            "span": 35,
+            "start": 154,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 3,
+            "end": 75,
+            "memory_literals": 0,
+            "name": "account",
+            "span": 23,
+            "start": 53,
+            "transaction_sites": 1
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 2,
+            "end": 33,
+            "memory_literals": 0,
+            "name": "snapshot",
+            "span": 19,
+            "start": 15,
+            "transaction_sites": 0
+          }
+        ],
+        "memory_keys": [],
+        "physical_lines": 387,
+        "sha256": "f000c393f6a0180a6ba90a4b754de474ed70826694a16013b3e8b257a6a4f442"
+      },
+      "jobs.py": {
+        "bytes": 16615,
+        "functions": 10,
+        "largest": [
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 14,
+            "end": 191,
+            "memory_literals": 0,
+            "name": "claim",
+            "span": 86,
+            "start": 106,
+            "transaction_sites": 1
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 11,
+            "end": 252,
+            "memory_literals": 0,
+            "name": "recover_expired",
+            "span": 59,
+            "start": 194,
+            "transaction_sites": 1
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 12,
+            "end": 85,
+            "memory_literals": 0,
+            "name": "make_job",
+            "span": 46,
+            "start": 40,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 8,
+            "end": 332,
+            "memory_literals": 0,
+            "name": "tick",
+            "span": 39,
+            "start": 294,
+            "transaction_sites": 1
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 5,
+            "end": 362,
+            "memory_literals": 0,
+            "name": "cleanup",
+            "span": 28,
+            "start": 335,
+            "transaction_sites": 1
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 1,
+            "end": 271,
+            "memory_literals": 0,
+            "name": "heartbeat",
+            "span": 17,
+            "start": 255,
+            "transaction_sites": 1
+          }
+        ],
+        "memory_keys": [],
+        "physical_lines": 362,
+        "sha256": "958180ef81d927880559e35afe4999e6983c3573ed0151e46b9d3010b3e8158e"
+      },
+      "research/evidence.py": {
+        "bytes": 24146,
+        "functions": 17,
+        "largest": [
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 23,
+            "end": 260,
+            "memory_literals": 0,
+            "name": "product_evidence",
+            "span": 84,
+            "start": 177,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 19,
+            "end": 394,
+            "memory_literals": 0,
+            "name": "valid_reference",
+            "span": 53,
+            "start": 342,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 9,
+            "end": 304,
+            "memory_literals": 0,
+            "name": "rank_products",
+            "span": 42,
+            "start": 263,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 9,
+            "end": 339,
+            "memory_literals": 0,
+            "name": "select_evidence",
+            "span": 33,
+            "start": 307,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 4,
+            "end": 480,
+            "memory_literals": 0,
+            "name": "citation_markdown",
+            "span": 31,
+            "start": 450,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 10,
+            "end": 126,
+            "memory_literals": 0,
+            "name": "text_evidence",
+            "span": 27,
+            "start": 100,
+            "transaction_sites": 0
+          }
+        ],
+        "memory_keys": [],
+        "physical_lines": 480,
+        "sha256": "1a41cb04483953b4b35b2b30f1cd8dc7b2e6fb1c44299790a0c7bc93ef04ddd0"
+      },
+      "research/graph.py": {
+        "bytes": 11352,
+        "functions": 9,
+        "largest": [
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 19,
+            "end": 241,
+            "memory_literals": 0,
+            "name": "reconcile",
+            "span": 90,
+            "start": 152,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 5,
+            "end": 149,
+            "memory_literals": 0,
+            "name": "claim_links",
+            "span": 41,
+            "start": 109,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 7,
+            "end": 194,
+            "memory_literals": 0,
+            "name": "append",
+            "span": 36,
+            "start": 159,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 9,
+            "end": 73,
+            "memory_literals": 0,
+            "name": "_statements",
+            "span": 30,
+            "start": 44,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 1,
+            "decision_nodes": 5,
+            "end": 90,
+            "memory_literals": 0,
+            "name": "__init__",
+            "span": 12,
+            "start": 79,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 2,
+            "end": 41,
+            "memory_literals": 0,
+            "name": "_period_frame",
+            "span": 10,
+            "start": 32,
+            "transaction_sites": 0
+          }
+        ],
+        "memory_keys": [],
+        "physical_lines": 241,
+        "sha256": "dcc62e55f2c161c9ca4144b34f071cc127e2553fc59b4320f2e226cba5f79ba9"
+      },
+      "research/runner.py": {
+        "bytes": 6106,
+        "functions": 10,
+        "largest": [
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 0,
+            "end": 38,
+            "memory_literals": 0,
+            "name": "previous_turns",
+            "span": 22,
+            "start": 17,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 2,
+            "end": 62,
+            "memory_literals": 0,
+            "name": "__init__",
+            "span": 21,
+            "start": 42,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 3,
+            "end": 118,
+            "memory_literals": 0,
+            "name": "persist",
+            "span": 14,
+            "start": 105,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 1,
+            "checkpoint_sites": 0,
+            "decision_nodes": 1,
+            "end": 103,
+            "memory_literals": 0,
+            "name": "run",
+            "span": 8,
+            "start": 96,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 1,
+            "end": 80,
+            "memory_literals": 0,
+            "name": "record_usage",
+            "span": 7,
+            "start": 74,
+            "transaction_sites": 1
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 1,
+            "end": 69,
+            "memory_literals": 0,
+            "name": "event",
+            "span": 6,
+            "start": 64,
+            "transaction_sites": 1
+          }
+        ],
+        "memory_keys": [],
+        "physical_lines": 118,
+        "sha256": "14dd5ec844738dc896a3b4660fd4dc31bbfe01b7d03a6b6714c87a1c25bb2961"
+      },
+      "research/service.py": {
+        "bytes": 68677,
+        "functions": 41,
+        "largest": [
+          {
+            "await_sites": 13,
+            "checkpoint_sites": 0,
+            "decision_nodes": 37,
+            "end": 1143,
+            "memory_literals": 0,
+            "name": "run",
+            "span": 133,
+            "start": 1011,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 9,
+            "checkpoint_sites": 0,
+            "decision_nodes": 16,
+            "end": 808,
+            "memory_literals": 0,
+            "name": "synthesize_batches",
+            "span": 124,
+            "start": 685,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 10,
+            "checkpoint_sites": 0,
+            "decision_nodes": 21,
+            "end": 530,
+            "memory_literals": 0,
+            "name": "search_round",
+            "span": 93,
+            "start": 438,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 27,
+            "end": 990,
+            "memory_literals": 0,
+            "name": "audit_final_claims",
+            "span": 93,
+            "start": 898,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 7,
+            "checkpoint_sites": 0,
+            "decision_nodes": 10,
+            "end": 865,
+            "memory_literals": 0,
+            "name": "synthesize",
+            "span": 56,
+            "start": 810,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 1,
+            "checkpoint_sites": 0,
+            "decision_nodes": 14,
+            "end": 299,
+            "memory_literals": 0,
+            "name": "deep_plan",
+            "span": 46,
+            "start": 254,
+            "transaction_sites": 0
+          }
+        ],
+        "memory_keys": [],
+        "physical_lines": 1143,
+        "sha256": "826295caf999f1210d2d34ffe4f1c66febd78a43c5eafc4c06f33e43744adb9f"
+      },
+      "worker.py": {
+        "bytes": 21979,
+        "functions": 8,
+        "largest": [
+          {
+            "await_sites": 8,
+            "checkpoint_sites": 0,
+            "decision_nodes": 64,
+            "end": 301,
+            "memory_literals": 5,
+            "name": "_execute",
+            "span": 267,
+            "start": 35,
+            "transaction_sites": 5
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 36,
+            "end": 299,
+            "memory_literals": 5,
+            "name": "finalize",
+            "span": 150,
+            "start": 150,
+            "transaction_sites": 1
+          },
+          {
+            "await_sites": 18,
+            "checkpoint_sites": 0,
+            "decision_nodes": 18,
+            "end": 398,
+            "memory_literals": 0,
+            "name": "main",
+            "span": 95,
+            "start": 304,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 4,
+            "checkpoint_sites": 0,
+            "decision_nodes": 14,
+            "end": 122,
+            "memory_literals": 0,
+            "name": "watch",
+            "span": 45,
+            "start": 78,
+            "transaction_sites": 1
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 5,
+            "end": 70,
+            "memory_literals": 0,
+            "name": "initialize",
+            "span": 35,
+            "start": 36,
+            "transaction_sites": 3
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 4,
+            "end": 98,
+            "memory_literals": 0,
+            "name": "control_state",
+            "span": 14,
+            "start": 85,
+            "transaction_sites": 0
+          }
+        ],
+        "memory_keys": [
+          "directory",
+          "evidence",
+          "execution_route",
+          "research_partial",
+          "structured_capture"
+        ],
+        "physical_lines": 402,
+        "sha256": "5b37877c3e779a85b851c77a588151b8a5cadfbfb4263d068245c8b78611ec67"
+      }
+    },
+    "groups": {
+      "backend/app": {
+        "bytes": 1743564,
+        "files": 144,
+        "functions": 1340,
+        "functions_200_lines_or_more": [
+          "backend/app/agent/controller.py#act",
+          "backend/app/agent/interaction.py#_perform",
+          "backend/app/agent/model.py#request",
+          "backend/app/agent/model_context.py#bounded_request_text",
+          "backend/app/agent/runner.py#execute_routed_steps",
+          "backend/app/agent/runner.py#complete",
+          "backend/app/agent/search.py#execute_scoped_search",
+          "backend/app/agent/semantic_observer.py#observe",
+          "backend/app/extraction/persistence.py#save_page",
+          "backend/app/worker.py#_execute"
+        ],
+        "physical_lines": 34115
+      },
+      "backend/app/agent": {
+        "bytes": 848542,
+        "files": 47,
+        "functions": 534,
+        "functions_200_lines_or_more": [
+          "backend/app/agent/controller.py#act",
+          "backend/app/agent/interaction.py#_perform",
+          "backend/app/agent/model.py#request",
+          "backend/app/agent/model_context.py#bounded_request_text",
+          "backend/app/agent/runner.py#execute_routed_steps",
+          "backend/app/agent/runner.py#complete",
+          "backend/app/agent/search.py#execute_scoped_search",
+          "backend/app/agent/semantic_observer.py#observe"
+        ],
+        "physical_lines": 15602
+      },
+      "backend/app/cognition": {
+        "bytes": 206386,
+        "files": 32,
+        "functions": 208,
+        "functions_200_lines_or_more": [],
+        "physical_lines": 4126
+      },
+      "backend/app/cognition/memory": {
+        "bytes": 105256,
+        "files": 14,
+        "functions": 115,
+        "functions_200_lines_or_more": [],
+        "physical_lines": 2064
+      },
+      "backend/app/cognition/skills": {
+        "bytes": 69485,
+        "files": 10,
+        "functions": 58,
+        "functions_200_lines_or_more": [],
+        "physical_lines": 1315
+      },
+      "backend/app/extraction": {
+        "bytes": 91842,
+        "files": 9,
+        "functions": 69,
+        "functions_200_lines_or_more": [
+          "backend/app/extraction/persistence.py#save_page"
+        ],
+        "physical_lines": 2053
+      },
+      "backend/app/research": {
+        "bytes": 322199,
+        "files": 25,
+        "functions": 281,
+        "functions_200_lines_or_more": [],
+        "physical_lines": 6460
+      },
+      "scripts/adbot_gym": {
+        "bytes": 61043,
+        "files": 10,
+        "functions": 57,
+        "functions_200_lines_or_more": [],
+        "physical_lines": 1239
+      },
+      "scripts/adbot_gym4": {
+        "bytes": 177808,
+        "files": 32,
+        "functions": 226,
+        "functions_200_lines_or_more": [],
+        "physical_lines": 4668
+      }
+    },
+    "sha": "c25447ad9a652ffd82c457c6784b4826ed86c698"
+  },
+  {
+    "clean": true,
+    "files": {
+      "agent/claim_review.py": {
+        "bytes": 10885,
+        "functions": 8,
+        "largest": [
+          {
+            "await_sites": 4,
+            "checkpoint_sites": 0,
+            "decision_nodes": 15,
+            "end": 152,
+            "memory_literals": 2,
+            "name": "review",
+            "span": 67,
+            "start": 86,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 14,
+            "end": 224,
+            "memory_literals": 4,
+            "name": "_confirmed",
+            "span": 49,
+            "start": 176,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 5,
+            "end": 76,
+            "memory_literals": 1,
+            "name": "reserve",
+            "span": 20,
+            "start": 57,
+            "transaction_sites": 1
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 3,
+            "end": 173,
+            "memory_literals": 1,
+            "name": "publishable",
+            "span": 10,
+            "start": 164,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 2,
+            "end": 43,
+            "memory_literals": 0,
+            "name": "analyze",
+            "span": 9,
+            "start": 35,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 2,
+            "end": 54,
+            "memory_literals": 0,
+            "name": "challenge",
+            "span": 9,
+            "start": 46,
+            "transaction_sites": 0
+          }
+        ],
+        "memory_keys": [
+          "adaptive_budget",
+          "claim_review",
+          "completion_digest",
+          "directory",
+          "evidence",
+          "planning",
+          "research_partial"
+        ],
+        "physical_lines": 224,
+        "sha256": "87c89fad586200e41f252b816c17ff785f76b1c161ecd5d44e1cc82d7f897a70"
+      },
+      "agent/classification.py": {
+        "bytes": 20608,
+        "functions": 24,
+        "largest": [
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 17,
+            "end": 167,
+            "memory_literals": 0,
+            "name": "identity_signals",
+            "span": 50,
+            "start": 118,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 7,
+            "end": 210,
+            "memory_literals": 0,
+            "name": "explicit_topic",
+            "span": 27,
+            "start": 184,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 10,
+            "end": 236,
+            "memory_literals": 0,
+            "name": "direct_assessment",
+            "span": 24,
+            "start": 213,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 6,
+            "end": 419,
+            "memory_literals": 0,
+            "name": "apply_assessments",
+            "span": 24,
+            "start": 396,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 5,
+            "end": 295,
+            "memory_literals": 0,
+            "name": "grounded_assessment",
+            "span": 23,
+            "start": 273,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 5,
+            "end": 101,
+            "memory_literals": 0,
+            "name": "_denied",
+            "span": 22,
+            "start": 80,
+            "transaction_sites": 0
+          }
+        ],
+        "memory_keys": [],
+        "physical_lines": 419,
+        "sha256": "9a2e9fb9e7abaaacd3220b5b4693b64e5813d437ed3e5cd8fc8f0d15f8fc166c"
+      },
+      "agent/controller.py": {
+        "bytes": 30321,
+        "functions": 20,
+        "largest": [
+          {
+            "await_sites": 30,
+            "checkpoint_sites": 0,
+            "decision_nodes": 54,
+            "end": 514,
+            "memory_literals": 0,
+            "name": "act",
+            "span": 253,
+            "start": 262,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 7,
+            "checkpoint_sites": 0,
+            "decision_nodes": 10,
+            "end": 253,
+            "memory_literals": 0,
+            "name": "route",
+            "span": 67,
+            "start": 187,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 2,
+            "checkpoint_sites": 0,
+            "decision_nodes": 8,
+            "end": 582,
+            "memory_literals": 0,
+            "name": "download",
+            "span": 42,
+            "start": 541,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 2,
+            "checkpoint_sites": 0,
+            "decision_nodes": 9,
+            "end": 139,
+            "memory_literals": 1,
+            "name": "observe",
+            "span": 41,
+            "start": 99,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 5,
+            "end": 539,
+            "memory_literals": 0,
+            "name": "keyboard_policy",
+            "span": 24,
+            "start": 516,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 0,
+            "end": 39,
+            "memory_literals": 0,
+            "name": "__init__",
+            "span": 17,
+            "start": 23,
+            "transaction_sites": 0
+          }
+        ],
+        "memory_keys": [
+          "planning"
+        ],
+        "physical_lines": 582,
+        "sha256": "63e90c3b8db1b9eba8219a46ece105da5c817f1a9d26df6cedade365c479ca8c"
+      },
+      "agent/directory.py": {
+        "bytes": 45995,
+        "functions": 19,
+        "largest": [
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 39,
+            "end": 596,
+            "memory_literals": 0,
+            "name": "_advance",
+            "span": 144,
+            "start": 453,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 23,
+            "end": 692,
+            "memory_literals": 0,
+            "name": "traverse",
+            "span": 95,
+            "start": 598,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 8,
+            "end": 774,
+            "memory_literals": 0,
+            "name": "directory_result",
+            "span": 37,
+            "start": 738,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 5,
+            "end": 442,
+            "memory_literals": 0,
+            "name": "__init__",
+            "span": 28,
+            "start": 415,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 1,
+            "end": 395,
+            "memory_literals": 0,
+            "name": "_observation_digest",
+            "span": 18,
+            "start": 378,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 5,
+            "end": 331,
+            "memory_literals": 0,
+            "name": "directory_link",
+            "span": 16,
+            "start": 316,
+            "transaction_sites": 0
+          }
+        ],
+        "memory_keys": [],
+        "physical_lines": 774,
+        "sha256": "4d6c15eb81fab2492dad17410f71b24d1b709c311a19d0e632c8151136630202"
+      },
+      "agent/model.py": {
+        "bytes": 66337,
+        "functions": 18,
+        "largest": [
+          {
+            "await_sites": 43,
+            "checkpoint_sites": 0,
+            "decision_nodes": 203,
+            "end": 988,
+            "memory_literals": 0,
+            "name": "request",
+            "span": 837,
+            "start": 152,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 1,
+            "checkpoint_sites": 0,
+            "decision_nodes": 4,
+            "end": 1026,
+            "memory_literals": 0,
+            "name": "warm_local_fallback",
+            "span": 36,
+            "start": 991,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 10,
+            "end": 501,
+            "memory_literals": 0,
+            "name": "rebuild",
+            "span": 30,
+            "start": 472,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 10,
+            "end": 86,
+            "memory_literals": 0,
+            "name": "failure_category",
+            "span": 23,
+            "start": 64,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 0,
+            "end": 150,
+            "memory_literals": 0,
+            "name": "__init__",
+            "span": 16,
+            "start": 135,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 1,
+            "checkpoint_sites": 0,
+            "decision_nodes": 4,
+            "end": 207,
+            "memory_literals": 0,
+            "name": "record_unavailable",
+            "span": 14,
+            "start": 194,
+            "transaction_sites": 0
+          }
+        ],
+        "memory_keys": [],
+        "physical_lines": 1026,
+        "sha256": "3dfe5265e5d0017b7275538c9dc90a015d5e77ebf7946d9195f9fdc05f3bdb52"
+      },
+      "agent/planning.py": {
+        "bytes": 33407,
+        "functions": 19,
+        "largest": [
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 10,
+            "end": 181,
+            "memory_literals": 0,
+            "name": "specification",
+            "span": 88,
+            "start": 94,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 21,
+            "end": 486,
+            "memory_literals": 0,
+            "name": "evaluate",
+            "span": 83,
+            "start": 404,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 4,
+            "end": 281,
+            "memory_literals": 0,
+            "name": "initial_plan",
+            "span": 78,
+            "start": 204,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 15,
+            "end": 581,
+            "memory_literals": 0,
+            "name": "guard",
+            "span": 58,
+            "start": 524,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 19,
+            "end": 390,
+            "memory_literals": 0,
+            "name": "accept_model_plan",
+            "span": 56,
+            "start": 335,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 8,
+            "end": 666,
+            "memory_literals": 0,
+            "name": "replan",
+            "span": 49,
+            "start": 618,
+            "transaction_sites": 0
+          }
+        ],
+        "memory_keys": [],
+        "physical_lines": 710,
+        "sha256": "e1b10d037468dd5d3cb9932f9cf70a28835285091a08e1c9dcb554cf18a740c1"
+      },
+      "agent/research.py": {
+        "bytes": 23632,
+        "functions": 22,
+        "largest": [
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 10,
+            "end": 294,
+            "memory_literals": 0,
+            "name": "capture_evidence",
+            "span": 51,
+            "start": 244,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 10,
+            "end": 458,
+            "memory_literals": 0,
+            "name": "comparison_number_supported",
+            "span": 46,
+            "start": 413,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 9,
+            "end": 241,
+            "memory_literals": 0,
+            "name": "ranked_chunks",
+            "span": 40,
+            "start": 202,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 7,
+            "end": 181,
+            "memory_literals": 0,
+            "name": "comparison_entities",
+            "span": 24,
+            "start": 158,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 4,
+            "end": 336,
+            "memory_literals": 0,
+            "name": "comparison_coverage",
+            "span": 19,
+            "start": 318,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 7,
+            "end": 396,
+            "memory_literals": 0,
+            "name": "verification_failures",
+            "span": 19,
+            "start": 378,
+            "transaction_sites": 0
+          }
+        ],
+        "memory_keys": [],
+        "physical_lines": 458,
+        "sha256": "318da1d1f358318c991aea8abb197b8e0c96287e09b910b6ba35cc2615cce652"
+      },
+      "agent/runner.py": {
+        "bytes": 166537,
+        "functions": 77,
+        "largest": [
+          {
+            "await_sites": 47,
+            "checkpoint_sites": 7,
+            "decision_nodes": 172,
+            "end": 1886,
+            "memory_literals": 27,
+            "name": "execute_routed_steps",
+            "span": 750,
+            "start": 1137,
+            "transaction_sites": 7
+          },
+          {
+            "await_sites": 10,
+            "checkpoint_sites": 3,
+            "decision_nodes": 69,
+            "end": 735,
+            "memory_literals": 9,
+            "name": "complete",
+            "span": 293,
+            "start": 443,
+            "transaction_sites": 1
+          },
+          {
+            "await_sites": 1,
+            "checkpoint_sites": 0,
+            "decision_nodes": 26,
+            "end": 441,
+            "memory_literals": 1,
+            "name": "extract",
+            "span": 86,
+            "start": 356,
+            "transaction_sites": 1
+          },
+          {
+            "await_sites": 2,
+            "checkpoint_sites": 0,
+            "decision_nodes": 20,
+            "end": 2194,
+            "memory_literals": 6,
+            "name": "research_decision",
+            "span": 86,
+            "start": 2109,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 6,
+            "checkpoint_sites": 2,
+            "decision_nodes": 17,
+            "end": 1076,
+            "memory_literals": 0,
+            "name": "classify_directory",
+            "span": 83,
+            "start": 994,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 19,
+            "end": 2033,
+            "memory_literals": 8,
+            "name": "enumeration_decision",
+            "span": 82,
+            "start": 1952,
+            "transaction_sites": 0
+          }
+        ],
+        "memory_keys": [
+          "active_tab",
+          "adaptive_budget",
+          "answers",
+          "claim_review",
+          "comparison_coverage",
+          "comparison_links",
+          "completion_digest",
+          "current_stage",
+          "directory",
+          "discovery_frontier",
+          "discovery_group_signatures",
+          "enumeration_classification_calls",
+          "enumeration_recovery_pending",
+          "enumeration_return_edges",
+          "enumeration_verified_capture",
+          "evidence",
+          "execution_route",
+          "export_artifact",
+          "failed_completion",
+          "failures",
+          "first_evidence_at",
+          "informational_evidence",
+          "model_requests",
+          "model_usage",
+          "observation_telemetry",
+          "page_relevance",
+          "planning",
+          "policy_restrictions",
+          "prevented_repetitions",
+          "provider_failures",
+          "recent_actions",
+          "recover_with_navigation",
+          "rejected_collection_scopes",
+          "rejected_collection_sources",
+          "render_probe",
+          "research_coverage",
+          "research_destinations",
+          "research_partial",
+          "research_verified_candidates",
+          "retired_capture_calls",
+          "search_attempts",
+          "search_openers",
+          "semantic_attempts",
+          "semantic_progress",
+          "structured_capture",
+          "summary",
+          "tabs",
+          "terminal_failure_feedback",
+          "terminal_reassessment",
+          "verification_feedback",
+          "visited_urls"
+        ],
+        "physical_lines": 2647,
+        "sha256": "41ef3bcd43f9ae868578a1a58cc9e742a2567005606f8f48bd05f21f0260a198"
+      },
+      "agent/semantic_observer.py": {
+        "bytes": 37284,
+        "functions": 18,
+        "largest": [
+          {
+            "await_sites": 27,
+            "checkpoint_sites": 0,
+            "decision_nodes": 54,
+            "end": 556,
+            "memory_literals": 0,
+            "name": "observe",
+            "span": 373,
+            "start": 184,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 7,
+            "checkpoint_sites": 0,
+            "decision_nodes": 10,
+            "end": 154,
+            "memory_literals": 0,
+            "name": "collect_scopes",
+            "span": 68,
+            "start": 87,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 7,
+            "checkpoint_sites": 0,
+            "decision_nodes": 11,
+            "end": 453,
+            "memory_literals": 0,
+            "name": "inspect",
+            "span": 49,
+            "start": 405,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 2,
+            "checkpoint_sites": 0,
+            "decision_nodes": 14,
+            "end": 625,
+            "memory_literals": 0,
+            "name": "locate",
+            "span": 47,
+            "start": 579,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 7,
+            "checkpoint_sites": 0,
+            "decision_nodes": 13,
+            "end": 673,
+            "memory_literals": 0,
+            "name": "resolve",
+            "span": 42,
+            "start": 632,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 2,
+            "end": 577,
+            "memory_literals": 0,
+            "name": "control_changes",
+            "span": 20,
+            "start": 558,
+            "transaction_sites": 0
+          }
+        ],
+        "memory_keys": [],
+        "physical_lines": 673,
+        "sha256": "72ec0be8f4e9674ec950dba2c0f0e12701d55fcfc86bb2ec0c1b89bb6f75d8f5"
+      },
+      "agent/structure.py": {
+        "bytes": 50003,
+        "functions": 32,
+        "largest": [
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 24,
+            "end": 397,
+            "memory_literals": 0,
+            "name": "map_group",
+            "span": 80,
+            "start": 318,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 26,
+            "end": 536,
+            "memory_literals": 0,
+            "name": "add_capture",
+            "span": 80,
+            "start": 457,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 18,
+            "end": 760,
+            "memory_literals": 0,
+            "name": "prepare_classification",
+            "span": 71,
+            "start": 690,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 10,
+            "end": 614,
+            "memory_literals": 3,
+            "name": "retire_legacy_captures",
+            "span": 33,
+            "start": 582,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 7,
+            "end": 667,
+            "memory_literals": 0,
+            "name": "_membership_record",
+            "span": 30,
+            "start": 638,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 4,
+            "end": 842,
+            "memory_literals": 0,
+            "name": "retained_partial",
+            "span": 29,
+            "start": 814,
+            "transaction_sites": 0
+          }
+        ],
+        "memory_keys": [
+          "enumeration_verified_capture",
+          "evidence",
+          "retired_capture_calls"
+        ],
+        "physical_lines": 941,
+        "sha256": "d8a10ede3582e05f6ad34ada36b3d6dc1bf468184e0c3b756cd20d47d5500691"
+      },
+      "cognition/memory/integration.py": {
+        "bytes": 7524,
+        "functions": 5,
+        "largest": [
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 19,
+            "end": 78,
+            "memory_literals": 0,
+            "name": "task_outcome",
+            "span": 69,
+            "start": 10,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 3,
+            "end": 131,
+            "memory_literals": 0,
+            "name": "filter_current",
+            "span": 24,
+            "start": 108,
+            "transaction_sites": 1
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 3,
+            "end": 105,
+            "memory_literals": 0,
+            "name": "migrate_legacy",
+            "span": 11,
+            "start": 95,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 3,
+            "end": 92,
+            "memory_literals": 0,
+            "name": "remove_sources",
+            "span": 7,
+            "start": 86,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 0,
+            "end": 83,
+            "memory_literals": 0,
+            "name": "task_context",
+            "span": 3,
+            "start": 81,
+            "transaction_sites": 1
+          }
+        ],
+        "memory_keys": [],
+        "physical_lines": 131,
+        "sha256": "1abdea2c5b77b101f3e70457ace48e9684ead580b2df73bda48dcf4e8c4bd1e5"
+      },
+      "cognition/strategy.py": {
+        "bytes": 3071,
+        "functions": 3,
+        "largest": [
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 10,
+            "end": 53,
+            "memory_literals": 7,
+            "name": "decide_strategy",
+            "span": 32,
+            "start": 22,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 1,
+            "end": 63,
+            "memory_literals": 0,
+            "name": "remember_strategy",
+            "span": 8,
+            "start": 56,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 0,
+            "end": 19,
+            "memory_literals": 0,
+            "name": "snapshot",
+            "span": 2,
+            "start": 18,
+            "transaction_sites": 0
+          }
+        ],
+        "memory_keys": [
+          "evidence",
+          "evidence_progress",
+          "planning",
+          "recover_with_navigation",
+          "render_probe",
+          "research_coverage",
+          "verification_feedback"
+        ],
+        "physical_lines": 63,
+        "sha256": "de9ac25450f21168f07ec698afb0b95704a4bb7395279eaece06eb9c95873399"
+      },
+      "extraction/service.py": {
+        "bytes": 18449,
+        "functions": 12,
+        "largest": [
+          {
+            "await_sites": 27,
+            "checkpoint_sites": 0,
+            "decision_nodes": 42,
+            "end": 321,
+            "memory_literals": 0,
+            "name": "_capture_windows",
+            "span": 131,
+            "start": 191,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 2,
+            "checkpoint_sites": 0,
+            "decision_nodes": 10,
+            "end": 110,
+            "memory_literals": 0,
+            "name": "enrich",
+            "span": 64,
+            "start": 47,
+            "transaction_sites": 2
+          },
+          {
+            "await_sites": 5,
+            "checkpoint_sites": 0,
+            "decision_nodes": 11,
+            "end": 379,
+            "memory_literals": 0,
+            "name": "extract_page",
+            "span": 56,
+            "start": 324,
+            "transaction_sites": 1
+          },
+          {
+            "await_sites": 13,
+            "checkpoint_sites": 0,
+            "decision_nodes": 8,
+            "end": 188,
+            "memory_literals": 0,
+            "name": "advance_button",
+            "span": 35,
+            "start": 154,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 3,
+            "end": 75,
+            "memory_literals": 0,
+            "name": "account",
+            "span": 23,
+            "start": 53,
+            "transaction_sites": 1
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 2,
+            "end": 33,
+            "memory_literals": 0,
+            "name": "snapshot",
+            "span": 19,
+            "start": 15,
+            "transaction_sites": 0
+          }
+        ],
+        "memory_keys": [],
+        "physical_lines": 387,
+        "sha256": "f000c393f6a0180a6ba90a4b754de474ed70826694a16013b3e8b257a6a4f442"
+      },
+      "jobs.py": {
+        "bytes": 16351,
+        "functions": 10,
+        "largest": [
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 14,
+            "end": 191,
+            "memory_literals": 0,
+            "name": "claim",
+            "span": 86,
+            "start": 106,
+            "transaction_sites": 1
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 10,
+            "end": 248,
+            "memory_literals": 0,
+            "name": "recover_expired",
+            "span": 55,
+            "start": 194,
+            "transaction_sites": 1
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 12,
+            "end": 85,
+            "memory_literals": 0,
+            "name": "make_job",
+            "span": 46,
+            "start": 40,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 8,
+            "end": 328,
+            "memory_literals": 0,
+            "name": "tick",
+            "span": 39,
+            "start": 290,
+            "transaction_sites": 1
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 5,
+            "end": 358,
+            "memory_literals": 0,
+            "name": "cleanup",
+            "span": 28,
+            "start": 331,
+            "transaction_sites": 1
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 1,
+            "end": 267,
+            "memory_literals": 0,
+            "name": "heartbeat",
+            "span": 17,
+            "start": 251,
+            "transaction_sites": 1
+          }
+        ],
+        "memory_keys": [],
+        "physical_lines": 358,
+        "sha256": "baec7ffec6d6799e106913b9f98d29d4e171c7a040f32846c09293c2e32e6979"
+      },
+      "research/evidence.py": {
+        "bytes": 21324,
+        "functions": 14,
+        "largest": [
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 23,
+            "end": 242,
+            "memory_literals": 0,
+            "name": "product_evidence",
+            "span": 84,
+            "start": 159,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 9,
+            "end": 286,
+            "memory_literals": 0,
+            "name": "rank_products",
+            "span": 42,
+            "start": 245,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 13,
+            "end": 359,
+            "memory_literals": 0,
+            "name": "valid_reference",
+            "span": 36,
+            "start": 324,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 9,
+            "end": 85,
+            "memory_literals": 0,
+            "name": "pdf_evidence",
+            "span": 34,
+            "start": 52,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 9,
+            "end": 321,
+            "memory_literals": 0,
+            "name": "select_evidence",
+            "span": 33,
+            "start": 289,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 4,
+            "end": 421,
+            "memory_literals": 0,
+            "name": "citation_markdown",
+            "span": 31,
+            "start": 391,
+            "transaction_sites": 0
+          }
+        ],
+        "memory_keys": [],
+        "physical_lines": 421,
+        "sha256": "95790653e46031b44565571ee1bd3ade113851099f3319348fedd4e6c76d6f32"
+      },
+      "research/graph.py": {
+        "bytes": 10957,
+        "functions": 10,
+        "largest": [
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 15,
+            "end": 257,
+            "memory_literals": 0,
+            "name": "reconcile",
+            "span": 81,
+            "start": 177,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 5,
+            "end": 174,
+            "memory_literals": 0,
+            "name": "claim_links",
+            "span": 41,
+            "start": 134,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 4,
+            "end": 213,
+            "memory_literals": 0,
+            "name": "append",
+            "span": 30,
+            "start": 184,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 9,
+            "end": 59,
+            "memory_literals": 0,
+            "name": "_statements",
+            "span": 29,
+            "start": 31,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 8,
+            "end": 131,
+            "memory_literals": 0,
+            "name": "subject_supported",
+            "span": 28,
+            "start": 104,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 4,
+            "end": 75,
+            "memory_literals": 0,
+            "name": "__init__",
+            "span": 11,
+            "start": 65,
+            "transaction_sites": 0
+          }
+        ],
+        "memory_keys": [],
+        "physical_lines": 257,
+        "sha256": "8f750f825edb8b24528cf83a8933c330874a147ccf50592726fdd32f6942e1ba"
+      },
+      "research/runner.py": {
+        "bytes": 6106,
+        "functions": 10,
+        "largest": [
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 0,
+            "end": 38,
+            "memory_literals": 0,
+            "name": "previous_turns",
+            "span": 22,
+            "start": 17,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 2,
+            "end": 62,
+            "memory_literals": 0,
+            "name": "__init__",
+            "span": 21,
+            "start": 42,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 3,
+            "end": 118,
+            "memory_literals": 0,
+            "name": "persist",
+            "span": 14,
+            "start": 105,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 1,
+            "checkpoint_sites": 0,
+            "decision_nodes": 1,
+            "end": 103,
+            "memory_literals": 0,
+            "name": "run",
+            "span": 8,
+            "start": 96,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 1,
+            "end": 80,
+            "memory_literals": 0,
+            "name": "record_usage",
+            "span": 7,
+            "start": 74,
+            "transaction_sites": 1
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 1,
+            "end": 69,
+            "memory_literals": 0,
+            "name": "event",
+            "span": 6,
+            "start": 64,
+            "transaction_sites": 1
+          }
+        ],
+        "memory_keys": [],
+        "physical_lines": 118,
+        "sha256": "14dd5ec844738dc896a3b4660fd4dc31bbfe01b7d03a6b6714c87a1c25bb2961"
+      },
+      "research/service.py": {
+        "bytes": 63515,
+        "functions": 40,
+        "largest": [
+          {
+            "await_sites": 9,
+            "checkpoint_sites": 0,
+            "decision_nodes": 16,
+            "end": 750,
+            "memory_literals": 0,
+            "name": "synthesize_batches",
+            "span": 124,
+            "start": 627,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 13,
+            "checkpoint_sites": 0,
+            "decision_nodes": 35,
+            "end": 1056,
+            "memory_literals": 0,
+            "name": "run",
+            "span": 119,
+            "start": 938,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 22,
+            "end": 917,
+            "memory_literals": 0,
+            "name": "audit_final_claims",
+            "span": 78,
+            "start": 840,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 9,
+            "checkpoint_sites": 0,
+            "decision_nodes": 15,
+            "end": 506,
+            "memory_literals": 0,
+            "name": "search_round",
+            "span": 71,
+            "start": 436,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 7,
+            "checkpoint_sites": 0,
+            "decision_nodes": 10,
+            "end": 807,
+            "memory_literals": 0,
+            "name": "synthesize",
+            "span": 56,
+            "start": 752,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 1,
+            "checkpoint_sites": 0,
+            "decision_nodes": 14,
+            "end": 297,
+            "memory_literals": 0,
+            "name": "deep_plan",
+            "span": 46,
+            "start": 252,
+            "transaction_sites": 0
+          }
+        ],
+        "memory_keys": [],
+        "physical_lines": 1056,
+        "sha256": "5e2e778fbdfba9e527b34db147a2c36d277fbed6336a50204d162f41cd796320"
+      },
+      "worker.py": {
+        "bytes": 21002,
+        "functions": 8,
+        "largest": [
+          {
+            "await_sites": 8,
+            "checkpoint_sites": 0,
+            "decision_nodes": 59,
+            "end": 289,
+            "memory_literals": 5,
+            "name": "_execute",
+            "span": 255,
+            "start": 35,
+            "transaction_sites": 5
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 33,
+            "end": 287,
+            "memory_literals": 5,
+            "name": "finalize",
+            "span": 144,
+            "start": 144,
+            "transaction_sites": 1
+          },
+          {
+            "await_sites": 18,
+            "checkpoint_sites": 0,
+            "decision_nodes": 18,
+            "end": 386,
+            "memory_literals": 0,
+            "name": "main",
+            "span": 95,
+            "start": 292,
+            "transaction_sites": 0
+          },
+          {
+            "await_sites": 4,
+            "checkpoint_sites": 0,
+            "decision_nodes": 12,
+            "end": 116,
+            "memory_literals": 0,
+            "name": "watch",
+            "span": 39,
+            "start": 78,
+            "transaction_sites": 1
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 5,
+            "end": 70,
+            "memory_literals": 0,
+            "name": "initialize",
+            "span": 35,
+            "start": 36,
+            "transaction_sites": 3
+          },
+          {
+            "await_sites": 0,
+            "checkpoint_sites": 0,
+            "decision_nodes": 4,
+            "end": 98,
+            "memory_literals": 0,
+            "name": "control_state",
+            "span": 14,
+            "start": 85,
+            "transaction_sites": 0
+          }
+        ],
+        "memory_keys": [
+          "directory",
+          "evidence",
+          "execution_route",
+          "research_partial",
+          "structured_capture"
+        ],
+        "physical_lines": 390,
+        "sha256": "27b8458c2871d4c8729d81781e001c49677086509770db8d3e706442586ac905"
+      }
+    },
+    "groups": {
+      "backend/app": {
+        "bytes": 1551285,
+        "files": 122,
+        "functions": 1180,
+        "functions_200_lines_or_more": [
+          "backend/app/agent/controller.py#act",
+          "backend/app/agent/interaction.py#perform",
+          "backend/app/agent/model.py#request",
+          "backend/app/agent/model_context.py#bounded_request_text",
+          "backend/app/agent/runner.py#execute_routed_steps",
+          "backend/app/agent/runner.py#complete",
+          "backend/app/agent/search.py#execute_scoped_search",
+          "backend/app/agent/semantic_observer.py#observe",
+          "backend/app/extraction/persistence.py#save_page",
+          "backend/app/worker.py#_execute"
+        ],
+        "physical_lines": 30309
+      },
+      "backend/app/agent": {
+        "bytes": 794327,
+        "files": 40,
+        "functions": 480,
+        "functions_200_lines_or_more": [
+          "backend/app/agent/controller.py#act",
+          "backend/app/agent/interaction.py#perform",
+          "backend/app/agent/model.py#request",
+          "backend/app/agent/model_context.py#bounded_request_text",
+          "backend/app/agent/runner.py#execute_routed_steps",
+          "backend/app/agent/runner.py#complete",
+          "backend/app/agent/search.py#execute_scoped_search",
+          "backend/app/agent/semantic_observer.py#observe"
+        ],
+        "physical_lines": 14545
+      },
+      "backend/app/cognition": {
+        "bytes": 122060,
+        "files": 21,
+        "functions": 143,
+        "functions_200_lines_or_more": [],
+        "physical_lines": 2442
+      },
+      "backend/app/cognition/memory": {
+        "bytes": 85928,
+        "files": 13,
+        "functions": 100,
+        "functions_200_lines_or_more": [],
+        "physical_lines": 1689
+      },
+      "backend/app/cognition/skills": {
+        "bytes": 27539,
+        "files": 6,
+        "functions": 35,
+        "functions_200_lines_or_more": [],
+        "physical_lines": 563
+      },
+      "backend/app/extraction": {
+        "bytes": 91842,
+        "files": 9,
+        "functions": 69,
+        "functions_200_lines_or_more": [
+          "backend/app/extraction/persistence.py#save_page"
+        ],
+        "physical_lines": 2053
+      },
+      "backend/app/research": {
+        "bytes": 270429,
+        "files": 21,
+        "functions": 242,
+        "functions_200_lines_or_more": [],
+        "physical_lines": 5426
+      },
+      "scripts/adbot_gym": {
+        "bytes": 32241,
+        "files": 5,
+        "functions": 38,
+        "functions_200_lines_or_more": [],
+        "physical_lines": 683
+      },
+      "scripts/adbot_gym4": {
+        "bytes": 0,
+        "files": 0,
+        "functions": 0,
+        "functions_200_lines_or_more": [],
+        "physical_lines": 0
+      }
+    },
+    "sha": "baac6c8f5a602794e3a3ff89cc5ef54b7efd794c"
+  }
+]

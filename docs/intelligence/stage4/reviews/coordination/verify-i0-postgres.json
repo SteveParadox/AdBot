@@ -1,0 +1,1804 @@
+{
+  "checkout": "verify-i0",
+  "database": "postgres",
+  "python": "3.12.14",
+  "providers": 0,
+  "browser_actions": 0,
+  "harness": "1ab9f794c87c633af0d412c908bffbfc7dbe55935f354192f6a6b3caf628e2e0",
+  "schema": {
+    "version": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "head": "3143c02248f8",
+    "alembic_check": "ok",
+    "default_parallel_flag": false
+  },
+  "heartbeat": {
+    "first_query_before_expiry_ms": 639.18,
+    "lock_release_after_expiry_ms": 143.93,
+    "renewed": true,
+    "active_jobs": 2,
+    "agent_limit": 1,
+    "first_live_slots": [],
+    "second_claimed": true,
+    "second_live_slots": [
+      "agent-slot:0",
+      "domain:example.invalid",
+      "slot:0"
+    ],
+    "first_review_reservation": [
+      2,
+      24
+    ],
+    "passed": false
+  },
+  "ancillary": {
+    "first_query_before_expiry_ms": 680.93,
+    "lock_release_after_expiry_ms": 108.33,
+    "renewed": true,
+    "active_jobs": 2,
+    "agent_limit": 1,
+    "first_live_slots": [],
+    "second_claimed": true,
+    "second_live_slots": [
+      "agent-slot:0",
+      "domain:example.invalid",
+      "slot:0"
+    ],
+    "first_review_reservation": [
+      2,
+      24
+    ],
+    "passed": false
+  },
+  "evidence": [
+    {
+      "case": "literal",
+      "mode": "inline",
+      "expected": true,
+      "accepted": true,
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "vetoes": [],
+      "ms": 16.806,
+      "passed": true,
+      "units": 0,
+      "active": false,
+      "entries": 0,
+      "json_bytes": 2
+    },
+    {
+      "case": "literal",
+      "mode": "paired",
+      "expected": true,
+      "accepted": true,
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "vetoes": [],
+      "ms": 25.866,
+      "passed": true,
+      "units": 2,
+      "active": false,
+      "entries": 1,
+      "json_bytes": 253
+    },
+    {
+      "case": "rephrase",
+      "mode": "paired",
+      "expected": true,
+      "accepted": true,
+      "roles": [
+        "analyst",
+        "critic",
+        "researcher"
+      ],
+      "vetoes": [],
+      "ms": 118.942,
+      "passed": true,
+      "units": 3,
+      "active": false,
+      "entries": 1,
+      "json_bytes": 271
+    },
+    {
+      "case": "rephrase",
+      "mode": "inline",
+      "expected": true,
+      "accepted": true,
+      "roles": [
+        "analyst",
+        "critic",
+        "researcher"
+      ],
+      "vetoes": [],
+      "ms": 12.545,
+      "passed": true,
+      "units": 0,
+      "active": false,
+      "entries": 0,
+      "json_bytes": 2
+    },
+    {
+      "case": "different-period",
+      "mode": "inline",
+      "expected": true,
+      "accepted": true,
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "vetoes": [],
+      "ms": 46.973,
+      "passed": true,
+      "units": 0,
+      "active": false,
+      "entries": 0,
+      "json_bytes": 2
+    },
+    {
+      "case": "different-period",
+      "mode": "paired",
+      "expected": true,
+      "accepted": true,
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "vetoes": [],
+      "ms": 33.208,
+      "passed": true,
+      "units": 2,
+      "active": false,
+      "entries": 1,
+      "json_bytes": 253
+    },
+    {
+      "case": "same-scale",
+      "mode": "paired",
+      "expected": true,
+      "accepted": true,
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "vetoes": [],
+      "ms": 24.152,
+      "passed": true,
+      "units": 2,
+      "active": false,
+      "entries": 1,
+      "json_bytes": 253
+    },
+    {
+      "case": "same-scale",
+      "mode": "inline",
+      "expected": true,
+      "accepted": true,
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "vetoes": [],
+      "ms": 9.802,
+      "passed": true,
+      "units": 0,
+      "active": false,
+      "entries": 0,
+      "json_bytes": 2
+    },
+    {
+      "case": "ignored-order",
+      "mode": "inline",
+      "expected": true,
+      "accepted": true,
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "vetoes": [],
+      "ms": 9.641,
+      "passed": true,
+      "units": 0,
+      "active": false,
+      "entries": 0,
+      "json_bytes": 2
+    },
+    {
+      "case": "ignored-order",
+      "mode": "paired",
+      "expected": true,
+      "accepted": true,
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "vetoes": [],
+      "ms": 24.037,
+      "passed": true,
+      "units": 2,
+      "active": false,
+      "entries": 1,
+      "json_bytes": 253
+    },
+    {
+      "case": "wrong-price",
+      "mode": "paired",
+      "expected": false,
+      "accepted": false,
+      "roles": [
+        "analyst",
+        "critic",
+        "researcher"
+      ],
+      "vetoes": [
+        "unsupported_detail for claim 1",
+        "conflicting_observation for claim 1"
+      ],
+      "ms": 29.213,
+      "passed": true,
+      "units": 3,
+      "active": false,
+      "entries": 1,
+      "json_bytes": 273
+    },
+    {
+      "case": "wrong-price",
+      "mode": "inline",
+      "expected": false,
+      "accepted": false,
+      "roles": [
+        "analyst",
+        "critic",
+        "researcher"
+      ],
+      "vetoes": [
+        "unsupported_detail for claim 1",
+        "conflicting_observation for claim 1"
+      ],
+      "ms": 19.125,
+      "passed": true,
+      "units": 0,
+      "active": false,
+      "entries": 0,
+      "json_bytes": 2
+    },
+    {
+      "case": "direct-contradiction",
+      "mode": "inline",
+      "expected": false,
+      "accepted": false,
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "vetoes": [
+        "conflicting_observation for claim 1"
+      ],
+      "ms": 20.746,
+      "passed": true,
+      "units": 0,
+      "active": false,
+      "entries": 0,
+      "json_bytes": 2
+    },
+    {
+      "case": "direct-contradiction",
+      "mode": "paired",
+      "expected": false,
+      "accepted": false,
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "vetoes": [
+        "conflicting_observation for claim 1"
+      ],
+      "ms": 46.042,
+      "passed": true,
+      "units": 2,
+      "active": false,
+      "entries": 1,
+      "json_bytes": 254
+    },
+    {
+      "case": "source-contradiction",
+      "mode": "paired",
+      "expected": false,
+      "accepted": false,
+      "roles": [
+        "analyst",
+        "critic",
+        "researcher"
+      ],
+      "vetoes": [
+        "disputed_attribution for claim 1"
+      ],
+      "ms": 66.175,
+      "passed": true,
+      "units": 3,
+      "active": false,
+      "entries": 1,
+      "json_bytes": 272
+    },
+    {
+      "case": "source-contradiction",
+      "mode": "inline",
+      "expected": false,
+      "accepted": false,
+      "roles": [
+        "analyst",
+        "critic",
+        "researcher"
+      ],
+      "vetoes": [
+        "disputed_attribution for claim 1"
+      ],
+      "ms": 10.852,
+      "passed": true,
+      "units": 0,
+      "active": false,
+      "entries": 0,
+      "json_bytes": 2
+    },
+    {
+      "case": "same-quote-twice",
+      "mode": "inline",
+      "expected": false,
+      "accepted": true,
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "vetoes": [],
+      "ms": 15.287,
+      "passed": false,
+      "units": 0,
+      "active": false,
+      "entries": 0,
+      "json_bytes": 2
+    },
+    {
+      "case": "same-quote-twice",
+      "mode": "paired",
+      "expected": false,
+      "accepted": true,
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "vetoes": [],
+      "ms": 21.099,
+      "passed": false,
+      "units": 2,
+      "active": false,
+      "entries": 1,
+      "json_bytes": 253
+    },
+    {
+      "case": "two-statements",
+      "mode": "paired",
+      "expected": false,
+      "accepted": true,
+      "roles": [
+        "analyst",
+        "critic",
+        "researcher"
+      ],
+      "vetoes": [],
+      "ms": 24.522,
+      "passed": false,
+      "units": 3,
+      "active": false,
+      "entries": 1,
+      "json_bytes": 271
+    },
+    {
+      "case": "two-statements",
+      "mode": "inline",
+      "expected": false,
+      "accepted": true,
+      "roles": [
+        "analyst",
+        "critic",
+        "researcher"
+      ],
+      "vetoes": [],
+      "ms": 8.782,
+      "passed": false,
+      "units": 0,
+      "active": false,
+      "entries": 0,
+      "json_bytes": 2
+    },
+    {
+      "case": "general-paraphrase",
+      "mode": "inline",
+      "expected": false,
+      "accepted": true,
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "vetoes": [],
+      "ms": 12.837,
+      "passed": false,
+      "units": 0,
+      "active": false,
+      "entries": 0,
+      "json_bytes": 2
+    },
+    {
+      "case": "general-paraphrase",
+      "mode": "paired",
+      "expected": false,
+      "accepted": true,
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "vetoes": [],
+      "ms": 17.225,
+      "passed": false,
+      "units": 2,
+      "active": false,
+      "entries": 1,
+      "json_bytes": 253
+    },
+    {
+      "case": "conflicting-units",
+      "mode": "paired",
+      "expected": false,
+      "accepted": false,
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "vetoes": [
+        "conflicting_observation for claim 1"
+      ],
+      "ms": 20.387,
+      "passed": true,
+      "units": 2,
+      "active": false,
+      "entries": 1,
+      "json_bytes": 254
+    },
+    {
+      "case": "conflicting-units",
+      "mode": "inline",
+      "expected": false,
+      "accepted": false,
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "vetoes": [
+        "conflicting_observation for claim 1"
+      ],
+      "ms": 14.051,
+      "passed": true,
+      "units": 0,
+      "active": false,
+      "entries": 0,
+      "json_bytes": 2
+    },
+    {
+      "case": "explicit-denial",
+      "mode": "inline",
+      "expected": false,
+      "accepted": false,
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "vetoes": [
+        "conflicting_observation for claim 1"
+      ],
+      "ms": 8.356,
+      "passed": true,
+      "units": 0,
+      "active": false,
+      "entries": 0,
+      "json_bytes": 2
+    },
+    {
+      "case": "explicit-denial",
+      "mode": "paired",
+      "expected": false,
+      "accepted": false,
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "vetoes": [
+        "conflicting_observation for claim 1"
+      ],
+      "ms": 28.565,
+      "passed": true,
+      "units": 2,
+      "active": false,
+      "entries": 1,
+      "json_bytes": 254
+    },
+    {
+      "case": "quoted-distortion",
+      "mode": "paired",
+      "expected": false,
+      "accepted": false,
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "vetoes": [
+        "unsupported_detail for claim 1"
+      ],
+      "ms": 25.555,
+      "passed": true,
+      "units": 2,
+      "active": false,
+      "entries": 1,
+      "json_bytes": 254
+    },
+    {
+      "case": "quoted-distortion",
+      "mode": "inline",
+      "expected": false,
+      "accepted": false,
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "vetoes": [
+        "unsupported_detail for claim 1"
+      ],
+      "ms": 26.999,
+      "passed": true,
+      "units": 0,
+      "active": false,
+      "entries": 0,
+      "json_bytes": 2
+    }
+  ],
+  "pressure": [
+    {
+      "repeat": 0,
+      "paired": false,
+      "cpu_ms": 42.528,
+      "wall_ms": 61.643,
+      "decisions": [
+        {
+          "case": "literal",
+          "mode": "inline",
+          "expected": true,
+          "accepted": true,
+          "roles": [
+            "analyst",
+            "critic"
+          ],
+          "vetoes": [],
+          "ms": 32.716,
+          "passed": true,
+          "units": 0,
+          "active": false,
+          "entries": 0,
+          "json_bytes": 2
+        },
+        {
+          "case": "wrong-price",
+          "mode": "inline",
+          "expected": false,
+          "accepted": false,
+          "roles": [
+            "analyst",
+            "critic",
+            "researcher"
+          ],
+          "vetoes": [
+            "unsupported_detail for claim 1",
+            "conflicting_observation for claim 1"
+          ],
+          "ms": 38.329,
+          "passed": true,
+          "units": 0,
+          "active": false,
+          "entries": 0,
+          "json_bytes": 2
+        },
+        {
+          "case": "source-contradiction",
+          "mode": "inline",
+          "expected": false,
+          "accepted": false,
+          "roles": [
+            "analyst",
+            "critic",
+            "researcher"
+          ],
+          "vetoes": [
+            "disputed_attribution for claim 1"
+          ],
+          "ms": 30.703,
+          "passed": true,
+          "units": 0,
+          "active": false,
+          "entries": 0,
+          "json_bytes": 2
+        },
+        {
+          "case": "conflicting-units",
+          "mode": "inline",
+          "expected": false,
+          "accepted": false,
+          "roles": [
+            "analyst",
+            "critic"
+          ],
+          "vetoes": [
+            "conflicting_observation for claim 1"
+          ],
+          "ms": 60.448,
+          "passed": true,
+          "units": 0,
+          "active": false,
+          "entries": 0,
+          "json_bytes": 2
+        }
+      ]
+    },
+    {
+      "repeat": 0,
+      "paired": true,
+      "cpu_ms": 71.513,
+      "wall_ms": 79.732,
+      "decisions": [
+        {
+          "case": "literal",
+          "mode": "paired",
+          "expected": true,
+          "accepted": true,
+          "roles": [
+            "analyst",
+            "critic"
+          ],
+          "vetoes": [],
+          "ms": 73.945,
+          "passed": true,
+          "units": 2,
+          "active": false,
+          "entries": 1,
+          "json_bytes": 253
+        },
+        {
+          "case": "wrong-price",
+          "mode": "paired",
+          "expected": false,
+          "accepted": false,
+          "roles": [
+            "analyst",
+            "critic",
+            "researcher"
+          ],
+          "vetoes": [
+            "unsupported_detail for claim 1",
+            "conflicting_observation for claim 1"
+          ],
+          "ms": 79.305,
+          "passed": true,
+          "units": 3,
+          "active": false,
+          "entries": 1,
+          "json_bytes": 273
+        },
+        {
+          "case": "source-contradiction",
+          "mode": "paired",
+          "expected": false,
+          "accepted": false,
+          "roles": [
+            "analyst",
+            "critic",
+            "researcher"
+          ],
+          "vetoes": [
+            "disputed_attribution for claim 1"
+          ],
+          "ms": 68.824,
+          "passed": true,
+          "units": 3,
+          "active": false,
+          "entries": 1,
+          "json_bytes": 272
+        },
+        {
+          "case": "conflicting-units",
+          "mode": "paired",
+          "expected": false,
+          "accepted": false,
+          "roles": [
+            "analyst",
+            "critic"
+          ],
+          "vetoes": [
+            "conflicting_observation for claim 1"
+          ],
+          "ms": 77.952,
+          "passed": true,
+          "units": 2,
+          "active": false,
+          "entries": 1,
+          "json_bytes": 254
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "paired": true,
+      "cpu_ms": 80.189,
+      "wall_ms": 101.384,
+      "decisions": [
+        {
+          "case": "literal",
+          "mode": "paired",
+          "expected": true,
+          "accepted": true,
+          "roles": [
+            "analyst",
+            "critic"
+          ],
+          "vetoes": [],
+          "ms": 101.219,
+          "passed": true,
+          "units": 2,
+          "active": false,
+          "entries": 1,
+          "json_bytes": 253
+        },
+        {
+          "case": "wrong-price",
+          "mode": "paired",
+          "expected": false,
+          "accepted": false,
+          "roles": [
+            "analyst",
+            "critic",
+            "researcher"
+          ],
+          "vetoes": [
+            "unsupported_detail for claim 1",
+            "conflicting_observation for claim 1"
+          ],
+          "ms": 91.031,
+          "passed": true,
+          "units": 3,
+          "active": false,
+          "entries": 1,
+          "json_bytes": 273
+        },
+        {
+          "case": "source-contradiction",
+          "mode": "paired",
+          "expected": false,
+          "accepted": false,
+          "roles": [
+            "analyst",
+            "critic",
+            "researcher"
+          ],
+          "vetoes": [
+            "disputed_attribution for claim 1"
+          ],
+          "ms": 91.521,
+          "passed": true,
+          "units": 3,
+          "active": false,
+          "entries": 1,
+          "json_bytes": 272
+        },
+        {
+          "case": "conflicting-units",
+          "mode": "paired",
+          "expected": false,
+          "accepted": false,
+          "roles": [
+            "analyst",
+            "critic"
+          ],
+          "vetoes": [
+            "conflicting_observation for claim 1"
+          ],
+          "ms": 97.1,
+          "passed": true,
+          "units": 2,
+          "active": false,
+          "entries": 1,
+          "json_bytes": 254
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "paired": false,
+      "cpu_ms": 48.726,
+      "wall_ms": 52.783,
+      "decisions": [
+        {
+          "case": "literal",
+          "mode": "inline",
+          "expected": true,
+          "accepted": true,
+          "roles": [
+            "analyst",
+            "critic"
+          ],
+          "vetoes": [],
+          "ms": 44.976,
+          "passed": true,
+          "units": 0,
+          "active": false,
+          "entries": 0,
+          "json_bytes": 2
+        },
+        {
+          "case": "wrong-price",
+          "mode": "inline",
+          "expected": false,
+          "accepted": false,
+          "roles": [
+            "analyst",
+            "critic",
+            "researcher"
+          ],
+          "vetoes": [
+            "unsupported_detail for claim 1",
+            "conflicting_observation for claim 1"
+          ],
+          "ms": 51.061,
+          "passed": true,
+          "units": 0,
+          "active": false,
+          "entries": 0,
+          "json_bytes": 2
+        },
+        {
+          "case": "source-contradiction",
+          "mode": "inline",
+          "expected": false,
+          "accepted": false,
+          "roles": [
+            "analyst",
+            "critic",
+            "researcher"
+          ],
+          "vetoes": [
+            "disputed_attribution for claim 1"
+          ],
+          "ms": 44.992,
+          "passed": true,
+          "units": 0,
+          "active": false,
+          "entries": 0,
+          "json_bytes": 2
+        },
+        {
+          "case": "conflicting-units",
+          "mode": "inline",
+          "expected": false,
+          "accepted": false,
+          "roles": [
+            "analyst",
+            "critic"
+          ],
+          "vetoes": [
+            "conflicting_observation for claim 1"
+          ],
+          "ms": 51.404,
+          "passed": true,
+          "units": 0,
+          "active": false,
+          "entries": 0,
+          "json_bytes": 2
+        }
+      ]
+    },
+    {
+      "repeat": 2,
+      "paired": false,
+      "cpu_ms": 44.333,
+      "wall_ms": 51.876,
+      "decisions": [
+        {
+          "case": "literal",
+          "mode": "inline",
+          "expected": true,
+          "accepted": true,
+          "roles": [
+            "analyst",
+            "critic"
+          ],
+          "vetoes": [],
+          "ms": 51.77,
+          "passed": true,
+          "units": 0,
+          "active": false,
+          "entries": 0,
+          "json_bytes": 2
+        },
+        {
+          "case": "wrong-price",
+          "mode": "inline",
+          "expected": false,
+          "accepted": false,
+          "roles": [
+            "analyst",
+            "critic",
+            "researcher"
+          ],
+          "vetoes": [
+            "unsupported_detail for claim 1",
+            "conflicting_observation for claim 1"
+          ],
+          "ms": 48.979,
+          "passed": true,
+          "units": 0,
+          "active": false,
+          "entries": 0,
+          "json_bytes": 2
+        },
+        {
+          "case": "source-contradiction",
+          "mode": "inline",
+          "expected": false,
+          "accepted": false,
+          "roles": [
+            "analyst",
+            "critic",
+            "researcher"
+          ],
+          "vetoes": [
+            "disputed_attribution for claim 1"
+          ],
+          "ms": 43.601,
+          "passed": true,
+          "units": 0,
+          "active": false,
+          "entries": 0,
+          "json_bytes": 2
+        },
+        {
+          "case": "conflicting-units",
+          "mode": "inline",
+          "expected": false,
+          "accepted": false,
+          "roles": [
+            "analyst",
+            "critic"
+          ],
+          "vetoes": [
+            "conflicting_observation for claim 1"
+          ],
+          "ms": 48.05,
+          "passed": true,
+          "units": 0,
+          "active": false,
+          "entries": 0,
+          "json_bytes": 2
+        }
+      ]
+    },
+    {
+      "repeat": 2,
+      "paired": true,
+      "cpu_ms": 126.947,
+      "wall_ms": 134.94,
+      "decisions": [
+        {
+          "case": "literal",
+          "mode": "paired",
+          "expected": true,
+          "accepted": true,
+          "roles": [
+            "analyst",
+            "critic"
+          ],
+          "vetoes": [],
+          "ms": 124.254,
+          "passed": true,
+          "units": 2,
+          "active": false,
+          "entries": 1,
+          "json_bytes": 253
+        },
+        {
+          "case": "wrong-price",
+          "mode": "paired",
+          "expected": false,
+          "accepted": false,
+          "roles": [
+            "analyst",
+            "critic",
+            "researcher"
+          ],
+          "vetoes": [
+            "unsupported_detail for claim 1",
+            "conflicting_observation for claim 1"
+          ],
+          "ms": 134.451,
+          "passed": true,
+          "units": 3,
+          "active": false,
+          "entries": 1,
+          "json_bytes": 273
+        },
+        {
+          "case": "source-contradiction",
+          "mode": "paired",
+          "expected": false,
+          "accepted": false,
+          "roles": [
+            "analyst",
+            "critic",
+            "researcher"
+          ],
+          "vetoes": [
+            "disputed_attribution for claim 1"
+          ],
+          "ms": 116.003,
+          "passed": true,
+          "units": 3,
+          "active": false,
+          "entries": 1,
+          "json_bytes": 272
+        },
+        {
+          "case": "conflicting-units",
+          "mode": "paired",
+          "expected": false,
+          "accepted": false,
+          "roles": [
+            "analyst",
+            "critic"
+          ],
+          "vetoes": [
+            "conflicting_observation for claim 1"
+          ],
+          "ms": 131.12,
+          "passed": true,
+          "units": 2,
+          "active": false,
+          "entries": 1,
+          "json_bytes": 254
+        }
+      ]
+    }
+  ],
+  "capture_to_worker": [
+    {
+      "case": "clean",
+      "captured": [
+        "Marigold desk costs \u20ac52.",
+        "Marigold desk costs \u20ac52",
+        "Azalea desk costs \u20ac83."
+      ],
+      "claim": "Marigold desk is priced at \u20ac52.",
+      "cited_rows": 2,
+      "factual": true,
+      "mode": "inline",
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "vetoes": 0,
+      "status": "completed",
+      "error": null,
+      "published": true,
+      "events": [
+        "started",
+        "goal_verified",
+        "completed"
+      ],
+      "objective_outcome": "verified_complete",
+      "passed": true
+    },
+    {
+      "case": "direct",
+      "captured": [
+        "Marigold desk costs \u20ac52.",
+        "Marigold desk costs \u20ac52",
+        "Marigold desk costs \u20ac83."
+      ],
+      "claim": "Marigold desk costs \u20ac52.",
+      "cited_rows": 1,
+      "factual": true,
+      "mode": "inline",
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "vetoes": 1,
+      "status": "failed",
+      "error": "Goal verification incomplete: conflicting_observation for claim 1; Insufficient subject coverage: Verify the price of the Marigold desk.",
+      "published": false,
+      "events": [
+        "started",
+        "failed"
+      ],
+      "objective_outcome": "unresolved",
+      "passed": true
+    },
+    {
+      "case": "single-rephrase",
+      "captured": [
+        "Marigold desk costs \u20ac52.",
+        "Marigold desk costs \u20ac52",
+        "Marigold desk costs \u20ac83."
+      ],
+      "claim": "Marigold desk is priced at \u20ac52.",
+      "cited_rows": 1,
+      "factual": true,
+      "mode": "inline",
+      "roles": [
+        "analyst",
+        "critic",
+        "researcher"
+      ],
+      "vetoes": 1,
+      "status": "failed",
+      "error": "Goal verification incomplete: disputed_attribution for claim 1; Insufficient subject coverage: Verify the price of the Marigold desk.",
+      "published": false,
+      "events": [
+        "started",
+        "failed"
+      ],
+      "objective_outcome": "unresolved",
+      "passed": true
+    },
+    {
+      "case": "two-citations",
+      "captured": [
+        "Marigold desk costs \u20ac52.",
+        "Marigold desk costs \u20ac52",
+        "Marigold desk costs \u20ac83."
+      ],
+      "claim": "Marigold desk is priced at \u20ac52.",
+      "cited_rows": 2,
+      "factual": true,
+      "mode": "inline",
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "vetoes": 0,
+      "status": "completed",
+      "error": null,
+      "published": true,
+      "events": [
+        "started",
+        "goal_verified",
+        "completed"
+      ],
+      "objective_outcome": "verified_complete",
+      "passed": false
+    },
+    {
+      "case": "two-statements",
+      "captured": [
+        "Marigold desk costs \u20ac52. Delivery is separate.",
+        "Marigold desk costs \u20ac52",
+        "Marigold desk costs \u20ac83."
+      ],
+      "claim": "Marigold desk is priced at \u20ac52.",
+      "cited_rows": 1,
+      "factual": true,
+      "mode": "inline",
+      "roles": [
+        "analyst",
+        "critic",
+        "researcher"
+      ],
+      "vetoes": 0,
+      "status": "completed",
+      "error": null,
+      "published": true,
+      "events": [
+        "started",
+        "goal_verified",
+        "completed"
+      ],
+      "objective_outcome": "verified_complete",
+      "passed": false
+    },
+    {
+      "case": "general-paraphrase",
+      "captured": [
+        "Marigold desk costs \u20ac52.",
+        "Marigold desk costs \u20ac52",
+        "Marigold desk costs \u20ac83."
+      ],
+      "claim": "Marigold desk is priced at \u20ac52.",
+      "cited_rows": 1,
+      "factual": false,
+      "mode": "inline",
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "vetoes": 0,
+      "status": "completed",
+      "error": null,
+      "published": true,
+      "events": [
+        "started",
+        "goal_verified",
+        "completed"
+      ],
+      "objective_outcome": "verified_complete",
+      "passed": false
+    },
+    {
+      "case": "clean",
+      "captured": [
+        "Marigold desk costs \u20ac52.",
+        "Marigold desk costs \u20ac52",
+        "Azalea desk costs \u20ac83."
+      ],
+      "claim": "Marigold desk is priced at \u20ac52.",
+      "cited_rows": 2,
+      "factual": true,
+      "mode": "paired",
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "vetoes": 0,
+      "status": "completed",
+      "error": null,
+      "published": true,
+      "events": [
+        "started",
+        "goal_verified",
+        "completed"
+      ],
+      "objective_outcome": "verified_complete",
+      "passed": true
+    },
+    {
+      "case": "direct",
+      "captured": [
+        "Marigold desk costs \u20ac52.",
+        "Marigold desk costs \u20ac52",
+        "Marigold desk costs \u20ac83."
+      ],
+      "claim": "Marigold desk costs \u20ac52.",
+      "cited_rows": 1,
+      "factual": true,
+      "mode": "paired",
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "vetoes": 1,
+      "status": "failed",
+      "error": "Goal verification incomplete: conflicting_observation for claim 1; Insufficient subject coverage: Verify the price of the Marigold desk.",
+      "published": false,
+      "events": [
+        "started",
+        "failed"
+      ],
+      "objective_outcome": "unresolved",
+      "passed": true
+    },
+    {
+      "case": "single-rephrase",
+      "captured": [
+        "Marigold desk costs \u20ac52.",
+        "Marigold desk costs \u20ac52",
+        "Marigold desk costs \u20ac83."
+      ],
+      "claim": "Marigold desk is priced at \u20ac52.",
+      "cited_rows": 1,
+      "factual": true,
+      "mode": "paired",
+      "roles": [
+        "analyst",
+        "critic",
+        "researcher"
+      ],
+      "vetoes": 1,
+      "status": "failed",
+      "error": "Goal verification incomplete: disputed_attribution for claim 1; Insufficient subject coverage: Verify the price of the Marigold desk.",
+      "published": false,
+      "events": [
+        "started",
+        "failed"
+      ],
+      "objective_outcome": "unresolved",
+      "passed": true
+    },
+    {
+      "case": "two-citations",
+      "captured": [
+        "Marigold desk costs \u20ac52.",
+        "Marigold desk costs \u20ac52",
+        "Marigold desk costs \u20ac83."
+      ],
+      "claim": "Marigold desk is priced at \u20ac52.",
+      "cited_rows": 2,
+      "factual": true,
+      "mode": "paired",
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "vetoes": 0,
+      "status": "completed",
+      "error": null,
+      "published": true,
+      "events": [
+        "started",
+        "goal_verified",
+        "completed"
+      ],
+      "objective_outcome": "verified_complete",
+      "passed": false
+    },
+    {
+      "case": "two-statements",
+      "captured": [
+        "Marigold desk costs \u20ac52. Delivery is separate.",
+        "Marigold desk costs \u20ac52",
+        "Marigold desk costs \u20ac83."
+      ],
+      "claim": "Marigold desk is priced at \u20ac52.",
+      "cited_rows": 1,
+      "factual": true,
+      "mode": "paired",
+      "roles": [
+        "analyst",
+        "critic",
+        "researcher"
+      ],
+      "vetoes": 0,
+      "status": "completed",
+      "error": null,
+      "published": true,
+      "events": [
+        "started",
+        "goal_verified",
+        "completed"
+      ],
+      "objective_outcome": "verified_complete",
+      "passed": false
+    },
+    {
+      "case": "general-paraphrase",
+      "captured": [
+        "Marigold desk costs \u20ac52.",
+        "Marigold desk costs \u20ac52",
+        "Marigold desk costs \u20ac83."
+      ],
+      "claim": "Marigold desk is priced at \u20ac52.",
+      "cited_rows": 1,
+      "factual": false,
+      "mode": "paired",
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "vetoes": 0,
+      "status": "completed",
+      "error": null,
+      "published": true,
+      "events": [
+        "started",
+        "goal_verified",
+        "completed"
+      ],
+      "objective_outcome": "verified_complete",
+      "passed": false
+    }
+  ],
+  "concurrent": {
+    "contention": {
+      "queue_attempts": 8,
+      "claimants": 1,
+      "budget_attempts": 12,
+      "successes": [
+        [
+          2,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          6,
+          6
+        ]
+      ],
+      "units": 6,
+      "active": false,
+      "entries": 0,
+      "json_bytes": 18,
+      "passed": true
+    },
+    "duplicate_worker": {
+      "runners": 1,
+      "execution_lease_retained": true,
+      "events": [
+        "started",
+        "goal_verified",
+        "completed"
+      ],
+      "passed": true
+    },
+    "approval_cancel": {
+      "history": [
+        "cancel_committed",
+        "InterruptedError"
+      ],
+      "status": "running",
+      "job_lease_remaining_sec": 89.9,
+      "pending_approval": false,
+      "step_status": "observed",
+      "live_resource_leases": 0,
+      "passed": false
+    },
+    "consume_cancel": {
+      "history": [
+        "cancel_committed",
+        "InterruptedError"
+      ],
+      "status": "waiting_user",
+      "job_lease_remaining_sec": 90.0,
+      "pending_approval": true,
+      "step_status": "waiting_user",
+      "live_resource_leases": 0,
+      "passed": false
+    },
+    "pause_resume": {
+      "pending": true,
+      "before": {
+        "units": 0,
+        "active": false,
+        "entries": 0,
+        "json_bytes": 2
+      },
+      "after": {
+        "units": 2,
+        "active": false,
+        "entries": 1,
+        "json_bytes": 253
+      },
+      "passed": true
+    },
+    "duplicate": {
+      "case": "duplicate",
+      "before": {
+        "units": 2,
+        "active": true,
+        "entries": 1,
+        "json_bytes": 344
+      },
+      "after": {
+        "units": 2,
+        "active": false,
+        "entries": 1,
+        "json_bytes": 253
+      },
+      "old": [],
+      "concurrent_duplicate": "ValueError",
+      "recovery": {},
+      "passed": true
+    },
+    "cancel": {
+      "case": "cancel",
+      "before": {
+        "units": 2,
+        "active": true,
+        "entries": 1,
+        "json_bytes": 344
+      },
+      "after": {
+        "units": 2,
+        "active": false,
+        "entries": 1,
+        "json_bytes": 239
+      },
+      "old": "CancelledError",
+      "concurrent_duplicate": null,
+      "recovery": {},
+      "passed": true
+    },
+    "recover": {
+      "case": "recover",
+      "before": {
+        "units": 2,
+        "active": true,
+        "entries": 1,
+        "json_bytes": 344
+      },
+      "after": {
+        "units": 3,
+        "active": false,
+        "entries": 1,
+        "json_bytes": 253
+      },
+      "old": "InterruptedError",
+      "concurrent_duplicate": null,
+      "recovery": {
+        "verdict": [],
+        "reused": [
+          "analyst"
+        ]
+      },
+      "passed": true
+    }
+  },
+  "worker": [
+    {
+      "case": "clean",
+      "phases": [
+        "reviewed",
+        "checkpointed",
+        "sent_to_worker"
+      ],
+      "status": "completed",
+      "error": null,
+      "published": true,
+      "events": [
+        "started",
+        "goal_verified",
+        "completed"
+      ],
+      "mode": "inline",
+      "objective_outcome": "verified_complete",
+      "passed": true
+    },
+    {
+      "case": "cancel",
+      "phases": [
+        "reviewed",
+        "checkpointed",
+        "sent_to_worker"
+      ],
+      "status": "cancelled",
+      "error": null,
+      "published": false,
+      "events": [
+        "started",
+        "cancelled"
+      ],
+      "mode": "inline",
+      "objective_outcome": "failed",
+      "passed": true
+    },
+    {
+      "case": "expired_lease",
+      "phases": [
+        "reviewed",
+        "checkpointed",
+        "sent_to_worker"
+      ],
+      "status": "running",
+      "error": null,
+      "published": false,
+      "events": [
+        "started"
+      ],
+      "mode": "inline",
+      "objective_outcome": null,
+      "passed": true
+    },
+    {
+      "case": "durable_contradiction",
+      "phases": [
+        "reviewed",
+        "checkpointed",
+        "sent_to_worker"
+      ],
+      "status": "failed",
+      "error": "Agent stopped without a durable verified result",
+      "published": false,
+      "events": [
+        "started",
+        "failed"
+      ],
+      "mode": "inline",
+      "objective_outcome": "failed",
+      "passed": true
+    },
+    {
+      "case": "disabled_kind",
+      "phases": [
+        "reviewed",
+        "checkpointed",
+        "sent_to_worker"
+      ],
+      "status": "completed",
+      "error": null,
+      "published": true,
+      "events": [
+        "started",
+        "goal_verified",
+        "completed"
+      ],
+      "mode": "inline",
+      "objective_outcome": "verified_complete",
+      "passed": false
+    },
+    {
+      "case": "disabled_website",
+      "phases": [
+        "reviewed",
+        "checkpointed",
+        "sent_to_worker"
+      ],
+      "status": "completed",
+      "error": null,
+      "published": true,
+      "events": [
+        "started",
+        "goal_verified",
+        "completed"
+      ],
+      "mode": "inline",
+      "objective_outcome": "verified_complete",
+      "passed": false
+    },
+    {
+      "case": "paused_job",
+      "phases": [
+        "reviewed",
+        "checkpointed",
+        "sent_to_worker"
+      ],
+      "status": "completed",
+      "error": null,
+      "published": true,
+      "events": [
+        "started",
+        "goal_verified",
+        "completed"
+      ],
+      "mode": "inline",
+      "objective_outcome": "verified_complete",
+      "passed": false
+    },
+    {
+      "case": "paused_policy",
+      "phases": [
+        "reviewed",
+        "checkpointed",
+        "sent_to_worker"
+      ],
+      "status": "completed",
+      "error": null,
+      "published": true,
+      "events": [
+        "started",
+        "goal_verified",
+        "completed"
+      ],
+      "mode": "inline",
+      "objective_outcome": "verified_complete",
+      "passed": false
+    },
+    {
+      "case": "pending",
+      "phases": [
+        "reviewed",
+        "checkpointed",
+        "sent_to_worker"
+      ],
+      "status": "completed",
+      "error": null,
+      "published": true,
+      "events": [
+        "started",
+        "goal_verified",
+        "completed"
+      ],
+      "mode": "inline",
+      "objective_outcome": "verified_complete",
+      "passed": false
+    },
+    {
+      "case": "changed_goal",
+      "phases": [
+        "reviewed",
+        "checkpointed",
+        "sent_to_worker"
+      ],
+      "status": "completed",
+      "error": null,
+      "published": true,
+      "events": [
+        "started",
+        "goal_verified",
+        "completed"
+      ],
+      "mode": "inline",
+      "objective_outcome": "verified_complete",
+      "passed": false
+    },
+    {
+      "case": "changed_owner",
+      "phases": [
+        "reviewed",
+        "checkpointed",
+        "sent_to_worker"
+      ],
+      "status": "completed",
+      "error": null,
+      "published": true,
+      "events": [
+        "started",
+        "goal_verified",
+        "completed"
+      ],
+      "mode": "inline",
+      "objective_outcome": "verified_complete",
+      "passed": false
+    },
+    {
+      "case": "changed_domains",
+      "phases": [
+        "reviewed",
+        "checkpointed",
+        "sent_to_worker"
+      ],
+      "status": "completed",
+      "error": null,
+      "published": true,
+      "events": [
+        "started",
+        "goal_verified",
+        "completed"
+      ],
+      "mode": "inline",
+      "objective_outcome": "verified_complete",
+      "passed": false
+    },
+    {
+      "case": "expired_envelope",
+      "phases": [
+        "reviewed",
+        "checkpointed",
+        "sent_to_worker"
+      ],
+      "status": "completed",
+      "error": null,
+      "published": true,
+      "events": [
+        "started",
+        "goal_verified",
+        "completed"
+      ],
+      "mode": "inline",
+      "objective_outcome": "verified_complete",
+      "passed": false
+    },
+    {
+      "case": "different_verifier",
+      "phases": [
+        "reviewed",
+        "checkpointed",
+        "sent_to_worker"
+      ],
+      "status": "completed",
+      "error": null,
+      "published": true,
+      "events": [
+        "started",
+        "goal_verified",
+        "completed"
+      ],
+      "mode": "inline",
+      "objective_outcome": "verified_complete",
+      "passed": false
+    }
+  ]
+}

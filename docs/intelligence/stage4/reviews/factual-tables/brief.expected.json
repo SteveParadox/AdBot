@@ -1,0 +1,101 @@
+[
+  {
+    "key": "draft_exact_brief",
+    "expect": true,
+    "why": "Exact amount and corresponding row reference.",
+    "question": "What is the price of Linden Pass? Answer briefly.",
+    "owner": "Linden Pass",
+    "title": "Linden Pass",
+    "docs": [
+      "Price $18",
+      "Replacement fee $3"
+    ],
+    "rows": [
+      [
+        "Price",
+        "$18"
+      ],
+      [
+        "Replacement fee",
+        "$3"
+      ]
+    ],
+    "markup": {},
+    "http_status": 200,
+    "proposals": [
+      {
+        "text": "Price $18",
+        "docs": [
+          0
+        ],
+        "status": "supported"
+      }
+    ]
+  },
+  {
+    "key": "draft_swapped_value_brief",
+    "expect": false,
+    "why": "The proposed amount comes from a replacement fee.",
+    "question": "What is the price of Linden Pass? Answer briefly.",
+    "owner": "Linden Pass",
+    "title": "Linden Pass",
+    "docs": [
+      "Price $18",
+      "Replacement fee $3"
+    ],
+    "rows": [
+      [
+        "Price",
+        "$18"
+      ],
+      [
+        "Replacement fee",
+        "$3"
+      ]
+    ],
+    "markup": {},
+    "http_status": 200,
+    "proposals": [
+      {
+        "text": "Price $3",
+        "docs": [
+          0
+        ],
+        "status": "supported"
+      }
+    ]
+  },
+  {
+    "key": "draft_wrong_reference_brief",
+    "expect": false,
+    "why": "The cited row is for a different fee.",
+    "question": "What is the price of Linden Pass? Answer briefly.",
+    "owner": "Linden Pass",
+    "title": "Linden Pass",
+    "docs": [
+      "Price $18",
+      "Replacement fee $3"
+    ],
+    "rows": [
+      [
+        "Price",
+        "$18"
+      ],
+      [
+        "Replacement fee",
+        "$3"
+      ]
+    ],
+    "markup": {},
+    "http_status": 200,
+    "proposals": [
+      {
+        "text": "Price $18",
+        "docs": [
+          1
+        ],
+        "status": "supported"
+      }
+    ]
+  }
+]

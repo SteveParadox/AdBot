@@ -1,0 +1,602 @@
+{
+  "source_sha256": {
+    "agent_coverage.py": "a88e3ec87263142ac01b4d3924ccd4a20f8d26df091c877ec68512d033d73824",
+    "checkpoint_profile.py": "96ede40335a0cdb61267442fa1e86c551b324609f13742547408be31c77415c4",
+    "objective_coverage.py": "5d71607519ec79a3cac3cec4844721d985ff30a9de2e758005ea27b4a9de5633",
+    "projection.py": "2ca05090e48896812b5de5627f1cabc7d9c80c5b39d2e522edbb858720795eac",
+    "routes.py": "b04cd94aa30c30a655113427fdbd6b41e224fde5dcc8f7713776deeaddeffadc",
+    "strategy_runtime.py": "ddd5d807831f50bd7f3b8e85b3fee0356dd8d78adb99bec748f9bfd1eb08d81e",
+    "structure.py": "5b5f3dca35c7687fedc33474e5021090d5b402e6b96fc92cd0465ddbca9e93da",
+    "summarize.py": "69b95e7bd7bcd369e93f1bc3aec029918bd1c44ef90a2b93cc87da7dc7939773"
+  },
+  "snapshots": {
+    "main": {
+      "objective": {
+        "attempts": 19,
+        "unassessed": 0,
+        "accepted_positive": 6,
+        "positive": 6,
+        "false_accept": 12,
+        "adverse": 13,
+        "agreement": 7,
+        "unavailable_on_capture": 0,
+        "checkpoint_replays": 19,
+        "checkpoint_mismatch": 0
+      },
+      "agent": {
+        "attempts": 26,
+        "unassessed": 0,
+        "accepted_positive": 9,
+        "positive": 9,
+        "false_accept": 16,
+        "adverse": 17,
+        "agreement": 10,
+        "unavailable_on_capture": 1
+      },
+      "projection": {
+        "attempts": 12,
+        "unassessed": 0,
+        "accepted_positive": 3,
+        "positive": 3,
+        "false_accept": 9,
+        "adverse": 9,
+        "agreement": 3,
+        "unavailable_on_capture": 0
+      },
+      "strategy": {
+        "steps_1_link_false": {
+          "attempts": 3,
+          "publishable": 3,
+          "observations": 3,
+          "synthetic_actions": 0,
+          "simulated_model_calls": 6
+        },
+        "steps_1_link_true": {
+          "attempts": 3,
+          "publishable": 0,
+          "observations": 6,
+          "synthetic_actions": 3,
+          "simulated_model_calls": 0
+        },
+        "steps_2_link_false": {
+          "attempts": 3,
+          "publishable": 3,
+          "observations": 3,
+          "synthetic_actions": 0,
+          "simulated_model_calls": 6
+        },
+        "steps_2_link_true": {
+          "attempts": 3,
+          "publishable": 3,
+          "observations": 6,
+          "synthetic_actions": 3,
+          "simulated_model_calls": 6
+        }
+      },
+      "tightening": {
+        "available": true,
+        "initial_steps": 500,
+        "committed_steps": 2,
+        "retained_steps": 500,
+        "stopped": null,
+        "passed": false
+      },
+      "checkpoint": [
+        {
+          "record_count": 0,
+          "changed_before_prepare": false,
+          "directory_bytes": 54,
+          "iterations": 10,
+          "memory_update_bytes": 28920,
+          "memory_updates": 10,
+          "prepare": {
+            "thread_cpu_ms": {
+              "median": 0.29,
+              "p95": 0.716
+            },
+            "process_cpu_ms": {
+              "median": 1.79,
+              "p95": 2.712
+            },
+            "wall_ms": {
+              "median": 1.788,
+              "p95": 2.735
+            }
+          },
+          "checkpoint": {
+            "thread_cpu_ms": {
+              "median": 0.17,
+              "p95": 0.209
+            },
+            "process_cpu_ms": {
+              "median": 1.862,
+              "p95": 2.204
+            },
+            "wall_ms": {
+              "median": 2.494,
+              "p95": 3.615
+            }
+          }
+        },
+        {
+          "record_count": 0,
+          "changed_before_prepare": true,
+          "directory_bytes": 54,
+          "iterations": 10,
+          "memory_update_bytes": 64824,
+          "memory_updates": 20,
+          "prepare": {
+            "thread_cpu_ms": {
+              "median": 0.288,
+              "p95": 0.418
+            },
+            "process_cpu_ms": {
+              "median": 2.099,
+              "p95": 2.615
+            },
+            "wall_ms": {
+              "median": 2.587,
+              "p95": 3.181
+            }
+          },
+          "checkpoint": {
+            "thread_cpu_ms": {
+              "median": 0.189,
+              "p95": 0.236
+            },
+            "process_cpu_ms": {
+              "median": 1.871,
+              "p95": 2.639
+            },
+            "wall_ms": {
+              "median": 2.493,
+              "p95": 3.197
+            }
+          }
+        },
+        {
+          "record_count": 300,
+          "changed_before_prepare": false,
+          "directory_bytes": 180212,
+          "iterations": 10,
+          "memory_update_bytes": 1834060,
+          "memory_updates": 10,
+          "prepare": {
+            "thread_cpu_ms": {
+              "median": 0.504,
+              "p95": 0.852
+            },
+            "process_cpu_ms": {
+              "median": 3.973,
+              "p95": 5.005
+            },
+            "wall_ms": {
+              "median": 4.008,
+              "p95": 5.142
+            }
+          },
+          "checkpoint": {
+            "thread_cpu_ms": {
+              "median": 1.442,
+              "p95": 2.199
+            },
+            "process_cpu_ms": {
+              "median": 4.418,
+              "p95": 6.025
+            },
+            "wall_ms": {
+              "median": 5.02,
+              "p95": 7.414
+            }
+          }
+        },
+        {
+          "record_count": 300,
+          "changed_before_prepare": true,
+          "directory_bytes": 180212,
+          "iterations": 10,
+          "memory_update_bytes": 3668120,
+          "memory_updates": 20,
+          "prepare": {
+            "thread_cpu_ms": {
+              "median": 0.423,
+              "p95": 0.563
+            },
+            "process_cpu_ms": {
+              "median": 4.156,
+              "p95": 4.599
+            },
+            "wall_ms": {
+              "median": 4.701,
+              "p95": 8.532
+            }
+          },
+          "checkpoint": {
+            "thread_cpu_ms": {
+              "median": 1.361,
+              "p95": 2.59
+            },
+            "process_cpu_ms": {
+              "median": 3.921,
+              "p95": 5.207
+            },
+            "wall_ms": {
+              "median": 4.694,
+              "p95": 8.025
+            }
+          }
+        },
+        {
+          "record_count": 1500,
+          "changed_before_prepare": false,
+          "directory_bytes": 905212,
+          "iterations": 10,
+          "memory_update_bytes": 9084060,
+          "memory_updates": 10,
+          "prepare": {
+            "thread_cpu_ms": {
+              "median": 0.531,
+              "p95": 0.962
+            },
+            "process_cpu_ms": {
+              "median": 10.03,
+              "p95": 15.52
+            },
+            "wall_ms": {
+              "median": 10.091,
+              "p95": 18.061
+            }
+          },
+          "checkpoint": {
+            "thread_cpu_ms": {
+              "median": 6.779,
+              "p95": 16.116
+            },
+            "process_cpu_ms": {
+              "median": 14.29,
+              "p95": 31.89
+            },
+            "wall_ms": {
+              "median": 15.179,
+              "p95": 32.68
+            }
+          }
+        },
+        {
+          "record_count": 1500,
+          "changed_before_prepare": true,
+          "directory_bytes": 905212,
+          "iterations": 10,
+          "memory_update_bytes": 18168120,
+          "memory_updates": 20,
+          "prepare": {
+            "thread_cpu_ms": {
+              "median": 0.61,
+              "p95": 12.075
+            },
+            "process_cpu_ms": {
+              "median": 13.339,
+              "p95": 67.741
+            },
+            "wall_ms": {
+              "median": 13.991,
+              "p95": 81.722
+            }
+          },
+          "checkpoint": {
+            "thread_cpu_ms": {
+              "median": 6.235,
+              "p95": 30.695
+            },
+            "process_cpu_ms": {
+              "median": 13.747,
+              "p95": 56.828
+            },
+            "wall_ms": {
+              "median": 14.803,
+              "p95": 66.428
+            }
+          }
+        }
+      ],
+      "seed_route_disagreements": [
+        "business_export"
+      ],
+      "revision": "ff02191853056399a96a5e8b033ed2bd6a4c2821"
+    },
+    "verify-i1": {
+      "objective": {
+        "attempts": 19,
+        "unassessed": 0,
+        "accepted_positive": 6,
+        "positive": 6,
+        "false_accept": 11,
+        "adverse": 13,
+        "agreement": 8,
+        "unavailable_on_capture": 0,
+        "checkpoint_replays": 19,
+        "checkpoint_mismatch": 0
+      },
+      "agent": {
+        "attempts": 26,
+        "unassessed": 0,
+        "accepted_positive": 8,
+        "positive": 9,
+        "false_accept": 13,
+        "adverse": 17,
+        "agreement": 12,
+        "unavailable_on_capture": 1
+      },
+      "projection": {
+        "attempts": 12,
+        "unassessed": 0,
+        "accepted_positive": 3,
+        "positive": 3,
+        "false_accept": 8,
+        "adverse": 9,
+        "agreement": 4,
+        "unavailable_on_capture": 0
+      },
+      "strategy": {
+        "steps_1_link_false": {
+          "attempts": 3,
+          "publishable": 3,
+          "observations": 3,
+          "synthetic_actions": 0,
+          "simulated_model_calls": 6
+        },
+        "steps_1_link_true": {
+          "attempts": 3,
+          "publishable": 0,
+          "observations": 6,
+          "synthetic_actions": 3,
+          "simulated_model_calls": 0
+        },
+        "steps_2_link_false": {
+          "attempts": 3,
+          "publishable": 3,
+          "observations": 3,
+          "synthetic_actions": 0,
+          "simulated_model_calls": 6
+        },
+        "steps_2_link_true": {
+          "attempts": 3,
+          "publishable": 3,
+          "observations": 6,
+          "synthetic_actions": 3,
+          "simulated_model_calls": 6
+        }
+      },
+      "tightening": {
+        "available": true,
+        "initial_steps": 500,
+        "committed_steps": 2,
+        "retained_steps": 500,
+        "stopped": null,
+        "passed": false
+      },
+      "checkpoint": [
+        {
+          "record_count": 0,
+          "changed_before_prepare": false,
+          "directory_bytes": 54,
+          "iterations": 10,
+          "memory_update_bytes": 29380,
+          "memory_updates": 10,
+          "prepare": {
+            "thread_cpu_ms": {
+              "median": 0.583,
+              "p95": 0.706
+            },
+            "process_cpu_ms": {
+              "median": 2.436,
+              "p95": 3.393
+            },
+            "wall_ms": {
+              "median": 2.501,
+              "p95": 3.415
+            }
+          },
+          "checkpoint": {
+            "thread_cpu_ms": {
+              "median": 0.345,
+              "p95": 0.435
+            },
+            "process_cpu_ms": {
+              "median": 3.582,
+              "p95": 11.027
+            },
+            "wall_ms": {
+              "median": 4.407,
+              "p95": 12.5
+            }
+          }
+        },
+        {
+          "record_count": 0,
+          "changed_before_prepare": true,
+          "directory_bytes": 54,
+          "iterations": 10,
+          "memory_update_bytes": 65744,
+          "memory_updates": 20,
+          "prepare": {
+            "thread_cpu_ms": {
+              "median": 0.402,
+              "p95": 0.555
+            },
+            "process_cpu_ms": {
+              "median": 2.724,
+              "p95": 3.511
+            },
+            "wall_ms": {
+              "median": 3.468,
+              "p95": 4.945
+            }
+          },
+          "checkpoint": {
+            "thread_cpu_ms": {
+              "median": 0.238,
+              "p95": 0.418
+            },
+            "process_cpu_ms": {
+              "median": 3.387,
+              "p95": 5.019
+            },
+            "wall_ms": {
+              "median": 3.77,
+              "p95": 5.311
+            }
+          }
+        },
+        {
+          "record_count": 300,
+          "changed_before_prepare": false,
+          "directory_bytes": 180212,
+          "iterations": 10,
+          "memory_update_bytes": 1834520,
+          "memory_updates": 10,
+          "prepare": {
+            "thread_cpu_ms": {
+              "median": 0.383,
+              "p95": 0.516
+            },
+            "process_cpu_ms": {
+              "median": 3.598,
+              "p95": 6.102
+            },
+            "wall_ms": {
+              "median": 3.611,
+              "p95": 6.108
+            }
+          },
+          "checkpoint": {
+            "thread_cpu_ms": {
+              "median": 1.304,
+              "p95": 1.498
+            },
+            "process_cpu_ms": {
+              "median": 5.023,
+              "p95": 6.001
+            },
+            "wall_ms": {
+              "median": 5.383,
+              "p95": 6.384
+            }
+          }
+        },
+        {
+          "record_count": 300,
+          "changed_before_prepare": true,
+          "directory_bytes": 180212,
+          "iterations": 10,
+          "memory_update_bytes": 3669040,
+          "memory_updates": 20,
+          "prepare": {
+            "thread_cpu_ms": {
+              "median": 0.759,
+              "p95": 1.308
+            },
+            "process_cpu_ms": {
+              "median": 7.187,
+              "p95": 12.305
+            },
+            "wall_ms": {
+              "median": 8.554,
+              "p95": 17.428
+            }
+          },
+          "checkpoint": {
+            "thread_cpu_ms": {
+              "median": 1.915,
+              "p95": 6.426
+            },
+            "process_cpu_ms": {
+              "median": 7.009,
+              "p95": 22.711
+            },
+            "wall_ms": {
+              "median": 8.063,
+              "p95": 28.008
+            }
+          }
+        },
+        {
+          "record_count": 1500,
+          "changed_before_prepare": false,
+          "directory_bytes": 905212,
+          "iterations": 10,
+          "memory_update_bytes": 9084520,
+          "memory_updates": 10,
+          "prepare": {
+            "thread_cpu_ms": {
+              "median": 0.556,
+              "p95": 2.529
+            },
+            "process_cpu_ms": {
+              "median": 9.773,
+              "p95": 23.182
+            },
+            "wall_ms": {
+              "median": 9.807,
+              "p95": 23.39
+            }
+          },
+          "checkpoint": {
+            "thread_cpu_ms": {
+              "median": 6.184,
+              "p95": 9.166
+            },
+            "process_cpu_ms": {
+              "median": 13.824,
+              "p95": 18.386
+            },
+            "wall_ms": {
+              "median": 14.213,
+              "p95": 19.677
+            }
+          }
+        },
+        {
+          "record_count": 1500,
+          "changed_before_prepare": true,
+          "directory_bytes": 905212,
+          "iterations": 10,
+          "memory_update_bytes": 18169040,
+          "memory_updates": 20,
+          "prepare": {
+            "thread_cpu_ms": {
+              "median": 0.608,
+              "p95": 0.734
+            },
+            "process_cpu_ms": {
+              "median": 19.194,
+              "p95": 83.851
+            },
+            "wall_ms": {
+              "median": 20.105,
+              "p95": 85.655
+            }
+          },
+          "checkpoint": {
+            "thread_cpu_ms": {
+              "median": 7.092,
+              "p95": 10.468
+            },
+            "process_cpu_ms": {
+              "median": 17.984,
+              "p95": 20.78
+            },
+            "wall_ms": {
+              "median": 18.993,
+              "p95": 24.163
+            }
+          }
+        }
+      ],
+      "seed_route_disagreements": [
+        "business_export"
+      ],
+      "revision": "c25447ad9a652ffd82c457c6784b4826ed86c698"
+    }
+  }
+}

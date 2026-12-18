@@ -1,0 +1,101 @@
+{
+  "revision": "d9cc4efcb76f195a739fe181d6a8b82918f67fd1",
+  "database": "postgres",
+  "version": "17.12 (Debian 17.12-1.pgdg13+1)",
+  "python": "3.12.14",
+  "suite": "original",
+  "model_calls": 0,
+  "browser_actions": 0,
+  "test_sha256": "660d9c2ac2d9d17be84a04b0840bf582d78a6729fbd40f6ec25cb9acc566467e",
+  "pytest_exit": 0,
+  "elapsed_ms": 21665.382,
+  "outcomes": {
+    "passed": 14
+  },
+  "cases": [
+    {
+      "case": "tests/test_api.py::test_expired_worker_recovery_and_fencing",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 87.361
+    },
+    {
+      "case": "tests/test_api.py::test_simultaneous_claim_has_one_winner",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 101.591
+    },
+    {
+      "case": "tests/test_api.py::test_global_and_per_domain_capacity",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 512.765
+    },
+    {
+      "case": "tests/test_api.py::test_durable_schedule_idempotence",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 137.884
+    },
+    {
+      "case": "tests/test_automation.py::test_manual_release_pause_and_emergency_stop",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 350.717
+    },
+    {
+      "case": "tests/test_automation.py::test_priority_dependency_and_failed_parent",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 596.084
+    },
+    {
+      "case": "tests/test_automation.py::test_disabled_integration_and_schedule_backpressure",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 314.933
+    },
+    {
+      "case": "tests/test_automation.py::test_recovery_budget_and_assignment_expiration",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 879.422
+    },
+    {
+      "case": "tests/test_automation.py::test_assignment_survives_revisions_and_new_worker_tokens",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 596.247
+    },
+    {
+      "case": "tests/test_reliability_features.py::test_worker_slow_heartbeat_does_not_block_loop",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 486.304
+    },
+    {
+      "case": "tests/test_durable_review.py::test_concurrent_admission_allows_exactly_one_live_review",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 113.635
+    },
+    {
+      "case": "tests/test_durable_review.py::test_policy_is_fresh_after_ownership_check_with_bounded_queries",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 56.138
+    },
+    {
+      "case": "tests/test_durable_review.py::test_pending_approval_and_pause_stop_new_work",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 30.335
+    },
+    {
+      "case": "tests/test_durable_review.py::test_recovery_keeps_finished_objections_and_recharges_only_interrupted_work",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 200.203
+    }
+  ]
+}

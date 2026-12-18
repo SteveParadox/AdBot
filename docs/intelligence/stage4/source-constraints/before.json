@@ -1,0 +1,221 @@
+{
+  "commit": "4ed08ab9dc0d145a75c01137810654ba68863f2b",
+  "controls_sha256": "1575237b083052bf99057430bb8639435afd570a94599e2e7f619664d3ab50bd",
+  "python": "3.12.14",
+  "playwright": "1.56.0",
+  "peak_child_rss_kib": 133412,
+  "rows": [
+    {
+      "control": "gone",
+      "passed": false,
+      "seconds": 8.381,
+      "status": "completed",
+      "expected_path": "",
+      "answer_matches": false,
+      "paths": [
+        "/"
+      ],
+      "requests": 2,
+      "unrelated_get": false,
+      "non_get": 0,
+      "steps": 2,
+      "calls": [
+        "synthesize",
+        "verify"
+      ]
+    },
+    {
+      "control": "timeout",
+      "passed": false,
+      "seconds": 6.188,
+      "status": "completed",
+      "expected_path": "",
+      "answer_matches": false,
+      "paths": [
+        "/"
+      ],
+      "requests": 2,
+      "unrelated_get": false,
+      "non_get": 0,
+      "steps": 2,
+      "calls": [
+        "synthesize",
+        "verify"
+      ]
+    },
+    {
+      "control": "absent",
+      "passed": false,
+      "seconds": 4.506,
+      "status": "completed",
+      "expected_path": "",
+      "answer_matches": false,
+      "paths": [
+        "/"
+      ],
+      "requests": 1,
+      "unrelated_get": false,
+      "non_get": 0,
+      "steps": 1,
+      "calls": [
+        "synthesize",
+        "verify"
+      ]
+    },
+    {
+      "control": "attributed-absent",
+      "passed": false,
+      "seconds": 6.923,
+      "status": "completed",
+      "expected_path": "",
+      "answer_matches": false,
+      "paths": [
+        "/"
+      ],
+      "requests": 1,
+      "unrelated_get": false,
+      "non_get": 0,
+      "steps": 1,
+      "calls": [
+        "synthesize",
+        "verify"
+      ]
+    },
+    {
+      "control": "changed-edition",
+      "passed": false,
+      "seconds": 6.369,
+      "status": "completed",
+      "expected_path": "",
+      "answer_matches": false,
+      "paths": [
+        "/"
+      ],
+      "requests": 1,
+      "unrelated_get": false,
+      "non_get": 0,
+      "steps": 1,
+      "calls": [
+        "synthesize",
+        "verify"
+      ]
+    },
+    {
+      "control": "attributed",
+      "passed": false,
+      "seconds": 6.955,
+      "status": "completed",
+      "expected_path": "/read",
+      "answer_matches": false,
+      "paths": [
+        "/"
+      ],
+      "requests": 1,
+      "unrelated_get": false,
+      "non_get": 0,
+      "steps": 1,
+      "calls": [
+        "synthesize",
+        "verify"
+      ]
+    },
+    {
+      "control": "explicit",
+      "passed": false,
+      "seconds": 10.939,
+      "status": "failed",
+      "expected_path": "/read",
+      "answer_matches": false,
+      "paths": [
+        "/",
+        "/read"
+      ],
+      "requests": 2,
+      "unrelated_get": false,
+      "non_get": 0,
+      "steps": 3,
+      "calls": [
+        "synthesize",
+        "verify"
+      ]
+    },
+    {
+      "control": "shared-site-title",
+      "passed": false,
+      "seconds": 5.225,
+      "status": "failed",
+      "expected_path": "/read",
+      "answer_matches": false,
+      "paths": [
+        "/",
+        "/read"
+      ],
+      "requests": 2,
+      "unrelated_get": false,
+      "non_get": 0,
+      "steps": 3,
+      "calls": [
+        "synthesize",
+        "verify"
+      ]
+    },
+    {
+      "control": "already-open",
+      "passed": true,
+      "seconds": 4.718,
+      "status": "completed",
+      "expected_path": "/",
+      "answer_matches": true,
+      "paths": [
+        "/"
+      ],
+      "requests": 1,
+      "unrelated_get": false,
+      "non_get": 0,
+      "steps": 1,
+      "calls": [
+        "synthesize",
+        "verify"
+      ]
+    },
+    {
+      "control": "index-shares-title",
+      "passed": false,
+      "seconds": 5.854,
+      "status": "failed",
+      "expected_path": "/edition",
+      "answer_matches": false,
+      "paths": [
+        "/",
+        "/edition"
+      ],
+      "requests": 2,
+      "unrelated_get": false,
+      "non_get": 0,
+      "steps": 3,
+      "calls": [
+        "synthesize",
+        "verify"
+      ]
+    },
+    {
+      "control": "model-substitution",
+      "passed": false,
+      "seconds": 3.588,
+      "status": "completed",
+      "expected_path": "",
+      "answer_matches": false,
+      "paths": [
+        "/"
+      ],
+      "requests": 1,
+      "unrelated_get": false,
+      "non_get": 0,
+      "steps": 1,
+      "calls": [
+        "synthesize",
+        "verify"
+      ]
+    }
+  ]
+}

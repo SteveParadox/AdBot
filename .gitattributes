@@ -1,0 +1,17 @@
+# Archive only machine-produced measurements. Keep application inputs and grading code visible.
+docs/intelligence/stage4/evaluation-results/*.json linguist-generated=true
+docs/intelligence/stage4/reviews/planning/*.jsonl linguist-generated=true
+docs/intelligence/stage4/reviews/planning/aggregate.json linguist-generated=true
+docs/intelligence/stage4/reviews/planning/replays/*/*.jsonl linguist-generated=true
+docs/intelligence/stage4/reviews/planning/replays/*/comparison.json linguist-generated=true
+
+# Replay the original independent reviewer programs byte for byte under their recorded checksums.
+docs/intelligence/stage4/reviews/architecture/*.py whitespace=-blank-at-eof
+docs/intelligence/stage4/reviews/architecture/REPORT.md whitespace=-blank-at-eof
+docs/intelligence/stage4/reviews/effects/*.py whitespace=-blank-at-eof
+docs/intelligence/stage4/reviews/architecture/*.json linguist-generated=true
+docs/intelligence/stage4/reviews/authority/*.json linguist-generated=true
+docs/intelligence/stage4/reviews/dispatch/*.json linguist-generated=true
+docs/intelligence/stage4/reviews/coordination/*.json linguist-generated=true
+docs/intelligence/stage4/reviews/effects/raw/**/* linguist-generated=true
+docs/intelligence/stage4/team-review/PROTOCOL.md whitespace=-blank-at-eof

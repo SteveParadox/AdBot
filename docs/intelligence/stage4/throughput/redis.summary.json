@@ -1,0 +1,134 @@
+[
+  {
+    "revision": "1b994f5d1664ab0b63e13d0ddf1c0fbbe75a3816",
+    "server": "7.4.12",
+    "image": "sha256:bb8953020f6597e47d5d699a9910a25d77a69608dbd58e0f722940598ed85fc0",
+    "extra_connections": [
+      2,
+      2
+    ],
+    "blocked_after": [
+      0,
+      0
+    ],
+    "trial_checks": [
+      false,
+      false
+    ],
+    "reader_and_heartbeat": [
+      true,
+      true
+    ],
+    "attempts": 32,
+    "verified": 32,
+    "all_checks": 2,
+    "trials": 2,
+    "job_s": 1.5257,
+    "worker_cpu_s": 4.0153,
+    "cpu_per_verified_s": 0.12548,
+    "occupancy": 0.267,
+    "busy_s": 11.1998,
+    "charged_slot_s": 41.9468,
+    "sql": 2173,
+    "peak_workers_mib": 85.0,
+    "peak_child_mib": 58.1,
+    "peak_delivery": 2,
+    "wait_s": {
+      "median": 6.1147,
+      "p95": 11.1315
+    },
+    "service_s": {
+      "median": 0.3267,
+      "p95": 0.6888
+    },
+    "total_s": {
+      "median": 6.47,
+      "p95": 11.4325
+    },
+    "agent_steps": 0,
+    "table_reads": 0,
+    "idle_before_first_s": [
+      2.590198,
+      0.911191
+    ],
+    "last_completion_s": [
+      11.454854,
+      9.45622
+    ],
+    "drain_s": [
+      11.49016,
+      9.48324
+    ],
+    "jobs_by_owner": {
+      "0": 16,
+      "1": 16
+    },
+    "issues": {}
+  },
+  {
+    "revision": "8aec5bfab291ea9141c375401d5bd74598a5a07e",
+    "server": "7.4.12",
+    "image": "sha256:bb8953020f6597e47d5d699a9910a25d77a69608dbd58e0f722940598ed85fc0",
+    "extra_connections": [
+      2,
+      2
+    ],
+    "blocked_after": [
+      0,
+      0
+    ],
+    "trial_checks": [
+      false,
+      false
+    ],
+    "reader_and_heartbeat": [
+      true,
+      true
+    ],
+    "attempts": 32,
+    "verified": 32,
+    "all_checks": 2,
+    "trials": 2,
+    "job_s": 2.83,
+    "worker_cpu_s": 3.9457,
+    "cpu_per_verified_s": 0.1233,
+    "occupancy": 0.4628,
+    "busy_s": 10.4666,
+    "charged_slot_s": 22.6146,
+    "sql": 2228,
+    "peak_workers_mib": 85.0,
+    "peak_child_mib": 58.1,
+    "peak_delivery": 2,
+    "wait_s": {
+      "median": 3.7877,
+      "p95": 5.5417
+    },
+    "service_s": {
+      "median": 0.2493,
+      "p95": 0.7011
+    },
+    "total_s": {
+      "median": 3.9922,
+      "p95": 5.7753
+    },
+    "agent_steps": 0,
+    "table_reads": 0,
+    "idle_before_first_s": [
+      1.89125,
+      2.690719
+    ],
+    "last_completion_s": [
+      5.303615,
+      5.944522
+    ],
+    "drain_s": [
+      5.33679,
+      5.97052
+    ],
+    "jobs_by_owner": {
+      "0": 16,
+      "1": 16
+    },
+    "issues": {}
+  }
+]

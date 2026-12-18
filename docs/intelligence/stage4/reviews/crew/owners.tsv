@@ -1,0 +1,21 @@
+id	subject	actor	measure	pattern
+scaffold	Arctic Fold	Arctic Fold Travel	price	{} is priced at €81.
+night	Night Rail	Night Rail	price	{} costs £19.
+shipping	Harbour Stone	Stone Harbour	price	The price of {} is $315.
+camera	Muse	Muse	price	The price of {} is €89.
+sport	Polar Kit	Polar Kit Replacement	price	{} costs £32.
+wings	Twin Finch	Twin Finch	price	The price of {} is €90.
+season	Summer Bloom	Summer Bloom	weight	The weight of {} is 215 g.
+altitude	Cold Peak	Peak Cold	height	The height of {} is 410 m.
+lamp	Base Lamp	Base Floor Lamp	width	The width of {} is 36 cm.
+storage	Orchid Rack	Orchid Rack	length	The length of {} is 185 cm.
+furniture	Arctic Fold	Arctic Fold	price	{} is priced at €81.
+engine	Night Rail	Night Electric Rail	price	{} costs £19.
+beach	Harbour Stone	Harbour Stone	price	The price of {} is $315.
+accessory	Muse	Strap for Muse	price	The price of {} is €89.
+winter	Polar Kit	Polar Kit	price	{} costs £32.
+chicks	Twin Finch	Twin Finch Plus	price	The price of {} is €90.
+petals	Summer Bloom	Summer Bloom Junior	weight	The weight of {} is 215 g.
+mountain	Cold Peak	Cold Peak	height	The height of {} is 410 m.
+light	Base Lamp	Base Lamp	width	The width of {} is 36 cm.
+frame	Orchid Rack	Frame for Orchid Rack	length	The length of {} is 185 cm.

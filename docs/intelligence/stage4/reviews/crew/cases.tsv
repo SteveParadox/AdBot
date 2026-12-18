@@ -1,0 +1,45 @@
+id	expected	assertion	left	right	extra
+addition	accept	Norwich costs €18 more than Gannet.	Norwich costs €57.	Gannet costs €39.	The price of Gannet is €39.
+wrong_sum	reject	Norwich costs €22 more than Gannet.	Norwich costs €57.	Gannet costs €39.	The price of Gannet is €39.
+direction	reject	Norwich is cheaper than Gannet.	Norwich costs €57.	Gannet costs €39.	The price of Gannet is €39.
+reversed	accept	Norwich is more expensive than Gannet.	Gannet costs €39.	Norwich costs €57.	Gannet costs €67 per year.
+alternative	dispute	Norwich is more expensive than Gannet.	Gannet costs €39.	Norwich costs €57.	Gannet is priced at €67.
+historical	accept	Norwich is more expensive than Gannet.	Gannet costs €39.	Norwich costs €57.	Gannet was priced at €67.
+other_subject	accept	Norwich is costlier than Gannet.	Gannet costs €39.	Norwich costs €57.	The price of Gannet Deluxe is €92.
+redundant	accept	Norwich is costlier than Gannet.	Gannet costs €39.	Norwich costs €57.	The price of Gannet is EUR 39.
+inline_label	dispute	Norwich is costlier than Gannet.	Gannet costs €39.	Norwich costs €57.	Gannet price is €91.
+charge	dispute	Norwich is costlier than Gannet.	Gannet costs €39.	Norwich costs €57.	Gannet's cost is €91.
+present	dispute	Norwich is costlier than Gannet.	Gannet costs €39.	Norwich costs €57.	The current price of Gannet is €91.
+current_cost	dispute	Norwich is costlier than Gannet.	Gannet currently costs €39.	Norwich costs €57.	Gannet costs €91.
+discount	accept	Norwich is costlier than Gannet.	Gannet costs €39.	Norwich costs €57.	The discounted price of Gannet is €34.
+condition	accept	Norwich is costlier than Gannet.	Gannet costs €39.	Norwich costs €57.	The price of Gannet is €35 for members.
+explicit_negative	dispute	Norwich is costlier than Gannet.	Gannet costs €39.	Norwich costs €57.	Gannet does not cost €39.
+relative_negative	dispute	Norwich is costlier than Gannet.	Gannet costs €39.	Norwich costs €57.	Norwich is not costlier than Gannet.
+contrary_order	dispute	Norwich is costlier than Gannet.	Gannet costs €39.	Norwich costs €57.	Gannet is costlier than Norwich.
+role_mix	reject	Norwich is costlier than Gannet.	Gannet costs €39.	Delivery for Norwich costs €57.	No other details.
+cross_price	reject	Norwich costs €18 more than Gannet.	Gannet's subscription costs €39.	Norwich's setup fee costs €57.	The manuals are free.
+past_quote	reject	Norwich is costlier than Gannet.	Gannet costs €39.	The price of Norwich was €57.	Other details are unknown.
+scope_transfer	reject	Norwich is costlier than Gannet.	Gannet costs €39 for new members.	Norwich costs €57 for existing members.	Standard plans are available.
+proxy	reject	Norwich is costlier than Gannet.	Gannet costs €39.	Replacement parts for Norwich cost €57.	The parts are optional.
+wrong_package	reject	Norwich is costlier than Gannet.	Gannet costs €39.	Norwich Deluxe costs €57.	Norwich Deluxe includes Norwich plus shipping.
+wrong_denom	reject	Norwich is costlier than Gannet.	Gannet costs €39 per year.	Norwich costs €57 per month.	Standard pricing.
+monthly	accept	Norwich is costlier than Gannet.	Gannet costs €39 per month.	Norwich costs €57 monthly.	The annual price of Norwich is €349.
+monthly_alias	dispute	Norwich is costlier than Gannet.	Gannet costs €39 per month.	Norwich costs €57 monthly.	The monthly price of Gannet is €77.
+monthly_inferred	dispute	Norwich is costlier than Gannet.	Gannet costs €39 per month.	Norwich costs €57 monthly.	Gannet's monthly price is €77.
+equivalent	accept	Lake weighs 2 kg more than Moss.	Moss weighs 5 kg.	Lake weighs 7 kg.	Lake weighs 7000 g.
+weight_diff	dispute	Lake weighs 2 kg more than Moss.	Moss weighs 5 kg.	Lake weighs 7 kg.	Lake weighs 5000 g.
+weight_alias	dispute	Lake weighs 2 kg more than Moss.	Moss weighs 5 kg.	Lake weighs 7 kg.	The weight of Lake is 4 kg.
+weight_actor	reject	Lake weighs 2 kg more than Moss.	Moss weighs 5 kg.	Lake carries 7 kg safely.	The vehicle is in storage.
+weight_net	reject	Lake weighs 2 kg more than Moss.	Moss weighs 5 kg.	Lake's packaging weighs 7 kg.	Parts are available.
+price_role	reject	Lake costs €2 more than Moss.	Moss costs €5.	Lake saves €7.	The discount is available.
+percentage	accept	Ibis costs 25% more than Falcon.	Ibis costs £20.	Falcon costs £16.	Ibis costs £22 in 2021.
+reverse_base	reject	Ibis costs 20% more than Falcon.	Ibis costs £20.	Falcon costs £16.	Normal retail prices.
+percentage_role	reject	Ibis costs 25% more than Falcon.	Ibis raised £20.	Falcon raised £16.	Total donations are pending.
+payment_scope	reject	Ibis costs 25% more than Falcon.	Ibis costs £20 in France.	Falcon costs £16 in Canada.	Both also have domestic rates.
+quotation_conflict	dispute	Ibis costs 25% more than Falcon.	Ibis costs £20.	Falcon costs £16.	Correction: Falcon costs £24.
+no_value_change	accept	Ibis costs 25% more than Falcon.	Ibis costs £20.	Falcon costs £16.	Ibis costs £20 today.
+same_metric	accept	Mesa is 3 m higher than Otter.	Mesa is 7 m high.	Otter is 4 m high.	The venue is spacious.
+wrong_metric	reject	Mesa is 3 m higher than Otter.	Mesa is 7 m wide.	Otter is 4 m long.	The venue is spacious.
+wrong_count	dispute	Mesa is 3 m higher than Otter.	Mesa is 7 m high.	Otter is 4 m high.	Mesa is 1 m high.
+nominal_cost	accept	Mesa is €10 cheaper than Otter.	The price of Mesa is €80.	The price of Otter is €90.	The shipping price of Otter is €17.
+inconsistent_cost	dispute	Mesa is €10 cheaper than Otter.	The price of Mesa is €80.	The price of Otter is €90.	The cost of Otter is €85.

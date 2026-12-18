@@ -1,0 +1,104 @@
+{
+  "adverse": {
+    "1800": {
+      "delivered": 5,
+      "observed_again": 0,
+      "pairs": 5,
+      "refreshed": 5,
+      "stored": 5
+    },
+    "600": {
+      "delivered": 5,
+      "observed_again": 0,
+      "pairs": 5,
+      "refreshed": 5,
+      "stored": 5
+    }
+  },
+  "each": {
+    "S01-1800": {
+      "delivered": true,
+      "observed_again": true,
+      "pages_refetched": true,
+      "stored": true
+    },
+    "S01-600": {
+      "delivered": true,
+      "observed_again": true,
+      "pages_refetched": true,
+      "stored": true
+    },
+    "S22-1800": {
+      "delivered": true,
+      "observed_again": false,
+      "pages_refetched": true,
+      "stored": true
+    },
+    "S22-600": {
+      "delivered": true,
+      "observed_again": false,
+      "pages_refetched": true,
+      "stored": true
+    },
+    "S27-1800": {
+      "delivered": true,
+      "observed_again": false,
+      "pages_refetched": true,
+      "stored": true
+    },
+    "S27-600": {
+      "delivered": true,
+      "observed_again": false,
+      "pages_refetched": true,
+      "stored": true
+    },
+    "S32-1800": {
+      "delivered": true,
+      "observed_again": false,
+      "pages_refetched": true,
+      "stored": true
+    },
+    "S32-600": {
+      "delivered": true,
+      "observed_again": false,
+      "pages_refetched": true,
+      "stored": true
+    },
+    "S33-1800": {
+      "delivered": true,
+      "observed_again": false,
+      "pages_refetched": true,
+      "stored": true
+    },
+    "S33-600": {
+      "delivered": true,
+      "observed_again": false,
+      "pages_refetched": true,
+      "stored": true
+    },
+    "S34-1800": {
+      "delivered": true,
+      "observed_again": false,
+      "pages_refetched": true,
+      "stored": true
+    },
+    "S34-600": {
+      "delivered": true,
+      "observed_again": false,
+      "pages_refetched": true,
+      "stored": true
+    },
+    "S47-1800": {
+      "delivered": true,
+      "observed_again": false,
+      "pages_refetched": true,
+      "stored": true
+    },
+    "S47-600": {
+      "delivered": true,
+      "observed_again": false,
+      "pages_refetched": true,
+      "stored": true
+    }
+  }
+}

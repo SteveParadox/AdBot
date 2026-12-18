@@ -1,0 +1,8 @@
+{
+"before":"52dd3538c089a4d3725a1e58cef0a1a2b1d66c4e",
+"after":"52dd3538c089a4d3725a1e58cef0a1a2b1d66c4e",
+"consistent":true,
+"prior":{"phase":"prior","version":8,"accepted":true,"feedback":[],"reused":[],"units":2},
+"resume":{"phase":"resume","version":8,"accepted":true,"feedback":[],"reused":["analyst","critic"],"units":2},
+"clean":{"phase":"clean","version":8,"accepted":true,"feedback":[],"reused":[],"units":2}
+}

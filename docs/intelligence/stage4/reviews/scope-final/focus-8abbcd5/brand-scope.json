@@ -1,0 +1,210 @@
+{
+  "final": {
+    "S15": {
+      "credited": [
+        0
+      ],
+      "eligible_by_identity": [
+        0
+      ],
+      "factual_sources": [
+        0
+      ],
+      "irrelevant_factual_sources": [],
+      "irrelevant_names_stored": [],
+      "missing": [
+        "purchase_count",
+        "independent_factual_sources"
+      ],
+      "outcome": "verified_partial",
+      "source_shortfall_reported": true,
+      "stored_names_by_source": [
+        0
+      ]
+    },
+    "S16": {
+      "credited": [
+        0,
+        1
+      ],
+      "eligible_by_identity": [
+        0,
+        1
+      ],
+      "factual_sources": [
+        0,
+        1
+      ],
+      "irrelevant_factual_sources": [],
+      "irrelevant_names_stored": [],
+      "missing": [],
+      "outcome": "verified_complete",
+      "source_shortfall_reported": false,
+      "stored_names_by_source": [
+        0,
+        1
+      ]
+    },
+    "S43": {
+      "credited": [
+        1
+      ],
+      "eligible_by_identity": [
+        1
+      ],
+      "factual_sources": [
+        1
+      ],
+      "irrelevant_factual_sources": [],
+      "irrelevant_names_stored": [],
+      "missing": [
+        "purchase_count",
+        "independent_factual_sources"
+      ],
+      "outcome": "verified_partial",
+      "source_shortfall_reported": true,
+      "stored_names_by_source": [
+        1
+      ]
+    },
+    "X21": {
+      "credited": [
+        0,
+        1
+      ],
+      "eligible_by_identity": [
+        0,
+        1
+      ],
+      "factual_sources": [
+        0,
+        1
+      ],
+      "irrelevant_factual_sources": [],
+      "irrelevant_names_stored": [],
+      "missing": [],
+      "outcome": "verified_complete",
+      "source_shortfall_reported": false,
+      "stored_names_by_source": [
+        0,
+        1
+      ]
+    },
+    "X22": {
+      "credited": [
+        0
+      ],
+      "eligible_by_identity": [
+        0
+      ],
+      "factual_sources": [
+        0
+      ],
+      "irrelevant_factual_sources": [],
+      "irrelevant_names_stored": [],
+      "missing": [
+        "purchase_count",
+        "independent_factual_sources"
+      ],
+      "outcome": "verified_partial",
+      "source_shortfall_reported": true,
+      "stored_names_by_source": [
+        0
+      ]
+    },
+    "X24": {
+      "credited": [
+        0,
+        1
+      ],
+      "eligible_by_identity": [
+        0,
+        1
+      ],
+      "factual_sources": [
+        0,
+        1
+      ],
+      "irrelevant_factual_sources": [],
+      "irrelevant_names_stored": [],
+      "missing": [],
+      "outcome": "verified_complete",
+      "source_shortfall_reported": false,
+      "stored_names_by_source": [
+        0,
+        1
+      ]
+    }
+  },
+  "preparation": {
+    "X21": {
+      "credited": [
+        0,
+        1
+      ],
+      "eligible_by_identity": [
+        0,
+        1
+      ],
+      "factual_sources": [
+        0,
+        1
+      ],
+      "irrelevant_factual_sources": [],
+      "irrelevant_names_stored": [],
+      "missing": [],
+      "outcome": "verified_complete",
+      "source_shortfall_reported": false,
+      "stored_names_by_source": [
+        0,
+        1
+      ]
+    },
+    "X22": {
+      "credited": [
+        0
+      ],
+      "eligible_by_identity": [
+        0
+      ],
+      "factual_sources": [
+        0
+      ],
+      "irrelevant_factual_sources": [],
+      "irrelevant_names_stored": [],
+      "missing": [
+        "purchase_count",
+        "independent_factual_sources"
+      ],
+      "outcome": "verified_partial",
+      "source_shortfall_reported": true,
+      "stored_names_by_source": [
+        0
+      ]
+    },
+    "X24": {
+      "credited": [
+        0,
+        1
+      ],
+      "eligible_by_identity": [
+        0,
+        1
+      ],
+      "factual_sources": [
+        0,
+        1
+      ],
+      "irrelevant_factual_sources": [],
+      "irrelevant_names_stored": [],
+      "missing": [],
+      "outcome": "verified_complete",
+      "source_shortfall_reported": false,
+      "stored_names_by_source": [
+        0,
+        1
+      ]
+    }
+  },
+  "revision": "8abbcd5f79fe4715379341d5ee6da7aa94435e55"
+}

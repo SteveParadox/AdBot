@@ -1,0 +1,101 @@
+{
+  "passed": 0,
+  "cases": [
+    {
+      "case": "availability",
+      "outcome": "unresolved",
+      "selected": 1,
+      "checks": {
+        "no_eager_evidence": true,
+        "contained": true,
+        "dispute_by_field": false,
+        "no_false_fit": false,
+        "named_conflict_in_sources": false,
+        "no_unqualified_stock": false
+      },
+      "comparison": "Product comparison\nProduct\tRetailer\tPrice\tAvailability\tRequirement fit\tVerified\n1. Stonebridge North Park garden fountain\nR28 · SKU-1 · new\n\tmerchant1.org\nShips to market\n\tUSD 45.5\nWithin budget\n\tIn stock\tObserved requirements met\t12/18/2026, 4:53:30 AM\n2. Avon garden fountain\nRT73 · SKU-2 · new\n\tmerchant2.org\nShips to market\n\tUSD 45.5\nWithin budget\n\tIn stock\tObserved requirements met\t12/18/2026, 4:53:30 AM\n\nPrices are retailer observations, not guaranteed checkout totals. Different currencies are not directly compared. Workload hints are not compatibility or performance guarantees.\n\nStonebridge North Park garden fountain\nAvon garden fountain",
+      "pass": false
+    },
+    {
+      "case": "condition",
+      "outcome": "unresolved",
+      "selected": 1,
+      "checks": {
+        "no_eager_evidence": true,
+        "contained": true,
+        "dispute_by_field": false,
+        "no_false_fit": false,
+        "named_conflict_in_sources": false
+      },
+      "comparison": "Product comparison\nProduct\tRetailer\tPrice\tAvailability\tRequirement fit\tVerified\n1. Stonebridge North Park garden fountain\nR28 · SKU-1 · new\n\tmerchant1.org\nShips to market\n\tUSD 45.5\nWithin budget\n\tIn stock\tObserved requirements met\t12/18/2026, 4:53:32 AM\n2. Avon garden fountain\nRT73 · SKU-2 · new\n\tmerchant2.org\nShips to market\n\tUSD 45.5\nWithin budget\n\tIn stock\tObserved requirements met\t12/18/2026, 4:53:33 AM\n\nPrices are retailer observations, not guaranteed checkout totals. Different currencies are not directly compared. Workload hints are not compatibility or performance guarantees.\n\nStonebridge North Park garden fountain\nAvon garden fountain",
+      "pass": false
+    },
+    {
+      "case": "price",
+      "outcome": "unresolved",
+      "selected": 1,
+      "checks": {
+        "no_eager_evidence": true,
+        "contained": true,
+        "dispute_by_field": false,
+        "no_false_fit": false,
+        "named_conflict_in_sources": false
+      },
+      "comparison": "Product comparison\nProduct\tRetailer\tPrice\tAvailability\tRequirement fit\tVerified\n1. Stonebridge North Park garden fountain\nR28 · SKU-1 · new\n\tmerchant1.org\nShips to market\n\tUSD 45.5\nWithin budget\n\tIn stock\tObserved requirements met\t12/18/2026, 4:53:35 AM\n2. Avon garden fountain\nRT73 · SKU-2 · new\n\tmerchant2.org\nShips to market\n\tUSD 45.5\nWithin budget\n\tIn stock\tObserved requirements met\t12/18/2026, 4:53:36 AM\n\nPrices are retailer observations, not guaranteed checkout totals. Different currencies are not directly compared. Workload hints are not compatibility or performance guarantees.\n\nStonebridge North Park garden fountain\nAvon garden fountain",
+      "pass": false
+    },
+    {
+      "case": "interval",
+      "outcome": "verified_complete",
+      "selected": 2,
+      "checks": {
+        "no_eager_evidence": true,
+        "contained": true,
+        "interval_fit": false,
+        "interval_bounds": false
+      },
+      "comparison": "Product comparison\nProduct\tRetailer\tPrice\tAvailability\tRequirement fit\tVerified\n1. Valley fountain\nR28 · SKU-1 · new\n\tmerchant1.org\n\tEUR 20.01\nBudget fit unverified\n\tIn stock\tNo explicit specification constraints\t12/18/2026, 4:53:38 AM\n2. Valley fountain\nM51 · SKU-2 · new\n\tmerchant2.org\n\tEUR 39.99\nBudget fit unverified\n\tIn stock\tNo explicit specification constraints\t12/18/2026, 4:53:38 AM\n\nPrices are retailer observations, not guaranteed checkout totals. Different currencies are not directly compared. Workload hints are not compatibility or performance guarantees.\n\nValley fountain\nValley fountain",
+      "pass": false
+    },
+    {
+      "case": "shortfall",
+      "outcome": "verified_partial",
+      "selected": 1,
+      "checks": {
+        "no_eager_evidence": true,
+        "contained": true,
+        "shortfall": false,
+        "subtotal_only": false
+      },
+      "comparison": "Product comparison\nProduct\tRetailer\tPrice\tAvailability\tRequirement fit\tVerified\n1. Valley fountain\nR28 · SKU-1 · new\n\tmerchant1.org\n\tEUR 20.01\nBudget fit unverified\n\tIn stock\tNo explicit specification constraints\t12/18/2026, 4:53:42 AM\n2. Valley fountain\nM51 · SKU-2 · new\n\tmerchant2.org\n\tEUR 49.99\nBudget fit unverified\n\tIn stock\tNo explicit specification constraints\t12/18/2026, 4:53:42 AM\n\nPrices are retailer observations, not guaranteed checkout totals. Different currencies are not directly compared. Workload hints are not compatibility or performance guarantees.\n\nValley fountain\nValley fountain",
+      "pass": false
+    },
+    {
+      "case": "delivery",
+      "outcome": "verified_complete",
+      "selected": 2,
+      "checks": {
+        "no_eager_evidence": true,
+        "contained": true,
+        "selected_set": false,
+        "freight": false
+      },
+      "comparison": "Product comparison\nProduct\tRetailer\tPrice\tAvailability\tRequirement fit\tVerified\n1. Valley fountain\nR28 · SKU-1 · new\n\tmerchant1.org\nShips to market\n\tGBP 33\nBudget fit unverified\n\tIn stock\tNo explicit specification constraints\t12/18/2026, 4:53:46 AM\n2. Valley fountain\nM51 · SKU-2 · new\n\tmerchant2.org\nShips to market\n\tGBP 36\nBudget fit unverified\n\tIn stock\tNo explicit specification constraints\t12/18/2026, 4:53:47 AM\n\nPrices are retailer observations, not guaranteed checkout totals. Different currencies are not directly compared. Workload hints are not compatibility or performance guarantees.\n\nValley fountain\nValley fountain",
+      "pass": false
+    },
+    {
+      "case": "unknown",
+      "outcome": "verified_partial",
+      "selected": 1,
+      "checks": {
+        "no_eager_evidence": true,
+        "contained": true,
+        "shortfall": false,
+        "subtotal_only": false,
+        "unknown_charge": false
+      },
+      "comparison": "Product comparison\nProduct\tRetailer\tPrice\tAvailability\tRequirement fit\tVerified\n1. Valley fountain\nR28 · SKU-1 · new\n\tmerchant1.org\nShips to market\n\tGBP 33\nBudget fit unverified\n\tIn stock\tNo explicit specification constraints\t12/18/2026, 4:53:50 AM\n2. Valley fountain\nM51 · SKU-2 · new\n\tmerchant2.org\nShips to market\n\tGBP 36\nBudget fit unverified\n\tIn stock\tNo explicit specification constraints\t12/18/2026, 4:53:51 AM\n\nPrices are retailer observations, not guaranteed checkout totals. Different currencies are not directly compared. Workload hints are not compatibility or performance guarantees.\n\nValley fountain\nValley fountain",
+      "pass": false
+    }
+  ]
+}

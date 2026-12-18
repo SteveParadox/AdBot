@@ -1,0 +1,168 @@
+{
+  "initial": {
+    "revision": "8d0c8e823e6bf17b2a163b05aee38a0b827f1aaf",
+    "processes": {
+      "plans": {
+        "wrapper_checkout": "8d0c8e823e6bf17b2a163b05aee38a0b827f1aaf",
+        "at": "2026-12-18T04:35:39+00:00",
+        "rc": 0,
+        "elapsed_s": 3.643,
+        "max_rss_kib": 66192,
+        "user_s": 2.198,
+        "system_s": 0.468
+      },
+      "hierarchy": {
+        "wrapper_checkout": "8d0c8e823e6bf17b2a163b05aee38a0b827f1aaf",
+        "at": "2026-12-18T04:35:42+00:00",
+        "rc": 0,
+        "elapsed_s": 18.305,
+        "max_rss_kib": 213624,
+        "user_s": 9.265,
+        "system_s": 3.087
+      },
+      "restart": {
+        "wrapper_checkout": "81ff2e0ce6983d561d187cd311ed276c5e6d4e4d",
+        "at": "2026-12-18T04:42:44+00:00",
+        "rc": 0,
+        "elapsed_s": 219.595,
+        "max_rss_kib": 219956,
+        "user_s": 45.805,
+        "system_s": 17.138
+      },
+      "18_control_suite": {
+        "wrapper_checkout": "e5ebefc660f171068c4fb8bb20e196b347bb60cd",
+        "at": "2026-12-18T04:47:27+00:00",
+        "rc": 1,
+        "elapsed_s": 12.364,
+        "max_rss_kib": 113156,
+        "user_s": 7.016,
+        "system_s": 1.215
+      }
+    },
+    "trials": {
+      "hierarchy": {
+        "jobs": 2,
+        "worker_attempts": 2,
+        "simulated_admissions": 6,
+        "max_steps_used": 3,
+        "steps_used": 4,
+        "requests": 4,
+        "non_read_requests": 0,
+        "median_job_s": 4.9576,
+        "p95_nearest_rank_job_s": 6.2883
+      },
+      "restart": {
+        "jobs": 6,
+        "worker_attempts": 18,
+        "simulated_admissions": 10,
+        "max_steps_used": 3,
+        "steps_used": 16,
+        "requests": 44,
+        "non_read_requests": 0,
+        "median_job_s": 26.81905,
+        "p95_nearest_rank_job_s": 84.565
+      }
+    }
+  },
+  "repaired": {
+    "revision": "81ff2e0ce6983d561d187cd311ed276c5e6d4e4d",
+    "processes": {
+      "plans": {
+        "wrapper_checkout": "81ff2e0ce6983d561d187cd311ed276c5e6d4e4d",
+        "at": "2026-12-18T04:42:03+00:00",
+        "rc": 0,
+        "elapsed_s": 4.186,
+        "max_rss_kib": 66292,
+        "user_s": 2.375,
+        "system_s": 0.597
+      },
+      "hierarchy": {
+        "wrapper_checkout": "81ff2e0ce6983d561d187cd311ed276c5e6d4e4d",
+        "at": "2026-12-18T04:42:08+00:00",
+        "rc": 0,
+        "elapsed_s": 14.198,
+        "max_rss_kib": 154168,
+        "user_s": 8.271,
+        "system_s": 3.089
+      },
+      "restart": {
+        "wrapper_checkout": "81ff2e0ce6983d561d187cd311ed276c5e6d4e4d",
+        "at": "2026-12-18T04:46:25+00:00",
+        "rc": 0,
+        "elapsed_s": 206.17,
+        "max_rss_kib": 220976,
+        "user_s": 45.389,
+        "system_s": 16.38
+      }
+    },
+    "trials": {
+      "hierarchy": {
+        "jobs": 2,
+        "worker_attempts": 2,
+        "simulated_admissions": 6,
+        "max_steps_used": 3,
+        "steps_used": 4,
+        "requests": 4,
+        "non_read_requests": 0,
+        "median_job_s": 4.011,
+        "p95_nearest_rank_job_s": 4.6924
+      },
+      "restart": {
+        "jobs": 6,
+        "worker_attempts": 18,
+        "simulated_admissions": 10,
+        "max_steps_used": 3,
+        "steps_used": 16,
+        "requests": 44,
+        "non_read_requests": 0,
+        "median_job_s": 29.112,
+        "p95_nearest_rank_job_s": 64.5731
+      }
+    }
+  },
+  "final": {
+    "revision": "e5ebefc660f171068c4fb8bb20e196b347bb60cd",
+    "processes": {
+      "plans": {
+        "wrapper_checkout": "e5ebefc660f171068c4fb8bb20e196b347bb60cd",
+        "at": "2026-12-18T04:48:37+00:00",
+        "rc": 0,
+        "elapsed_s": 3.634,
+        "max_rss_kib": 66232,
+        "user_s": 1.63,
+        "system_s": 0.355
+      },
+      "hierarchy": {
+        "wrapper_checkout": "e5ebefc660f171068c4fb8bb20e196b347bb60cd",
+        "at": "2026-12-18T04:48:41+00:00",
+        "rc": 0,
+        "elapsed_s": 23.593,
+        "max_rss_kib": 129168,
+        "user_s": 7.321,
+        "system_s": 2.305
+      },
+      "439_targeted_suite_including_controls": {
+        "wrapper_checkout": "e5ebefc660f171068c4fb8bb20e196b347bb60cd",
+        "at": "2026-12-18T04:47:27+00:00",
+        "rc": 0,
+        "elapsed_s": 120.274,
+        "max_rss_kib": 136444,
+        "user_s": 57.543,
+        "system_s": 4.898
+      }
+    },
+    "trials": {
+      "hierarchy": {
+        "jobs": 2,
+        "worker_attempts": 2,
+        "simulated_admissions": 6,
+        "max_steps_used": 3,
+        "steps_used": 4,
+        "requests": 4,
+        "non_read_requests": 0,
+        "median_job_s": 6.0429,
+        "p95_nearest_rank_job_s": 7.2145
+      }
+    }
+  }
+}

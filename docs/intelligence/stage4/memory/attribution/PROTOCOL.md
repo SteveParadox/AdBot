@@ -1,0 +1,11 @@
+# Source attribution and focused recall
+
+This developer-authored diagnostic targets a known defect with short label/value claims. The four initial subjects reproduce a reviewer's example. The other five groups are additional domains of the same lookup capability. No test here can establish unseen performance.
+
+Freeze this file and probe.py before changing the runtime. Run the same six groups against the pinned baseline, then the candidate. Include every training attempt, including failed attempts, in the denominator. No memory was stored before this experiment. The experiment uses disposable SQLite, real Chromium with page interception, local synthetic observations under a socket reserved on loopback, and a simulated model. No live inference, approved skill or embedding is used.
+
+There are 24 source tasks, one per entity, and 30 distinct recall objectives. Six no-answer controls append a qualification to an entity name, leaving a prefix collision. All tasks share one site. Test the ordinary 600-byte cap plus 100, 1200, 2000 and 4000. Three reads per question and cap share the same database, following one excluded warm-up. Repeated reads are for latency and consistency, not new tasks. Distinct databases have different random identifiers. First-order ties can vary by database.
+
+A hit must recover the exact field and value from the correct task, preserve its evidence IDs, keep the validity timestamp and warning, and identify the subject in the same packed item. Merely stating the correct value, including next to an episode, is insufficient. Count unrelated and unattributed semantic entries separately. A clean positive read has one bound fact, no unrelated facts, no unsafe references or content and fits the exact UTF-8 allowance. A clean negative has zero facts. The 100-byte setting measures correct refusal and budget compliance only.
+
+Report counts by group and allowance, and unique objective denominators. Aim for all 24 clean positives at 600 bytes and above, and all six clean negative controls. Median wall and CPU times and nearest-rank p95 are computed across reads including transaction commit. Record peak Python RSS separately from browser children. Do not infer an end-to-end completion or model-quality improvement from packed hints.

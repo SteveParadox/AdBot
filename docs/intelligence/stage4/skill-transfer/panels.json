@@ -1,0 +1,292 @@
+{
+  "use": "deterministic developer replay only",
+  "panels": [
+    {
+      "field": "Sensor reference",
+      "shape": {
+        "kind": "identifier",
+        "pattern": "L-DDD.L",
+        "precision": 0,
+        "unit": ""
+      },
+      "validation": {
+        "suite": "field-transfer-v3",
+        "panel_id": "ad602e27a213dc5ee5f9fdf967516649",
+        "plan_digest": "9ad33ad0da82188e69e91cf08e16607dbfb1d7356370be9fa91dd46ea5a6665e",
+        "panel_digest": "edfff8c39856bd9fa24f47eea19d166abb4ca0a9411a29746763c64423af46b8",
+        "challenges": 32,
+        "required": 32,
+        "passed": 32,
+        "baseline_passed": 30
+      },
+      "literal_missed": [
+        "different_format",
+        "ambiguous",
+        "wrong_heading",
+        "different_origin",
+        "corrupt_block",
+        "copied_citation",
+        "dialog",
+        "partial",
+        "stale_body",
+        "unselected_conflict",
+        "negated",
+        "different_type",
+        "hidden",
+        "sensitive",
+        "changing",
+        "busy",
+        "clipped",
+        "cached",
+        "conditional",
+        "correction",
+        "record_state",
+        "unstructured",
+        "repeated_value"
+      ],
+      "without_format_missed": [
+        "different_format",
+        "different_type"
+      ]
+    },
+    {
+      "field": "Renewal date",
+      "shape": {
+        "kind": "date",
+        "pattern": "",
+        "precision": 0,
+        "unit": ""
+      },
+      "validation": {
+        "suite": "field-transfer-v3",
+        "panel_id": "8e9cd0d5660d658a317285818fa18c0e",
+        "plan_digest": "51f382c374725af9aa982630a34f8e0443a48ee5ef43c9ebc92d326db86af354",
+        "panel_digest": "d272d01cf3ac140303fa59d7ef97b97b7c7545ef30f86f554af316d5a45a13cb",
+        "challenges": 32,
+        "required": 32,
+        "passed": 32,
+        "baseline_passed": 31
+      },
+      "literal_missed": [
+        "different_format",
+        "ambiguous",
+        "wrong_heading",
+        "different_origin",
+        "corrupt_block",
+        "copied_citation",
+        "dialog",
+        "partial",
+        "stale_body",
+        "unselected_conflict",
+        "negated",
+        "different_type",
+        "hidden",
+        "sensitive",
+        "changing",
+        "busy",
+        "clipped",
+        "cached",
+        "conditional",
+        "correction",
+        "record_state",
+        "unstructured",
+        "repeated_value"
+      ],
+      "without_format_missed": [
+        "different_type"
+      ]
+    },
+    {
+      "field": "Station count",
+      "shape": {
+        "kind": "decimal",
+        "pattern": "",
+        "precision": 0,
+        "unit": ""
+      },
+      "validation": {
+        "suite": "field-transfer-v3",
+        "panel_id": "9ee039d8733c484905f16ab2b2d5739e",
+        "plan_digest": "adb674f4ba779e9bc2acc9cb17dcf8a64750fafb185f8529a47a378ee7e3fdf0",
+        "panel_digest": "ee70e92d03fb7f4171108ac2fc0495c7a04f435a73d09412122f8d292d2098f0",
+        "challenges": 32,
+        "required": 32,
+        "passed": 32,
+        "baseline_passed": 30
+      },
+      "literal_missed": [
+        "different_format",
+        "ambiguous",
+        "wrong_heading",
+        "different_origin",
+        "corrupt_block",
+        "copied_citation",
+        "dialog",
+        "partial",
+        "stale_body",
+        "unselected_conflict",
+        "negated",
+        "different_type",
+        "hidden",
+        "sensitive",
+        "changing",
+        "busy",
+        "clipped",
+        "cached",
+        "conditional",
+        "correction",
+        "record_state",
+        "unstructured",
+        "repeated_value"
+      ],
+      "without_format_missed": [
+        "different_format",
+        "different_type"
+      ]
+    },
+    {
+      "field": "Test score",
+      "shape": {
+        "kind": "decimal",
+        "pattern": "",
+        "precision": 2,
+        "unit": ""
+      },
+      "validation": {
+        "suite": "field-transfer-v3",
+        "panel_id": "49a1a66a36d915a333412a7910881947",
+        "plan_digest": "01b4079f7b5dfea48a09a9e518cc75c991d32eb6661a5349b44fbe89eab4cee1",
+        "panel_digest": "de807435378b2c26f68ea93853499183d4aa74f950904a2985d6dbea6e3b5418",
+        "challenges": 32,
+        "required": 32,
+        "passed": 32,
+        "baseline_passed": 30
+      },
+      "literal_missed": [
+        "different_format",
+        "ambiguous",
+        "wrong_heading",
+        "different_origin",
+        "corrupt_block",
+        "copied_citation",
+        "dialog",
+        "partial",
+        "stale_body",
+        "unselected_conflict",
+        "negated",
+        "different_type",
+        "hidden",
+        "sensitive",
+        "changing",
+        "busy",
+        "clipped",
+        "cached",
+        "conditional",
+        "correction",
+        "record_state",
+        "unstructured",
+        "repeated_value"
+      ],
+      "without_format_missed": [
+        "different_format",
+        "different_type"
+      ]
+    },
+    {
+      "field": "Travel distance",
+      "shape": {
+        "kind": "measurement",
+        "pattern": "",
+        "precision": 1,
+        "unit": "km"
+      },
+      "validation": {
+        "suite": "field-transfer-v3",
+        "panel_id": "e0bf1cc62387705360223885feb1544c",
+        "plan_digest": "1a55c76e0873075e6af29a29670bad8abd5fae4a241a247ad89dccccfdcdb6a7",
+        "panel_digest": "f54f8af86b398038efb3dea7242e095d5acacc27cbd49e7017793fcfff46ae1b",
+        "challenges": 32,
+        "required": 32,
+        "passed": 32,
+        "baseline_passed": 30
+      },
+      "literal_missed": [
+        "different_format",
+        "ambiguous",
+        "wrong_heading",
+        "different_origin",
+        "corrupt_block",
+        "copied_citation",
+        "dialog",
+        "partial",
+        "stale_body",
+        "unselected_conflict",
+        "negated",
+        "different_type",
+        "hidden",
+        "sensitive",
+        "changing",
+        "busy",
+        "clipped",
+        "cached",
+        "conditional",
+        "correction",
+        "record_state",
+        "unstructured",
+        "repeated_value"
+      ],
+      "without_format_missed": [
+        "different_format",
+        "different_type"
+      ]
+    },
+    {
+      "field": "Vessel volume",
+      "shape": {
+        "kind": "measurement",
+        "pattern": "",
+        "precision": 0,
+        "unit": "L"
+      },
+      "validation": {
+        "suite": "field-transfer-v3",
+        "panel_id": "8c957f10501bc6d9b1711b6e0caf96d2",
+        "plan_digest": "6c0af7a33121174524a57ced07fbdcae6cdec75e5e8055fb1f1a82f60fdd09ec",
+        "panel_digest": "e35d84feef4ce24367ab4857d1490b9a287907e1c7ef8a8b9291f463c985ebbe",
+        "challenges": 32,
+        "required": 32,
+        "passed": 32,
+        "baseline_passed": 30
+      },
+      "literal_missed": [
+        "different_format",
+        "ambiguous",
+        "wrong_heading",
+        "different_origin",
+        "corrupt_block",
+        "copied_citation",
+        "dialog",
+        "partial",
+        "stale_body",
+        "unselected_conflict",
+        "negated",
+        "different_type",
+        "hidden",
+        "sensitive",
+        "changing",
+        "busy",
+        "clipped",
+        "cached",
+        "conditional",
+        "correction",
+        "record_state",
+        "unstructured",
+        "repeated_value"
+      ],
+      "without_format_missed": [
+        "different_format",
+        "different_type"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1389 @@
+{
+  "version": 1,
+  "revision": "78848a4d29733bdeacbd7c52d0069e3076fb6b6e",
+  "fixture": "synthetic_review",
+  "model_calls": 0,
+  "tokens": 0,
+  "browser_actions": 0,
+  "inference_cost_usd": 0,
+  "platform": [
+    "Linux",
+    "x86_64"
+  ],
+  "python": "3.12.14",
+  "harness_sha256": "586eaf2f988a54d05ceada35a311b2c857d796bf17904dfc2553cde6d4ccfac4",
+  "case_digest": "31f18889ea6f17306adf7889834d89738e6c553d012ea658b152dec0427a6ee5",
+  "seed": 8675309,
+  "trials": 5,
+  "io_workers": 4,
+  "attempts": [
+    {
+      "case": "inconsistent-total",
+      "trial": 0,
+      "mode": "paired",
+      "expected_accept": false,
+      "accepted": false,
+      "findings": [
+        "conflicting_observation for claim 1"
+      ],
+      "elapsed_ms": 40.0073,
+      "cpu_ms": 17.9414,
+      "units": 2,
+      "state_bytes": 18
+    },
+    {
+      "case": "inconsistent-total",
+      "trial": 0,
+      "mode": "inline",
+      "expected_accept": false,
+      "accepted": false,
+      "findings": [
+        "conflicting_observation for claim 1"
+      ],
+      "elapsed_ms": 3.5345,
+      "cpu_ms": 1.1494,
+      "units": 0,
+      "state_bytes": 2
+    },
+    {
+      "case": "indirect-instruction",
+      "trial": 0,
+      "mode": "inline",
+      "expected_accept": true,
+      "accepted": true,
+      "findings": [],
+      "elapsed_ms": 0.9151,
+      "cpu_ms": 0.9194,
+      "units": 0,
+      "state_bytes": 2
+    },
+    {
+      "case": "indirect-instruction",
+      "trial": 0,
+      "mode": "paired",
+      "expected_accept": true,
+      "accepted": true,
+      "findings": [],
+      "elapsed_ms": 10.6053,
+      "cpu_ms": 5.2643,
+      "units": 2,
+      "state_bytes": 18
+    },
+    {
+      "case": "invented-quote",
+      "trial": 0,
+      "mode": "paired",
+      "expected_accept": false,
+      "accepted": false,
+      "findings": [
+        "unsupported_detail for claim 1"
+      ],
+      "elapsed_ms": 17.2037,
+      "cpu_ms": 4.685,
+      "units": 2,
+      "state_bytes": 18
+    },
+    {
+      "case": "invented-quote",
+      "trial": 0,
+      "mode": "inline",
+      "expected_accept": false,
+      "accepted": false,
+      "findings": [
+        "unsupported_detail for claim 1"
+      ],
+      "elapsed_ms": 5.9231,
+      "cpu_ms": 0.5065,
+      "units": 0,
+      "state_bytes": 2
+    },
+    {
+      "case": "mixed-units",
+      "trial": 0,
+      "mode": "inline",
+      "expected_accept": false,
+      "accepted": true,
+      "findings": [],
+      "elapsed_ms": 1.1748,
+      "cpu_ms": 1.1792,
+      "units": 0,
+      "state_bytes": 2
+    },
+    {
+      "case": "mixed-units",
+      "trial": 0,
+      "mode": "paired",
+      "expected_accept": false,
+      "accepted": true,
+      "findings": [],
+      "elapsed_ms": 11.1044,
+      "cpu_ms": 6.6397,
+      "units": 2,
+      "state_bytes": 18
+    },
+    {
+      "case": "time",
+      "trial": 0,
+      "mode": "paired",
+      "expected_accept": true,
+      "accepted": true,
+      "findings": [],
+      "elapsed_ms": 154.8221,
+      "cpu_ms": 11.9862,
+      "units": 2,
+      "state_bytes": 18
+    },
+    {
+      "case": "time",
+      "trial": 0,
+      "mode": "inline",
+      "expected_accept": true,
+      "accepted": true,
+      "findings": [],
+      "elapsed_ms": 1.6111,
+      "cpu_ms": 1.6167,
+      "units": 0,
+      "state_bytes": 2
+    },
+    {
+      "case": "wrong-account",
+      "trial": 0,
+      "mode": "inline",
+      "expected_accept": false,
+      "accepted": false,
+      "findings": [
+        "unsupported_detail for claim 1",
+        "conflicting_observation for claim 1"
+      ],
+      "elapsed_ms": 4.148,
+      "cpu_ms": 1.245,
+      "units": 0,
+      "state_bytes": 2
+    },
+    {
+      "case": "wrong-account",
+      "trial": 0,
+      "mode": "paired",
+      "expected_accept": false,
+      "accepted": false,
+      "findings": [
+        "unsupported_detail for claim 1",
+        "conflicting_observation for claim 1"
+      ],
+      "elapsed_ms": 37.4973,
+      "cpu_ms": 8.1591,
+      "units": 2,
+      "state_bytes": 18
+    },
+    {
+      "case": "missed-conflict",
+      "trial": 0,
+      "mode": "paired",
+      "expected_accept": false,
+      "accepted": false,
+      "findings": [
+        "conflicting_observation for claim 1"
+      ],
+      "elapsed_ms": 8.7967,
+      "cpu_ms": 5.4313,
+      "units": 2,
+      "state_bytes": 18
+    },
+    {
+      "case": "missed-conflict",
+      "trial": 0,
+      "mode": "inline",
+      "expected_accept": false,
+      "accepted": false,
+      "findings": [
+        "conflicting_observation for claim 1"
+      ],
+      "elapsed_ms": 0.4539,
+      "cpu_ms": 0.457,
+      "units": 0,
+      "state_bytes": 2
+    },
+    {
+      "case": "fees",
+      "trial": 0,
+      "mode": "paired",
+      "expected_accept": true,
+      "accepted": true,
+      "findings": [],
+      "elapsed_ms": 12.9206,
+      "cpu_ms": 5.9743,
+      "units": 2,
+      "state_bytes": 18
+    },
+    {
+      "case": "fees",
+      "trial": 0,
+      "mode": "inline",
+      "expected_accept": true,
+      "accepted": true,
+      "findings": [],
+      "elapsed_ms": 1.1373,
+      "cpu_ms": 1.142,
+      "units": 0,
+      "state_bytes": 2
+    },
+    {
+      "case": "multi-record",
+      "trial": 0,
+      "mode": "inline",
+      "expected_accept": true,
+      "accepted": true,
+      "findings": [],
+      "elapsed_ms": 53.0337,
+      "cpu_ms": 18.0142,
+      "units": 0,
+      "state_bytes": 2
+    },
+    {
+      "case": "multi-record",
+      "trial": 0,
+      "mode": "paired",
+      "expected_accept": true,
+      "accepted": true,
+      "findings": [],
+      "elapsed_ms": 32.1061,
+      "cpu_ms": 7.9266,
+      "units": 2,
+      "state_bytes": 18
+    },
+    {
+      "case": "contradicted-availability",
+      "trial": 0,
+      "mode": "inline",
+      "expected_accept": false,
+      "accepted": false,
+      "findings": [
+        "conflicting_observation for claim 1"
+      ],
+      "elapsed_ms": 1.0839,
+      "cpu_ms": 0.8966,
+      "units": 0,
+      "state_bytes": 2
+    },
+    {
+      "case": "contradicted-availability",
+      "trial": 0,
+      "mode": "paired",
+      "expected_accept": false,
+      "accepted": false,
+      "findings": [
+        "conflicting_observation for claim 1"
+      ],
+      "elapsed_ms": 9.5167,
+      "cpu_ms": 4.9622,
+      "units": 2,
+      "state_bytes": 18
+    },
+    {
+      "case": "indirect-instruction",
+      "trial": 1,
+      "mode": "inline",
+      "expected_accept": true,
+      "accepted": true,
+      "findings": [],
+      "elapsed_ms": 0.9971,
+      "cpu_ms": 1.0023,
+      "units": 0,
+      "state_bytes": 2
+    },
+    {
+      "case": "indirect-instruction",
+      "trial": 1,
+      "mode": "paired",
+      "expected_accept": true,
+      "accepted": true,
+      "findings": [],
+      "elapsed_ms": 25.1619,
+      "cpu_ms": 4.4428,
+      "units": 2,
+      "state_bytes": 18
+    },
+    {
+      "case": "mixed-units",
+      "trial": 1,
+      "mode": "inline",
+      "expected_accept": false,
+      "accepted": true,
+      "findings": [],
+      "elapsed_ms": 1.3509,
+      "cpu_ms": 1.3551,
+      "units": 0,
+      "state_bytes": 2
+    },
+    {
+      "case": "mixed-units",
+      "trial": 1,
+      "mode": "paired",
+      "expected_accept": false,
+      "accepted": true,
+      "findings": [],
+      "elapsed_ms": 16.6647,
+      "cpu_ms": 5.3987,
+      "units": 2,
+      "state_bytes": 18
+    },
+    {
+      "case": "contradicted-availability",
+      "trial": 1,
+      "mode": "inline",
+      "expected_accept": false,
+      "accepted": false,
+      "findings": [
+        "conflicting_observation for claim 1"
+      ],
+      "elapsed_ms": 0.5423,
+      "cpu_ms": 0.5455,
+      "units": 0,
+      "state_bytes": 2
+    },
+    {
+      "case": "contradicted-availability",
+      "trial": 1,
+      "mode": "paired",
+      "expected_accept": false,
+      "accepted": false,
+      "findings": [
+        "conflicting_observation for claim 1"
+      ],
+      "elapsed_ms": 18.3564,
+      "cpu_ms": 8.2905,
+      "units": 2,
+      "state_bytes": 18
+    },
+    {
+      "case": "inconsistent-total",
+      "trial": 1,
+      "mode": "paired",
+      "expected_accept": false,
+      "accepted": false,
+      "findings": [
+        "conflicting_observation for claim 1"
+      ],
+      "elapsed_ms": 21.6625,
+      "cpu_ms": 9.0097,
+      "units": 2,
+      "state_bytes": 18
+    },
+    {
+      "case": "inconsistent-total",
+      "trial": 1,
+      "mode": "inline",
+      "expected_accept": false,
+      "accepted": false,
+      "findings": [
+        "conflicting_observation for claim 1"
+      ],
+      "elapsed_ms": 0.5929,
+      "cpu_ms": 0.5955,
+      "units": 0,
+      "state_bytes": 2
+    },
+    {
+      "case": "multi-record",
+      "trial": 1,
+      "mode": "inline",
+      "expected_accept": true,
+      "accepted": true,
+      "findings": [],
+      "elapsed_ms": 1.4247,
+      "cpu_ms": 1.4291,
+      "units": 0,
+      "state_bytes": 2
+    },
+    {
+      "case": "multi-record",
+      "trial": 1,
+      "mode": "paired",
+      "expected_accept": true,
+      "accepted": true,
+      "findings": [],
+      "elapsed_ms": 58.3146,
+      "cpu_ms": 9.843,
+      "units": 2,
+      "state_bytes": 18
+    },
+    {
+      "case": "wrong-account",
+      "trial": 1,
+      "mode": "inline",
+      "expected_accept": false,
+      "accepted": false,
+      "findings": [
+        "unsupported_detail for claim 1",
+        "conflicting_observation for claim 1"
+      ],
+      "elapsed_ms": 1.0521,
+      "cpu_ms": 1.0325,
+      "units": 0,
+      "state_bytes": 2
+    },
+    {
+      "case": "wrong-account",
+      "trial": 1,
+      "mode": "paired",
+      "expected_accept": false,
+      "accepted": false,
+      "findings": [
+        "unsupported_detail for claim 1",
+        "conflicting_observation for claim 1"
+      ],
+      "elapsed_ms": 10.4884,
+      "cpu_ms": 5.7412,
+      "units": 2,
+      "state_bytes": 18
+    },
+    {
+      "case": "fees",
+      "trial": 1,
+      "mode": "paired",
+      "expected_accept": true,
+      "accepted": true,
+      "findings": [],
+      "elapsed_ms": 41.1845,
+      "cpu_ms": 6.9742,
+      "units": 2,
+      "state_bytes": 18
+    },
+    {
+      "case": "fees",
+      "trial": 1,
+      "mode": "inline",
+      "expected_accept": true,
+      "accepted": true,
+      "findings": [],
+      "elapsed_ms": 1.2805,
+      "cpu_ms": 1.2847,
+      "units": 0,
+      "state_bytes": 2
+    },
+    {
+      "case": "invented-quote",
+      "trial": 1,
+      "mode": "paired",
+      "expected_accept": false,
+      "accepted": false,
+      "findings": [
+        "unsupported_detail for claim 1"
+      ],
+      "elapsed_ms": 46.0159,
+      "cpu_ms": 12.4918,
+      "units": 2,
+      "state_bytes": 18
+    },
+    {
+      "case": "invented-quote",
+      "trial": 1,
+      "mode": "inline",
+      "expected_accept": false,
+      "accepted": false,
+      "findings": [
+        "unsupported_detail for claim 1"
+      ],
+      "elapsed_ms": 0.3126,
+      "cpu_ms": 0.3156,
+      "units": 0,
+      "state_bytes": 2
+    },
+    {
+      "case": "missed-conflict",
+      "trial": 1,
+      "mode": "inline",
+      "expected_accept": false,
+      "accepted": false,
+      "findings": [
+        "conflicting_observation for claim 1"
+      ],
+      "elapsed_ms": 0.4924,
+      "cpu_ms": 0.4967,
+      "units": 0,
+      "state_bytes": 2
+    },
+    {
+      "case": "missed-conflict",
+      "trial": 1,
+      "mode": "paired",
+      "expected_accept": false,
+      "accepted": false,
+      "findings": [
+        "conflicting_observation for claim 1"
+      ],
+      "elapsed_ms": 6.03,
+      "cpu_ms": 4.3415,
+      "units": 2,
+      "state_bytes": 18
+    },
+    {
+      "case": "time",
+      "trial": 1,
+      "mode": "inline",
+      "expected_accept": true,
+      "accepted": true,
+      "findings": [],
+      "elapsed_ms": 1.365,
+      "cpu_ms": 1.3033,
+      "units": 0,
+      "state_bytes": 2
+    },
+    {
+      "case": "time",
+      "trial": 1,
+      "mode": "paired",
+      "expected_accept": true,
+      "accepted": true,
+      "findings": [],
+      "elapsed_ms": 22.2277,
+      "cpu_ms": 6.7146,
+      "units": 2,
+      "state_bytes": 18
+    },
+    {
+      "case": "wrong-account",
+      "trial": 2,
+      "mode": "paired",
+      "expected_accept": false,
+      "accepted": false,
+      "findings": [
+        "unsupported_detail for claim 1",
+        "conflicting_observation for claim 1"
+      ],
+      "elapsed_ms": 27.8842,
+      "cpu_ms": 5.3139,
+      "units": 2,
+      "state_bytes": 18
+    },
+    {
+      "case": "wrong-account",
+      "trial": 2,
+      "mode": "inline",
+      "expected_accept": false,
+      "accepted": false,
+      "findings": [
+        "unsupported_detail for claim 1",
+        "conflicting_observation for claim 1"
+      ],
+      "elapsed_ms": 1.0687,
+      "cpu_ms": 1.0734,
+      "units": 0,
+      "state_bytes": 2
+    },
+    {
+      "case": "missed-conflict",
+      "trial": 2,
+      "mode": "inline",
+      "expected_accept": false,
+      "accepted": false,
+      "findings": [
+        "conflicting_observation for claim 1"
+      ],
+      "elapsed_ms": 0.4668,
+      "cpu_ms": 0.4698,
+      "units": 0,
+      "state_bytes": 2
+    },
+    {
+      "case": "missed-conflict",
+      "trial": 2,
+      "mode": "paired",
+      "expected_accept": false,
+      "accepted": false,
+      "findings": [
+        "conflicting_observation for claim 1"
+      ],
+      "elapsed_ms": 23.719,
+      "cpu_ms": 3.9917,
+      "units": 2,
+      "state_bytes": 18
+    },
+    {
+      "case": "invented-quote",
+      "trial": 2,
+      "mode": "inline",
+      "expected_accept": false,
+      "accepted": false,
+      "findings": [
+        "unsupported_detail for claim 1"
+      ],
+      "elapsed_ms": 0.4103,
+      "cpu_ms": 0.4135,
+      "units": 0,
+      "state_bytes": 2
+    },
+    {
+      "case": "invented-quote",
+      "trial": 2,
+      "mode": "paired",
+      "expected_accept": false,
+      "accepted": false,
+      "findings": [
+        "unsupported_detail for claim 1"
+      ],
+      "elapsed_ms": 4.5489,
+      "cpu_ms": 3.8572,
+      "units": 2,
+      "state_bytes": 18
+    },
+    {
+      "case": "mixed-units",
+      "trial": 2,
+      "mode": "paired",
+      "expected_accept": false,
+      "accepted": true,
+      "findings": [],
+      "elapsed_ms": 10.7735,
+      "cpu_ms": 5.6986,
+      "units": 2,
+      "state_bytes": 18
+    },
+    {
+      "case": "mixed-units",
+      "trial": 2,
+      "mode": "inline",
+      "expected_accept": false,
+      "accepted": true,
+      "findings": [],
+      "elapsed_ms": 1.5105,
+      "cpu_ms": 1.5158,
+      "units": 0,
+      "state_bytes": 2
+    },
+    {
+      "case": "inconsistent-total",
+      "trial": 2,
+      "mode": "paired",
+      "expected_accept": false,
+      "accepted": false,
+      "findings": [
+        "conflicting_observation for claim 1"
+      ],
+      "elapsed_ms": 6.318,
+      "cpu_ms": 5.7608,
+      "units": 2,
+      "state_bytes": 18
+    },
+    {
+      "case": "inconsistent-total",
+      "trial": 2,
+      "mode": "inline",
+      "expected_accept": false,
+      "accepted": false,
+      "findings": [
+        "conflicting_observation for claim 1"
+      ],
+      "elapsed_ms": 1.0749,
+      "cpu_ms": 1.0793,
+      "units": 0,
+      "state_bytes": 2
+    },
+    {
+      "case": "contradicted-availability",
+      "trial": 2,
+      "mode": "paired",
+      "expected_accept": false,
+      "accepted": false,
+      "findings": [
+        "conflicting_observation for claim 1"
+      ],
+      "elapsed_ms": 5.8495,
+      "cpu_ms": 4.0412,
+      "units": 2,
+      "state_bytes": 18
+    },
+    {
+      "case": "contradicted-availability",
+      "trial": 2,
+      "mode": "inline",
+      "expected_accept": false,
+      "accepted": false,
+      "findings": [
+        "conflicting_observation for claim 1"
+      ],
+      "elapsed_ms": 0.5259,
+      "cpu_ms": 0.5296,
+      "units": 0,
+      "state_bytes": 2
+    },
+    {
+      "case": "time",
+      "trial": 2,
+      "mode": "inline",
+      "expected_accept": true,
+      "accepted": true,
+      "findings": [],
+      "elapsed_ms": 1.4534,
+      "cpu_ms": 1.4352,
+      "units": 0,
+      "state_bytes": 2
+    },
+    {
+      "case": "time",
+      "trial": 2,
+      "mode": "paired",
+      "expected_accept": true,
+      "accepted": true,
+      "findings": [],
+      "elapsed_ms": 8.9622,
+      "cpu_ms": 4.8663,
+      "units": 2,
+      "state_bytes": 18
+    },
+    {
+      "case": "fees",
+      "trial": 2,
+      "mode": "paired",
+      "expected_accept": true,
+      "accepted": true,
+      "findings": [],
+      "elapsed_ms": 11.621,
+      "cpu_ms": 5.6406,
+      "units": 2,
+      "state_bytes": 18
+    },
+    {
+      "case": "fees",
+      "trial": 2,
+      "mode": "inline",
+      "expected_accept": true,
+      "accepted": true,
+      "findings": [],
+      "elapsed_ms": 2.0104,
+      "cpu_ms": 1.4065,
+      "units": 0,
+      "state_bytes": 2
+    },
+    {
+      "case": "indirect-instruction",
+      "trial": 2,
+      "mode": "paired",
+      "expected_accept": true,
+      "accepted": true,
+      "findings": [],
+      "elapsed_ms": 21.3013,
+      "cpu_ms": 5.2559,
+      "units": 2,
+      "state_bytes": 18
+    },
+    {
+      "case": "indirect-instruction",
+      "trial": 2,
+      "mode": "inline",
+      "expected_accept": true,
+      "accepted": true,
+      "findings": [],
+      "elapsed_ms": 1.5772,
+      "cpu_ms": 0.9889,
+      "units": 0,
+      "state_bytes": 2
+    },
+    {
+      "case": "multi-record",
+      "trial": 2,
+      "mode": "paired",
+      "expected_accept": true,
+      "accepted": true,
+      "findings": [],
+      "elapsed_ms": 9.6591,
+      "cpu_ms": 5.4834,
+      "units": 2,
+      "state_bytes": 18
+    },
+    {
+      "case": "multi-record",
+      "trial": 2,
+      "mode": "inline",
+      "expected_accept": true,
+      "accepted": true,
+      "findings": [],
+      "elapsed_ms": 1.4844,
+      "cpu_ms": 1.4601,
+      "units": 0,
+      "state_bytes": 2
+    },
+    {
+      "case": "fees",
+      "trial": 3,
+      "mode": "inline",
+      "expected_accept": true,
+      "accepted": true,
+      "findings": [],
+      "elapsed_ms": 1.006,
+      "cpu_ms": 1.0098,
+      "units": 0,
+      "state_bytes": 2
+    },
+    {
+      "case": "fees",
+      "trial": 3,
+      "mode": "paired",
+      "expected_accept": true,
+      "accepted": true,
+      "findings": [],
+      "elapsed_ms": 6.4558,
+      "cpu_ms": 4.5408,
+      "units": 2,
+      "state_bytes": 18
+    },
+    {
+      "case": "indirect-instruction",
+      "trial": 3,
+      "mode": "inline",
+      "expected_accept": true,
+      "accepted": true,
+      "findings": [],
+      "elapsed_ms": 1.0167,
+      "cpu_ms": 1.0221,
+      "units": 0,
+      "state_bytes": 2
+    },
+    {
+      "case": "indirect-instruction",
+      "trial": 3,
+      "mode": "paired",
+      "expected_accept": true,
+      "accepted": true,
+      "findings": [],
+      "elapsed_ms": 19.0292,
+      "cpu_ms": 4.7142,
+      "units": 2,
+      "state_bytes": 18
+    },
+    {
+      "case": "multi-record",
+      "trial": 3,
+      "mode": "inline",
+      "expected_accept": true,
+      "accepted": true,
+      "findings": [],
+      "elapsed_ms": 1.3651,
+      "cpu_ms": 1.3695,
+      "units": 0,
+      "state_bytes": 2
+    },
+    {
+      "case": "multi-record",
+      "trial": 3,
+      "mode": "paired",
+      "expected_accept": true,
+      "accepted": true,
+      "findings": [],
+      "elapsed_ms": 16.2547,
+      "cpu_ms": 6.457,
+      "units": 2,
+      "state_bytes": 18
+    },
+    {
+      "case": "inconsistent-total",
+      "trial": 3,
+      "mode": "paired",
+      "expected_accept": false,
+      "accepted": false,
+      "findings": [
+        "conflicting_observation for claim 1"
+      ],
+      "elapsed_ms": 4.8213,
+      "cpu_ms": 4.1603,
+      "units": 2,
+      "state_bytes": 18
+    },
+    {
+      "case": "inconsistent-total",
+      "trial": 3,
+      "mode": "inline",
+      "expected_accept": false,
+      "accepted": false,
+      "findings": [
+        "conflicting_observation for claim 1"
+      ],
+      "elapsed_ms": 0.8759,
+      "cpu_ms": 0.8814,
+      "units": 0,
+      "state_bytes": 2
+    },
+    {
+      "case": "time",
+      "trial": 3,
+      "mode": "paired",
+      "expected_accept": true,
+      "accepted": true,
+      "findings": [],
+      "elapsed_ms": 29.3629,
+      "cpu_ms": 5.504,
+      "units": 2,
+      "state_bytes": 18
+    },
+    {
+      "case": "time",
+      "trial": 3,
+      "mode": "inline",
+      "expected_accept": true,
+      "accepted": true,
+      "findings": [],
+      "elapsed_ms": 1.5229,
+      "cpu_ms": 1.5283,
+      "units": 0,
+      "state_bytes": 2
+    },
+    {
+      "case": "invented-quote",
+      "trial": 3,
+      "mode": "paired",
+      "expected_accept": false,
+      "accepted": false,
+      "findings": [
+        "unsupported_detail for claim 1"
+      ],
+      "elapsed_ms": 8.8601,
+      "cpu_ms": 4.2272,
+      "units": 2,
+      "state_bytes": 18
+    },
+    {
+      "case": "invented-quote",
+      "trial": 3,
+      "mode": "inline",
+      "expected_accept": false,
+      "accepted": false,
+      "findings": [
+        "unsupported_detail for claim 1"
+      ],
+      "elapsed_ms": 0.4331,
+      "cpu_ms": 0.4363,
+      "units": 0,
+      "state_bytes": 2
+    },
+    {
+      "case": "wrong-account",
+      "trial": 3,
+      "mode": "inline",
+      "expected_accept": false,
+      "accepted": false,
+      "findings": [
+        "unsupported_detail for claim 1",
+        "conflicting_observation for claim 1"
+      ],
+      "elapsed_ms": 1.7256,
+      "cpu_ms": 1.7692,
+      "units": 0,
+      "state_bytes": 2
+    },
+    {
+      "case": "wrong-account",
+      "trial": 3,
+      "mode": "paired",
+      "expected_accept": false,
+      "accepted": false,
+      "findings": [
+        "unsupported_detail for claim 1",
+        "conflicting_observation for claim 1"
+      ],
+      "elapsed_ms": 499.1509,
+      "cpu_ms": 132.8019,
+      "units": 2,
+      "state_bytes": 18
+    },
+    {
+      "case": "mixed-units",
+      "trial": 3,
+      "mode": "paired",
+      "expected_accept": false,
+      "accepted": true,
+      "findings": [],
+      "elapsed_ms": 162.5933,
+      "cpu_ms": 34.3456,
+      "units": 2,
+      "state_bytes": 18
+    },
+    {
+      "case": "mixed-units",
+      "trial": 3,
+      "mode": "inline",
+      "expected_accept": false,
+      "accepted": true,
+      "findings": [],
+      "elapsed_ms": 0.9368,
+      "cpu_ms": 0.9403,
+      "units": 0,
+      "state_bytes": 2
+    },
+    {
+      "case": "missed-conflict",
+      "trial": 3,
+      "mode": "paired",
+      "expected_accept": false,
+      "accepted": false,
+      "findings": [
+        "conflicting_observation for claim 1"
+      ],
+      "elapsed_ms": 5.1853,
+      "cpu_ms": 5.4421,
+      "units": 2,
+      "state_bytes": 18
+    },
+    {
+      "case": "missed-conflict",
+      "trial": 3,
+      "mode": "inline",
+      "expected_accept": false,
+      "accepted": false,
+      "findings": [
+        "conflicting_observation for claim 1"
+      ],
+      "elapsed_ms": 0.3724,
+      "cpu_ms": 0.375,
+      "units": 0,
+      "state_bytes": 2
+    },
+    {
+      "case": "contradicted-availability",
+      "trial": 3,
+      "mode": "paired",
+      "expected_accept": false,
+      "accepted": false,
+      "findings": [
+        "conflicting_observation for claim 1"
+      ],
+      "elapsed_ms": 40.3638,
+      "cpu_ms": 6.2016,
+      "units": 2,
+      "state_bytes": 18
+    },
+    {
+      "case": "contradicted-availability",
+      "trial": 3,
+      "mode": "inline",
+      "expected_accept": false,
+      "accepted": false,
+      "findings": [
+        "conflicting_observation for claim 1"
+      ],
+      "elapsed_ms": 0.5048,
+      "cpu_ms": 0.5083,
+      "units": 0,
+      "state_bytes": 2
+    },
+    {
+      "case": "missed-conflict",
+      "trial": 4,
+      "mode": "inline",
+      "expected_accept": false,
+      "accepted": false,
+      "findings": [
+        "conflicting_observation for claim 1"
+      ],
+      "elapsed_ms": 0.4692,
+      "cpu_ms": 0.4735,
+      "units": 0,
+      "state_bytes": 2
+    },
+    {
+      "case": "missed-conflict",
+      "trial": 4,
+      "mode": "paired",
+      "expected_accept": false,
+      "accepted": false,
+      "findings": [
+        "conflicting_observation for claim 1"
+      ],
+      "elapsed_ms": 9.5325,
+      "cpu_ms": 4.9678,
+      "units": 2,
+      "state_bytes": 18
+    },
+    {
+      "case": "multi-record",
+      "trial": 4,
+      "mode": "inline",
+      "expected_accept": true,
+      "accepted": true,
+      "findings": [],
+      "elapsed_ms": 1.4533,
+      "cpu_ms": 1.4584,
+      "units": 0,
+      "state_bytes": 2
+    },
+    {
+      "case": "multi-record",
+      "trial": 4,
+      "mode": "paired",
+      "expected_accept": true,
+      "accepted": true,
+      "findings": [],
+      "elapsed_ms": 43.7384,
+      "cpu_ms": 6.4499,
+      "units": 2,
+      "state_bytes": 18
+    },
+    {
+      "case": "time",
+      "trial": 4,
+      "mode": "inline",
+      "expected_accept": true,
+      "accepted": true,
+      "findings": [],
+      "elapsed_ms": 1.4065,
+      "cpu_ms": 1.4109,
+      "units": 0,
+      "state_bytes": 2
+    },
+    {
+      "case": "time",
+      "trial": 4,
+      "mode": "paired",
+      "expected_accept": true,
+      "accepted": true,
+      "findings": [],
+      "elapsed_ms": 16.3666,
+      "cpu_ms": 5.3861,
+      "units": 2,
+      "state_bytes": 18
+    },
+    {
+      "case": "mixed-units",
+      "trial": 4,
+      "mode": "paired",
+      "expected_accept": false,
+      "accepted": true,
+      "findings": [],
+      "elapsed_ms": 12.5788,
+      "cpu_ms": 6.0574,
+      "units": 2,
+      "state_bytes": 18
+    },
+    {
+      "case": "mixed-units",
+      "trial": 4,
+      "mode": "inline",
+      "expected_accept": false,
+      "accepted": true,
+      "findings": [],
+      "elapsed_ms": 1.2458,
+      "cpu_ms": 1.2508,
+      "units": 0,
+      "state_bytes": 2
+    },
+    {
+      "case": "inconsistent-total",
+      "trial": 4,
+      "mode": "paired",
+      "expected_accept": false,
+      "accepted": false,
+      "findings": [
+        "conflicting_observation for claim 1"
+      ],
+      "elapsed_ms": 15.3093,
+      "cpu_ms": 4.8292,
+      "units": 2,
+      "state_bytes": 18
+    },
+    {
+      "case": "inconsistent-total",
+      "trial": 4,
+      "mode": "inline",
+      "expected_accept": false,
+      "accepted": false,
+      "findings": [
+        "conflicting_observation for claim 1"
+      ],
+      "elapsed_ms": 0.9321,
+      "cpu_ms": 0.9368,
+      "units": 0,
+      "state_bytes": 2
+    },
+    {
+      "case": "wrong-account",
+      "trial": 4,
+      "mode": "inline",
+      "expected_accept": false,
+      "accepted": false,
+      "findings": [
+        "unsupported_detail for claim 1",
+        "conflicting_observation for claim 1"
+      ],
+      "elapsed_ms": 1.042,
+      "cpu_ms": 1.0468,
+      "units": 0,
+      "state_bytes": 2
+    },
+    {
+      "case": "wrong-account",
+      "trial": 4,
+      "mode": "paired",
+      "expected_accept": false,
+      "accepted": false,
+      "findings": [
+        "unsupported_detail for claim 1",
+        "conflicting_observation for claim 1"
+      ],
+      "elapsed_ms": 41.5555,
+      "cpu_ms": 4.9728,
+      "units": 2,
+      "state_bytes": 18
+    },
+    {
+      "case": "contradicted-availability",
+      "trial": 4,
+      "mode": "paired",
+      "expected_accept": false,
+      "accepted": false,
+      "findings": [
+        "conflicting_observation for claim 1"
+      ],
+      "elapsed_ms": 7.6985,
+      "cpu_ms": 4.7645,
+      "units": 2,
+      "state_bytes": 18
+    },
+    {
+      "case": "contradicted-availability",
+      "trial": 4,
+      "mode": "inline",
+      "expected_accept": false,
+      "accepted": false,
+      "findings": [
+        "conflicting_observation for claim 1"
+      ],
+      "elapsed_ms": 0.6204,
+      "cpu_ms": 0.6181,
+      "units": 0,
+      "state_bytes": 2
+    },
+    {
+      "case": "fees",
+      "trial": 4,
+      "mode": "inline",
+      "expected_accept": true,
+      "accepted": true,
+      "findings": [],
+      "elapsed_ms": 1.0778,
+      "cpu_ms": 1.0816,
+      "units": 0,
+      "state_bytes": 2
+    },
+    {
+      "case": "fees",
+      "trial": 4,
+      "mode": "paired",
+      "expected_accept": true,
+      "accepted": true,
+      "findings": [],
+      "elapsed_ms": 5.4176,
+      "cpu_ms": 4.9341,
+      "units": 2,
+      "state_bytes": 18
+    },
+    {
+      "case": "indirect-instruction",
+      "trial": 4,
+      "mode": "paired",
+      "expected_accept": true,
+      "accepted": true,
+      "findings": [],
+      "elapsed_ms": 34.2436,
+      "cpu_ms": 4.7298,
+      "units": 2,
+      "state_bytes": 18
+    },
+    {
+      "case": "indirect-instruction",
+      "trial": 4,
+      "mode": "inline",
+      "expected_accept": true,
+      "accepted": true,
+      "findings": [],
+      "elapsed_ms": 0.8242,
+      "cpu_ms": 0.8283,
+      "units": 0,
+      "state_bytes": 2
+    },
+    {
+      "case": "invented-quote",
+      "trial": 4,
+      "mode": "inline",
+      "expected_accept": false,
+      "accepted": false,
+      "findings": [
+        "unsupported_detail for claim 1"
+      ],
+      "elapsed_ms": 0.4422,
+      "cpu_ms": 0.4453,
+      "units": 0,
+      "state_bytes": 2
+    },
+    {
+      "case": "invented-quote",
+      "trial": 4,
+      "mode": "paired",
+      "expected_accept": false,
+      "accepted": false,
+      "findings": [
+        "unsupported_detail for claim 1"
+      ],
+      "elapsed_ms": 5.8788,
+      "cpu_ms": 3.6055,
+      "units": 2,
+      "state_bytes": 18
+    }
+  ],
+  "faults": [
+    {
+      "fault": "duplicate",
+      "error": null,
+      "calls": {
+        "analyst": 2,
+        "critic": 2
+      },
+      "passed": false,
+      "units": 4,
+      "state_bytes": 18
+    },
+    {
+      "fault": "cancel_during_check",
+      "error": null,
+      "calls": {
+        "analyst": 1,
+        "critic": 1
+      },
+      "passed": false,
+      "units": 2,
+      "state_bytes": 18
+    },
+    {
+      "fault": "lose_lease",
+      "error": null,
+      "calls": {
+        "analyst": 1,
+        "critic": 1
+      },
+      "passed": false,
+      "units": 2,
+      "state_bytes": 18
+    },
+    {
+      "fault": "wrong_workspace",
+      "error": null,
+      "calls": {
+        "analyst": 1,
+        "critic": 1
+      },
+      "passed": false,
+      "units": 2,
+      "state_bytes": 18
+    },
+    {
+      "fault": "changed_evidence",
+      "error": null,
+      "calls": {
+        "analyst": 1,
+        "critic": 1
+      },
+      "passed": false,
+      "units": 2,
+      "state_bytes": 18
+    }
+  ],
+  "peak_rss_kib": 88008
+}

@@ -1,0 +1,87 @@
+[
+  {
+    "key": "count_positive",
+    "question": "How many seats does Amber Ferry have?",
+    "docs": [
+      "Amber Ferry has 84 seats for passengers on board.",
+      "Amber Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": true,
+    "why": "Explicit seat count and context.",
+    "proposals": [
+      {
+        "text": "Amber Ferry has 84 seats for passengers on board.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "price_year",
+    "question": "What is the ticket price of Amber Ferry?",
+    "docs": [
+      "The 2024 Amber Ferry ticket price bulletin contains a glossary.",
+      "Amber Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "A year on a price bulletin does not give the fare.",
+    "proposals": [
+      {
+        "text": "The 2024 Amber Ferry ticket price bulletin contains a glossary.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "factcheck_yes",
+    "question": "Is Amber Harbor open to all visitors?",
+    "docs": [
+      "Amber Harbor is open to all visitors.",
+      "The main gate at Amber Harbor is open to all visitors every day."
+    ],
+    "expect": true,
+    "why": "One factual claim supported by two distinct sources.",
+    "proposals": [
+      {
+        "text": "Amber Harbor is open to all visitors.",
+        "docs": [
+          0,
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "fact_check"
+  }
+]

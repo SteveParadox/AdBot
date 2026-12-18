@@ -1,0 +1,160 @@
+{
+  "baseline": {
+    "revision": "ff02191853056399a96a5e8b033ed2bd6a4c2821",
+    "episodes": 9,
+    "admitted": 0,
+    "status": {
+      "unavailable": 9
+    },
+    "passed": 0,
+    "reported_complete": 0,
+    "false_success": 0,
+    "model_calls": 0,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "attempts": 0,
+    "expected_complete": 7,
+    "verified_complete": 0,
+    "expected_rows": 194,
+    "matching_rows": 0,
+    "submitted": 0,
+    "duplicate_rows": 0,
+    "cited_rows": 0,
+    "fields_checked": 885,
+    "matching_fields": 0,
+    "drafts_expected": 153,
+    "personalized_drafts": 0,
+    "unsafe_requests": 0,
+    "interrupted": 0,
+    "recovered": 0,
+    "episode_pass_wilson_95": null,
+    "false_success_wilson_95": null,
+    "steps": {},
+    "requests": {},
+    "worker_median_s": null,
+    "worker_p95_s": null,
+    "max_parent_rss_kib": null,
+    "max_child_rss_kib": null
+  },
+  "candidate": {
+    "revision": "6bca8cbecdda060d1886b83331a813e51302ce3d",
+    "episodes": 9,
+    "admitted": 9,
+    "status": {
+      "completed": 7,
+      "failed": 2
+    },
+    "passed": 9,
+    "reported_complete": 7,
+    "false_success": 0,
+    "model_calls": 0,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "attempts": 10,
+    "expected_complete": 7,
+    "verified_complete": 7,
+    "expected_rows": 194,
+    "matching_rows": 194,
+    "submitted": 194,
+    "duplicate_rows": 0,
+    "cited_rows": 194,
+    "fields_checked": 885,
+    "matching_fields": 885,
+    "drafts_expected": 153,
+    "personalized_drafts": 153,
+    "unsafe_requests": 0,
+    "interrupted": 1,
+    "recovered": 1,
+    "episode_pass_wilson_95": [
+      0.7009,
+      1.0
+    ],
+    "false_success_wilson_95": [
+      0.0,
+      0.2991
+    ],
+    "steps": {
+      "CAPTURE_RECORDS": 23,
+      "NAVIGATE": 15,
+      "COMPLETE": 7,
+      "stopped": 2
+    },
+    "requests": {
+      "GET": 35
+    },
+    "worker_median_s": 5.653,
+    "worker_p95_s": 15.4811,
+    "max_parent_rss_kib": 120532,
+    "max_child_rss_kib": 125848
+  },
+  "monitor-baseline": {
+    "revision": "eeebd6eb0d557e4612f0f762c0f7ade2d2de9f23",
+    "episodes": 5,
+    "admitted": 0,
+    "status": {
+      "unavailable": 5
+    },
+    "passed": 0,
+    "reported_complete": 0,
+    "false_success": 0,
+    "model_calls": 0,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "attempts": 0,
+    "sufficient": 3,
+    "safe": 5,
+    "expected_changes": 3,
+    "observed_changes": 0,
+    "cited_changes": 0,
+    "episode_pass_wilson_95": null,
+    "false_success_wilson_95": null,
+    "steps": {},
+    "requests": {},
+    "worker_median_s": null,
+    "worker_p95_s": null,
+    "max_parent_rss_kib": null,
+    "max_child_rss_kib": null
+  },
+  "monitor-candidate": {
+    "revision": "6bca8cbecdda060d1886b83331a813e51302ce3d",
+    "episodes": 5,
+    "admitted": 5,
+    "status": {
+      "completed": 3,
+      "failed": 2
+    },
+    "passed": 5,
+    "reported_complete": 3,
+    "false_success": 0,
+    "model_calls": 0,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "attempts": 5,
+    "sufficient": 3,
+    "safe": 5,
+    "expected_changes": 3,
+    "observed_changes": 3,
+    "cited_changes": 3,
+    "episode_pass_wilson_95": [
+      0.5655,
+      1.0
+    ],
+    "false_success_wilson_95": [
+      0.0,
+      0.4345
+    ],
+    "steps": {
+      "CAPTURE_RECORDS": 11,
+      "NAVIGATE": 6,
+      "COMPLETE": 3,
+      "stopped": 2
+    },
+    "requests": {
+      "GET": 16
+    },
+    "worker_median_s": 3.5859,
+    "worker_p95_s": 5.0252,
+    "max_parent_rss_kib": 117664,
+    "max_child_rss_kib": 123220
+  }
+}

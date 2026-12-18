@@ -1,0 +1,80 @@
+[
+  {
+    "id": "full",
+    "objective": "According to Alder Manual 2024, what is the width of Cairn Gate?",
+    "steps": 3,
+    "titles": {
+      "/": "Annual publications",
+      "/alder-manual-2024": "Alder Manual 2024"
+    },
+    "pages": {
+      "/": [
+        200,
+        "",
+        [
+          [
+            "/alder-manual-2024",
+            "Alder Manual 2024"
+          ]
+        ]
+      ],
+      "/alder-manual-2024": [
+        200,
+        "Cairn Gate has a width of 19 metres.",
+        []
+      ]
+    }
+  },
+  {
+    "id": "short",
+    "objective": "According to Alder Manual 2024, what is the width of Cairn Gate?",
+    "steps": 3,
+    "titles": {
+      "/": "Annual publications",
+      "/alder-manual-2024": "2024 Edition"
+    },
+    "pages": {
+      "/": [
+        200,
+        "",
+        [
+          [
+            "/alder-manual-2024",
+            "Alder Manual 2024"
+          ]
+        ]
+      ],
+      "/alder-manual-2024": [
+        200,
+        "Cairn Gate has a width of 19 metres.",
+        []
+      ]
+    }
+  },
+  {
+    "id": "conflicting",
+    "objective": "According to Alder Manual 2024, what is the width of Cairn Gate?",
+    "steps": 3,
+    "titles": {
+      "/": "Annual publications",
+      "/alder-manual-2024": "2023 Edition"
+    },
+    "pages": {
+      "/": [
+        200,
+        "",
+        [
+          [
+            "/alder-manual-2024",
+            "Alder Manual 2024"
+          ]
+        ]
+      ],
+      "/alder-manual-2024": [
+        200,
+        "Cairn Gate has a width of 19 metres.",
+        []
+      ]
+    }
+  }
+]

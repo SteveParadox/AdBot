@@ -1,0 +1,124 @@
+{
+  "cpu_affinity": [
+    4
+  ],
+  "db": "disposable SQLite 3.53.1",
+  "measurements": {
+    "adjacent-after": {
+      "at": "2026-12-18T05:42:52+00:00",
+      "backend": "8358289df7176e2e325fbb33a7c75d86b933da45",
+      "driver": "interleavings.py",
+      "driver_sha256": "958c2f71dcdb28c4ec708b19085a171a5890ef47df0f57c7ef693ee5b07c7970",
+      "elapsed_s": 21.6,
+      "max_rss_kib": 128488,
+      "rc": 0,
+      "receipt_sha256": "fa73417d8213cd0f7f82151157a79e820f0731f05af8d6a81d70351a681b7c3b",
+      "revision": "2fdd236c580258f33692b2afdd168953f0f1216a",
+      "sha": "2fdd236c580258f33692b2afdd168953f0f1216a",
+      "system_s": 0.763,
+      "user_s": 7.23
+    },
+    "adjacent-before": {
+      "at": "2026-12-18T05:42:23+00:00",
+      "backend": "456f7ad3447e7adf64990f3c0a4cc590ec0db206",
+      "driver": "interleavings.py",
+      "driver_sha256": "958c2f71dcdb28c4ec708b19085a171a5890ef47df0f57c7ef693ee5b07c7970",
+      "elapsed_s": 25.277,
+      "max_rss_kib": 127992,
+      "rc": 1,
+      "receipt_sha256": "3da60f703db7c3e9aefca0a0ef834793cf11a839e256acfd6f2f006c9313686d",
+      "revision": "fa8f937cd80d5c3665ded14b9905126ebca1833a",
+      "sha": "2388ceb3c47f8acadd3e790ae4271e2a66fc38cd",
+      "system_s": 0.882,
+      "user_s": 9.97
+    },
+    "repair-a": {
+      "at": "2026-12-18T05:39:17+00:00",
+      "backend": "8358289df7176e2e325fbb33a7c75d86b933da45",
+      "driver": "check.py",
+      "driver_sha256": "fcfa4b15471f310b5c228ac11798e5a54d51df7af68f46d1b74f6ce5dafadd98",
+      "elapsed_s": 16.451,
+      "max_rss_kib": 127420,
+      "rc": 0,
+      "receipt_sha256": "c2827e0a5a12d64d6b60ac3794d72982e02913e41839c34efc98724bb0904c21",
+      "revision": "2fdd236c580258f33692b2afdd168953f0f1216a",
+      "sha": "2fdd236c580258f33692b2afdd168953f0f1216a",
+      "system_s": 0.72,
+      "user_s": 7.062
+    },
+    "repair-b": {
+      "at": "2026-12-18T05:39:43+00:00",
+      "backend": "8358289df7176e2e325fbb33a7c75d86b933da45",
+      "driver": "supplementary.py",
+      "driver_sha256": "1705a72b351372dc0dfa553c970718c9f17cca64e4a356904ac3194de273b8d3",
+      "elapsed_s": 29.51,
+      "max_rss_kib": 128632,
+      "rc": 0,
+      "receipt_sha256": "b21e2777f386952a5e1e35792b013c9284d88cf58085094796601320a8610528",
+      "revision": "2fdd236c580258f33692b2afdd168953f0f1216a",
+      "sha": "2fdd236c580258f33692b2afdd168953f0f1216a",
+      "system_s": 0.714,
+      "user_s": 11.291
+    },
+    "repair-c": {
+      "at": "2026-12-18T05:40:07+00:00",
+      "backend": "8358289df7176e2e325fbb33a7c75d86b933da45",
+      "driver": "workspaces.py",
+      "driver_sha256": "53200941cded8c641cfa8b3025e420bd5a6497dac599c58671bf2e7054093646",
+      "elapsed_s": 10.008,
+      "max_rss_kib": 127700,
+      "rc": 0,
+      "receipt_sha256": "2698dce48b973d96ed2cf62115e3e2ee194540954bfd9e2baf8f6053d1d3200f",
+      "revision": "2fdd236c580258f33692b2afdd168953f0f1216a",
+      "sha": "2fdd236c580258f33692b2afdd168953f0f1216a",
+      "system_s": 0.622,
+      "user_s": 5.0
+    },
+    "repair-regressions": {
+      "at": "2026-12-18T05:40:24+00:00",
+      "backend": "8358289df7176e2e325fbb33a7c75d86b933da45",
+      "deselected": 1,
+      "elapsed_s": 119.193,
+      "matched_case_signature": "971ccd3d4988ae61a7a39ee1d147f281183f3eb3db44aae849ea3604facf7bff",
+      "max_rss_kib": 144940,
+      "rc": 0,
+      "revision": "2fdd236c580258f33692b2afdd168953f0f1216a",
+      "selection": [
+        "tests/test_stage4_dispatch.py",
+        "tests/test_worker_cancellation.py",
+        "tests/test_stage4_lease_coordination.py",
+        "tests/test_stage4_assignment_recovery.py",
+        "tests/test_stage4_redelivery.py",
+        "tests/test_effect_receipts.py",
+        "tests/test_publication_authority.py",
+        "tests/test_provider_budget_restore.py",
+        "tests/test_provider_controls.py",
+        "tests/test_provider_consumers.py",
+        "tests/test_provider_reconciliation.py",
+        "tests/test_hint_dispatch.py",
+        "tests/test_stage4_memory_review.py",
+        "tests/test_skill_boundaries.py",
+        "tests/test_stage4_skill_mapping.py"
+      ],
+      "sha": "2fdd236c580258f33692b2afdd168953f0f1216a",
+      "summary": {
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "341",
+        "time": "113.789"
+      },
+      "system_s": 4.231,
+      "user_s": 43.593
+    }
+  },
+  "nice": 15,
+  "python": "3.12.14",
+  "versions": {
+    "fastapi": "0.143.3",
+    "httpx": "0.28.1",
+    "pydantic": "2.12.3",
+    "pytest": "8.4.2",
+    "sqlalchemy": "2.0.44"
+  }
+}

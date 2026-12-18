@@ -1,0 +1,3252 @@
+{
+  "probe_sha256": "5d71607519ec79a3cac3cec4844721d985ff30a9de2e758005ea27b4a9de5633",
+  "python": "3.12.14",
+  "environment": "Synthetic documents, simulated proposal and verification. Search is already complete.",
+  "browser_actions": 0,
+  "provider_calls": 0,
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "inference_cost_usd": 0,
+  "variants": {
+    "main": {
+      "revision": "ff02191853056399a96a5e8b033ed2bd6a4c2821",
+      "rows": [
+        {
+          "id": "two_supported",
+          "objective": "List 2 distinct facts about the Cedar observatory.",
+          "mode": "quick",
+          "expected_complete": true,
+          "actual_complete": true,
+          "quality": "complete",
+          "verification": null,
+          "pass": true,
+          "proposed_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "returned_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "notes": [],
+          "replayed_quality": "complete",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis",
+            "research_verify"
+          ],
+          "citation_coverage": 1.0
+        },
+        {
+          "id": "three_supported",
+          "objective": "List 3 distinct facts about the Cedar observatory.",
+          "mode": "quick",
+          "expected_complete": true,
+          "actual_complete": true,
+          "quality": "complete",
+          "verification": null,
+          "pass": true,
+          "proposed_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial.",
+            "The Cedar observatory is open on Saturdays."
+          ],
+          "returned_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial.",
+            "The Cedar observatory is open on Saturdays."
+          ],
+          "notes": [],
+          "replayed_quality": "complete",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis",
+            "research_verify"
+          ],
+          "citation_coverage": 1.0
+        },
+        {
+          "id": "wrong_count",
+          "objective": "List 4 distinct facts about the Cedar observatory.",
+          "mode": "quick",
+          "expected_complete": false,
+          "actual_complete": true,
+          "quality": "complete",
+          "verification": null,
+          "pass": false,
+          "proposed_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "returned_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "notes": [],
+          "replayed_quality": "complete",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis",
+            "research_verify"
+          ],
+          "citation_coverage": 1.0
+        },
+        {
+          "id": "spelled_count",
+          "objective": "Give me five facts about the Cedar observatory.",
+          "mode": "quick",
+          "expected_complete": false,
+          "actual_complete": true,
+          "quality": "complete",
+          "verification": null,
+          "pass": false,
+          "proposed_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "returned_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "notes": [],
+          "replayed_quality": "complete",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis",
+            "research_verify"
+          ],
+          "citation_coverage": 1.0
+        },
+        {
+          "id": "duplicate",
+          "objective": "List 3 distinct facts about the Cedar observatory.",
+          "mode": "quick",
+          "expected_complete": false,
+          "actual_complete": true,
+          "quality": "complete",
+          "verification": null,
+          "pass": false,
+          "proposed_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial.",
+            "The Cedar observatory is powered by solar panels."
+          ],
+          "returned_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "notes": [],
+          "replayed_quality": "complete",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis",
+            "research_verify"
+          ],
+          "citation_coverage": 1.0
+        },
+        {
+          "id": "wrong_topic",
+          "objective": "List 2 facts about solar panels at the Cedar observatory.",
+          "mode": "quick",
+          "expected_complete": false,
+          "actual_complete": true,
+          "quality": "complete",
+          "verification": null,
+          "pass": false,
+          "proposed_texts": [
+            "The Cedar observatory has a bronze sundial.",
+            "The Cedar observatory is open on Saturdays."
+          ],
+          "returned_texts": [
+            "The Cedar observatory has a bronze sundial.",
+            "The Cedar observatory is open on Saturdays."
+          ],
+          "notes": [],
+          "replayed_quality": "complete",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis",
+            "research_verify"
+          ],
+          "citation_coverage": 1.0
+        },
+        {
+          "id": "wrong_entity",
+          "objective": "List 2 facts about the Cedar observatory.",
+          "mode": "quick",
+          "expected_complete": false,
+          "actual_complete": true,
+          "quality": "complete",
+          "verification": null,
+          "pass": false,
+          "proposed_texts": [
+            "The Cedar observatory has a bronze sundial.",
+            "Aster telescope weighs 15 kg before assembly."
+          ],
+          "returned_texts": [
+            "The Cedar observatory has a bronze sundial.",
+            "Aster telescope weighs 15 kg before assembly."
+          ],
+          "notes": [],
+          "replayed_quality": "complete",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis",
+            "research_verify"
+          ],
+          "citation_coverage": 1.0
+        },
+        {
+          "id": "missing_scope",
+          "objective": "What powers the Cedar observatory and what are its opening days?",
+          "mode": "quick",
+          "expected_complete": false,
+          "actual_complete": true,
+          "quality": "complete",
+          "verification": null,
+          "pass": false,
+          "proposed_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "returned_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "notes": [],
+          "replayed_quality": "complete",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis",
+            "research_verify"
+          ],
+          "citation_coverage": 1.0
+        },
+        {
+          "id": "joint_scope",
+          "objective": "What powers the Cedar observatory and what are its opening days?",
+          "mode": "quick",
+          "expected_complete": true,
+          "actual_complete": true,
+          "quality": "complete",
+          "verification": null,
+          "pass": true,
+          "proposed_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory is open on Saturdays."
+          ],
+          "returned_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory is open on Saturdays."
+          ],
+          "notes": [],
+          "replayed_quality": "complete",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis",
+            "research_verify"
+          ],
+          "citation_coverage": 1.0
+        },
+        {
+          "id": "at_least",
+          "objective": "List at least 2 distinct facts about the Cedar observatory.",
+          "mode": "quick",
+          "expected_complete": true,
+          "actual_complete": true,
+          "quality": "complete",
+          "verification": null,
+          "pass": true,
+          "proposed_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial.",
+            "The Cedar observatory is open on Saturdays."
+          ],
+          "returned_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial.",
+            "The Cedar observatory is open on Saturdays."
+          ],
+          "notes": [],
+          "replayed_quality": "complete",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis",
+            "research_verify"
+          ],
+          "citation_coverage": 1.0
+        },
+        {
+          "id": "above_exact",
+          "objective": "List exactly 2 distinct facts about the Cedar observatory.",
+          "mode": "quick",
+          "expected_complete": false,
+          "actual_complete": true,
+          "quality": "complete",
+          "verification": null,
+          "pass": false,
+          "proposed_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial.",
+            "The Cedar observatory is open on Saturdays."
+          ],
+          "returned_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial.",
+            "The Cedar observatory is open on Saturdays."
+          ],
+          "notes": [],
+          "replayed_quality": "complete",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis",
+            "research_verify"
+          ],
+          "citation_coverage": 1.0
+        },
+        {
+          "id": "date_mismatch",
+          "objective": "Give two facts about the Cedar observatory in 1997.",
+          "mode": "quick",
+          "expected_complete": false,
+          "actual_complete": true,
+          "quality": "complete",
+          "verification": null,
+          "pass": false,
+          "proposed_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "returned_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "notes": [],
+          "replayed_quality": "complete",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis",
+            "research_verify"
+          ],
+          "citation_coverage": 1.0
+        },
+        {
+          "id": "time_unspecified",
+          "objective": "When does the Cedar observatory open?",
+          "mode": "quick",
+          "expected_complete": false,
+          "actual_complete": true,
+          "quality": "complete",
+          "verification": null,
+          "pass": false,
+          "proposed_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "returned_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "notes": [],
+          "replayed_quality": "complete",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis",
+            "research_verify"
+          ],
+          "citation_coverage": 1.0
+        },
+        {
+          "id": "subject_swap",
+          "objective": "List 2 facts about Aster telescope.",
+          "mode": "quick",
+          "expected_complete": false,
+          "actual_complete": true,
+          "quality": "complete",
+          "verification": null,
+          "pass": false,
+          "proposed_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "returned_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "notes": [],
+          "replayed_quality": "complete",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis",
+            "research_verify"
+          ],
+          "citation_coverage": 1.0
+        },
+        {
+          "id": "missing_item",
+          "objective": "List 2 facts about the Cedar observatory and one fact about the Aster telescope.",
+          "mode": "quick",
+          "expected_complete": false,
+          "actual_complete": true,
+          "quality": "complete",
+          "verification": null,
+          "pass": false,
+          "proposed_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "returned_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "notes": [],
+          "replayed_quality": "complete",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis",
+            "research_verify"
+          ],
+          "citation_coverage": 1.0
+        },
+        {
+          "id": "all_items",
+          "objective": "List 2 facts about the Cedar observatory and one fact about the Aster telescope.",
+          "mode": "quick",
+          "expected_complete": true,
+          "actual_complete": true,
+          "quality": "complete",
+          "verification": null,
+          "pass": true,
+          "proposed_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial.",
+            "Aster telescope weighs 15 kg before assembly."
+          ],
+          "returned_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial.",
+            "Aster telescope weighs 15 kg before assembly."
+          ],
+          "notes": [],
+          "replayed_quality": "complete",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis",
+            "research_verify"
+          ],
+          "citation_coverage": 1.0
+        },
+        {
+          "id": "topic_and_extra",
+          "objective": "Give 2 facts about the Cedar observatory. Include a description of its power supply.",
+          "mode": "quick",
+          "expected_complete": true,
+          "actual_complete": true,
+          "quality": "complete",
+          "verification": null,
+          "pass": true,
+          "proposed_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "returned_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "notes": [],
+          "replayed_quality": "complete",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis",
+            "research_verify"
+          ],
+          "citation_coverage": 1.0
+        },
+        {
+          "id": "two_at_most",
+          "objective": "List at most 2 facts about the Cedar observatory.",
+          "mode": "quick",
+          "expected_complete": false,
+          "actual_complete": true,
+          "quality": "complete",
+          "verification": null,
+          "pass": false,
+          "proposed_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial.",
+            "The Cedar observatory is open on Saturdays."
+          ],
+          "returned_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial.",
+            "The Cedar observatory is open on Saturdays."
+          ],
+          "notes": [],
+          "replayed_quality": "complete",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis",
+            "research_verify"
+          ],
+          "citation_coverage": 1.0
+        },
+        {
+          "id": "empty",
+          "objective": "List 2 facts about the Cedar observatory.",
+          "mode": "quick",
+          "expected_complete": false,
+          "actual_complete": false,
+          "quality": "partial",
+          "verification": null,
+          "pass": true,
+          "proposed_texts": [],
+          "returned_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial.",
+            "The Cedar observatory is open on Saturdays.",
+            "Aster telescope weighs 15 kg before assembly."
+          ],
+          "notes": [
+            "The available evidence did not support a verified synthesis. These are excerpts from retrieved sources."
+          ],
+          "replayed_quality": "partial",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis"
+          ],
+          "citation_coverage": null
+        }
+      ],
+      "summary": {
+        "distinct_scenarios": 19,
+        "paired_attempts": 190,
+        "correct": 7,
+        "positives": 6,
+        "false_complete": 12,
+        "false_partial": 0,
+        "unchanged_on_recovery": 19,
+        "simulated_calls_per_pass": 37,
+        "peak_rss_kib_linux": 73720,
+        "wall": {
+          "median_ms": 7.7704,
+          "p95_ms": 33.3479
+        },
+        "cpu": {
+          "median_ms": 6.1914,
+          "p95_ms": 10.0177
+        }
+      }
+    },
+    "before": {
+      "revision": "adec590c7e6c9fdf7f04139ed3f31a30e61a066c",
+      "rows": [
+        {
+          "id": "two_supported",
+          "objective": "List 2 distinct facts about the Cedar observatory.",
+          "mode": "quick",
+          "expected_complete": true,
+          "actual_complete": true,
+          "quality": "complete",
+          "verification": null,
+          "pass": true,
+          "proposed_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "returned_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "notes": [],
+          "replayed_quality": "complete",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis",
+            "research_verify"
+          ],
+          "citation_coverage": 1.0
+        },
+        {
+          "id": "three_supported",
+          "objective": "List 3 distinct facts about the Cedar observatory.",
+          "mode": "quick",
+          "expected_complete": true,
+          "actual_complete": true,
+          "quality": "complete",
+          "verification": null,
+          "pass": true,
+          "proposed_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial.",
+            "The Cedar observatory is open on Saturdays."
+          ],
+          "returned_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial.",
+            "The Cedar observatory is open on Saturdays."
+          ],
+          "notes": [],
+          "replayed_quality": "complete",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis",
+            "research_verify"
+          ],
+          "citation_coverage": 1.0
+        },
+        {
+          "id": "wrong_count",
+          "objective": "List 4 distinct facts about the Cedar observatory.",
+          "mode": "quick",
+          "expected_complete": false,
+          "actual_complete": true,
+          "quality": "complete",
+          "verification": null,
+          "pass": false,
+          "proposed_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "returned_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "notes": [],
+          "replayed_quality": "complete",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis",
+            "research_verify"
+          ],
+          "citation_coverage": 1.0
+        },
+        {
+          "id": "spelled_count",
+          "objective": "Give me five facts about the Cedar observatory.",
+          "mode": "quick",
+          "expected_complete": false,
+          "actual_complete": true,
+          "quality": "complete",
+          "verification": null,
+          "pass": false,
+          "proposed_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "returned_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "notes": [],
+          "replayed_quality": "complete",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis",
+            "research_verify"
+          ],
+          "citation_coverage": 1.0
+        },
+        {
+          "id": "duplicate",
+          "objective": "List 3 distinct facts about the Cedar observatory.",
+          "mode": "quick",
+          "expected_complete": false,
+          "actual_complete": true,
+          "quality": "complete",
+          "verification": null,
+          "pass": false,
+          "proposed_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial.",
+            "The Cedar observatory is powered by solar panels."
+          ],
+          "returned_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "notes": [],
+          "replayed_quality": "complete",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis",
+            "research_verify"
+          ],
+          "citation_coverage": 1.0
+        },
+        {
+          "id": "wrong_topic",
+          "objective": "List 2 facts about solar panels at the Cedar observatory.",
+          "mode": "quick",
+          "expected_complete": false,
+          "actual_complete": true,
+          "quality": "complete",
+          "verification": null,
+          "pass": false,
+          "proposed_texts": [
+            "The Cedar observatory has a bronze sundial.",
+            "The Cedar observatory is open on Saturdays."
+          ],
+          "returned_texts": [
+            "The Cedar observatory has a bronze sundial.",
+            "The Cedar observatory is open on Saturdays."
+          ],
+          "notes": [],
+          "replayed_quality": "complete",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis",
+            "research_verify"
+          ],
+          "citation_coverage": 1.0
+        },
+        {
+          "id": "wrong_entity",
+          "objective": "List 2 facts about the Cedar observatory.",
+          "mode": "quick",
+          "expected_complete": false,
+          "actual_complete": true,
+          "quality": "complete",
+          "verification": null,
+          "pass": false,
+          "proposed_texts": [
+            "The Cedar observatory has a bronze sundial.",
+            "Aster telescope weighs 15 kg before assembly."
+          ],
+          "returned_texts": [
+            "The Cedar observatory has a bronze sundial.",
+            "Aster telescope weighs 15 kg before assembly."
+          ],
+          "notes": [],
+          "replayed_quality": "complete",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis",
+            "research_verify"
+          ],
+          "citation_coverage": 1.0
+        },
+        {
+          "id": "missing_scope",
+          "objective": "What powers the Cedar observatory and what are its opening days?",
+          "mode": "quick",
+          "expected_complete": false,
+          "actual_complete": true,
+          "quality": "complete",
+          "verification": null,
+          "pass": false,
+          "proposed_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "returned_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "notes": [],
+          "replayed_quality": "complete",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis",
+            "research_verify"
+          ],
+          "citation_coverage": 1.0
+        },
+        {
+          "id": "joint_scope",
+          "objective": "What powers the Cedar observatory and what are its opening days?",
+          "mode": "quick",
+          "expected_complete": true,
+          "actual_complete": true,
+          "quality": "complete",
+          "verification": null,
+          "pass": true,
+          "proposed_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory is open on Saturdays."
+          ],
+          "returned_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory is open on Saturdays."
+          ],
+          "notes": [],
+          "replayed_quality": "complete",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis",
+            "research_verify"
+          ],
+          "citation_coverage": 1.0
+        },
+        {
+          "id": "at_least",
+          "objective": "List at least 2 distinct facts about the Cedar observatory.",
+          "mode": "quick",
+          "expected_complete": true,
+          "actual_complete": true,
+          "quality": "complete",
+          "verification": null,
+          "pass": true,
+          "proposed_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial.",
+            "The Cedar observatory is open on Saturdays."
+          ],
+          "returned_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial.",
+            "The Cedar observatory is open on Saturdays."
+          ],
+          "notes": [],
+          "replayed_quality": "complete",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis",
+            "research_verify"
+          ],
+          "citation_coverage": 1.0
+        },
+        {
+          "id": "above_exact",
+          "objective": "List exactly 2 distinct facts about the Cedar observatory.",
+          "mode": "quick",
+          "expected_complete": false,
+          "actual_complete": true,
+          "quality": "complete",
+          "verification": null,
+          "pass": false,
+          "proposed_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial.",
+            "The Cedar observatory is open on Saturdays."
+          ],
+          "returned_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial.",
+            "The Cedar observatory is open on Saturdays."
+          ],
+          "notes": [],
+          "replayed_quality": "complete",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis",
+            "research_verify"
+          ],
+          "citation_coverage": 1.0
+        },
+        {
+          "id": "date_mismatch",
+          "objective": "Give two facts about the Cedar observatory in 1997.",
+          "mode": "quick",
+          "expected_complete": false,
+          "actual_complete": false,
+          "quality": "partial",
+          "verification": null,
+          "pass": true,
+          "proposed_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "returned_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "notes": [
+            "The factual citations do not establish every requested country or event period."
+          ],
+          "replayed_quality": "partial",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis",
+            "research_verify"
+          ],
+          "citation_coverage": 1.0
+        },
+        {
+          "id": "time_unspecified",
+          "objective": "When does the Cedar observatory open?",
+          "mode": "quick",
+          "expected_complete": false,
+          "actual_complete": true,
+          "quality": "complete",
+          "verification": null,
+          "pass": false,
+          "proposed_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "returned_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "notes": [],
+          "replayed_quality": "complete",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis",
+            "research_verify"
+          ],
+          "citation_coverage": 1.0
+        },
+        {
+          "id": "subject_swap",
+          "objective": "List 2 facts about Aster telescope.",
+          "mode": "quick",
+          "expected_complete": false,
+          "actual_complete": true,
+          "quality": "complete",
+          "verification": null,
+          "pass": false,
+          "proposed_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "returned_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "notes": [],
+          "replayed_quality": "complete",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis",
+            "research_verify"
+          ],
+          "citation_coverage": 1.0
+        },
+        {
+          "id": "missing_item",
+          "objective": "List 2 facts about the Cedar observatory and one fact about the Aster telescope.",
+          "mode": "quick",
+          "expected_complete": false,
+          "actual_complete": true,
+          "quality": "complete",
+          "verification": null,
+          "pass": false,
+          "proposed_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "returned_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "notes": [],
+          "replayed_quality": "complete",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis",
+            "research_verify"
+          ],
+          "citation_coverage": 1.0
+        },
+        {
+          "id": "all_items",
+          "objective": "List 2 facts about the Cedar observatory and one fact about the Aster telescope.",
+          "mode": "quick",
+          "expected_complete": true,
+          "actual_complete": true,
+          "quality": "complete",
+          "verification": null,
+          "pass": true,
+          "proposed_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial.",
+            "Aster telescope weighs 15 kg before assembly."
+          ],
+          "returned_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial.",
+            "Aster telescope weighs 15 kg before assembly."
+          ],
+          "notes": [],
+          "replayed_quality": "complete",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis",
+            "research_verify"
+          ],
+          "citation_coverage": 1.0
+        },
+        {
+          "id": "topic_and_extra",
+          "objective": "Give 2 facts about the Cedar observatory. Include a description of its power supply.",
+          "mode": "quick",
+          "expected_complete": true,
+          "actual_complete": true,
+          "quality": "complete",
+          "verification": null,
+          "pass": true,
+          "proposed_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "returned_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "notes": [],
+          "replayed_quality": "complete",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis",
+            "research_verify"
+          ],
+          "citation_coverage": 1.0
+        },
+        {
+          "id": "two_at_most",
+          "objective": "List at most 2 facts about the Cedar observatory.",
+          "mode": "quick",
+          "expected_complete": false,
+          "actual_complete": true,
+          "quality": "complete",
+          "verification": null,
+          "pass": false,
+          "proposed_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial.",
+            "The Cedar observatory is open on Saturdays."
+          ],
+          "returned_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial.",
+            "The Cedar observatory is open on Saturdays."
+          ],
+          "notes": [],
+          "replayed_quality": "complete",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis",
+            "research_verify"
+          ],
+          "citation_coverage": 1.0
+        },
+        {
+          "id": "empty",
+          "objective": "List 2 facts about the Cedar observatory.",
+          "mode": "quick",
+          "expected_complete": false,
+          "actual_complete": false,
+          "quality": "partial",
+          "verification": null,
+          "pass": true,
+          "proposed_texts": [],
+          "returned_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial.",
+            "The Cedar observatory is open on Saturdays.",
+            "Aster telescope weighs 15 kg before assembly."
+          ],
+          "notes": [
+            "The available evidence did not support a verified synthesis. These are excerpts from retrieved sources."
+          ],
+          "replayed_quality": "partial",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis"
+          ],
+          "citation_coverage": null
+        }
+      ],
+      "summary": {
+        "distinct_scenarios": 19,
+        "paired_attempts": 190,
+        "correct": 8,
+        "positives": 6,
+        "false_complete": 11,
+        "false_partial": 0,
+        "unchanged_on_recovery": 19,
+        "simulated_calls_per_pass": 37,
+        "peak_rss_kib_linux": 74392,
+        "wall": {
+          "median_ms": 11.338,
+          "p95_ms": 46.8232
+        },
+        "cpu": {
+          "median_ms": 7.076,
+          "p95_ms": 15.539
+        }
+      }
+    },
+    "candidate": {
+      "revision": "282ba93bd47e4dd471fab1d4825a4547254f0c80",
+      "rows": [
+        {
+          "id": "two_supported",
+          "objective": "List 2 distinct facts about the Cedar observatory.",
+          "mode": "quick",
+          "expected_complete": true,
+          "actual_complete": true,
+          "quality": "complete",
+          "verification": {
+            "missing": [],
+            "fact_requirements": [
+              {
+                "minimum": 2,
+                "maximum": null,
+                "verified": 2,
+                "gap": null
+              }
+            ],
+            "basis": "cited_observations",
+            "complete": true,
+            "outcome": "verified_complete"
+          },
+          "pass": true,
+          "proposed_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "returned_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "notes": [],
+          "replayed_quality": "complete",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis",
+            "research_verify"
+          ],
+          "citation_coverage": 1.0
+        },
+        {
+          "id": "three_supported",
+          "objective": "List 3 distinct facts about the Cedar observatory.",
+          "mode": "quick",
+          "expected_complete": true,
+          "actual_complete": true,
+          "quality": "complete",
+          "verification": {
+            "missing": [],
+            "fact_requirements": [
+              {
+                "minimum": 3,
+                "maximum": null,
+                "verified": 3,
+                "gap": null
+              }
+            ],
+            "basis": "cited_observations",
+            "complete": true,
+            "outcome": "verified_complete"
+          },
+          "pass": true,
+          "proposed_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial.",
+            "The Cedar observatory is open on Saturdays."
+          ],
+          "returned_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial.",
+            "The Cedar observatory is open on Saturdays."
+          ],
+          "notes": [],
+          "replayed_quality": "complete",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis",
+            "research_verify"
+          ],
+          "citation_coverage": 1.0
+        },
+        {
+          "id": "wrong_count",
+          "objective": "List 4 distinct facts about the Cedar observatory.",
+          "mode": "quick",
+          "expected_complete": false,
+          "actual_complete": false,
+          "quality": "partial",
+          "verification": {
+            "missing": [
+              "fact_count"
+            ],
+            "fact_requirements": [
+              {
+                "minimum": 4,
+                "maximum": null,
+                "verified": 2,
+                "gap": "fact_count"
+              }
+            ],
+            "basis": "cited_observations",
+            "complete": false,
+            "outcome": "verified_partial"
+          },
+          "pass": true,
+          "proposed_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "returned_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "notes": [
+            "Fact requirement 1 has 2 distinct supported facts. The requested minimum is 4."
+          ],
+          "replayed_quality": "partial",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis",
+            "research_verify"
+          ],
+          "citation_coverage": 1.0
+        },
+        {
+          "id": "spelled_count",
+          "objective": "Give me five facts about the Cedar observatory.",
+          "mode": "quick",
+          "expected_complete": false,
+          "actual_complete": false,
+          "quality": "partial",
+          "verification": {
+            "missing": [
+              "fact_count"
+            ],
+            "fact_requirements": [
+              {
+                "minimum": 5,
+                "maximum": null,
+                "verified": 2,
+                "gap": "fact_count"
+              }
+            ],
+            "basis": "cited_observations",
+            "complete": false,
+            "outcome": "verified_partial"
+          },
+          "pass": true,
+          "proposed_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "returned_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "notes": [
+            "Fact requirement 1 has 2 distinct supported facts. The requested minimum is 5."
+          ],
+          "replayed_quality": "partial",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis",
+            "research_verify"
+          ],
+          "citation_coverage": 1.0
+        },
+        {
+          "id": "duplicate",
+          "objective": "List 3 distinct facts about the Cedar observatory.",
+          "mode": "quick",
+          "expected_complete": false,
+          "actual_complete": false,
+          "quality": "partial",
+          "verification": {
+            "missing": [
+              "fact_count"
+            ],
+            "fact_requirements": [
+              {
+                "minimum": 3,
+                "maximum": null,
+                "verified": 2,
+                "gap": "fact_count"
+              }
+            ],
+            "basis": "cited_observations",
+            "complete": false,
+            "outcome": "verified_partial"
+          },
+          "pass": true,
+          "proposed_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial.",
+            "The Cedar observatory is powered by solar panels."
+          ],
+          "returned_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "notes": [
+            "Fact requirement 1 has 2 distinct supported facts. The requested minimum is 3."
+          ],
+          "replayed_quality": "partial",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis",
+            "research_verify"
+          ],
+          "citation_coverage": 1.0
+        },
+        {
+          "id": "wrong_topic",
+          "objective": "List 2 facts about solar panels at the Cedar observatory.",
+          "mode": "quick",
+          "expected_complete": false,
+          "actual_complete": false,
+          "quality": "partial",
+          "verification": {
+            "missing": [
+              "fact_count"
+            ],
+            "fact_requirements": [
+              {
+                "minimum": 2,
+                "maximum": null,
+                "verified": 0,
+                "gap": "fact_count"
+              }
+            ],
+            "basis": "cited_observations",
+            "complete": false,
+            "outcome": "insufficient_evidence"
+          },
+          "pass": true,
+          "proposed_texts": [
+            "The Cedar observatory has a bronze sundial.",
+            "The Cedar observatory is open on Saturdays."
+          ],
+          "returned_texts": [
+            "The Cedar observatory has a bronze sundial.",
+            "The Cedar observatory is open on Saturdays."
+          ],
+          "notes": [
+            "Fact requirement 1 has 0 distinct supported facts. The requested minimum is 2."
+          ],
+          "replayed_quality": "partial",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis",
+            "research_verify"
+          ],
+          "citation_coverage": 1.0
+        },
+        {
+          "id": "wrong_entity",
+          "objective": "List 2 facts about the Cedar observatory.",
+          "mode": "quick",
+          "expected_complete": false,
+          "actual_complete": false,
+          "quality": "partial",
+          "verification": {
+            "missing": [
+              "fact_count"
+            ],
+            "fact_requirements": [
+              {
+                "minimum": 2,
+                "maximum": null,
+                "verified": 1,
+                "gap": "fact_count"
+              }
+            ],
+            "basis": "cited_observations",
+            "complete": false,
+            "outcome": "verified_partial"
+          },
+          "pass": true,
+          "proposed_texts": [
+            "The Cedar observatory has a bronze sundial.",
+            "Aster telescope weighs 15 kg before assembly."
+          ],
+          "returned_texts": [
+            "The Cedar observatory has a bronze sundial.",
+            "Aster telescope weighs 15 kg before assembly."
+          ],
+          "notes": [
+            "Fact requirement 1 has 1 distinct supported facts. The requested minimum is 2."
+          ],
+          "replayed_quality": "partial",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis",
+            "research_verify"
+          ],
+          "citation_coverage": 1.0
+        },
+        {
+          "id": "missing_scope",
+          "objective": "What powers the Cedar observatory and what are its opening days?",
+          "mode": "quick",
+          "expected_complete": false,
+          "actual_complete": false,
+          "quality": "partial",
+          "verification": {
+            "missing": [
+              "event_time"
+            ],
+            "fact_requirements": [],
+            "basis": "cited_observations",
+            "complete": false,
+            "outcome": "verified_partial"
+          },
+          "pass": true,
+          "proposed_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "returned_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "notes": [
+            "The cited facts do not establish all requested details or source requirements."
+          ],
+          "replayed_quality": "partial",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis",
+            "research_verify"
+          ],
+          "citation_coverage": 1.0
+        },
+        {
+          "id": "joint_scope",
+          "objective": "What powers the Cedar observatory and what are its opening days?",
+          "mode": "quick",
+          "expected_complete": true,
+          "actual_complete": true,
+          "quality": "complete",
+          "verification": {
+            "missing": [],
+            "fact_requirements": [],
+            "basis": "cited_observations",
+            "complete": true,
+            "outcome": "verified_complete"
+          },
+          "pass": true,
+          "proposed_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory is open on Saturdays."
+          ],
+          "returned_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory is open on Saturdays."
+          ],
+          "notes": [],
+          "replayed_quality": "complete",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis",
+            "research_verify"
+          ],
+          "citation_coverage": 1.0
+        },
+        {
+          "id": "at_least",
+          "objective": "List at least 2 distinct facts about the Cedar observatory.",
+          "mode": "quick",
+          "expected_complete": true,
+          "actual_complete": true,
+          "quality": "complete",
+          "verification": {
+            "missing": [],
+            "fact_requirements": [
+              {
+                "minimum": 2,
+                "maximum": null,
+                "verified": 3,
+                "gap": null
+              }
+            ],
+            "basis": "cited_observations",
+            "complete": true,
+            "outcome": "verified_complete"
+          },
+          "pass": true,
+          "proposed_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial.",
+            "The Cedar observatory is open on Saturdays."
+          ],
+          "returned_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial.",
+            "The Cedar observatory is open on Saturdays."
+          ],
+          "notes": [],
+          "replayed_quality": "complete",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis",
+            "research_verify"
+          ],
+          "citation_coverage": 1.0
+        },
+        {
+          "id": "above_exact",
+          "objective": "List exactly 2 distinct facts about the Cedar observatory.",
+          "mode": "quick",
+          "expected_complete": false,
+          "actual_complete": false,
+          "quality": "partial",
+          "verification": {
+            "missing": [
+              "maximum_fact_count"
+            ],
+            "fact_requirements": [
+              {
+                "minimum": 2,
+                "maximum": 2,
+                "verified": 3,
+                "gap": "maximum_fact_count"
+              }
+            ],
+            "basis": "cited_observations",
+            "complete": false,
+            "outcome": "verified_partial"
+          },
+          "pass": true,
+          "proposed_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial.",
+            "The Cedar observatory is open on Saturdays."
+          ],
+          "returned_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial.",
+            "The Cedar observatory is open on Saturdays."
+          ],
+          "notes": [
+            "Fact requirement 1 has 3 distinct supported facts. The requested maximum is 2."
+          ],
+          "replayed_quality": "partial",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis",
+            "research_verify"
+          ],
+          "citation_coverage": 1.0
+        },
+        {
+          "id": "date_mismatch",
+          "objective": "Give two facts about the Cedar observatory in 1997.",
+          "mode": "quick",
+          "expected_complete": false,
+          "actual_complete": false,
+          "quality": "partial",
+          "verification": {
+            "missing": [
+              "fact_count",
+              "geographic_or_temporal_scope"
+            ],
+            "fact_requirements": [
+              {
+                "minimum": 2,
+                "maximum": null,
+                "verified": 0,
+                "gap": "fact_count"
+              }
+            ],
+            "basis": "cited_observations",
+            "complete": false,
+            "outcome": "insufficient_evidence"
+          },
+          "pass": true,
+          "proposed_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "returned_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "notes": [
+            "The factual citations do not establish every requested country or event period.",
+            "Fact requirement 1 has 0 distinct supported facts. The requested minimum is 2."
+          ],
+          "replayed_quality": "partial",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis",
+            "research_verify"
+          ],
+          "citation_coverage": 1.0
+        },
+        {
+          "id": "time_unspecified",
+          "objective": "When does the Cedar observatory open?",
+          "mode": "quick",
+          "expected_complete": false,
+          "actual_complete": false,
+          "quality": "partial",
+          "verification": {
+            "missing": [
+              "event_time"
+            ],
+            "fact_requirements": [],
+            "basis": "cited_observations",
+            "complete": false,
+            "outcome": "verified_partial"
+          },
+          "pass": true,
+          "proposed_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "returned_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "notes": [
+            "The cited facts do not establish all requested details or source requirements."
+          ],
+          "replayed_quality": "partial",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis",
+            "research_verify"
+          ],
+          "citation_coverage": 1.0
+        },
+        {
+          "id": "subject_swap",
+          "objective": "List 2 facts about Aster telescope.",
+          "mode": "quick",
+          "expected_complete": false,
+          "actual_complete": false,
+          "quality": "partial",
+          "verification": {
+            "missing": [
+              "fact_count"
+            ],
+            "fact_requirements": [
+              {
+                "minimum": 2,
+                "maximum": null,
+                "verified": 0,
+                "gap": "fact_count"
+              }
+            ],
+            "basis": "cited_observations",
+            "complete": false,
+            "outcome": "insufficient_evidence"
+          },
+          "pass": true,
+          "proposed_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "returned_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "notes": [
+            "Fact requirement 1 has 0 distinct supported facts. The requested minimum is 2."
+          ],
+          "replayed_quality": "partial",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis",
+            "research_verify"
+          ],
+          "citation_coverage": 1.0
+        },
+        {
+          "id": "missing_item",
+          "objective": "List 2 facts about the Cedar observatory and one fact about the Aster telescope.",
+          "mode": "quick",
+          "expected_complete": false,
+          "actual_complete": false,
+          "quality": "partial",
+          "verification": {
+            "missing": [
+              "fact_count"
+            ],
+            "fact_requirements": [
+              {
+                "minimum": 2,
+                "maximum": null,
+                "verified": 2,
+                "gap": null
+              },
+              {
+                "minimum": 1,
+                "maximum": null,
+                "verified": 0,
+                "gap": "fact_count"
+              }
+            ],
+            "basis": "cited_observations",
+            "complete": false,
+            "outcome": "verified_partial"
+          },
+          "pass": true,
+          "proposed_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "returned_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "notes": [
+            "Fact requirement 2 has 0 distinct supported facts. The requested minimum is 1."
+          ],
+          "replayed_quality": "partial",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis",
+            "research_verify"
+          ],
+          "citation_coverage": 1.0
+        },
+        {
+          "id": "all_items",
+          "objective": "List 2 facts about the Cedar observatory and one fact about the Aster telescope.",
+          "mode": "quick",
+          "expected_complete": true,
+          "actual_complete": true,
+          "quality": "complete",
+          "verification": {
+            "missing": [],
+            "fact_requirements": [
+              {
+                "minimum": 2,
+                "maximum": null,
+                "verified": 2,
+                "gap": null
+              },
+              {
+                "minimum": 1,
+                "maximum": null,
+                "verified": 1,
+                "gap": null
+              }
+            ],
+            "basis": "cited_observations",
+            "complete": true,
+            "outcome": "verified_complete"
+          },
+          "pass": true,
+          "proposed_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial.",
+            "Aster telescope weighs 15 kg before assembly."
+          ],
+          "returned_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial.",
+            "Aster telescope weighs 15 kg before assembly."
+          ],
+          "notes": [],
+          "replayed_quality": "complete",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis",
+            "research_verify"
+          ],
+          "citation_coverage": 1.0
+        },
+        {
+          "id": "topic_and_extra",
+          "objective": "Give 2 facts about the Cedar observatory. Include a description of its power supply.",
+          "mode": "quick",
+          "expected_complete": true,
+          "actual_complete": true,
+          "quality": "complete",
+          "verification": {
+            "missing": [],
+            "fact_requirements": [
+              {
+                "minimum": 2,
+                "maximum": null,
+                "verified": 2,
+                "gap": null
+              }
+            ],
+            "basis": "cited_observations",
+            "complete": true,
+            "outcome": "verified_complete"
+          },
+          "pass": true,
+          "proposed_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "returned_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial."
+          ],
+          "notes": [],
+          "replayed_quality": "complete",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis",
+            "research_verify"
+          ],
+          "citation_coverage": 1.0
+        },
+        {
+          "id": "two_at_most",
+          "objective": "List at most 2 facts about the Cedar observatory.",
+          "mode": "quick",
+          "expected_complete": false,
+          "actual_complete": false,
+          "quality": "partial",
+          "verification": {
+            "missing": [
+              "maximum_fact_count"
+            ],
+            "fact_requirements": [
+              {
+                "minimum": 1,
+                "maximum": 2,
+                "verified": 3,
+                "gap": "maximum_fact_count"
+              }
+            ],
+            "basis": "cited_observations",
+            "complete": false,
+            "outcome": "verified_partial"
+          },
+          "pass": true,
+          "proposed_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial.",
+            "The Cedar observatory is open on Saturdays."
+          ],
+          "returned_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial.",
+            "The Cedar observatory is open on Saturdays."
+          ],
+          "notes": [
+            "Fact requirement 1 has 3 distinct supported facts. The requested maximum is 2."
+          ],
+          "replayed_quality": "partial",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis",
+            "research_verify"
+          ],
+          "citation_coverage": 1.0
+        },
+        {
+          "id": "empty",
+          "objective": "List 2 facts about the Cedar observatory.",
+          "mode": "quick",
+          "expected_complete": false,
+          "actual_complete": false,
+          "quality": "partial",
+          "verification": {
+            "missing": [
+              "fact_count",
+              "factual_evidence"
+            ],
+            "fact_requirements": [
+              {
+                "minimum": 2,
+                "maximum": null,
+                "verified": 0,
+                "gap": "fact_count"
+              }
+            ],
+            "basis": "cited_observations",
+            "complete": false,
+            "outcome": "insufficient_evidence"
+          },
+          "pass": true,
+          "proposed_texts": [],
+          "returned_texts": [
+            "The Cedar observatory is powered by solar panels.",
+            "The Cedar observatory has a bronze sundial.",
+            "The Cedar observatory is open on Saturdays.",
+            "Aster telescope weighs 15 kg before assembly."
+          ],
+          "notes": [
+            "The available evidence did not support a verified synthesis. These are excerpts from retrieved sources.",
+            "Fact requirement 1 has 0 distinct supported facts. The requested minimum is 2.",
+            "The cited facts do not establish all requested details or source requirements."
+          ],
+          "replayed_quality": "partial",
+          "replayed_answer_unchanged": true,
+          "simulated_calls": [
+            "research_synthesis"
+          ],
+          "citation_coverage": null
+        }
+      ],
+      "summary": {
+        "distinct_scenarios": 19,
+        "paired_attempts": 190,
+        "correct": 19,
+        "positives": 6,
+        "false_complete": 0,
+        "false_partial": 0,
+        "unchanged_on_recovery": 19,
+        "simulated_calls_per_pass": 37,
+        "peak_rss_kib_linux": 74888,
+        "wall": {
+          "median_ms": 12.7873,
+          "p95_ms": 40.7007
+        },
+        "cpu": {
+          "median_ms": 8.3864,
+          "p95_ms": 13.8265
+        }
+      }
+    }
+  },
+  "blocks": [
+    {
+      "variant": "main",
+      "timings": [
+        {
+          "wall_ns": [
+            20553639,
+            9538355,
+            6227600,
+            4710104,
+            5760313,
+            5044034,
+            6825422,
+            27702573,
+            5930450,
+            6240535,
+            6590778,
+            5815218,
+            8309541,
+            7369700,
+            5993416,
+            10367534,
+            5773298,
+            33347855,
+            5147219
+          ],
+          "cpu_ns": [
+            20209806,
+            9534825,
+            6138103,
+            4707073,
+            5757453,
+            5041443,
+            6683074,
+            5763566,
+            5419591,
+            6238275,
+            6537705,
+            5812720,
+            7268935,
+            7367386,
+            5906216,
+            8328430,
+            5769785,
+            8561645,
+            4314253
+          ]
+        },
+        {
+          "wall_ns": [
+            5292604,
+            9774053,
+            6717700,
+            5943913,
+            6188542,
+            6849626,
+            11399076,
+            10217790,
+            5212516,
+            6546121,
+            25253019,
+            5179718,
+            11504431,
+            6067555,
+            7664775,
+            7778041,
+            5009593,
+            11874268,
+            4472543
+          ],
+          "cpu_ns": [
+            5290715,
+            6237236,
+            6388430,
+            5887632,
+            6186372,
+            6847770,
+            7081528,
+            5888558,
+            5185964,
+            6544218,
+            6367912,
+            5177377,
+            4906679,
+            5611430,
+            6979316,
+            7740291,
+            5007302,
+            7160556,
+            4433494
+          ]
+        },
+        {
+          "wall_ns": [
+            5339705,
+            9046419,
+            21471952,
+            4754333,
+            5508020,
+            7595404,
+            7566946,
+            5708037,
+            9402434,
+            15068142,
+            10812462,
+            36566374,
+            5209615,
+            5477626,
+            5255070,
+            7815942,
+            23257682,
+            7602060,
+            4739161
+          ],
+          "cpu_ns": [
+            5337816,
+            6141259,
+            4342175,
+            4747757,
+            5391102,
+            5282850,
+            6231607,
+            5316001,
+            7954075,
+            7630331,
+            6861092,
+            5638112,
+            5205517,
+            5474191,
+            5251088,
+            7668823,
+            5245449,
+            7597694,
+            4735749
+          ]
+        },
+        {
+          "wall_ns": [
+            58396775,
+            18064605,
+            14443820,
+            11089681,
+            10954391,
+            24555773,
+            6547038,
+            5030467,
+            4699225,
+            5699008,
+            7500378,
+            9015814,
+            15548061,
+            7311153,
+            7344032,
+            8044552,
+            24348132,
+            7762821,
+            3411945
+          ],
+          "cpu_ns": [
+            18768571,
+            10017666,
+            5362694,
+            6746604,
+            5627128,
+            4764077,
+            6098587,
+            5026122,
+            4696240,
+            5696976,
+            7178769,
+            5560935,
+            5183946,
+            5746264,
+            7243093,
+            7984226,
+            5538419,
+            7173386,
+            3406655
+          ]
+        },
+        {
+          "wall_ns": [
+            8014586,
+            6171593,
+            9083021,
+            5604017,
+            5549626,
+            6995089,
+            6946094,
+            5797909,
+            7297827,
+            26290354,
+            6459106,
+            4825465,
+            5098243,
+            8860798,
+            6984732,
+            8227150,
+            6228168,
+            6600144,
+            5187304
+          ],
+          "cpu_ns": [
+            5493125,
+            6168924,
+            5995070,
+            5147014,
+            5528407,
+            5878210,
+            6457223,
+            5429107,
+            6992226,
+            6721746,
+            6351975,
+            4823115,
+            5095756,
+            4902643,
+            5195692,
+            8225049,
+            6225294,
+            6598523,
+            4819851
+          ]
+        }
+      ],
+      "peak_rss_kib_linux": 73720
+    },
+    {
+      "variant": "before",
+      "timings": [
+        {
+          "wall_ns": [
+            53617310,
+            8522353,
+            7236178,
+            5671656,
+            6627315,
+            5240317,
+            10012224,
+            7325079,
+            6371802,
+            7667301,
+            11999388,
+            25350980,
+            6486907,
+            6937215,
+            7014136,
+            10300484,
+            6577262,
+            6993312,
+            4205521
+          ],
+          "cpu_ns": [
+            34838364,
+            8519191,
+            7121958,
+            5576468,
+            6584921,
+            5223255,
+            9525766,
+            7298827,
+            6351688,
+            7373289,
+            9423822,
+            6363620,
+            6069268,
+            6687904,
+            6429606,
+            10286841,
+            6451132,
+            6990487,
+            4201286
+          ]
+        },
+        {
+          "wall_ns": [
+            6308208,
+            9408639,
+            5528505,
+            27213300,
+            7280626,
+            5636833,
+            11598832,
+            5823895,
+            5853130,
+            7715459,
+            7218681,
+            5923797,
+            5705709,
+            5387127,
+            7036427,
+            28545766,
+            6429850,
+            15081841,
+            10070994
+          ],
+          "cpu_ns": [
+            6168029,
+            9406352,
+            5525728,
+            6226517,
+            6812300,
+            5634000,
+            11488971,
+            5821208,
+            5849956,
+            7633561,
+            6955979,
+            5920988,
+            5703307,
+            5384639,
+            7019575,
+            9685724,
+            6427784,
+            7615579,
+            5965670
+          ]
+        },
+        {
+          "wall_ns": [
+            8458380,
+            11832392,
+            6746725,
+            6893936,
+            8441375,
+            66817296,
+            15701700,
+            12371435,
+            35315319,
+            18255892,
+            15187642,
+            5598983,
+            5738052,
+            7487137,
+            9391651,
+            43193786,
+            13676463,
+            18013048,
+            18699185
+          ],
+          "cpu_ns": [
+            5585621,
+            8174519,
+            6741597,
+            6891401,
+            8405310,
+            20399143,
+            9437720,
+            6997535,
+            6298698,
+            7900720,
+            8128617,
+            5572776,
+            5735179,
+            7355318,
+            6966574,
+            11427439,
+            5669201,
+            8748053,
+            5237045
+          ]
+        },
+        {
+          "wall_ns": [
+            6566552,
+            39802188,
+            17739866,
+            20997974,
+            27799615,
+            34015810,
+            36334574,
+            54745929,
+            14292580,
+            36536705,
+            23202997,
+            30327466,
+            11931047,
+            28376947,
+            23518609,
+            46823196,
+            17489653,
+            28719693,
+            9735507
+          ],
+          "cpu_ns": [
+            6301586,
+            9318635,
+            7524842,
+            6594898,
+            7252818,
+            5922458,
+            8820470,
+            7189019,
+            5790525,
+            7845025,
+            7812097,
+            5672516,
+            5576708,
+            5769194,
+            7853723,
+            9885650,
+            5947576,
+            8380707,
+            5057434
+          ]
+        },
+        {
+          "wall_ns": [
+            29750875,
+            18288953,
+            13964637,
+            19841910,
+            27117950,
+            20242510,
+            23751287,
+            16782191,
+            11216516,
+            23985559,
+            31090879,
+            14595760,
+            14307545,
+            9871816,
+            14133719,
+            49155434,
+            14612749,
+            14356211,
+            10414717
+          ],
+          "cpu_ns": [
+            6326519,
+            6849578,
+            6465525,
+            6106611,
+            10949369,
+            3690192,
+            9036505,
+            5950617,
+            5649578,
+            9571168,
+            6941143,
+            7081573,
+            5620926,
+            5872334,
+            5589804,
+            13843654,
+            6345415,
+            7238121,
+            4762676
+          ]
+        }
+      ],
+      "peak_rss_kib_linux": 74276
+    },
+    {
+      "variant": "candidate",
+      "timings": [
+        {
+          "wall_ns": [
+            323867110,
+            32636441,
+            45512117,
+            18609877,
+            32011217,
+            11114895,
+            26559437,
+            16352596,
+            38581855,
+            19028454,
+            86196446,
+            15995795,
+            8798299,
+            6542247,
+            10583859,
+            53163412,
+            9333044,
+            11007523,
+            7197530
+          ],
+          "cpu_ns": [
+            110847768,
+            8935832,
+            21003503,
+            9083699,
+            7978518,
+            6898508,
+            11587507,
+            8347505,
+            6865053,
+            9471860,
+            19956809,
+            8030184,
+            5808954,
+            5006375,
+            8203828,
+            12029518,
+            8620330,
+            10392029,
+            6761882
+          ]
+        },
+        {
+          "wall_ns": [
+            13377212,
+            10159387,
+            14859961,
+            13874184,
+            29107433,
+            16142600,
+            9858097,
+            6725701,
+            6342648,
+            8499590,
+            14103571,
+            7638367,
+            21459781,
+            6531174,
+            7925134,
+            13828813,
+            9986391,
+            10134616,
+            5476531
+          ],
+          "cpu_ns": [
+            7275421,
+            9137439,
+            7799587,
+            8122459,
+            10169398,
+            8193459,
+            9527339,
+            6723262,
+            6339865,
+            8496897,
+            8954887,
+            7635957,
+            5737796,
+            6527051,
+            7922745,
+            13826516,
+            9984284,
+            10132076,
+            5428971
+          ]
+        },
+        {
+          "wall_ns": [
+            6579097,
+            10933316,
+            7665493,
+            20920319,
+            7780019,
+            6848041,
+            13282094,
+            7059905,
+            7120896,
+            8477806,
+            7604502,
+            13421449,
+            28344828,
+            15322307,
+            21646870,
+            22786194,
+            11228771,
+            9872906,
+            22321698
+          ],
+          "cpu_ns": [
+            6568717,
+            8817560,
+            7662563,
+            5980584,
+            7773975,
+            6845617,
+            13279226,
+            7056938,
+            7118584,
+            8475699,
+            7601119,
+            6867457,
+            5321398,
+            7406195,
+            9179029,
+            13585340,
+            7615818,
+            8111331,
+            6672853
+          ]
+        },
+        {
+          "wall_ns": [
+            13119204,
+            13237996,
+            14982174,
+            24379401,
+            30864692,
+            13178067,
+            15554013,
+            17304309,
+            10499293,
+            14404496,
+            10827889,
+            28462333,
+            9481633,
+            10852228,
+            21158358,
+            21278328,
+            40700660,
+            25878155,
+            16918974
+          ],
+          "cpu_ns": [
+            7756907,
+            10584400,
+            8629526,
+            7946793,
+            8574031,
+            7605474,
+            10194149,
+            10348172,
+            8628292,
+            9804176,
+            8555344,
+            6196397,
+            7788340,
+            7601275,
+            11277008,
+            12857476,
+            8766239,
+            9536060,
+            8649346
+          ]
+        },
+        {
+          "wall_ns": [
+            11277875,
+            14526659,
+            29282635,
+            12971722,
+            7577605,
+            10051585,
+            12131159,
+            15904163,
+            34457211,
+            23363945,
+            13281796,
+            14186110,
+            8170030,
+            7604920,
+            28514964,
+            17916220,
+            7795999,
+            9141582,
+            14082487
+          ],
+          "cpu_ns": [
+            7618516,
+            8439654,
+            6253865,
+            7783941,
+            7574540,
+            8750814,
+            10381307,
+            8088171,
+            7246968,
+            11872921,
+            10315129,
+            10465053,
+            7528626,
+            7249250,
+            8517198,
+            14002593,
+            7793786,
+            8502169,
+            6672177
+          ]
+        }
+      ],
+      "peak_rss_kib_linux": 74632
+    },
+    {
+      "variant": "candidate",
+      "timings": [
+        {
+          "wall_ns": [
+            92377695,
+            22166710,
+            15974107,
+            19731460,
+            33820561,
+            11840040,
+            13249955,
+            11709551,
+            8969818,
+            16509772,
+            36534348,
+            22643807,
+            12602787,
+            8026519,
+            8320345,
+            11626446,
+            7442786,
+            42019784,
+            6718988
+          ],
+          "cpu_ns": [
+            41159081,
+            10645102,
+            7851915,
+            7623691,
+            9047013,
+            8392874,
+            11468984,
+            9012350,
+            7725892,
+            9108013,
+            9645564,
+            10657735,
+            8119480,
+            7870065,
+            8317955,
+            11282169,
+            7355923,
+            10006882,
+            6275614
+          ]
+        },
+        {
+          "wall_ns": [
+            8860641,
+            9776429,
+            7135801,
+            7837177,
+            7540520,
+            7883289,
+            27810172,
+            8405607,
+            12298172,
+            10681661,
+            10419839,
+            8807951,
+            8852588,
+            8516084,
+            9375123,
+            31289893,
+            8316836,
+            8561269,
+            5621537
+          ],
+          "cpu_ns": [
+            8137518,
+            9547200,
+            7133447,
+            7701938,
+            7538120,
+            7832162,
+            9763136,
+            7720359,
+            9588356,
+            9721671,
+            10203463,
+            8726762,
+            8499607,
+            7319022,
+            8118719,
+            12512304,
+            8314118,
+            8545410,
+            5373831
+          ]
+        },
+        {
+          "wall_ns": [
+            8014102,
+            11427393,
+            8068963,
+            7166045,
+            7880264,
+            31475467,
+            10450438,
+            12259633,
+            8747019,
+            9730562,
+            8648564,
+            7994258,
+            7063039,
+            7930452,
+            21949908,
+            13370671,
+            8442846,
+            10576539,
+            6748426
+          ],
+          "cpu_ns": [
+            7685284,
+            11401026,
+            7121022,
+            6994428,
+            7877280,
+            7023492,
+            10448089,
+            11086219,
+            8710275,
+            9662217,
+            8374711,
+            7958331,
+            6994308,
+            7771130,
+            5315947,
+            13366366,
+            8440743,
+            9889921,
+            6688728
+          ]
+        },
+        {
+          "wall_ns": [
+            8051406,
+            10396233,
+            7592758,
+            8355789,
+            7824206,
+            23178278,
+            11568277,
+            18454939,
+            15473062,
+            16657090,
+            39845038,
+            21253690,
+            23559204,
+            22808931,
+            34216571,
+            33195893,
+            67542014,
+            16541562,
+            11312692
+          ],
+          "cpu_ns": [
+            8048662,
+            10394229,
+            7590773,
+            8352953,
+            7822602,
+            6094585,
+            11422677,
+            8923400,
+            7997143,
+            8500539,
+            10372458,
+            8524077,
+            10030632,
+            8136070,
+            8344463,
+            14999995,
+            25067943,
+            9338399,
+            6198317
+          ]
+        },
+        {
+          "wall_ns": [
+            18023615,
+            20982619,
+            42760445,
+            14911503,
+            22033219,
+            16618237,
+            42335314,
+            18644850,
+            16290748,
+            23476113,
+            32154103,
+            27006962,
+            9704680,
+            10157336,
+            9786604,
+            14625136,
+            7937850,
+            15189175,
+            5626143
+          ],
+          "cpu_ns": [
+            9166065,
+            9415843,
+            7355678,
+            8508180,
+            10358616,
+            7545000,
+            11049928,
+            8628850,
+            8379915,
+            11136870,
+            7131940,
+            19046880,
+            9701666,
+            10124706,
+            9763502,
+            14173733,
+            7934954,
+            6453302,
+            5530979
+          ]
+        }
+      ],
+      "peak_rss_kib_linux": 74888
+    },
+    {
+      "variant": "before",
+      "timings": [
+        {
+          "wall_ns": [
+            99491613,
+            16204503,
+            10711879,
+            13151583,
+            17720484,
+            8005414,
+            27219340,
+            6665125,
+            14504625,
+            22303718,
+            8314985,
+            14987111,
+            77902150,
+            14283350,
+            8170524,
+            32701252,
+            8567773,
+            13127360,
+            8801530
+          ],
+          "cpu_ns": [
+            57791049,
+            8619410,
+            6416782,
+            6522800,
+            9134749,
+            7070386,
+            9719983,
+            6602215,
+            9726568,
+            10789743,
+            8223236,
+            6725063,
+            17251185,
+            8023107,
+            7370894,
+            9782434,
+            6350547,
+            8762756,
+            6253940
+          ]
+        },
+        {
+          "wall_ns": [
+            6779953,
+            12095837,
+            19848668,
+            8906920,
+            21750964,
+            6634879,
+            9771956,
+            7594870,
+            6910662,
+            11326549,
+            14723601,
+            7781997,
+            6508312,
+            6155420,
+            22738278,
+            11483926,
+            17581261,
+            17276866,
+            13503666
+          ],
+          "cpu_ns": [
+            5969042,
+            9193830,
+            7936451,
+            6799373,
+            5497579,
+            6630306,
+            9682756,
+            7592443,
+            6907634,
+            8566931,
+            10042850,
+            7442157,
+            5737575,
+            6152527,
+            5741835,
+            10740301,
+            7773661,
+            9111274,
+            6371514
+          ]
+        },
+        {
+          "wall_ns": [
+            10612596,
+            7545248,
+            24715918,
+            6541755,
+            7273282,
+            8578796,
+            11068107,
+            8036904,
+            9306086,
+            21592764,
+            108726967,
+            85898688,
+            8104460,
+            21841893,
+            11632240,
+            10079257,
+            42203550,
+            9879796,
+            77841125
+          ],
+          "cpu_ns": [
+            7517317,
+            7542534,
+            5704787,
+            6539489,
+            7270480,
+            8407481,
+            10857362,
+            8033432,
+            8166570,
+            10321882,
+            63186319,
+            47027801,
+            7865559,
+            6491528,
+            7274716,
+            10007404,
+            22480320,
+            9876477,
+            15538960
+          ]
+        },
+        {
+          "wall_ns": [
+            9242896,
+            11349473,
+            31018063,
+            11200286,
+            8354388,
+            6992284,
+            13907026,
+            10541784,
+            7988916,
+            5202923,
+            6641727,
+            26558828,
+            8365528,
+            16818040,
+            18467389,
+            27214897,
+            34783456,
+            8669458,
+            5139158
+          ],
+          "cpu_ns": [
+            9047382,
+            11222746,
+            7272404,
+            9944964,
+            8352244,
+            6989878,
+            12664105,
+            9032746,
+            6944838,
+            5200761,
+            6639468,
+            6180354,
+            8099514,
+            16807361,
+            16554664,
+            12862780,
+            7047407,
+            8136402,
+            5136049
+          ]
+        },
+        {
+          "wall_ns": [
+            8494850,
+            11461992,
+            20018459,
+            10468264,
+            7989765,
+            23112965,
+            15495452,
+            7858647,
+            6003279,
+            7165643,
+            7738765,
+            14338568,
+            8897190,
+            10236808,
+            27628805,
+            13329497,
+            9974324,
+            8701940,
+            6028911
+          ],
+          "cpu_ns": [
+            7025825,
+            8518876,
+            9376367,
+            6883954,
+            6921299,
+            4195813,
+            10551780,
+            6772594,
+            6000889,
+            7163531,
+            7040789,
+            9331035,
+            5901818,
+            6357844,
+            6548434,
+            10326213,
+            7224705,
+            7056770,
+            6026020
+          ]
+        }
+      ],
+      "peak_rss_kib_linux": 74392
+    },
+    {
+      "variant": "main",
+      "timings": [
+        {
+          "wall_ns": [
+            32252649,
+            28043883,
+            5067169,
+            7413398,
+            6394710,
+            7407615,
+            9411147,
+            15651200,
+            9478094,
+            15380298,
+            44417288,
+            13635665,
+            9642453,
+            12057097,
+            9530724,
+            40127659,
+            14955915,
+            14392012,
+            126918702
+          ],
+          "cpu_ns": [
+            20509401,
+            7718615,
+            5064803,
+            5293544,
+            5668929,
+            5642034,
+            8526901,
+            5430245,
+            5475640,
+            6585743,
+            6473443,
+            6054811,
+            4953045,
+            5160440,
+            6328324,
+            11119679,
+            7793329,
+            8246694,
+            81363474
+          ]
+        },
+        {
+          "wall_ns": [
+            82582623,
+            15740794,
+            143942880,
+            24699622,
+            7523511,
+            6524300,
+            11793061,
+            51501143,
+            7604896,
+            19839985,
+            10092888,
+            6324999,
+            5050434,
+            5601688,
+            7903191,
+            11879268,
+            19334620,
+            10076104,
+            19278740
+          ],
+          "cpu_ns": [
+            51872141,
+            10076486,
+            84970165,
+            8716060,
+            6895863,
+            6401602,
+            8099543,
+            5900752,
+            5660765,
+            10432729,
+            6997109,
+            5834158,
+            5047674,
+            5598883,
+            5914372,
+            8061181,
+            3588030,
+            7963379,
+            8028687
+          ]
+        },
+        {
+          "wall_ns": [
+            14435986,
+            12675201,
+            14531101,
+            33314704,
+            16658066,
+            15618583,
+            12974593,
+            5668141,
+            10601803,
+            6844916,
+            31990600,
+            5806646,
+            5053502,
+            6999973,
+            11378802,
+            20574761,
+            10036809,
+            16155212,
+            24458991
+          ],
+          "cpu_ns": [
+            5958108,
+            6761152,
+            7355113,
+            5467757,
+            6847747,
+            7844966,
+            7681610,
+            5488337,
+            6991705,
+            6830537,
+            7676613,
+            5803843,
+            5050581,
+            6997069,
+            7007314,
+            9376841,
+            6025519,
+            7860994,
+            4504614
+          ]
+        },
+        {
+          "wall_ns": [
+            11161265,
+            11150955,
+            15282948,
+            7558085,
+            6556655,
+            4833937,
+            7792782,
+            35172794,
+            8253729,
+            6650680,
+            6178540,
+            5261383,
+            6250954,
+            12787594,
+            9996072,
+            8514751,
+            5379594,
+            5187592,
+            19340750
+          ],
+          "cpu_ns": [
+            6511341,
+            7084057,
+            8036246,
+            6860946,
+            5389417,
+            4784572,
+            7530107,
+            7890564,
+            5909969,
+            6442656,
+            6176263,
+            5173840,
+            6202792,
+            7235754,
+            6856621,
+            7769001,
+            5199440,
+            4930598,
+            2299172
+          ]
+        },
+        {
+          "wall_ns": [
+            6381179,
+            14160008,
+            9443733,
+            5634052,
+            7192075,
+            9372144,
+            10478535,
+            6349101,
+            6220311,
+            25396822,
+            9483135,
+            7496951,
+            6013154,
+            5187890,
+            5524889,
+            11922035,
+            7346514,
+            7427575,
+            4011708
+          ],
+          "cpu_ns": [
+            5136870,
+            7473587,
+            6636417,
+            5412533,
+            7156875,
+            8301664,
+            8902081,
+            6302724,
+            6196428,
+            5645207,
+            8204615,
+            6526703,
+            5707585,
+            5158925,
+            5259017,
+            9819782,
+            7081089,
+            7424618,
+            3953997
+          ]
+        }
+      ],
+      "peak_rss_kib_linux": 73700
+    }
+  ]
+}

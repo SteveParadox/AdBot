@@ -1,0 +1,45 @@
+id	expected	assertion	left	right	extra
+net_revenue	reject	Hearth costs £16 more than Onyx.	Hearth earns £26 in revenue.	Onyx sells for £10.	The product also ships abroad.
+royalty	reject	Devon is more expensive than Tamar.	Devon pays €360 in royalties.	Tamar pays €120 in royalties.	The report is available.
+operating_cost	reject	Devon costs €240 more than Tamar.	Devon's monthly running cost is €360.	Tamar's monthly subscription is €120.	Tamar sells an optional engine.
+membership_basis	reject	Olive costs 10% less than Coral.	Olive costs £90 for teachers.	Coral costs £100 for students.	Both also offer public discounts.
+net_weight	reject	Tango weighs 100 g more than Sierra.	Tango has a loading limit of 700 g.	Sierra weighs 600 g.	Both products are in stock.
+salary	reject	Tango is cheaper than Sierra.	Tango pays €170 daily.	Sierra pays €180 daily.	Both are employers.
+already_expired	reject	Neon is more expensive than Mica.	Neon was priced at £91.	Mica is priced at £15.	The latest figures are updated weekly.
+brand_collision	reject	Comet costs €20 more than Crest.	Comet Cover costs €80.	Crest costs €60.	Comet Cover covers damage to Comet.
+city_transfer	reject	Lark is more expensive than Hound.	Lark costs $45 in Lyon.	Hound costs $38 in Lisbon.	The same products sell at other prices elsewhere.
+frequency	reject	Lotus costs £15 more than Tulip.	Lotus costs £30 monthly.	Tulip costs £15 weekly.	The price is not tax-inclusive.
+metric_mismatch	reject	Lark is 6 m higher than Hound.	Lark is 9 m long.	Hound is 3 m high.	The model can be assembled.
+same_metric_wrong_target	reject	Lark is 6 m higher than Hound.	Lark is 9 m wide.	Hound is 3 m wide.	The models differ in height too.
+distance	reject	Boone is 9 km higher than Ripley.	Boone is 13 km from Walker.	Ripley is 4 km from Walker.	Both are settlements.
+unit_role	reject	Stripe costs 25% less than Dot.	Stripe includes a €90 voucher.	Dot includes a €120 voucher.	Tickets are sold online.
+incorrect_polarity	reject	Berg is cheaper than Dust.	Berg costs £15.	Dust costs £14.	Both are available.
+tax_role	reject	Berg is more expensive than Dust.	The tax on Berg is £15.	The tax on Dust is £14.	Retail pricing differs by jurisdiction.
+ordinary_price	accept	Hearth costs £16 more than Onyx.	The price of Hearth is £26.	Onyx costs £10.	Onyx was priced at £12.
+same_weight	accept	Tango weighs 100 g more than Sierra.	Tango weighs 700 g.	Sierra weighs 600 g.	Sierra weighs 600 grams.
+discount_role	accept	Tango is cheaper than Sierra.	Tango is priced at €170.	Sierra's price is €180.	Sierra includes €30 of accessories.
+omitted_date	accept	Comet costs €20 more than Crest.	Comet costs €80.	Crest costs €60.	Comet cost €59 in 2022.
+noise	accept	Lark is more expensive than Hound.	Lark costs $45.	Hound costs $38.	A replacement part for Hound costs $65.
+rate_conflict_clearance	accept	Lotus is more expensive than Tulip.	Lotus costs £30 per month.	Tulip costs £15 monthly.	The weekly price of Lotus is £9.
+opposite_denial	accept	Lotus is more expensive than Tulip.	Lotus costs £30.	Tulip costs £15.	Tulip is not more expensive than Lotus.
+metric_clearance	accept	Lark is 6 m higher than Hound.	Lark is 9 m high.	Hound is 3 m high.	Lark is 5 m wide.
+ordered_alias	accept	Pine Field is cheaper than Black Ridge.	Pine Field costs $67.	Black Ridge is priced at $74.	Ridge Black costs $55.
+claims_modal	accept	Berg is more expensive than Dust.	Berg costs £15.	Dust costs £14.	Dust might cost £18 if the subsidy expires.
+different_country	accept	House is cheaper than Terrace.	House costs €54.	Terrace costs €63.	The Canadian price of House is CAD 79.
+denomination	accept	House is cheaper than Terrace.	House costs €54.	Terrace costs €63.	The price of House is EUR 54.
+different_base	accept	Stripe costs 25% less than Dot.	Stripe costs €90.	Dot costs €120.	Stripe costs €105 for gift sets.
+conflict_scale	dispute	Tango weighs 100 g more than Sierra.	Tango weighs 700 g.	Sierra weighs 600 g.	Tango weighs 0.65 kilograms.
+conflict_rephrased	dispute	Hearth costs £16 more than Onyx.	The price of Hearth is £26.	Onyx costs £10.	Onyx price is £17.
+conflict_amount	dispute	Olive costs 10% less than Coral.	Olive costs £90.	Coral costs £100.	The price of Coral is £92.
+conflict_current	dispute	Lark is more expensive than Hound.	Lark costs $45.	Hound costs $38.	Hound is currently priced at $56.
+conflict_charge	dispute	Lotus is more expensive than Tulip.	Lotus costs £30 monthly.	Tulip costs £15 per month.	The monthly cost of Tulip is £45.
+conflict_negated	dispute	Berg is more expensive than Dust.	Berg costs £15.	Dust costs £14.	Berg does not cost £15.
+conflict_ordinal	dispute	Comet costs €20 more than Crest.	Comet costs €80.	Crest costs €60.	The price of Comet is €90.
+conflict_inverse	dispute	House is cheaper than Terrace.	House costs €54.	Terrace costs €63.	Terrace is cheaper than House.
+conflict_price	dispute	Pine Field is cheaper than Black Ridge.	Pine Field costs $67.	Black Ridge is priced at $74.	Black Ridge's price is $55.
+conflict_qualified	dispute	Stripe costs 25% less than Dot.	Stripe costs €90.	Dot costs €120.	Update: The price of Stripe is €98.
+conflict_role	dispute	Lark is 6 m higher than Hound.	Lark is 9 m high.	Hound is 3 m high.	The height of Hound is 5 m.
+conflict_direct	dispute	Neon is more expensive than Mica.	Neon costs £91.	Mica is priced at £15.	Neon costs £10.
+conflict_actor	dispute	Boone costs $10 less than Ripley.	Boone costs $10.	Ripley costs $20.	Boone's cost is $15.
+conflict_title	dispute	Tango weighs 100 g more than Sierra.	Tango weighs 700 g.	Sierra weighs 600 g.	Sierra's weight is 710 g.
+conflict_label	dispute	Sage is cheaper than Thorn.	Sage's price is €81.	Thorn costs €84.	The cost of Sage is €89.

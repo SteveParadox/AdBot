@@ -1,0 +1,26 @@
+# Reviewed render recovery implementation ledger
+
+This component uses local commits on `study-learn-recovery`. The core runner, worker ledger, selector, policy, publication checks and API were inspected before changing runtime behavior. All experiments ran with synthetic records on loopback and no external inference. Unrelated Stage 4 work and the main project ledger belong to the integrating branch.
+
+| Revision | Work and observation |
+|---|---|
+| `fb34c5562c4aa01cb09122041eebfb0f58ade4b8` | Starting point. Built-in rechecks apply to pages with no actionable controls. A live status plus a link can need a model decision even when the record appears on its own. Existing field proposals select citations after evidence arrives. |
+| `81e6ff332c1b06bb20cd86f5245bacbdc964aefc` | Froze the learning, authorization and evaluation contract before runtime changes. |
+| `04de62cf4ad36849ad0f20706dd87b715c83831c` | Froze the development panel and worker harness. Application tree unchanged from the starting point. Ran the baseline before editing application code. Six verified teacher tasks. Worker 5 of 8, direct busy or loading indicator 6 of 8, broad live-region recheck 6 of 8. |
+| `0704bcf0e7207eb65d68c00f4f292b5d43085013` | Initial worker integration and bounded owner review. The initial development transfer improved to 8 of 8. This version was unsafe to recommend because a newly useful link could be deferred past the step limit. |
+| `7f57b59843f6d97dc778a53cf3a9b74ec0c768f3` | Preregistered paired-origin and migration cases. |
+| `d886ea314463d1f2092cf9082dc5116fbd5b1833` | Owner dashboard and paired-origin driver. Confirmed loss at two steps on a record that moved behind a link while retaining the same status. |
+| `764b4802f4ee2a9dccdf9fcd88ea9a708f6eb268` | Pinned the second demonstration and visible control signature. Required full accounting. Populated simulated per-client usage along with worker counters. Reserved one fallback step. Single-hop drift recovered. Independent review reproduced a two-hop migration loss at three steps. |
+| `91d374a55e0dba8cba3304e44ea21d73766e4554` | Added worker and negative controls. Replayed the unchanged original runtime under the revised accounting harness. Scores matched the first baseline. Interrupted the first sealed candidate run on receipt of the independent two-hop finding. No grades were opened. |
+| `1718b2f138ed79e07ac5aee70b6f4a10e49140de` | Preregistered three resource regimes before testing a stricter fallback rule. |
+| `11f9d9f386045cd5ea1681333e3f2e90df56ac6b` | Restricted proposals to the model fallback when the step budget covers all possible model decisions plus publication. Bound both historical envelopes, usage, providers, counters and timestamps. Independent checks passed for 48 accounting, 82 historical-state and 44 dispatch mutations. The two-hop regression now passes at three steps and twelve calls. |
+| `a156b69848bcdda092e5f5d72a98c6631eae313a` | Retained an independent mixed-route loss at three steps and three calls. Preregistered a policy requiring a blocked initial decision and a public token-limit panel. The first sealed run of the previous candidate stopped on a missing-proposal assertion before grades were inspected. The driver now retains these trials and measures ordinary fallback. |
+| `4564eced9cdfd12d47f93051d21d5b2552a93365` | Removed speculative preemption. All affordable and mixed routes retained precedence. An independent review found that a missing zero-usage snapshot could still be treated as a clean pre-admission refusal. |
+| `d3bf3730826ff7501e3805fc264994508f090279` | Limited the recent-history scan to discovery. Review and dispatch resolve the exact original episode through the workspace memory fingerprint. This fixes expiry after unrelated newer activity while preserving feedback and erasure. |
+| `c52548f74bdba07da74f8197e0be0a2b5798340b` | Final runtime. Missing or inconsistent client usage prevents recovery. Full 53-job local transfer, 39-job token panel, 40-job paired contrast and 58-job capacity panel completed. The final driver also replayed the 30-job original baseline. |
+| `1d48fa3dc0e56425f92528d02eb240bd7d9f5076` | Added the standalone offline reducer and negative grading controls. Application tree unchanged. |
+| `3fcae778610530b785d930d6c6e340a3e0d8aeaf` | Removed one trailing blank line per affected source file. Git reports no nonblank application or frontend change since the evaluation revision. |
+| `6ffc50cc03530f8df311985cc516c3b96ce786a7` | Separate independent engineering review of the frozen candidate and prior revisions. No remaining material issue identified in the tested scope. |
+| `643d73fcc1c67f361b98713d68a4030a1db9fd6a` | Independent sealed transfer and diagnostic artifacts. Review policy 18/20, ordinary 12/20, direct 14/20, broad 16/20. The unavailable cohort remained in the denominator. |
+
+All comparisons use the same original objective grammar and literal, independent source checks. The baseline and development transfer records use new field names, values and subjects per cohort. The independent reviewer prepared separate sealed content. The paired study reuses development subjects and cannot count as additional unseen tasks.

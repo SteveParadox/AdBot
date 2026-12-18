@@ -1,0 +1,136 @@
+{
+  "review": {
+    "before": {
+      "revision": "3451f89c4f85147a978b5f7d11fa1cff10f6e59e",
+      "subjects": {
+        "attempts": 48,
+        "correct": 27,
+        "valid": 24,
+        "false_approvals": 21,
+        "missed_valid": 0
+      },
+      "properties": {
+        "attempts": 32,
+        "correct": 16,
+        "valid": 16,
+        "false_approvals": 16,
+        "missed_valid": 0
+      },
+      "basis": {
+        "attempts": 16,
+        "correct": 12,
+        "valid": 8,
+        "false_approvals": 0,
+        "missed_valid": 4
+      },
+      "format_worker": {
+        "attempts": 18,
+        "correct": 15,
+        "valid": 9,
+        "false_approvals": 3,
+        "missed_valid": 0,
+        "median_ms": 2016.659,
+        "p95_ms": 3517.562,
+        "page_loads": 18,
+        "simulated_requests": 48,
+        "retained_in_failed_result": 0
+      }
+    },
+    "after": {
+      "revision": "53261f7d1ec1f849e046788dee41dc5191b86fa1",
+      "subjects": {
+        "attempts": 48,
+        "correct": 48,
+        "valid": 24,
+        "false_approvals": 0,
+        "missed_valid": 0
+      },
+      "properties": {
+        "attempts": 32,
+        "correct": 32,
+        "valid": 16,
+        "false_approvals": 0,
+        "missed_valid": 0
+      },
+      "basis": {
+        "attempts": 16,
+        "correct": 16,
+        "valid": 8,
+        "false_approvals": 0,
+        "missed_valid": 0
+      },
+      "format_worker": {
+        "attempts": 18,
+        "correct": 18,
+        "valid": 9,
+        "false_approvals": 0,
+        "missed_valid": 0,
+        "median_ms": 2899.125,
+        "p95_ms": 5765.912,
+        "page_loads": 18,
+        "simulated_requests": 54,
+        "retained_in_failed_result": 3
+      }
+    }
+  },
+  "coverage": {
+    "before": {
+      "revision": "6c8c85136a2bf5d335ea8258fa4762e17ad96222",
+      "names": {
+        "attempts": 192,
+        "correct": 128,
+        "valid": 96,
+        "false_approvals": 44,
+        "missed_valid": 20
+      },
+      "details": {
+        "attempts": 12,
+        "correct": 5,
+        "valid": 6,
+        "false_approvals": 2,
+        "missed_valid": 5
+      }
+    },
+    "after": {
+      "revision": "0014d4e8a770bd054ff4d680ca219bdcd7c30380",
+      "names": {
+        "attempts": 192,
+        "correct": 192,
+        "valid": 96,
+        "false_approvals": 0,
+        "missed_valid": 0
+      },
+      "details": {
+        "attempts": 12,
+        "correct": 11,
+        "valid": 6,
+        "false_approvals": 0,
+        "missed_valid": 1
+      }
+    }
+  },
+  "regression_checks": {
+    "before": {
+      "revision": "e522677aeef9838d43cce9cf86eee2ea73a55ad8",
+      "test_attributed_measurements.py": {
+        "cases": 33,
+        "passed": 16
+      },
+      "test_qualified_measurements.py": {
+        "cases": 17,
+        "passed": 7
+      }
+    },
+    "after": {
+      "revision": "b33f69c7e7781cbb6713f3ac37c9fb9b53bc2cb4",
+      "test_attributed_measurements.py": {
+        "cases": 33,
+        "passed": 33
+      },
+      "test_qualified_measurements.py": {
+        "cases": 17,
+        "passed": 17
+      }
+    }
+  }
+}

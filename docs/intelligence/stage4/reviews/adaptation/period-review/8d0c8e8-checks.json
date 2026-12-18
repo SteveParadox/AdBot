@@ -1,0 +1,184 @@
+{
+  "revision": "8d0c8e823e6bf17b2a163b05aee38a0b827f1aaf",
+  "coverage": {
+    "From 2020 to 2022, what was the width of Keld Pier?": {
+      "quantity": {
+        "minimum": 2020,
+        "maximum": 2022
+      },
+      "quantity_gaps": [
+        "record_count"
+      ],
+      "periods": [
+        "<unavailable>"
+      ],
+      "undated": [
+        "question_focus"
+      ],
+      "dated": [
+        "question_focus"
+      ]
+    },
+    "From 1870 to 1872, what was the width of Keld Pier?": {
+      "quantity": {
+        "minimum": 1870,
+        "maximum": 1872
+      },
+      "quantity_gaps": [
+        "record_count"
+      ],
+      "periods": [
+        "<unavailable>"
+      ],
+      "undated": [
+        "question_focus"
+      ],
+      "dated": [
+        "question_focus"
+      ]
+    },
+    "In March 2020, what was the width of Keld Pier?": {
+      "quantity": null,
+      "quantity_gaps": [],
+      "periods": [
+        "<unavailable>"
+      ],
+      "undated": [
+        "question_focus"
+      ],
+      "dated": [
+        "question_focus"
+      ]
+    },
+    "During Q2 2021, what was the width of Keld Pier?": {
+      "quantity": null,
+      "quantity_gaps": [],
+      "periods": [
+        "<unavailable>"
+      ],
+      "undated": [
+        "question_focus"
+      ],
+      "dated": [
+        "question_focus"
+      ]
+    },
+    "In 1870, what was the width of Keld Pier?": {
+      "quantity": null,
+      "quantity_gaps": [],
+      "periods": [
+        "<unavailable>"
+      ],
+      "undated": [
+        "question_focus"
+      ],
+      "dated": [
+        "question_focus"
+      ]
+    },
+    "On 2022-04-14, what was the width of Keld Pier?": {
+      "quantity": null,
+      "quantity_gaps": [],
+      "periods": [
+        "<unavailable>"
+      ],
+      "undated": [
+        "question_focus"
+      ],
+      "dated": [
+        "question_focus"
+      ]
+    },
+    "On April 14, 2022, what was the width of Keld Pier?": {
+      "quantity": null,
+      "quantity_gaps": [],
+      "periods": [
+        "<unavailable>"
+      ],
+      "undated": [
+        "question_focus"
+      ],
+      "dated": [
+        "question_focus"
+      ]
+    },
+    "During 2020–2022, what was the width of Keld Pier?": {
+      "quantity": null,
+      "quantity_gaps": [],
+      "periods": [
+        "<unavailable>"
+      ],
+      "undated": [
+        "question_focus"
+      ],
+      "dated": [
+        "question_focus"
+      ]
+    },
+    "Between 2020 and 2022, what was the width of Keld Pier?": {
+      "quantity": {
+        "minimum": 2020,
+        "maximum": 2022
+      },
+      "quantity_gaps": [
+        "record_count"
+      ],
+      "periods": [
+        "<unavailable>"
+      ],
+      "undated": [
+        "question_focus"
+      ],
+      "dated": [
+        "question_focus"
+      ]
+    },
+    "In 2022, what was the width of Keld Pier?": {
+      "quantity": null,
+      "quantity_gaps": [],
+      "periods": [
+        "<unavailable>"
+      ],
+      "undated": [
+        "question_focus"
+      ],
+      "dated": [
+        "question_focus"
+      ]
+    }
+  },
+  "inventories": {
+    "Collect between 12 and 16 suppliers.": {
+      "minimum": 12,
+      "maximum": 16
+    },
+    "List between 2020 and 2022 records.": {
+      "minimum": 2020,
+      "maximum": 2022
+    },
+    "From 2020 to 2022, list 16 suppliers.": {
+      "minimum": 2020,
+      "maximum": 2022
+    }
+  },
+  "routes": {
+    "How deep was Sedge Lake on 2023-10-12?": {
+      "factual_question": false,
+      "11": [
+        "question_focus"
+      ],
+      "12": [
+        "question_focus"
+      ]
+    },
+    "What was the depth of Sedge Lake on 2023-10-12?": {
+      "factual_question": true,
+      "11": [
+        "question_focus"
+      ],
+      "12": [
+        "question_focus"
+      ]
+    }
+  }
+}

@@ -1,0 +1,312 @@
+[
+  {
+    "order": [
+      "before",
+      "after"
+    ],
+    "before": {
+      "records": 1000,
+      "normalization_seconds": 1.1669608969987166,
+      "persistence_seconds": 8.547375890000694,
+      "records_per_second_persistence": 116.99497165789427,
+      "persistence_query_count": 7110,
+      "total_query_count": 7293,
+      "total_seconds": 11.55241463099992,
+      "process_cpu_seconds": 10.026910233,
+      "peak_python_bytes": 3522803,
+      "exports": {
+        "json": {
+          "seconds": 0.8257829779995518,
+          "bytes": 555389,
+          "rows": 1000,
+          "query_count": 85
+        },
+        "csv": {
+          "seconds": 0.9154792389999784,
+          "bytes": 52796,
+          "rows": 1000,
+          "query_count": 85
+        }
+      },
+      "errors": 0,
+      "expired_read_job_requeue_seconds": 0.02496905299994978,
+      "database_bytes": 2363392
+    },
+    "after": {
+      "records": 1000,
+      "normalization_seconds": 2.1282080719993246,
+      "persistence_seconds": 20.56232206900131,
+      "records_per_second_persistence": 48.632639671934136,
+      "persistence_query_count": 7110,
+      "total_query_count": 7293,
+      "total_seconds": 23.863164501000938,
+      "process_cpu_seconds": 10.002324726000001,
+      "peak_python_bytes": 3518970,
+      "exports": {
+        "json": {
+          "seconds": 0.6641281470001559,
+          "bytes": 555394,
+          "rows": 1000,
+          "query_count": 85
+        },
+        "csv": {
+          "seconds": 0.42751228800079843,
+          "bytes": 52796,
+          "rows": 1000,
+          "query_count": 85
+        }
+      },
+      "errors": 0,
+      "expired_read_job_requeue_seconds": 0.030802565001067705,
+      "database_bytes": 2363392
+    }
+  },
+  {
+    "order": [
+      "after",
+      "before"
+    ],
+    "after": {
+      "records": 1000,
+      "normalization_seconds": 1.9872603959993285,
+      "persistence_seconds": 20.99471549199916,
+      "records_per_second_persistence": 47.631033646590176,
+      "persistence_query_count": 7110,
+      "total_query_count": 7293,
+      "total_seconds": 28.15152797599876,
+      "process_cpu_seconds": 9.559779747,
+      "peak_python_bytes": 3521932,
+      "exports": {
+        "json": {
+          "seconds": 0.7745346899992,
+          "bytes": 555387,
+          "rows": 1000,
+          "query_count": 85
+        },
+        "csv": {
+          "seconds": 4.204291256999568,
+          "bytes": 52796,
+          "rows": 1000,
+          "query_count": 85
+        }
+      },
+      "errors": 0,
+      "expired_read_job_requeue_seconds": 0.10261203600020963,
+      "database_bytes": 2363392
+    },
+    "before": {
+      "records": 1000,
+      "normalization_seconds": 1.8201987390002614,
+      "persistence_seconds": 20.956665629999407,
+      "records_per_second_persistence": 47.71751468747504,
+      "persistence_query_count": 7110,
+      "total_query_count": 7293,
+      "total_seconds": 24.48301070799971,
+      "process_cpu_seconds": 11.463546971,
+      "peak_python_bytes": 3520278,
+      "exports": {
+        "json": {
+          "seconds": 0.8865987899989705,
+          "bytes": 555379,
+          "rows": 1000,
+          "query_count": 85
+        },
+        "csv": {
+          "seconds": 0.7427348719993461,
+          "bytes": 52796,
+          "rows": 1000,
+          "query_count": 85
+        }
+      },
+      "errors": 0,
+      "expired_read_job_requeue_seconds": 0.03790520700022171,
+      "database_bytes": 2355200
+    }
+  },
+  {
+    "order": [
+      "before",
+      "after"
+    ],
+    "before": {
+      "records": 1000,
+      "normalization_seconds": 2.837124568000945,
+      "persistence_seconds": 25.036612507999962,
+      "records_per_second_persistence": 39.94150565219115,
+      "persistence_query_count": 7110,
+      "total_query_count": 7293,
+      "total_seconds": 33.06184775800102,
+      "process_cpu_seconds": 14.542226059999999,
+      "peak_python_bytes": 3520881,
+      "exports": {
+        "json": {
+          "seconds": 0.9070340960006433,
+          "bytes": 555399,
+          "rows": 1000,
+          "query_count": 85
+        },
+        "csv": {
+          "seconds": 4.126270021999517,
+          "bytes": 52796,
+          "rows": 1000,
+          "query_count": 85
+        }
+      },
+      "errors": 0,
+      "expired_read_job_requeue_seconds": 0.10343098699922848,
+      "database_bytes": 2367488
+    },
+    "after": {
+      "records": 1000,
+      "normalization_seconds": 2.7766250719996606,
+      "persistence_seconds": 14.571669537999696,
+      "records_per_second_persistence": 68.62631611238649,
+      "persistence_query_count": 7110,
+      "total_query_count": 7293,
+      "total_seconds": 18.19062202100031,
+      "process_cpu_seconds": 10.946257547,
+      "peak_python_bytes": 3521375,
+      "exports": {
+        "json": {
+          "seconds": 0.491048881000097,
+          "bytes": 555424,
+          "rows": 1000,
+          "query_count": 85
+        },
+        "csv": {
+          "seconds": 0.31140873599906627,
+          "bytes": 52796,
+          "rows": 1000,
+          "query_count": 85
+        }
+      },
+      "errors": 0,
+      "expired_read_job_requeue_seconds": 0.013678757000889163,
+      "database_bytes": 2363392
+    }
+  },
+  {
+    "order": [
+      "after",
+      "before"
+    ],
+    "after": {
+      "records": 1000,
+      "normalization_seconds": 1.3136639499989542,
+      "persistence_seconds": 16.61581735800064,
+      "records_per_second_persistence": 60.18361772124875,
+      "persistence_query_count": 7110,
+      "total_query_count": 7293,
+      "total_seconds": 19.108696324999983,
+      "process_cpu_seconds": 15.396191409,
+      "peak_python_bytes": 3522194,
+      "exports": {
+        "json": {
+          "seconds": 0.6871544770001492,
+          "bytes": 555371,
+          "rows": 1000,
+          "query_count": 85
+        },
+        "csv": {
+          "seconds": 0.4137627229993086,
+          "bytes": 52796,
+          "rows": 1000,
+          "query_count": 85
+        }
+      },
+      "errors": 0,
+      "expired_read_job_requeue_seconds": 0.033286792000581045,
+      "database_bytes": 2363392
+    },
+    "before": {
+      "records": 1000,
+      "normalization_seconds": 1.3810801890012954,
+      "persistence_seconds": 10.338478217998272,
+      "records_per_second_persistence": 96.72603442343173,
+      "persistence_query_count": 7110,
+      "total_query_count": 7293,
+      "total_seconds": 12.654943536001156,
+      "process_cpu_seconds": 11.750822586,
+      "peak_python_bytes": 3521784,
+      "exports": {
+        "json": {
+          "seconds": 0.38718285100003413,
+          "bytes": 555397,
+          "rows": 1000,
+          "query_count": 85
+        },
+        "csv": {
+          "seconds": 0.3946454709985119,
+          "bytes": 52796,
+          "rows": 1000,
+          "query_count": 85
+        }
+      },
+      "errors": 0,
+      "expired_read_job_requeue_seconds": 0.025520952000078978,
+      "database_bytes": 2375680
+    }
+  },
+  {
+    "order": [
+      "before",
+      "after"
+    ],
+    "before": {
+      "records": 1000,
+      "normalization_seconds": 1.6129328219994932,
+      "persistence_seconds": 11.652224744000705,
+      "records_per_second_persistence": 85.82052114252797,
+      "persistence_query_count": 7110,
+      "total_query_count": 7293,
+      "total_seconds": 15.024340164000023,
+      "process_cpu_seconds": 12.20017365,
+      "peak_python_bytes": 3521231,
+      "exports": {
+        "json": {
+          "seconds": 1.330427779999809,
+          "bytes": 555380,
+          "rows": 1000,
+          "query_count": 85
+        },
+        "csv": {
+          "seconds": 0.3876737030004733,
+          "bytes": 52796,
+          "rows": 1000,
+          "query_count": 85
+        }
+      },
+      "errors": 0,
+      "expired_read_job_requeue_seconds": 0.012854619999416173,
+      "database_bytes": 2363392
+    },
+    "after": {
+      "records": 1000,
+      "normalization_seconds": 1.698047468000368,
+      "persistence_seconds": 7.813203273000909,
+      "records_per_second_persistence": 127.98847861229626,
+      "persistence_query_count": 7110,
+      "total_query_count": 7293,
+      "total_seconds": 10.185644979001154,
+      "process_cpu_seconds": 7.80209075,
+      "peak_python_bytes": 3518327,
+      "exports": {
+        "json": {
+          "seconds": 0.31219277199852513,
+          "bytes": 555397,
+          "rows": 1000,
+          "query_count": 85
+        },
+        "csv": {
+          "seconds": 0.3265116720012884,
+          "bytes": 52796,
+          "rows": 1000,
+          "query_count": 85
+        }
+      },
+      "errors": 0,
+      "expired_read_job_requeue_seconds": 0.014296340999862878,
+      "database_bytes": 2351104
+    }
+  }
+]

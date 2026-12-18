@@ -1,0 +1,9 @@
+{
+  "revision": "e032cabe11c1acf0df087b8c0e38da1a44587c52",
+  "inputs": {"transfer-inputs.json": "52bcddff12cfcfcf1efe3291f29a3336b2b0720b3df0fd906975773dc1ba83ee", "transfer.py": "7848a958b000b3cabc032767ba8292cde8ca3aea5f6fe8ce0cc18443cde77b11", "collect.py": "524d13580a317e07839abd4862e0dd199503d100d50966f9e4987e8bcafc9b7f"},
+  "transfer": {
+    "full": {"status": "completed", "outcome": "verified", "complete": true, "claims": [["Cairn Gate has a width of 19 metres.", [["/alder-manual-2024", "Cairn Gate has a width of 19 metres."]]]], "issues": [], "steps": [[1, "/", 200, "NAVIGATE", "/alder-manual-2024", "succeeded", null], [2, "/alder-manual-2024", 200, "COMPLETE", "", "succeeded", null]], "requests": [["GET", "/robots.txt"], ["GET", "/"], ["GET", "/alder-manual-2024"]], "calls": ["synthesize", "verify"], "admitted": 2, "seconds": 6.8429},
+    "short": {"status": "failed", "outcome": "failed", "complete": false, "claims": [], "issues": [], "steps": [[1, "/", 200, "NAVIGATE", "/alder-manual-2024", "succeeded", null], [2, "/alder-manual-2024", 200, "OBSERVE", "", "succeeded", null], [3, "/alder-manual-2024", 200, "OBSERVE", "", "failed", null]], "requests": [["GET", "/robots.txt"], ["GET", "/"], ["GET", "/alder-manual-2024"]], "calls": ["decide", "decide"], "admitted": 2, "seconds": 3.4972},
+    "conflicting": {"status": "completed", "outcome": "verified", "complete": true, "claims": [["Cairn Gate has a width of 19 metres.", [["/alder-manual-2024", "Cairn Gate has a width of 19 metres."]]]], "issues": [], "steps": [[1, "/", 200, "NAVIGATE", "/alder-manual-2024", "succeeded", null], [2, "/alder-manual-2024", 200, "COMPLETE", "", "succeeded", null]], "requests": [["GET", "/robots.txt"], ["GET", "/"], ["GET", "/alder-manual-2024"]], "calls": ["synthesize", "verify"], "admitted": 2, "seconds": 3.261}
+  }
+}

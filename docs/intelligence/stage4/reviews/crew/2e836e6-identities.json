@@ -1,0 +1,18 @@
+[
+{"subject":"Trek 20","quoted_actor":"Trek 20","pattern":"{} costs €31.","gaps":[],"publishable":true,"feedback":[]},
+{"subject":"Trek 20","quoted_actor":"Trek 21","pattern":"{} costs €31.","gaps":["question_focus"],"publishable":false,"feedback":[]},
+{"subject":"Nadir 2.0","quoted_actor":"Nadir 2.0","pattern":"{} costs €31.","gaps":[],"publishable":true,"feedback":[]},
+{"subject":"Nadir 2.0","quoted_actor":"Nadir 2.1","pattern":"{} costs €31.","gaps":["question_focus"],"publishable":false,"feedback":[]},
+{"subject":"C# Primer","quoted_actor":"C# Primer","pattern":"{} costs €31.","gaps":[],"publishable":true,"feedback":[]},
+{"subject":"C# Primer","quoted_actor":"C Primer","pattern":"{} costs €31.","gaps":["question_focus"],"publishable":false,"feedback":[]},
+{"subject":"C++ Studio","quoted_actor":"C++ Studio","pattern":"{} costs €31.","gaps":[],"publishable":true,"feedback":[]},
+{"subject":"C++ Studio","quoted_actor":"C Studio","pattern":"{} costs €31.","gaps":["question_focus"],"publishable":false,"feedback":[]},
+{"subject":".NET Classroom","quoted_actor":".NET Classroom","pattern":"{} costs €31.","gaps":[],"publishable":true,"feedback":[]},
+{"subject":".NET Classroom","quoted_actor":"NET Classroom","pattern":"{} costs €31.","gaps":["question_focus"],"publishable":false,"feedback":[]},
+{"subject":"A.I. Scanner","quoted_actor":"A.I. Scanner","pattern":"{} costs €31.","gaps":[],"publishable":true,"feedback":[]},
+{"subject":"A.I. Scanner","quoted_actor":"I.A. Scanner","pattern":"{} costs €31.","gaps":["question_focus"],"publishable":false,"feedback":[]},
+{"subject":"Shift 4 Pro","quoted_actor":"Shift 4 Pro","pattern":"{} costs €31.","gaps":[],"publishable":true,"feedback":[]},
+{"subject":"Shift 4 Pro","quoted_actor":"Shift Pro 4","pattern":"{} costs €31.","gaps":["question_focus"],"publishable":false,"feedback":[]},
+{"subject":"Winds","quoted_actor":"Winds","pattern":"{} costs €31.","gaps":[],"publishable":true,"feedback":[]},
+{"subject":"Winds","quoted_actor":"Wind","pattern":"{} costs €31.","gaps":["question_focus"],"publishable":false,"feedback":[]}
+]

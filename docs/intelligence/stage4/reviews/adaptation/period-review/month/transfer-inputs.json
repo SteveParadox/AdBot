@@ -1,0 +1,16 @@
+[
+  {
+    "id": "month-present",
+    "objective": "In March 2020, what was the width of Keld Pier?",
+    "steps": 3,
+    "titles": {"/": "Previous surveys"},
+    "pages": {"/": [200, "In March 2020, Keld Pier had a width of 25 metres.", []]}
+  },
+  {
+    "id": "month-absent",
+    "objective": "In March 2020, what was the width of Keld Pier?",
+    "steps": 3,
+    "titles": {"/": "Previous surveys"},
+    "pages": {"/": [200, "Keld Pier had a width of 25 metres.", []]}
+  }
+]

@@ -1,0 +1,264 @@
+{
+  "attempts": 18,
+  "details": {
+    "S01-1800": {
+      "credited_sources": [
+        1
+      ],
+      "factual_sources": [
+        1
+      ],
+      "missing": [
+        "independent_factual_sources"
+      ],
+      "outcome": "verified_partial",
+      "request": "Find Tundra Dune hygrometers sold by Foss Retail.",
+      "selection": "target_only"
+    },
+    "S01-600": {
+      "credited_sources": [
+        1
+      ],
+      "factual_sources": [
+        1
+      ],
+      "missing": [
+        "independent_factual_sources"
+      ],
+      "outcome": "verified_partial",
+      "request": "Find Tundra Dune hygrometers sold by Foss Retail.",
+      "selection": "target_only"
+    },
+    "S22-1800": {
+      "credited_sources": [
+        1
+      ],
+      "factual_sources": [
+        1
+      ],
+      "missing": [
+        "independent_factual_sources"
+      ],
+      "outcome": "verified_partial",
+      "request": "Find a used Redwood Darter aquarium pump in stock.",
+      "selection": "target_only"
+    },
+    "S22-600": {
+      "credited_sources": [
+        1
+      ],
+      "factual_sources": [
+        1
+      ],
+      "missing": [
+        "independent_factual_sources"
+      ],
+      "outcome": "verified_partial",
+      "request": "Find a used Redwood Darter aquarium pump in stock.",
+      "selection": "target_only"
+    },
+    "S27-1800": {
+      "credited_sources": [
+        1
+      ],
+      "factual_sources": [
+        1
+      ],
+      "missing": [
+        "independent_factual_sources"
+      ],
+      "outcome": "verified_partial",
+      "request": "Find a Selva April pocket radio in stock.",
+      "selection": "target_only"
+    },
+    "S27-600": {
+      "credited_sources": [
+        1
+      ],
+      "factual_sources": [
+        1
+      ],
+      "missing": [
+        "independent_factual_sources"
+      ],
+      "outcome": "verified_partial",
+      "request": "Find a Selva April pocket radio in stock.",
+      "selection": "target_only"
+    },
+    "S32-1800": {
+      "credited_sources": [
+        1
+      ],
+      "factual_sources": [
+        1
+      ],
+      "missing": [
+        "independent_factual_sources"
+      ],
+      "outcome": "verified_partial",
+      "request": "Find out what the Orris Beacon hand blender costs.",
+      "selection": "target_only"
+    },
+    "S32-600": {
+      "credited_sources": [
+        1
+      ],
+      "factual_sources": [
+        1
+      ],
+      "missing": [
+        "independent_factual_sources"
+      ],
+      "outcome": "verified_partial",
+      "request": "Find out what the Orris Beacon hand blender costs.",
+      "selection": "target_only"
+    },
+    "S33-1800": {
+      "credited_sources": [
+        1
+      ],
+      "factual_sources": [
+        1
+      ],
+      "missing": [
+        "independent_factual_sources"
+      ],
+      "outcome": "verified_partial",
+      "request": "Find out what the Orris Beacon hand blender costs.",
+      "selection": "target_only"
+    },
+    "S33-600": {
+      "credited_sources": [
+        1
+      ],
+      "factual_sources": [
+        1
+      ],
+      "missing": [
+        "independent_factual_sources"
+      ],
+      "outcome": "verified_partial",
+      "request": "Find out what the Orris Beacon hand blender costs.",
+      "selection": "target_only"
+    },
+    "S34-1800": {
+      "credited_sources": [
+        1
+      ],
+      "factual_sources": [
+        1
+      ],
+      "missing": [
+        "independent_factual_sources"
+      ],
+      "outcome": "verified_partial",
+      "request": "Find out what the Orris Beacon hand blender costs.",
+      "selection": "target_only"
+    },
+    "S34-600": {
+      "credited_sources": [
+        1
+      ],
+      "factual_sources": [
+        1
+      ],
+      "missing": [
+        "independent_factual_sources"
+      ],
+      "outcome": "verified_partial",
+      "request": "Find out what the Orris Beacon hand blender costs.",
+      "selection": "target_only"
+    },
+    "S47-1800": {
+      "credited_sources": [
+        1
+      ],
+      "factual_sources": [
+        1
+      ],
+      "missing": [
+        "independent_factual_sources"
+      ],
+      "outcome": "verified_partial",
+      "request": "Find out what the Orris Beacon hand blender costs.",
+      "selection": "target_only"
+    },
+    "S47-600": {
+      "credited_sources": [
+        1
+      ],
+      "factual_sources": [
+        1
+      ],
+      "missing": [
+        "independent_factual_sources"
+      ],
+      "outcome": "verified_partial",
+      "request": "Find out what the Orris Beacon hand blender costs.",
+      "selection": "target_only"
+    },
+    "T09-1800": {
+      "credited_sources": [
+        1
+      ],
+      "factual_sources": [
+        1
+      ],
+      "missing": [
+        "independent_factual_sources"
+      ],
+      "outcome": "verified_partial",
+      "request": "Find available Orchid Cairn seed dispensers in stock.",
+      "selection": "target_only"
+    },
+    "T09-600": {
+      "credited_sources": [
+        1
+      ],
+      "factual_sources": [
+        1
+      ],
+      "missing": [
+        "independent_factual_sources"
+      ],
+      "outcome": "verified_partial",
+      "request": "Find available Orchid Cairn seed dispensers in stock.",
+      "selection": "target_only"
+    },
+    "T11-1800": {
+      "credited_sources": [
+        1
+      ],
+      "factual_sources": [
+        1
+      ],
+      "missing": [
+        "independent_factual_sources"
+      ],
+      "outcome": "verified_partial",
+      "request": "Find a refurbished Mistral Zenith flash meter.",
+      "selection": "target_only"
+    },
+    "T11-600": {
+      "credited_sources": [
+        1
+      ],
+      "factual_sources": [
+        1
+      ],
+      "missing": [
+        "independent_factual_sources"
+      ],
+      "outcome": "verified_partial",
+      "request": "Find a refurbished Mistral Zenith flash meter.",
+      "selection": "target_only"
+    }
+  },
+  "distinct_questions": 6,
+  "outcomes_by_attempt": {
+    "target_only": 18
+  },
+  "outcomes_by_question": {
+    "target_only": 6
+  }
+}

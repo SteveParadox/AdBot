@@ -1,0 +1,127 @@
+{
+  "runs": {
+    "public": {
+      "cases": 63,
+      "expected_yes": 13,
+      "match": 44,
+      "false_complete": 17,
+      "missed_positive": 2,
+      "claim_mismatch": 0,
+      "memory_mismatch": 0
+    },
+    "website": {
+      "cases": 73,
+      "expected_yes": 16,
+      "match": 46,
+      "false_complete": 22,
+      "missed_positive": 5,
+      "claim_mismatch": 0,
+      "memory_mismatch": 0
+    },
+    "route": {
+      "cases": 39,
+      "expected_yes": 9,
+      "match": 16,
+      "false_complete": 21,
+      "missed_positive": 2,
+      "claim_mismatch": 0,
+      "memory_mismatch": 0
+    },
+    "publication": {
+      "cases": 43,
+      "expected_yes": 6,
+      "match": 26,
+      "false_complete": 17,
+      "missed_positive": 0,
+      "claim_mismatch": 0,
+      "memory_mismatch": 0
+    },
+    "pair": {
+      "cases": 80,
+      "expected_yes": 24,
+      "match": 47,
+      "false_complete": 31,
+      "missed_positive": 2,
+      "claim_mismatch": 0,
+      "memory_mismatch": 0
+    },
+    "claims": {
+      "cases": 24,
+      "expected_yes": 2,
+      "match": 22,
+      "false_complete": 2,
+      "missed_positive": 0,
+      "claim_mismatch": 4,
+      "memory_mismatch": 4
+    },
+    "smoke": {
+      "cases": 3,
+      "expected_yes": 2,
+      "match": 2,
+      "false_complete": 1,
+      "missed_positive": 0,
+      "claim_mismatch": 0,
+      "memory_mismatch": 0
+    },
+    "sitesmoke": {
+      "cases": 5,
+      "expected_yes": 2,
+      "match": 3,
+      "false_complete": 2,
+      "missed_positive": 0,
+      "claim_mismatch": 0,
+      "memory_mismatch": 0
+    },
+    "rerun": {
+      "cases": 10,
+      "expected_yes": 3,
+      "match": 7,
+      "false_complete": 0,
+      "missed_positive": 3,
+      "claim_mismatch": 0,
+      "memory_mismatch": 0
+    },
+    "pubsmoke": {
+      "cases": 4,
+      "expected_yes": 1,
+      "match": 2,
+      "false_complete": 2,
+      "missed_positive": 0,
+      "claim_mismatch": 0,
+      "memory_mismatch": 0
+    },
+    "replaycheck": {
+      "cases": 4,
+      "expected_yes": 2,
+      "match": 3,
+      "false_complete": 1,
+      "missed_positive": 0,
+      "claim_mismatch": 2,
+      "memory_mismatch": 2
+    }
+  },
+  "sha256": {
+    "claims.expected.json": "dffa1001d5368325388c1f3e644a6134ca37c734449f95fdd80f2781911788f5",
+    "claims.raw.jsonl": "8bd18ece5a9468ebf26273373ac02a150a0c9f00dd2c18205060d5bea8a9dee2",
+    "pair.expected.json": "6c2889ae9f218dff0de312ee04bdf5e5255b1b3b983bfbbcc9c05cb2eb35fce5",
+    "pair.raw.jsonl": "ac8839bb8b8006ad34650e2ae02822235e80ec552aa112aa68c6b2f7eae5144a",
+    "public.expected.json": "22d4c4db1ef856fbcdbf5de2c1f0bf538dfba2f4f92390d48f08c624bf19acaf",
+    "public.raw.jsonl": "0af46fac56159c655bcaca2200cf8e8fb7e8ff35b0525f3b9c7672b55821d9f1",
+    "publication.expected.json": "3eddd86577ef700468911a1c7410f41a4d265a6022f878ca85c561c47175ab45",
+    "publication.raw.jsonl": "0161bd610103a0d72e8e8b961aec06eae338cf3871dfe60b49b8bc4bb492f75c",
+    "pubsmoke.expected.json": "d47c12f5a9af3562f317434167209bfccf5cf2fa58f13aa8ed258e5e7aaca173",
+    "pubsmoke.raw.jsonl": "1a4ba65dcc371cc1d0803b5bc847c26c12ead83f78f856f60da7d3724e788dd1",
+    "replaycheck.expected.json": "fa191495d276974d88d0d115af098bcbc37fa6a16670efa1e56a2ed0850ea4fa",
+    "replaycheck.raw.jsonl": "976fabef20d2924e080e3394dd9b78ad55b44b6a63fe0ae59bf51969712ced17",
+    "rerun.expected.json": "8bc3f1c3d0355f71d31d02ed854eaab10e11075a414d5471af6ed059bb557103",
+    "rerun.raw.jsonl": "ee1b59ad1f0463dbadb5433899282e4b7a1acd73d85c2c2f075b7ce1905a23ca",
+    "route.expected.json": "6db7b7277acea6eef82b340a129e6f79664a2120c71a4476d7106e3d16d4c529",
+    "route.raw.jsonl": "ff0d54122dd278e1a3c9e5471918f91e94218206ebfd7069511e67eb3318b5ba",
+    "sitesmoke.expected.json": "258f83f9c2a5894cb85192467d31a8d8a7b5859ba5daf343ab11ea4c33b8680c",
+    "sitesmoke.raw.jsonl": "9490e72a98d5687911a7af7773d968d25c128a4d52fcbe28d4416c2cc692c04c",
+    "smoke.expected.json": "79c73be89862fbe481c6e5f6584403eb7cf79ad42cce53c10eb904b1571de5bb",
+    "smoke.raw.jsonl": "fb7ac1e7c89617d8f1edf08ce03f25468bc0c97f8ac0c3170a26edfa135fbd8d",
+    "website.expected.json": "5a708b39f279c9b207615f77261582b030bc7fbf595ecf8b6fe4dd0c1d028cb4",
+    "website.raw.jsonl": "efa1d7f8eb5d7e17d93648ef20001b493103d3c751e5b83ad4451bc8e30acfcd"
+  }
+}

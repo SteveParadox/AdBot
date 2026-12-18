@@ -1,0 +1,8 @@
+{
+  "revision": "8d0c8e823e6bf17b2a163b05aee38a0b827f1aaf",
+  "inputs": {"transfer-inputs.json": "53ecd79c68344589a9477368c43f29529e56586e86badf7ec15cef3780c98f68", "transfer.py": "7848a958b000b3cabc032767ba8292cde8ca3aea5f6fe8ce0cc18443cde77b11", "collect.py": "524d13580a317e07839abd4862e0dd199503d100d50966f9e4987e8bcafc9b7f"},
+  "transfer": {
+    "month-present": {"status": "failed", "outcome": "partial", "complete": false, "claims": [], "issues": [], "steps": [[1, "/", 200, "COMPLETE", "", "failed", null], [2, "/", 200, "OBSERVE", "", "succeeded", null], [3, "/", 200, "FAIL", "", "failed", null]], "requests": [["GET", "/robots.txt"], ["GET", "/"]], "calls": ["synthesize", "verify", "decide"], "admitted": 3, "seconds": 6.4881},
+    "month-absent": {"status": "failed", "outcome": "partial", "complete": false, "claims": [], "issues": [], "steps": [[1, "/", 200, "COMPLETE", "", "failed", null], [2, "/", 200, "OBSERVE", "", "succeeded", null], [3, "/", 200, "FAIL", "", "failed", null]], "requests": [["GET", "/robots.txt"], ["GET", "/"]], "calls": ["synthesize", "verify", "decide"], "admitted": 3, "seconds": 4.0238}
+  }
+}

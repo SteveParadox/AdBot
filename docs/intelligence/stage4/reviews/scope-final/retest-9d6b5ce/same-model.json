@@ -1,0 +1,11 @@
+{
+  "category_withheld": false,
+  "controls_exercised": true,
+  "credited": 2,
+  "outcome": "verified_complete",
+  "parsed_subject": [],
+  "positive_controls_verified": true,
+  "retained_scope": "find 2 sellers for the same model from different sellers",
+  "revision": "9d6b5cee2c82c0acc260d8a83b55dbc8f6da4361",
+  "same_product": true
+}

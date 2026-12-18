@@ -1,0 +1,41 @@
+{
+  "revision": "239ebfee8cbc74bb6494d242e051e9f0bdba7da6",
+  "python": "3.12.14",
+  "runs": {
+    "retained": {
+      "sha256": "b5b9a4e96e7878812edf5bf8bc2788565e4f602eea4cc7c71ef1f30a80685a65",
+      "score": {
+        "same": {
+          "n": 3,
+          "retained": 3,
+          "confirmed": 3,
+          "complete": 3,
+          "public_verified": 3,
+          "supported": 0,
+          "missing": 0,
+          "partial": 0
+        },
+        "disputed": {
+          "n": 3,
+          "retained": 0,
+          "confirmed": 0,
+          "complete": 0,
+          "public_verified": 0,
+          "supported": 0,
+          "missing": 3,
+          "partial": 3
+        },
+        "unrelated": {
+          "n": 3,
+          "retained": 0,
+          "confirmed": 0,
+          "complete": 0,
+          "public_verified": 0,
+          "supported": 0,
+          "missing": 3,
+          "partial": 3
+        }
+      }
+    }
+  }
+}

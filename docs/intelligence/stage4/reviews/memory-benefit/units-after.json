@@ -1,0 +1,146 @@
+[
+  {
+    "label": "Height",
+    "value": "19 cm",
+    "compatible": true,
+    "reported_complete": true,
+    "literal_verified": true,
+    "retained": true,
+    "unit_control_pass": true
+  },
+  {
+    "label": "Height",
+    "value": "3 kg",
+    "compatible": false,
+    "reported_complete": false,
+    "literal_verified": false,
+    "retained": false,
+    "unit_control_pass": true
+  },
+  {
+    "label": "Mantle width",
+    "value": "32 cm",
+    "compatible": true,
+    "reported_complete": false,
+    "literal_verified": false,
+    "retained": false,
+    "unit_control_pass": false
+  },
+  {
+    "label": "Mantle width",
+    "value": "21 minutes",
+    "compatible": false,
+    "reported_complete": false,
+    "literal_verified": false,
+    "retained": false,
+    "unit_control_pass": true
+  },
+  {
+    "label": "Ceiling height",
+    "value": "12 ft",
+    "compatible": true,
+    "reported_complete": false,
+    "literal_verified": false,
+    "retained": false,
+    "unit_control_pass": false
+  },
+  {
+    "label": "Ceiling height",
+    "value": "16 kg",
+    "compatible": false,
+    "reported_complete": false,
+    "literal_verified": false,
+    "retained": false,
+    "unit_control_pass": true
+  },
+  {
+    "label": "Cable length",
+    "value": "3 m",
+    "compatible": true,
+    "reported_complete": false,
+    "literal_verified": false,
+    "retained": false,
+    "unit_control_pass": false
+  },
+  {
+    "label": "Cable length",
+    "value": "7 hours",
+    "compatible": false,
+    "reported_complete": false,
+    "literal_verified": false,
+    "retained": false,
+    "unit_control_pass": true
+  },
+  {
+    "label": "Tray depth",
+    "value": "18 cm",
+    "compatible": true,
+    "reported_complete": false,
+    "literal_verified": false,
+    "retained": false,
+    "unit_control_pass": false
+  },
+  {
+    "label": "Tray depth",
+    "value": "25 seconds",
+    "compatible": false,
+    "reported_complete": false,
+    "literal_verified": false,
+    "retained": false,
+    "unit_control_pass": true
+  },
+  {
+    "label": "Wire thickness",
+    "value": "1 mm",
+    "compatible": true,
+    "reported_complete": true,
+    "literal_verified": true,
+    "retained": true,
+    "unit_control_pass": true
+  },
+  {
+    "label": "Wire thickness",
+    "value": "1 hour",
+    "compatible": false,
+    "reported_complete": true,
+    "literal_verified": true,
+    "retained": true,
+    "unit_control_pass": false
+  },
+  {
+    "label": "Production duration",
+    "value": "24 minutes",
+    "compatible": true,
+    "reported_complete": true,
+    "literal_verified": true,
+    "retained": true,
+    "unit_control_pass": true
+  },
+  {
+    "label": "Production duration",
+    "value": "12 kelvin",
+    "compatible": false,
+    "reported_complete": true,
+    "literal_verified": true,
+    "retained": true,
+    "unit_control_pass": false
+  },
+  {
+    "label": "Rated power input",
+    "value": "200 W",
+    "compatible": true,
+    "reported_complete": true,
+    "literal_verified": true,
+    "retained": true,
+    "unit_control_pass": true
+  },
+  {
+    "label": "Rated power input",
+    "value": "3 liters",
+    "compatible": false,
+    "reported_complete": true,
+    "literal_verified": true,
+    "retained": true,
+    "unit_control_pass": false
+  }
+]

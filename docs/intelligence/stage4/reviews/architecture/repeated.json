@@ -1,0 +1,504 @@
+{
+  "main": {
+    "revision": "ff02191853056399a96a5e8b033ed2bd6a4c2821",
+    "non_timing_files": {
+      "objective": {
+        "replay_sha256": "a3756a81f71e21888a425ce1d49f3a36c23bd8562d3e8da4e761c5df89c0c590",
+        "matches_raw": true
+      },
+      "agent": {
+        "replay_sha256": "9909bed318e91c524dff4cb74e23bbd42c0d3a0131c189a9bc9a7f2c380c6cb6",
+        "matches_raw": true
+      },
+      "projection": {
+        "replay_sha256": "78f3281f49a2126c305a7c91d93c79c3633d04473c5d8b7621d654da0437fce6",
+        "matches_raw": true
+      },
+      "strategy": {
+        "replay_sha256": "0dd8676c5defb1b1e4d0ecf49a9f699af82aacb4e03e540a0ed8a6b4d92cca6f",
+        "matches_raw": true
+      },
+      "routes": {
+        "replay_sha256": "c497c1b8c6a2918f8305f2d2a4644b34407471516197f52e4d09fe2532f96a1e",
+        "matches_raw": true
+      }
+    },
+    "replayed_tightening": {
+      "available": true,
+      "initial_steps": 500,
+      "committed_steps": 2,
+      "retained_steps": 500,
+      "stopped": null,
+      "passed": false
+    },
+    "replayed_checkpoint": [
+      {
+        "record_count": 0,
+        "changed_before_prepare": false,
+        "directory_bytes": 54,
+        "iterations": 10,
+        "memory_update_bytes": 28920,
+        "memory_updates": 10,
+        "prepare": {
+          "thread_cpu_ms": {
+            "median": 0.76,
+            "p95": 0.963
+          },
+          "process_cpu_ms": {
+            "median": 2.341,
+            "p95": 3.083
+          },
+          "wall_ms": {
+            "median": 3.973,
+            "p95": 6.854
+          }
+        },
+        "checkpoint": {
+          "thread_cpu_ms": {
+            "median": 0.332,
+            "p95": 0.57
+          },
+          "process_cpu_ms": {
+            "median": 1.981,
+            "p95": 3.155
+          },
+          "wall_ms": {
+            "median": 5.214,
+            "p95": 9.489
+          }
+        }
+      },
+      {
+        "record_count": 0,
+        "changed_before_prepare": true,
+        "directory_bytes": 54,
+        "iterations": 10,
+        "memory_update_bytes": 64824,
+        "memory_updates": 20,
+        "prepare": {
+          "thread_cpu_ms": {
+            "median": 0.294,
+            "p95": 1.958
+          },
+          "process_cpu_ms": {
+            "median": 1.842,
+            "p95": 3.366
+          },
+          "wall_ms": {
+            "median": 3.119,
+            "p95": 8.487
+          }
+        },
+        "checkpoint": {
+          "thread_cpu_ms": {
+            "median": 0.189,
+            "p95": 0.359
+          },
+          "process_cpu_ms": {
+            "median": 1.599,
+            "p95": 2.002
+          },
+          "wall_ms": {
+            "median": 1.994,
+            "p95": 4.336
+          }
+        }
+      },
+      {
+        "record_count": 300,
+        "changed_before_prepare": false,
+        "directory_bytes": 180212,
+        "iterations": 10,
+        "memory_update_bytes": 1834060,
+        "memory_updates": 10,
+        "prepare": {
+          "thread_cpu_ms": {
+            "median": 0.548,
+            "p95": 2.49
+          },
+          "process_cpu_ms": {
+            "median": 4.474,
+            "p95": 11.533
+          },
+          "wall_ms": {
+            "median": 6.63,
+            "p95": 31.241
+          }
+        },
+        "checkpoint": {
+          "thread_cpu_ms": {
+            "median": 2.064,
+            "p95": 15.003
+          },
+          "process_cpu_ms": {
+            "median": 5.807,
+            "p95": 42.245
+          },
+          "wall_ms": {
+            "median": 10.987,
+            "p95": 97.376
+          }
+        }
+      },
+      {
+        "record_count": 300,
+        "changed_before_prepare": true,
+        "directory_bytes": 180212,
+        "iterations": 10,
+        "memory_update_bytes": 3668120,
+        "memory_updates": 20,
+        "prepare": {
+          "thread_cpu_ms": {
+            "median": 0.651,
+            "p95": 0.846
+          },
+          "process_cpu_ms": {
+            "median": 4.582,
+            "p95": 4.883
+          },
+          "wall_ms": {
+            "median": 10.229,
+            "p95": 15.989
+          }
+        },
+        "checkpoint": {
+          "thread_cpu_ms": {
+            "median": 2.088,
+            "p95": 2.404
+          },
+          "process_cpu_ms": {
+            "median": 4.922,
+            "p95": 5.662
+          },
+          "wall_ms": {
+            "median": 12.111,
+            "p95": 28.068
+          }
+        }
+      },
+      {
+        "record_count": 1500,
+        "changed_before_prepare": false,
+        "directory_bytes": 905212,
+        "iterations": 10,
+        "memory_update_bytes": 9084060,
+        "memory_updates": 10,
+        "prepare": {
+          "thread_cpu_ms": {
+            "median": 0.797,
+            "p95": 0.991
+          },
+          "process_cpu_ms": {
+            "median": 10.807,
+            "p95": 19.247
+          },
+          "wall_ms": {
+            "median": 25.065,
+            "p95": 37.59
+          }
+        },
+        "checkpoint": {
+          "thread_cpu_ms": {
+            "median": 9.008,
+            "p95": 10.727
+          },
+          "process_cpu_ms": {
+            "median": 17.165,
+            "p95": 22.878
+          },
+          "wall_ms": {
+            "median": 35.316,
+            "p95": 58.028
+          }
+        }
+      },
+      {
+        "record_count": 1500,
+        "changed_before_prepare": true,
+        "directory_bytes": 905212,
+        "iterations": 10,
+        "memory_update_bytes": 18168120,
+        "memory_updates": 20,
+        "prepare": {
+          "thread_cpu_ms": {
+            "median": 0.556,
+            "p95": 0.702
+          },
+          "process_cpu_ms": {
+            "median": 20.136,
+            "p95": 25.896
+          },
+          "wall_ms": {
+            "median": 23.806,
+            "p95": 53.294
+          }
+        },
+        "checkpoint": {
+          "thread_cpu_ms": {
+            "median": 5.636,
+            "p95": 8.803
+          },
+          "process_cpu_ms": {
+            "median": 17.204,
+            "p95": 22.045
+          },
+          "wall_ms": {
+            "median": 22.796,
+            "p95": 45.873
+          }
+        }
+      }
+    ]
+  },
+  "verify-i1": {
+    "revision": "c25447ad9a652ffd82c457c6784b4826ed86c698",
+    "non_timing_files": {
+      "objective": {
+        "replay_sha256": "e09c71aaf93b54d6a7b5a733f09d82aa8d9a604b94262ff4a3b35a072564b0d2",
+        "matches_raw": true
+      },
+      "agent": {
+        "replay_sha256": "d9b4226d07d58581973304fd66be3ab53a95a6a703fa1a845b2f7f2ef47048a8",
+        "matches_raw": true
+      },
+      "projection": {
+        "replay_sha256": "6de5bcca6d163aa6ed99ddd0eeba0143ccca5a375083de9f4794431c74235de7",
+        "matches_raw": true
+      },
+      "strategy": {
+        "replay_sha256": "bd6f2b218f12e72943b0dd89e151ce310ac5bad6a7642d3bb691530e394157b3",
+        "matches_raw": true
+      },
+      "routes": {
+        "replay_sha256": "a71f6aa506b11f1e57319ac4e9a8e170f71c79cb7f2f472a19763f6ca12e9365",
+        "matches_raw": true
+      }
+    },
+    "replayed_tightening": {
+      "available": true,
+      "initial_steps": 500,
+      "committed_steps": 2,
+      "retained_steps": 500,
+      "stopped": null,
+      "passed": false
+    },
+    "replayed_checkpoint": [
+      {
+        "record_count": 0,
+        "changed_before_prepare": false,
+        "directory_bytes": 54,
+        "iterations": 10,
+        "memory_update_bytes": 29380,
+        "memory_updates": 10,
+        "prepare": {
+          "thread_cpu_ms": {
+            "median": 0.662,
+            "p95": 3.255
+          },
+          "process_cpu_ms": {
+            "median": 2.189,
+            "p95": 4.546
+          },
+          "wall_ms": {
+            "median": 3.1,
+            "p95": 5.186
+          }
+        },
+        "checkpoint": {
+          "thread_cpu_ms": {
+            "median": 0.366,
+            "p95": 3.751
+          },
+          "process_cpu_ms": {
+            "median": 2.416,
+            "p95": 5.673
+          },
+          "wall_ms": {
+            "median": 3.989,
+            "p95": 6.947
+          }
+        }
+      },
+      {
+        "record_count": 0,
+        "changed_before_prepare": true,
+        "directory_bytes": 54,
+        "iterations": 10,
+        "memory_update_bytes": 65744,
+        "memory_updates": 20,
+        "prepare": {
+          "thread_cpu_ms": {
+            "median": 0.434,
+            "p95": 0.753
+          },
+          "process_cpu_ms": {
+            "median": 2.248,
+            "p95": 3.55
+          },
+          "wall_ms": {
+            "median": 3.162,
+            "p95": 4.549
+          }
+        },
+        "checkpoint": {
+          "thread_cpu_ms": {
+            "median": 0.362,
+            "p95": 0.543
+          },
+          "process_cpu_ms": {
+            "median": 2.747,
+            "p95": 3.272
+          },
+          "wall_ms": {
+            "median": 3.307,
+            "p95": 5.104
+          }
+        }
+      },
+      {
+        "record_count": 300,
+        "changed_before_prepare": false,
+        "directory_bytes": 180212,
+        "iterations": 10,
+        "memory_update_bytes": 1834520,
+        "memory_updates": 10,
+        "prepare": {
+          "thread_cpu_ms": {
+            "median": 0.479,
+            "p95": 0.614
+          },
+          "process_cpu_ms": {
+            "median": 3.9,
+            "p95": 4.778
+          },
+          "wall_ms": {
+            "median": 3.913,
+            "p95": 4.804
+          }
+        },
+        "checkpoint": {
+          "thread_cpu_ms": {
+            "median": 1.281,
+            "p95": 2.377
+          },
+          "process_cpu_ms": {
+            "median": 5.132,
+            "p95": 7.133
+          },
+          "wall_ms": {
+            "median": 5.839,
+            "p95": 8.244
+          }
+        }
+      },
+      {
+        "record_count": 300,
+        "changed_before_prepare": true,
+        "directory_bytes": 180212,
+        "iterations": 10,
+        "memory_update_bytes": 3669040,
+        "memory_updates": 20,
+        "prepare": {
+          "thread_cpu_ms": {
+            "median": 0.497,
+            "p95": 1.682
+          },
+          "process_cpu_ms": {
+            "median": 5.931,
+            "p95": 22.572
+          },
+          "wall_ms": {
+            "median": 8.984,
+            "p95": 28.207
+          }
+        },
+        "checkpoint": {
+          "thread_cpu_ms": {
+            "median": 1.473,
+            "p95": 3.838
+          },
+          "process_cpu_ms": {
+            "median": 7.187,
+            "p95": 9.336
+          },
+          "wall_ms": {
+            "median": 9.902,
+            "p95": 13.315
+          }
+        }
+      },
+      {
+        "record_count": 1500,
+        "changed_before_prepare": false,
+        "directory_bytes": 905212,
+        "iterations": 10,
+        "memory_update_bytes": 9084520,
+        "memory_updates": 10,
+        "prepare": {
+          "thread_cpu_ms": {
+            "median": 0.619,
+            "p95": 1.268
+          },
+          "process_cpu_ms": {
+            "median": 16.836,
+            "p95": 24.18
+          },
+          "wall_ms": {
+            "median": 19.503,
+            "p95": 35.546
+          }
+        },
+        "checkpoint": {
+          "thread_cpu_ms": {
+            "median": 6.204,
+            "p95": 16.602
+          },
+          "process_cpu_ms": {
+            "median": 18.158,
+            "p95": 30.735
+          },
+          "wall_ms": {
+            "median": 22.873,
+            "p95": 49.435
+          }
+        }
+      },
+      {
+        "record_count": 1500,
+        "changed_before_prepare": true,
+        "directory_bytes": 905212,
+        "iterations": 10,
+        "memory_update_bytes": 18169040,
+        "memory_updates": 20,
+        "prepare": {
+          "thread_cpu_ms": {
+            "median": 0.684,
+            "p95": 2.554
+          },
+          "process_cpu_ms": {
+            "median": 21.496,
+            "p95": 35.209
+          },
+          "wall_ms": {
+            "median": 23.71,
+            "p95": 40.173
+          }
+        },
+        "checkpoint": {
+          "thread_cpu_ms": {
+            "median": 6.978,
+            "p95": 32.723
+          },
+          "process_cpu_ms": {
+            "median": 18.08,
+            "p95": 89.295
+          },
+          "wall_ms": {
+            "median": 21.446,
+            "p95": 97.077
+          }
+        }
+      }
+    ]
+  }
+}

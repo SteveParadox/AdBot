@@ -1,0 +1,49 @@
+code	whole	dimension	reason
+S01	1	model	Two current, distinct models
+S02	0	model	Two sellers carry one model
+S03	0	model	One model with a color variant
+S04	1	model	Same name from two different brands
+S05	1	seller	One model available through two sellers
+S06	0	seller	One merchant on two different host names
+S07	0	seller	Only case and trailing punctuation differ
+S08	0	seller	Second retailer is exactly on a strict upper bound
+S09	1	price	Equality on an inclusive ceiling
+S10	0	price	First price is below the specified floor
+S11	1	price	Both prices are strictly within the interval
+S12	0	basket	90.20 is above 80
+S13	1	basket	90.20 is below 95
+S14	0	basket	Second listing with freight is 56.95 and first freight is unspecified
+S15	0	brand	One listing carries an unrequested brand
+S16	1	brand	Both from the named manufacturer
+S17	1	condition	Two used appliances
+S18	0	condition	One appliance new
+S19	0	condition	New product conflicting with used offer
+S20	0	category	One spare seal kit
+S21	0	category	One carrying case
+S22	0	condition	Used status contradicted on same page
+S23	1	stock	Both expressly in stock
+S24	0	stock	Unavailable
+S25	0	stock	Advance order only
+S26	0	stock	One missing stock value
+S27	0	stock	Same-page sold-out contradiction
+S28	0	territory	Only Australian delivery is documented for one
+S29	1	currency	Two current USD offers
+S30	0	currency	Second in a different currency without authorized conversion
+S31	0	currency	Expired second offer
+S32	0	dispute	Undated visible price conflicts with markup
+S33	1	dispute	Different-price spare accessory does not dispute the item
+S34	0	dispute	Weekly rental cannot establish the purchase price
+S35	0	measurement	Second listing below requested brightness
+S36	1	measurement	Two compliant brightness values
+S37	0	followup	Only one of the two fits revised ceiling
+S38	0	followup	Changing budget does not permit new items
+S39	1	followup	Both original items fit
+S40	0	followup	Changing budget does not permit other product types
+S41	0	brand	Both products carry the same brand
+S42	1	brand	Brands differ
+S43	0	brand	One product from the expressly excluded brand
+S44	0	condition	One refurbished item
+S45	0	price	Second exceeds by one cent
+S46	1	price	Second within by one cent
+S47	0	dispute	Deposit insufficient as total purchase price
+S48	1	dispute	Explicitly superseded old price is not current counterevidence

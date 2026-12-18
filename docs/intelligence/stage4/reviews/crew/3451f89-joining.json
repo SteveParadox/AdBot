@@ -1,0 +1,14 @@
+[
+{"slots":1,"blocked":"before","extra":0,"returned_early":false,"active_at_early_return":false,"cancelled":true,"pending":0,"active":false,"retry_correct":true,"charged_before_retry":4,"charged_after_retry":8},
+{"slots":1,"blocked":"before","extra":1,"returned_early":true,"active_at_early_return":true,"cancelled":true,"pending":0,"active":false,"retry_correct":true,"charged_before_retry":4,"charged_after_retry":8},
+{"slots":1,"blocked":"before","extra":5,"returned_early":true,"active_at_early_return":true,"cancelled":true,"pending":0,"active":false,"retry_correct":true,"charged_before_retry":4,"charged_after_retry":8},
+{"slots":1,"blocked":"after","extra":0,"returned_early":false,"active_at_early_return":false,"cancelled":true,"pending":0,"active":false,"retry_correct":true,"charged_before_retry":4,"charged_after_retry":8},
+{"slots":1,"blocked":"after","extra":1,"returned_early":true,"active_at_early_return":false,"cancelled":true,"pending":0,"active":false,"retry_correct":true,"charged_before_retry":4,"charged_after_retry":8},
+{"slots":1,"blocked":"after","extra":5,"returned_early":true,"active_at_early_return":false,"cancelled":true,"pending":0,"active":false,"retry_correct":true,"charged_before_retry":4,"charged_after_retry":8},
+{"slots":4,"blocked":"before","extra":0,"returned_early":false,"active_at_early_return":false,"cancelled":true,"pending":0,"active":false,"retry_correct":true,"charged_before_retry":4,"charged_after_retry":8},
+{"slots":4,"blocked":"before","extra":1,"returned_early":true,"active_at_early_return":true,"cancelled":true,"pending":0,"active":false,"retry_correct":true,"charged_before_retry":4,"charged_after_retry":8},
+{"slots":4,"blocked":"before","extra":5,"returned_early":true,"active_at_early_return":true,"cancelled":true,"pending":0,"active":false,"retry_correct":true,"charged_before_retry":4,"charged_after_retry":8},
+{"slots":4,"blocked":"after","extra":0,"returned_early":false,"active_at_early_return":false,"cancelled":true,"pending":0,"active":false,"retry_correct":true,"charged_before_retry":4,"charged_after_retry":8},
+{"slots":4,"blocked":"after","extra":1,"returned_early":true,"active_at_early_return":false,"cancelled":true,"pending":0,"active":false,"retry_correct":true,"charged_before_retry":4,"charged_after_retry":8},
+{"slots":4,"blocked":"after","extra":5,"returned_early":true,"active_at_early_return":false,"cancelled":true,"pending":0,"active":false,"retry_correct":true,"charged_before_retry":4,"charged_after_retry":8}
+]

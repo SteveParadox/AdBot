@@ -1,0 +1,355 @@
+{
+  "scope": "offline research verification",
+  "revisions": {
+    "main": "ff02191853056399a96a5e8b033ed2bd6a4c2821",
+    "integrated": "f39721e14ead44839687cbe5795cd47dd8eb2938",
+    "diagnostics": "b46a41be74fac55cd37876eac5e49bf3278aca90",
+    "first_correction": "c241b38ce18776a125ef49af7ab2493effb4a9c1",
+    "boundary_correction": "0b03dac007df45cabcb0197e67d28e609099608d",
+    "operator_correction": "2aecb9141cf0b64de91db88671bae06cad9966b5",
+    "candidate": "74e07ef7d1cd436efaf776995d704d0ef7739cd6"
+  },
+  "python": "3.12.14",
+  "host": "Linux x86_64",
+  "dependencies": {
+    "pytest": "8.4.2",
+    "pydantic": "2.12.3",
+    "httpx": "0.28.1",
+    "pycountry": "24.6.1",
+    "courlan": "1.5.0",
+    "ruff": "0.14.0"
+  },
+  "sha256": {
+    "backend/app/research/integrity.py": "0c5f40119adcc882b04220b14e3de9af1edd9b18db893e1a9b069f697add2162",
+    "backend/app/research/statements.py": "70f85781b3cf1841f1cfb8b9f8ad14d5872031d4e134748e593d40a392ef66b3",
+    "backend/app/research/graph.py": "dcc62e55f2c161c9ca4144b34f071cc127e2553fc59b4320f2e226cba5f79ba9",
+    "backend/app/research/ranking.py": "16f7e8d2cf752d364a2002837b29295183f6689fecb4bf5edc81858bba9aef12",
+    "backend/tests/test_research_attribution.py": "56f7ce7f4dfcb986fd60d933874c6fb9d974127a1ad15df741cd75209ef4b3a3",
+    "backend/tests/test_research_boundaries.py": "06fad1891ffef7e3169ea7a3db45de4836450a3f7476c4ef188102284003dbf2",
+    "backend/tests/test_research_rate_operators.py": "53342d3f4014395d31abe17d88e0288e6d6bc14d1659d94b97a0471f11811cc2",
+    "backend/tests/test_research_modifier_scope.py": "80c29e283eb155dd2d3292be75f49e709ff4d21339fde0ad25d2502fb909a5b3",
+    "scripts/benchmark_groq.py": "372d9efe4693337feccff062bfdac8fc0aa1d15a867973cdc0db5cc50dc0cc7a",
+    "scripts/adbot_gym/v1.json": "6718f3e5109ef54d0e54b47759143f9ae101d5f91cc22252437e9d669072652d",
+    "scripts/adbot_gym/grade.py": "94c376cc11eb35934b590a4bca4c73138316f7eb70f61d610c14ba17ee4fae7a",
+    "scripts/benchmark_stage4_research.py": "30f9a2b5143f2db6b6201e7b7eb24ff98c56252543afcb11c79887c22b8d26ce",
+    "docs/intelligence/stage4/research/independent/cases.json": "d8b9d4aba1577b6f6273e3c155bbdc5095d5b2d0e2ac87bc4648a692602161fd",
+    "docs/intelligence/stage4/research/independent/replay.py": "519fd399c6f81ed8b3d0ab8d54a9f56d67a141afbfa99a2791d077991abefd8a",
+    "docs/intelligence/stage4/research/independent/timing.py": "f6d9f190155cf984986898dd88153076783c207443ad91520a49597069dad48d"
+  },
+  "test_cwd": "backend",
+  "originals_selection": "mapfile -t originals < <(git ls-tree -r --name-only f39721e -- tests | grep -E '^tests/test_research.*[.]py$')",
+  "commands": {
+    "modifier": "python -m pytest -q --tb=short tests/test_research_modifier_scope.py",
+    "operator": "python -m pytest -q --tb=short tests/test_research_rate_operators.py",
+    "originals": "python -m pytest -q -m 'not browser' --tb=short \"${originals[@]}\" tests/test_groq_benchmark.py tests/test_review_attribution.py tests/test_review_units.py tests/test_review_coordination.py tests/test_complete_review.py",
+    "suite": "python -m pytest -q -m 'not browser' --tb=short tests/test_research*.py tests/test_groq_benchmark.py tests/test_review_attribution.py tests/test_review_units.py tests/test_review_coordination.py tests/test_complete_review.py",
+    "focused": "python -m pytest -q --tb=short tests/test_groq_benchmark.py tests/test_research_attribution.py tests/test_research_{graph,measures,comparisons,statements,scope}.py",
+    "bounds": "python -m pytest -q --tb=short tests/test_research_boundaries.py"
+  },
+  "suites": [
+    {
+      "iteration": "suite-integrated",
+      "selection": "suite",
+      "runtime": "f39721e14ead44839687cbe5795cd47dd8eb2938",
+      "summary": "1 failed, 456 passed, 11 deselected, 3 warnings in 63.40s (0:01:03)",
+      "failed_tests": {
+        "tests/test_groq_benchmark.py::test_research_counts_false_completions_and_does_not_send_labels": 1
+      }
+    },
+    {
+      "iteration": "focused-before",
+      "selection": "focused",
+      "runtime": "f39721e14ead44839687cbe5795cd47dd8eb2938",
+      "summary": "26 failed, 206 passed, 3 warnings in 16.52s",
+      "failed_tests": {
+        "tests/test_groq_benchmark.py::test_research_counts_false_completions_and_does_not_send_labels": 1,
+        "tests/test_research_attribution.py::test_source_frequency_is_not_an_event_frequency": 5,
+        "tests/test_research_attribution.py::test_measure_period_follows_the_amount_or_its_noun_phrase": 4,
+        "tests/test_research_attribution.py::test_adverse_passage_cannot_be_cited_as_corroborating_fact": 15,
+        "tests/test_research_attribution.py::test_repeated_short_assertion_inside_a_separate_quotation_yields_one_origin": 1
+      }
+    },
+    {
+      "iteration": "focused-frequency",
+      "selection": "focused",
+      "runtime": "uncommitted period, date and bound changes",
+      "summary": "9 failed, 223 passed, 3 warnings in 8.59s",
+      "failed_tests": {
+        "tests/test_research_attribution.py::test_adverse_passage_cannot_be_cited_as_corroborating_fact": 8,
+        "tests/test_research_attribution.py::test_repeated_short_assertion_inside_a_separate_quotation_yields_one_origin": 1
+      }
+    },
+    {
+      "iteration": "suite-attribution",
+      "selection": "suite",
+      "runtime": "uncommitted first attribution corrections",
+      "summary": "4 failed, 483 passed, 11 deselected, 3 warnings in 45.63s",
+      "failed_tests": {
+        "tests/test_research_graph.py::test_paired_fact_check": 1,
+        "tests/test_research_graph.py::test_independent_evidence_fits_one_fact_check_pair": 1,
+        "tests/test_research_graph.py::test_exact_witness_does_not_credit_an_unrelated_same_source_passage": 1,
+        "tests/test_research_measures.py::test_recurring_amount_requires_the_stated_period_and_role": 1
+      }
+    },
+    {
+      "iteration": "focused-attribution",
+      "selection": "focused",
+      "runtime": "c241b38ce18776a125ef49af7ab2493effb4a9c1",
+      "summary": "232 passed, 3 warnings in 11.31s",
+      "failed_tests": {}
+    },
+    {
+      "iteration": "suite-r2",
+      "selection": "suite",
+      "runtime": "c241b38ce18776a125ef49af7ab2493effb4a9c1",
+      "summary": "487 passed, 11 deselected, 3 warnings in 42.68s",
+      "failed_tests": {}
+    },
+    {
+      "iteration": "bounds-before",
+      "selection": "bounds",
+      "runtime": "c241b38ce18776a125ef49af7ab2493effb4a9c1",
+      "summary": "23 failed, 5 passed, 3 warnings in 1.13s",
+      "failed_tests": {
+        "tests/test_research_boundaries.py::test_qualifications_survive_numerical_normalization": 14,
+        "tests/test_research_boundaries.py::test_unproven_current_status_or_swapped_predicate": 7,
+        "tests/test_research_boundaries.py::test_supporting_multiple_facts_does_not_credit_a_third_unrelated_reference": 1,
+        "tests/test_research_boundaries.py::test_both_sources_must_support_a_full_claim_before_fact_check_completion": 1
+      }
+    },
+    {
+      "iteration": "bounds-r3",
+      "selection": "bounds",
+      "runtime": "uncommitted second boundary corrections",
+      "summary": "28 passed, 3 warnings in 0.95s",
+      "failed_tests": {}
+    },
+    {
+      "iteration": "suite-r3",
+      "selection": "suite",
+      "runtime": "uncommitted second boundary corrections",
+      "summary": "1 failed, 514 passed, 11 deselected, 3 warnings in 37.30s",
+      "failed_tests": {
+        "tests/test_research.py::test_claims_conflicting_supported_numbers_and_fabricated_ids": 1
+      }
+    },
+    {
+      "iteration": "suite-final",
+      "selection": "suite",
+      "runtime": "0b03dac007df45cabcb0197e67d28e609099608d",
+      "summary": "515 passed, 11 deselected, 3 warnings in 29.64s",
+      "failed_tests": {}
+    },
+    {
+      "iteration": "originals-final",
+      "selection": "originals",
+      "runtime": "0b03dac007df45cabcb0197e67d28e609099608d",
+      "summary": "457 passed, 11 deselected, 3 warnings in 32.06s",
+      "failed_tests": {}
+    },
+    {
+      "iteration": "operator-before",
+      "selection": "operator",
+      "runtime": "0b03dac007df45cabcb0197e67d28e609099608d",
+      "summary": "5 failed, 3 passed, 3 warnings in 0.70s",
+      "failed_tests": {
+        "tests/test_research_rate_operators.py::test_attribution_with_reporting_or_measurement_verb": 5
+      }
+    },
+    {
+      "iteration": "operator-after",
+      "selection": "operator",
+      "runtime": "2aecb9141cf0b64de91db88671bae06cad9966b5",
+      "summary": "8 passed, 3 warnings in 0.48s",
+      "failed_tests": {}
+    },
+    {
+      "iteration": "suite-operations",
+      "selection": "suite",
+      "runtime": "2aecb9141cf0b64de91db88671bae06cad9966b5",
+      "summary": "523 passed, 11 deselected, 3 warnings in 69.61s (0:01:09)",
+      "failed_tests": {}
+    },
+    {
+      "iteration": "modifier-before",
+      "selection": "modifier",
+      "runtime": "2aecb9141cf0b64de91db88671bae06cad9966b5",
+      "summary": "4 failed, 3 passed, 3 warnings in 0.50s",
+      "failed_tests": {
+        "tests/test_research_modifier_scope.py::test_introductory_source_phrase_cannot_determine_a_price_period": 4
+      }
+    },
+    {
+      "iteration": "modifier-after",
+      "selection": "modifier",
+      "runtime": "74e07ef7d1cd436efaf776995d704d0ef7739cd6",
+      "summary": "7 passed, 3 warnings in 0.32s",
+      "failed_tests": {}
+    },
+    {
+      "iteration": "suite-scope",
+      "selection": "suite",
+      "runtime": "74e07ef7d1cd436efaf776995d704d0ef7739cd6",
+      "summary": "530 passed, 11 deselected, 3 warnings in 63.10s (0:01:03)",
+      "failed_tests": {}
+    }
+  ],
+  "warnings": [
+    "OpenTelemetry logs API deprecation",
+    "Starlette HTTPX TestClient deprecation",
+    "Optional PySocks dependency unavailable"
+  ],
+  "static": {
+    "ruff": "pass",
+    "git_diff_check": "pass"
+  },
+  "intermediate_replays": [
+    {
+      "revision": "uncommitted first attribution corrections",
+      "app_sha256": "4d0e1ebdd21320e86dccb9f7cef0bc67dbae39818db8c8a6454942b996b07ceb",
+      "probes_sha256": "d8b9d4aba1577b6f6273e3c155bbdc5095d5b2d0e2ac87bc4648a692602161fd",
+      "totals": {
+        "correct": 72,
+        "false_negative": 1,
+        "false_positive": 1,
+        "invalid_citations": 1,
+        "negative": 52,
+        "positive": 22
+      },
+      "resources": {
+        "cpu_s": 0.2151,
+        "median_ms": 2.9621,
+        "p95_ms": 7.6922,
+        "process_peak_rss_kib_linux": 75416,
+        "provider_tokens": 0,
+        "remote_requests": 0,
+        "wall_s": 0.2689
+      },
+      "disagreements": [
+        {
+          "citations_valid": false,
+          "conflicts": 0,
+          "correct": false,
+          "duration_ms": 5.8438,
+          "facts": [
+            {
+              "evidence": [
+                "0",
+                "1"
+              ],
+              "origins": 2
+            }
+          ],
+          "id": "rate_ambiguous",
+          "proposed": 1,
+          "status": "complete"
+        },
+        {
+          "citations_valid": true,
+          "conflicts": 0,
+          "correct": false,
+          "duration_ms": 3.0589,
+          "facts": [
+            {
+              "evidence": [
+                "0"
+              ],
+              "origins": 1
+            }
+          ],
+          "id": "valid_date",
+          "proposed": 1,
+          "status": "partial"
+        }
+      ]
+    },
+    {
+      "revision": "c241b38ce18776a125ef49af7ab2493effb4a9c1",
+      "app_sha256": "8d38cbdf308cb79b90c964aebd78da5c357568822719d538d8b13d3d7acee815",
+      "probes_sha256": "d8b9d4aba1577b6f6273e3c155bbdc5095d5b2d0e2ac87bc4648a692602161fd",
+      "totals": {
+        "correct": 74,
+        "false_negative": 0,
+        "false_positive": 0,
+        "invalid_citations": 0,
+        "negative": 52,
+        "positive": 22
+      },
+      "resources": {
+        "cpu_s": 0.2253,
+        "median_ms": 2.6608,
+        "p95_ms": 4.687,
+        "process_peak_rss_kib_linux": 75428,
+        "provider_tokens": 0,
+        "remote_requests": 0,
+        "wall_s": 0.2359
+      },
+      "disagreements": []
+    },
+    {
+      "revision": "0b03dac007df45cabcb0197e67d28e609099608d",
+      "app_sha256": "4bd7e277af814b0d43e5571b5d7967552db3358b90ece7bd9765ccc704fedc9f",
+      "probes_sha256": "d8b9d4aba1577b6f6273e3c155bbdc5095d5b2d0e2ac87bc4648a692602161fd",
+      "totals": {
+        "correct": 74,
+        "false_negative": 0,
+        "false_positive": 0,
+        "invalid_citations": 0,
+        "negative": 52,
+        "positive": 22
+      },
+      "resources": {
+        "cpu_s": 0.1565,
+        "median_ms": 1.9336,
+        "p95_ms": 2.9808,
+        "process_peak_rss_kib_linux": 75596,
+        "provider_tokens": 0,
+        "remote_requests": 0,
+        "wall_s": 0.1565
+      },
+      "disagreements": []
+    },
+    {
+      "revision": "2aecb9141cf0b64de91db88671bae06cad9966b5",
+      "app_sha256": "3581b655f05676561bb1adac10c0456f280f3dbffce43d00a449f6d7c2a58f6e",
+      "probes_sha256": "d8b9d4aba1577b6f6273e3c155bbdc5095d5b2d0e2ac87bc4648a692602161fd",
+      "totals": {
+        "correct": 73,
+        "false_negative": 0,
+        "false_positive": 1,
+        "invalid_citations": 1,
+        "negative": 52,
+        "positive": 22
+      },
+      "resources": {
+        "cpu_s": 0.4588,
+        "median_ms": 2.9277,
+        "p95_ms": 39.5514,
+        "process_peak_rss_kib_linux": 75356,
+        "provider_tokens": 0,
+        "remote_requests": 0,
+        "wall_s": 0.5614
+      },
+      "disagreements": [
+        {
+          "citations_valid": false,
+          "conflicts": 0,
+          "correct": false,
+          "duration_ms": 20.8715,
+          "facts": [
+            {
+              "evidence": [
+                "0",
+                "1"
+              ],
+              "origins": 2
+            }
+          ],
+          "id": "review_as_fee",
+          "proposed": 1,
+          "status": "complete"
+        }
+      ]
+    }
+  ]
+}

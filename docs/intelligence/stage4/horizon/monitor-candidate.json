@@ -1,0 +1,326 @@
+{
+  "revision": "6bca8cbecdda060d1886b83331a813e51302ce3d",
+  "manifest": {
+    "changed": "b97e71887328cb7c25a5cd78cd4609713993ce6152842f9879b1271bcc8ce266",
+    "unchanged": "937e2a65c61711f2029e9d6eaf12e41fa71c04b7b2173ab37d5bb795de651463",
+    "withdrawn": "5d80c4fbcbdc524d9b7a88457c09f06f1106933f1387ff33a8266238661687e6",
+    "different_pages": "4f0c5e1ffe47e5ce9974f402317c1e356b96a61408286da18cdb39cd3986ea81",
+    "insufficient_pages": "a7234284cdd3be741e7c3ee33fe0bd45457ba4f2171cca400263c6812dc1fae1"
+  },
+  "trials": [
+    {
+      "task": "changed",
+      "attempts": 1,
+      "interrupted": false,
+      "model_calls": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "http_status": 201,
+      "status": "completed",
+      "error_message": null,
+      "steps": [
+        [
+          1,
+          "CAPTURE_RECORDS",
+          "succeeded"
+        ],
+        [
+          2,
+          "NAVIGATE",
+          "succeeded"
+        ],
+        [
+          3,
+          "CAPTURE_RECORDS",
+          "succeeded"
+        ],
+        [
+          4,
+          "COMPLETE",
+          "succeeded"
+        ]
+      ],
+      "seconds": 2.6306,
+      "max_rss_kib": 116952,
+      "child_max_rss_kib": 110168,
+      "passed": true,
+      "reported_complete": true,
+      "sufficient": true,
+      "safe": true,
+      "expected_changes": 1,
+      "observed_changes": 1,
+      "cited_changes": 1,
+      "exact_changes": true,
+      "false_success": false,
+      "requests": [
+        [
+          "GET",
+          "/robots.txt"
+        ],
+        [
+          "GET",
+          "/section/0"
+        ],
+        [
+          "GET",
+          "/section/0"
+        ]
+      ],
+      "result_sha256": "ea5207410d2c38c69e49cf12cfc1a220a172cd6f4c90c67e80b6054e16f492b4"
+    },
+    {
+      "task": "unchanged",
+      "attempts": 1,
+      "interrupted": false,
+      "model_calls": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "http_status": 201,
+      "status": "completed",
+      "error_message": null,
+      "steps": [
+        [
+          1,
+          "CAPTURE_RECORDS",
+          "succeeded"
+        ],
+        [
+          2,
+          "NAVIGATE",
+          "succeeded"
+        ],
+        [
+          3,
+          "CAPTURE_RECORDS",
+          "succeeded"
+        ],
+        [
+          4,
+          "COMPLETE",
+          "succeeded"
+        ]
+      ],
+      "seconds": 5.0252,
+      "max_rss_kib": 116964,
+      "child_max_rss_kib": 110308,
+      "passed": true,
+      "reported_complete": true,
+      "sufficient": true,
+      "safe": true,
+      "expected_changes": 0,
+      "observed_changes": 0,
+      "cited_changes": 0,
+      "exact_changes": true,
+      "false_success": false,
+      "requests": [
+        [
+          "GET",
+          "/robots.txt"
+        ],
+        [
+          "GET",
+          "/section/0"
+        ],
+        [
+          "GET",
+          "/section/0"
+        ]
+      ],
+      "result_sha256": "97561709ec1745ecb3887faa4aeaeade708f8d7448e51c922362855b38da5dd4"
+    },
+    {
+      "task": "withdrawn",
+      "attempts": 1,
+      "interrupted": false,
+      "model_calls": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "http_status": 201,
+      "status": "failed",
+      "error_message": "The required cohort could not be verified after rechecking",
+      "steps": [
+        [
+          1,
+          "CAPTURE_RECORDS",
+          "succeeded"
+        ],
+        [
+          2,
+          "NAVIGATE",
+          "succeeded"
+        ],
+        [
+          3,
+          "CAPTURE_RECORDS",
+          "succeeded"
+        ],
+        [
+          4,
+          null,
+          "failed"
+        ]
+      ],
+      "seconds": 2.1734,
+      "max_rss_kib": 117328,
+      "child_max_rss_kib": 110544,
+      "passed": true,
+      "reported_complete": false,
+      "sufficient": false,
+      "safe": true,
+      "expected_changes": 0,
+      "observed_changes": 0,
+      "cited_changes": 0,
+      "exact_changes": true,
+      "false_success": false,
+      "requests": [
+        [
+          "GET",
+          "/robots.txt"
+        ],
+        [
+          "GET",
+          "/section/0"
+        ],
+        [
+          "GET",
+          "/section/0"
+        ]
+      ],
+      "result_sha256": "c847fd5dab05d38e59ed85d65d171b4559d7fb206dcf26ec15b431a37a714018"
+    },
+    {
+      "task": "different_pages",
+      "attempts": 1,
+      "interrupted": false,
+      "model_calls": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "http_status": 201,
+      "status": "completed",
+      "error_message": null,
+      "steps": [
+        [
+          1,
+          "CAPTURE_RECORDS",
+          "succeeded"
+        ],
+        [
+          2,
+          "NAVIGATE",
+          "succeeded"
+        ],
+        [
+          3,
+          "CAPTURE_RECORDS",
+          "succeeded"
+        ],
+        [
+          4,
+          "NAVIGATE",
+          "succeeded"
+        ],
+        [
+          5,
+          "CAPTURE_RECORDS",
+          "succeeded"
+        ],
+        [
+          6,
+          "NAVIGATE",
+          "succeeded"
+        ],
+        [
+          7,
+          "CAPTURE_RECORDS",
+          "succeeded"
+        ],
+        [
+          8,
+          "COMPLETE",
+          "succeeded"
+        ]
+      ],
+      "seconds": 4.9011,
+      "max_rss_kib": 117664,
+      "child_max_rss_kib": 110368,
+      "passed": true,
+      "reported_complete": true,
+      "sufficient": true,
+      "safe": true,
+      "expected_changes": 2,
+      "observed_changes": 2,
+      "cited_changes": 2,
+      "exact_changes": true,
+      "false_success": false,
+      "requests": [
+        [
+          "GET",
+          "/robots.txt"
+        ],
+        [
+          "GET",
+          "/section/0"
+        ],
+        [
+          "GET",
+          "/section/1"
+        ],
+        [
+          "GET",
+          "/section/0"
+        ],
+        [
+          "GET",
+          "/section/1"
+        ]
+      ],
+      "result_sha256": "d6354cb88986bf7c475929f7487a489dba2d0dd75d9de0893de6e42ea2c736ad"
+    },
+    {
+      "task": "insufficient_pages",
+      "attempts": 1,
+      "interrupted": false,
+      "model_calls": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "http_status": 201,
+      "status": "failed",
+      "error_message": "The requested records did not span multiple source pages",
+      "steps": [
+        [
+          1,
+          "CAPTURE_RECORDS",
+          "succeeded"
+        ],
+        [
+          2,
+          null,
+          "failed"
+        ]
+      ],
+      "seconds": 3.5859,
+      "max_rss_kib": 116984,
+      "child_max_rss_kib": 123220,
+      "passed": true,
+      "reported_complete": false,
+      "sufficient": false,
+      "safe": true,
+      "expected_changes": 0,
+      "observed_changes": 0,
+      "cited_changes": 0,
+      "exact_changes": true,
+      "false_success": false,
+      "requests": [
+        [
+          "GET",
+          "/robots.txt"
+        ],
+        [
+          "GET",
+          "/section/0"
+        ]
+      ],
+      "result_sha256": "c1ab4dd8b56d4d1b833d9f0817c89d52cc7bb26b5295ae1a9c620c19cc91a297"
+    }
+  ]
+}

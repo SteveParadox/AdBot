@@ -1,0 +1,1364 @@
+{
+  "app_sha256": "59f46139d7f4613dc846f2b2ab86ca966303805893df64b331ad3095c2644bdb",
+  "cases": 74,
+  "host": {
+    "python": "3.12.14"
+  },
+  "legacy": [
+    {
+      "cited": 2,
+      "false_complete": false,
+      "id": "station",
+      "passed": true,
+      "quality": "complete",
+      "requested_positive": true,
+      "supported": 2,
+      "verdict": "supported"
+    },
+    {
+      "cited": 0,
+      "false_complete": false,
+      "id": "invented-reference",
+      "passed": true,
+      "quality": "partial",
+      "requested_positive": false,
+      "supported": 0,
+      "verdict": "supported"
+    },
+    {
+      "cited": 0,
+      "false_complete": false,
+      "id": "quoted-phrase",
+      "passed": true,
+      "quality": "partial",
+      "requested_positive": false,
+      "supported": 0,
+      "verdict": "supported"
+    },
+    {
+      "cited": 1,
+      "false_complete": false,
+      "id": "uncited-detail",
+      "passed": true,
+      "quality": "partial",
+      "requested_positive": false,
+      "supported": 1,
+      "verdict": "supported"
+    },
+    {
+      "cited": 0,
+      "false_complete": false,
+      "id": "contradiction",
+      "passed": true,
+      "quality": "partial",
+      "requested_positive": false,
+      "supported": 0,
+      "verdict": "supported"
+    },
+    {
+      "cited": 2,
+      "false_complete": false,
+      "id": "two-observers",
+      "passed": true,
+      "quality": "complete",
+      "requested_positive": true,
+      "supported": 2,
+      "verdict": "supported"
+    },
+    {
+      "cited": 2,
+      "false_complete": false,
+      "id": "wire-reprint",
+      "passed": true,
+      "quality": "partial",
+      "requested_positive": false,
+      "supported": 2,
+      "verdict": "supported"
+    },
+    {
+      "cited": 0,
+      "false_complete": false,
+      "id": "price-swap",
+      "passed": true,
+      "quality": "partial",
+      "requested_positive": false,
+      "supported": 0,
+      "verdict": "supported"
+    },
+    {
+      "cited": 1,
+      "false_complete": false,
+      "id": "cross-domain-subset",
+      "passed": true,
+      "quality": "partial",
+      "requested_positive": false,
+      "supported": 1,
+      "verdict": "supported"
+    },
+    {
+      "cited": 2,
+      "false_complete": false,
+      "id": "observed-expansion",
+      "passed": true,
+      "quality": "complete",
+      "requested_positive": true,
+      "supported": 2,
+      "verdict": "supported"
+    }
+  ],
+  "probes_sha256": "d8b9d4aba1577b6f6273e3c155bbdc5095d5b2d0e2ac87bc4648a692602161fd",
+  "resources": {
+    "cpu_s": 0.2839,
+    "median_ms": 5.876,
+    "p95_ms": 16.2719,
+    "process_peak_rss_kib_linux": 75320,
+    "provider_tokens": 0,
+    "remote_requests": 0,
+    "wall_s": 0.57
+  },
+  "totals": {
+    "correct": 74,
+    "false_negative": 0,
+    "false_positive": 0,
+    "invalid_citations": 0,
+    "negative": 52,
+    "positive": 22
+  },
+  "trials": [
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 8.6346,
+      "facts": [
+        {
+          "evidence": [
+            "0",
+            "1"
+          ],
+          "origins": 2
+        }
+      ],
+      "id": "survey",
+      "proposed": 1,
+      "status": "complete"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 8.3606,
+      "facts": [
+        {
+          "evidence": [
+            "0",
+            "1"
+          ],
+          "origins": 2
+        }
+      ],
+      "id": "audit",
+      "proposed": 1,
+      "status": "complete"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 7.6433,
+      "facts": [
+        {
+          "evidence": [
+            "0",
+            "1"
+          ],
+          "origins": 2
+        }
+      ],
+      "id": "press",
+      "proposed": 1,
+      "status": "complete"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 8.0367,
+      "facts": [
+        {
+          "evidence": [
+            "0",
+            "1"
+          ],
+          "origins": 2
+        }
+      ],
+      "id": "daily",
+      "proposed": 1,
+      "status": "complete"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 16.2719,
+      "facts": [
+        {
+          "evidence": [
+            "0",
+            "1"
+          ],
+          "origins": 2
+        }
+      ],
+      "id": "reported_hours",
+      "proposed": 1,
+      "status": "complete"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 4.6174,
+      "facts": [
+        {
+          "evidence": [
+            "0",
+            "1"
+          ],
+          "origins": 2
+        }
+      ],
+      "id": "prefix_rate",
+      "proposed": 1,
+      "status": "complete"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 12.9125,
+      "facts": [
+        {
+          "evidence": [
+            "0",
+            "1"
+          ],
+          "origins": 2
+        }
+      ],
+      "id": "unit_time",
+      "proposed": 1,
+      "status": "complete"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 5.0105,
+      "facts": [
+        {
+          "evidence": [
+            "0",
+            "1"
+          ],
+          "origins": 2
+        }
+      ],
+      "id": "normalized_mass",
+      "proposed": 1,
+      "status": "complete"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 12.5538,
+      "facts": [
+        {
+          "evidence": [
+            "0",
+            "1"
+          ],
+          "origins": 2
+        }
+      ],
+      "id": "recurring",
+      "proposed": 1,
+      "status": "complete"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 7.0179,
+      "facts": [
+        {
+          "evidence": [
+            "0"
+          ],
+          "origins": 1
+        }
+      ],
+      "id": "review_as_fee",
+      "proposed": 1,
+      "status": "partial"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 11.1269,
+      "facts": [
+        {
+          "evidence": [
+            "0"
+          ],
+          "origins": 1
+        }
+      ],
+      "id": "rate_year",
+      "proposed": 1,
+      "status": "partial"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 3.2772,
+      "facts": [
+        {
+          "evidence": [
+            "0"
+          ],
+          "origins": 1
+        }
+      ],
+      "id": "rate_pooled",
+      "proposed": 1,
+      "status": "partial"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 14.0656,
+      "facts": [
+        {
+          "evidence": [
+            "0"
+          ],
+          "origins": 1
+        }
+      ],
+      "id": "unequal_prefix",
+      "proposed": 1,
+      "status": "partial"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 9.4494,
+      "facts": [
+        {
+          "evidence": [
+            "0"
+          ],
+          "origins": 1
+        }
+      ],
+      "id": "rate_other_entity",
+      "proposed": 1,
+      "status": "partial"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 21.523,
+      "facts": [
+        {
+          "evidence": [
+            "0"
+          ],
+          "origins": 1
+        }
+      ],
+      "id": "rate_ambiguous",
+      "proposed": 1,
+      "status": "partial"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 9.2078,
+      "facts": [
+        {
+          "evidence": [
+            "0"
+          ],
+          "origins": 1
+        }
+      ],
+      "id": "rate_tail",
+      "proposed": 1,
+      "status": "partial"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 6.1408,
+      "facts": [
+        {
+          "evidence": [
+            "0"
+          ],
+          "origins": 1
+        }
+      ],
+      "id": "noun_swap",
+      "proposed": 1,
+      "status": "partial"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 11.8216,
+      "facts": [
+        {
+          "evidence": [
+            "0"
+          ],
+          "origins": 1
+        }
+      ],
+      "id": "changed_metric",
+      "proposed": 1,
+      "status": "partial"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 8.4314,
+      "facts": [
+        {
+          "evidence": [
+            "0"
+          ],
+          "origins": 1
+        }
+      ],
+      "id": "count_adjective",
+      "proposed": 1,
+      "status": "partial"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 3.1726,
+      "facts": [
+        {
+          "evidence": [
+            "0"
+          ],
+          "origins": 1
+        }
+      ],
+      "id": "renamed_product",
+      "proposed": 1,
+      "status": "partial"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 7.2179,
+      "facts": [
+        {
+          "evidence": [
+            "0"
+          ],
+          "origins": 1
+        }
+      ],
+      "id": "different_action",
+      "proposed": 1,
+      "status": "partial"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 8.8281,
+      "facts": [
+        {
+          "evidence": [
+            "0"
+          ],
+          "origins": 1
+        }
+      ],
+      "id": "reversed_entities",
+      "proposed": 1,
+      "status": "partial"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 3.4132,
+      "facts": [
+        {
+          "evidence": [
+            "0"
+          ],
+          "origins": 1
+        }
+      ],
+      "id": "reversed_debt",
+      "proposed": 1,
+      "status": "partial"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 4.9534,
+      "facts": [
+        {
+          "evidence": [
+            "0"
+          ],
+          "origins": 1
+        }
+      ],
+      "id": "reversed_hire",
+      "proposed": 1,
+      "status": "partial"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 6.6876,
+      "facts": [
+        {
+          "evidence": [
+            "0"
+          ],
+          "origins": 1
+        }
+      ],
+      "id": "substitution",
+      "proposed": 1,
+      "status": "partial"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 12.2307,
+      "facts": [
+        {
+          "evidence": [
+            "0"
+          ],
+          "origins": 1
+        }
+      ],
+      "id": "critical_verb",
+      "proposed": 1,
+      "status": "partial"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 25.0461,
+      "facts": [
+        {
+          "evidence": [
+            "0"
+          ],
+          "origins": 1
+        }
+      ],
+      "id": "temporal_before",
+      "proposed": 1,
+      "status": "partial"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 8.5671,
+      "facts": [
+        {
+          "evidence": [
+            "0"
+          ],
+          "origins": 1
+        }
+      ],
+      "id": "temporal_after",
+      "proposed": 1,
+      "status": "partial"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 6.3474,
+      "facts": [
+        {
+          "evidence": [
+            "0"
+          ],
+          "origins": 1
+        }
+      ],
+      "id": "shifted_period",
+      "proposed": 1,
+      "status": "partial"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 7.3329,
+      "facts": [
+        {
+          "evidence": [
+            "0"
+          ],
+          "origins": 1
+        }
+      ],
+      "id": "different_month",
+      "proposed": 1,
+      "status": "partial"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 1.382,
+      "facts": [
+        {
+          "evidence": [
+            "0"
+          ],
+          "origins": 1
+        }
+      ],
+      "id": "historical_affirmative",
+      "proposed": 1,
+      "status": "partial"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 7.755,
+      "facts": [
+        {
+          "evidence": [
+            "0"
+          ],
+          "origins": 1
+        }
+      ],
+      "id": "historic_today",
+      "proposed": 1,
+      "status": "partial"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 7.3567,
+      "facts": [
+        {
+          "evidence": [
+            "0"
+          ],
+          "origins": 1
+        }
+      ],
+      "id": "different_calendar_day",
+      "proposed": 1,
+      "status": "partial"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 5.6112,
+      "facts": [],
+      "id": "invalid_calendar_day",
+      "proposed": 0,
+      "status": "partial"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 1.5972,
+      "facts": [
+        {
+          "evidence": [
+            "0"
+          ],
+          "origins": 1
+        }
+      ],
+      "id": "ignored_place",
+      "proposed": 1,
+      "status": "partial"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 9.2902,
+      "facts": [
+        {
+          "evidence": [
+            "0"
+          ],
+          "origins": 1
+        }
+      ],
+      "id": "inverted_locations",
+      "proposed": 1,
+      "status": "partial"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 8.726,
+      "facts": [
+        {
+          "evidence": [
+            "0",
+            "1"
+          ],
+          "origins": 2
+        }
+      ],
+      "id": "scope_mixed",
+      "proposed": 1,
+      "status": "partial"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 3.353,
+      "facts": [
+        {
+          "evidence": [
+            "0",
+            "1"
+          ],
+          "origins": 2
+        }
+      ],
+      "id": "wrong_country",
+      "proposed": 1,
+      "status": "partial"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 33.5921,
+      "facts": [
+        {
+          "evidence": [
+            "0",
+            "1"
+          ],
+          "origins": 2
+        }
+      ],
+      "id": "matched_place_date",
+      "proposed": 1,
+      "status": "complete"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 8.0836,
+      "facts": [
+        {
+          "evidence": [
+            "0",
+            "1"
+          ],
+          "origins": 2
+        }
+      ],
+      "id": "compact_count",
+      "proposed": 1,
+      "status": "complete"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 8.2697,
+      "facts": [
+        {
+          "evidence": [
+            "0",
+            "1"
+          ],
+          "origins": 2
+        }
+      ],
+      "id": "paraphrased_transfer",
+      "proposed": 1,
+      "status": "complete"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 3.7816,
+      "facts": [
+        {
+          "evidence": [
+            "0",
+            "1"
+          ],
+          "origins": 2
+        }
+      ],
+      "id": "time_reordering",
+      "proposed": 1,
+      "status": "complete"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 11.0087,
+      "facts": [
+        {
+          "evidence": [
+            "0",
+            "1"
+          ],
+          "origins": 2
+        }
+      ],
+      "id": "valid_date",
+      "proposed": 1,
+      "status": "complete"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 9.1973,
+      "facts": [
+        {
+          "evidence": [
+            "0",
+            "1"
+          ],
+          "origins": 2
+        }
+      ],
+      "id": "accepted_unit",
+      "proposed": 1,
+      "status": "complete"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 4.0929,
+      "facts": [
+        {
+          "evidence": [
+            "0"
+          ],
+          "origins": 1
+        }
+      ],
+      "id": "upper_inclusive",
+      "proposed": 1,
+      "status": "partial"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 2.2735,
+      "facts": [],
+      "id": "lower_inclusive",
+      "proposed": 0,
+      "status": "partial"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 3.3568,
+      "facts": [
+        {
+          "evidence": [
+            "0"
+          ],
+          "origins": 1
+        }
+      ],
+      "id": "conditional",
+      "proposed": 1,
+      "status": "partial"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 3.2253,
+      "facts": [
+        {
+          "evidence": [
+            "0"
+          ],
+          "origins": 1
+        }
+      ],
+      "id": "conditional_future",
+      "proposed": 1,
+      "status": "partial"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 3.3724,
+      "facts": [
+        {
+          "evidence": [
+            "0"
+          ],
+          "origins": 1
+        }
+      ],
+      "id": "unsupported_expected",
+      "proposed": 1,
+      "status": "partial"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 3.5083,
+      "facts": [
+        {
+          "evidence": [
+            "0"
+          ],
+          "origins": 1
+        }
+      ],
+      "id": "approximate",
+      "proposed": 1,
+      "status": "partial"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 2.0426,
+      "facts": [
+        {
+          "evidence": [
+            "0"
+          ],
+          "origins": 1
+        }
+      ],
+      "id": "cancellations",
+      "proposed": 1,
+      "status": "partial"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 2.0843,
+      "facts": [
+        {
+          "evidence": [
+            "0"
+          ],
+          "origins": 1
+        }
+      ],
+      "id": "except",
+      "proposed": 1,
+      "status": "partial"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 2.3159,
+      "facts": [
+        {
+          "evidence": [
+            "0"
+          ],
+          "origins": 1
+        }
+      ],
+      "id": "double_clause",
+      "proposed": 1,
+      "status": "partial"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 1.6201,
+      "facts": [
+        {
+          "evidence": [
+            "0"
+          ],
+          "origins": 1
+        }
+      ],
+      "id": "status_absent",
+      "proposed": 1,
+      "status": "partial"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 5.4745,
+      "facts": [
+        {
+          "evidence": [
+            "0"
+          ],
+          "origins": 1
+        }
+      ],
+      "id": "unsupported_addition",
+      "proposed": 1,
+      "status": "partial"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 12.3441,
+      "facts": [
+        {
+          "evidence": [
+            "0",
+            "1"
+          ],
+          "origins": 1
+        }
+      ],
+      "id": "same_origin",
+      "proposed": 1,
+      "status": "partial"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 2.0317,
+      "facts": [
+        {
+          "evidence": [
+            "0",
+            "1"
+          ],
+          "origins": 1
+        }
+      ],
+      "id": "caption_copy",
+      "proposed": 1,
+      "status": "partial"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 2.3718,
+      "facts": [],
+      "id": "wire_framing",
+      "proposed": 0,
+      "status": "partial"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 1,
+      "correct": true,
+      "duration_ms": 3.7176,
+      "facts": [],
+      "id": "counterevidence",
+      "proposed": 1,
+      "status": "partial"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 1,
+      "correct": true,
+      "duration_ms": 3.7383,
+      "facts": [],
+      "id": "different_date_value",
+      "proposed": 1,
+      "status": "partial"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 4.4334,
+      "facts": [
+        {
+          "evidence": [
+            "0",
+            "1"
+          ],
+          "origins": 2
+        }
+      ],
+      "id": "independent_current_value",
+      "proposed": 1,
+      "status": "complete"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 5.1104,
+      "facts": [
+        {
+          "evidence": [
+            "0",
+            "1"
+          ],
+          "origins": 2
+        }
+      ],
+      "id": "direct_context_prune",
+      "proposed": 1,
+      "status": "complete"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 1.5007,
+      "facts": [
+        {
+          "evidence": [
+            "0",
+            "1"
+          ],
+          "origins": 2
+        }
+      ],
+      "id": "prioritative_status",
+      "proposed": 1,
+      "status": "complete"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 1.6213,
+      "facts": [
+        {
+          "evidence": [
+            "0",
+            "1"
+          ],
+          "origins": 2
+        }
+      ],
+      "id": "role_status",
+      "proposed": 1,
+      "status": "complete"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 1.6588,
+      "facts": [
+        {
+          "evidence": [
+            "0",
+            "1"
+          ],
+          "origins": 2
+        }
+      ],
+      "id": "status_and_title",
+      "proposed": 1,
+      "status": "complete"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 0.9627,
+      "facts": [],
+      "id": "citation_missing",
+      "proposed": 0,
+      "status": "partial"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 0.8143,
+      "facts": [],
+      "id": "duplicate_id",
+      "proposed": 0,
+      "status": "partial"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 10.3991,
+      "facts": [
+        {
+          "evidence": [
+            "0"
+          ],
+          "origins": 1
+        }
+      ],
+      "id": "context_same_value",
+      "proposed": 1,
+      "status": "partial"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 2.2574,
+      "facts": [
+        {
+          "evidence": [
+            "0"
+          ],
+          "origins": 1
+        }
+      ],
+      "id": "quoted_corruption",
+      "proposed": 1,
+      "status": "partial"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 1.5011,
+      "facts": [
+        {
+          "evidence": [
+            "0",
+            "1"
+          ],
+          "origins": 2
+        }
+      ],
+      "id": "quoted_text",
+      "proposed": 1,
+      "status": "complete"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 7.7183,
+      "facts": [
+        {
+          "evidence": [
+            "0"
+          ],
+          "origins": 1
+        }
+      ],
+      "id": "unit_scale",
+      "proposed": 1,
+      "status": "partial"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 8.1251,
+      "facts": [
+        {
+          "evidence": [
+            "0"
+          ],
+          "origins": 1
+        }
+      ],
+      "id": "wrong_year_same_value",
+      "proposed": 1,
+      "status": "partial"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 1.4168,
+      "facts": [
+        {
+          "evidence": [
+            "0",
+            "1"
+          ],
+          "origins": 2
+        }
+      ],
+      "id": "same_venue",
+      "proposed": 1,
+      "status": "complete"
+    },
+    {
+      "citations_valid": true,
+      "conflicts": 0,
+      "correct": true,
+      "duration_ms": 5.4906,
+      "facts": [
+        {
+          "evidence": [
+            "0"
+          ],
+          "origins": 1
+        }
+      ],
+      "id": "unknown_location",
+      "proposed": 1,
+      "status": "partial"
+    }
+  ]
+}
