@@ -296,7 +296,6 @@ def _current(session, job, task, complete):
         return not memory.get("quantity_review", {}).get("verified_count")
     from ..security import Policy
     from .claim_review import completion_digest
-    from .outcomes import backed_by_capture
 
     spec = compile_report(task.objective, task.options, bool(job.snapshot.get("extraction")))
     original = plan["specification"]
@@ -311,8 +310,16 @@ def _current(session, job, task, complete):
                               .execution_options(populate_existing=True))
         return bool(not partial and last and last.status == "succeeded" and last.decision.get("decision") == "COMPLETE"
                     and completion_digest(last.outcome) == memory.get("completion_digest"))
+    return partial_matches(spec, memory)
+
+
+def partial_matches(spec, memory):
+    """Use the same exact partial reconstruction at publication and subsequent reads."""
+    from .outcomes import backed_by_capture
+
     # Failed attempts have no completion receipt. Recompute the exact partial,
     # including contrary records, the empty draft list and unresolved checks.
+    partial = memory["research_partial"]
     rebuilt = dict(memory)
     retain(spec, rebuilt)
     if (digest(partial) != digest(rebuilt["research_partial"])
