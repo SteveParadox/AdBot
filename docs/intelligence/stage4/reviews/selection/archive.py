@@ -9,10 +9,12 @@ from cases import TRIALS
 from field_grade import grade
 from grade import evaluate
 from extra_grade import grade as extra_grade
+from subject_grade import grade as subject_grade
 
 HERE = Path(__file__).resolve().parent
-GRADERS = {"selector": evaluate, "browser": score, "fields": grade, "supplement": extra_grade}
-COUNTS = {"selector": len(TRIALS), "browser": 8, "fields": 18, "supplement": 24}
+GRADERS = {"selector": evaluate, "browser": score, "fields": grade, "supplement": extra_grade,
+           "subject": subject_grade}
+COUNTS = {"selector": len(TRIALS), "browser": 8, "fields": 18, "supplement": 24, "subject": 6}
 
 
 def read(folder):
