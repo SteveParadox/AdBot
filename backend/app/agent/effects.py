@@ -15,9 +15,10 @@ from sqlalchemy import select
 
 from ..automation import get_policy
 from ..db import AgentStep, AgentTask, transaction
-from ..jobs import owned_job
+from ..jobs import admission_deadline, owned_job
 from ..security import PolicyError, normalize
 from .effect_policy import control_operation, requested_changes
+from .publication import commit_fence, lock_controls
 from .submission_subject import verify_subject
 
 
@@ -150,7 +151,9 @@ def check_receipts(session, job, task):
 
 
 def _active(session, job_id, token, step_id):
+    lock_controls(session)
     job = owned_job(session, job_id, token, write=True)
+    deadline = admission_deadline(session, job)
     policy = get_policy(session)
     task = session.get(AgentTask, job_id)
     latest = session.scalar(select(AgentStep).where(AgentStep.job_id == job_id)
@@ -161,9 +164,10 @@ def _active(session, job_id, token, step_id):
             or not latest or latest.id != step_id or latest.status != "executing" or latest.approved is False
             or latest.decision.get("decision") == "PRESS_KEY" and task.mode == "assisted" and not latest.approved):
         raise PolicyError("No current external action authorization")
-    if job.lease_until <= time.time() or task.memory.get("adaptive_budget", {}).get("deadline", float("inf")) <= time.time():
+    deadline = min(deadline, task.memory.get("adaptive_budget", {}).get("deadline", float("inf")))
+    if deadline <= time.time():
         raise PolicyError("External action deadline reached")
-    return job, task, latest
+    return job, task, latest, deadline
 
 
 def _grant(task, step):
@@ -181,7 +185,7 @@ def handoff(job_id, token, step_id, key):
     until both its response and the observed UI result are committed.
     """
     with transaction() as session:
-        job, task, latest = _active(session, job_id, token, step_id)
+        job, task, latest, deadline = _active(session, job_id, token, step_id)
         state = job.execution_state
         ledger = _ledger(state)
         entry = ledger.get(key, {})
@@ -191,6 +195,7 @@ def handoff(job_id, token, step_id, key):
             raise PolicyError("External action no longer matches the authorized step")
         entry = {**entry, "status": "in_flight", "dispatched_at": time.time()}
         job.execution_state = {**state, "effect_ledger": {**ledger, key: entry}}
+        commit_fence(session, deadline)
         return entry["operation"]
 
 
@@ -205,7 +210,7 @@ def reserve(job_id, token, step_id, method, url, content_type, body, field_key=N
     scope = [job_id, method, *target[:3], sorted(parse_qsl(target.query, keep_blank_values=True, max_num_fields=64)), payload]
     key = sha256(json.dumps(scope, sort_keys=True).encode()).hexdigest()
     with transaction() as session:
-        job, task, latest = _active(session, job_id, token, step_id)
+        job, task, latest, deadline = _active(session, job_id, token, step_id)
         operation = _write_scope(task, latest, method, target, field_key, content_type, body)
         if not operation:
             raise PolicyError("No current external action authorization")
@@ -224,6 +229,7 @@ def reserve(job_id, token, step_id, method, url, content_type, body, field_key=N
             receipt = {"step_id": step_id, "operation": operation, "status": "reserved",
                        "grant": _grant(task, latest), "started_at": time.time()}
             job.execution_state = {**state, "effect_ledger": {**ledger, key: receipt}}
+            commit_fence(session, deadline)
             return key
     raise PolicyError("Repeated external action prevented")
 

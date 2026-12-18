@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 
 from ..agent.model_accounting import check_model_admission
+from ..agent.publication import commit_fence, lock_controls
 from ..concurrency import database_call
 from ..db import Dataset, ExtractionSchema, ExtractionRun, transaction
 from ..document_status import usable_document
@@ -60,9 +61,11 @@ async def enrich(runner, definition, raw, text, options):
 
     def account(prompt, completion, latency, reserve, reservation=None):
         with transaction() as session:
+            if reserve:
+                lock_controls(session)
             job = owned_job(session, runner.id, runner.token, write=True)
             if reserve and job.job_type != "agent":
-                check_model_admission(session, job, getattr(runner, "gate", None))
+                lease_until = check_model_admission(session, job, getattr(runner, "gate", None))
             run = session.get(ExtractionRun, runner.id)
             usage = dict(run.usage)
             tokens = usage.get("tokens", 0)
@@ -82,6 +85,8 @@ async def enrich(runner, definition, raw, text, options):
                 # Share the existing agent budget and transaction: enrichment
                 # must not become an extra allowance outside max_tokens.
                 runner.account(prompt, completion, latency, reserve, reservation, session=session)
+            elif reserve:
+                commit_fence(session, lease_until, job.started_at + runner.cfg["max_duration_seconds"])
             return result
 
     with transaction() as session:

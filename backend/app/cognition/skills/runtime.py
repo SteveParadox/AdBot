@@ -5,19 +5,27 @@ import time
 
 from ...agent.contracts import Decision
 from ...agent.effects import uncertain
+from ...agent.publication import commit_fence, lock_controls
 from ...agent.research import destination_key
+from ...automation import get_policy
 from ...config import settings
 from ...db import AgentTask, SkillRevision, transaction
-from ...jobs import owned_job
+from ...jobs import execution_deadline, holds_site, owned_job
 from ..memory.service import policy
 from . import registry, table_mapping
 
 
 def _approved(session, job, objective, table, observation, groups):
     cfg = settings()
+    control = get_policy(session)
     if (job.job_type != "agent" or job.status != "running" or job.cancel_requested or job.pause_requested
+            or control.paused or control.emergency_stop or "agent" in control.disabled
+            or job.website_id in control.disabled_websites
             or uncertain(job.execution_state)
             or not cfg.memory_enabled or not cfg.agent_memory_enabled or not table):
+        return None
+    deadline = execution_deadline(session, job)
+    if not holds_site(session, job):
         return None
     task = session.get(AgentTask, job.id)
     if (not task or task.mode != "autonomous" or task.objective != objective
@@ -37,7 +45,7 @@ def _approved(session, job, objective, table, observation, groups):
             or active.manifest["fields"] != fields):
         return None
     registry._revalidate(session, active)
-    return active
+    return active, min(deadline, task.memory.get("adaptive_budget", {}).get("deadline", float("inf")))
 
 
 def _current(memory, objective, observation, groups):
@@ -74,12 +82,16 @@ class Proposal:
                 or not job.lease_token or sha256(job.lease_token.encode()).digest() != self.lease_digest):
             raise ValueError("The mapping is no longer reserved by the proposing worker")
         table = _current(memory, objective, observation, groups)
-        active = _approved(session, job, objective, table, observation, groups)
-        if (not active or (active.version, active.revision, active.digest) != (self.version, self.revision, self.digest)
+        approved = _approved(session, job, objective, table, observation, groups)
+        if not approved:
+            raise ValueError("The reviewed mapping or its supporting observation has changed")
+        active, deadline = approved
+        if ((active.version, active.revision, active.digest) != (self.version, self.revision, self.digest)
                 or table.fingerprint != self.fingerprint or decision.decision != "CAPTURE_RECORDS"
                 or decision.capture != table_mapping.checked_capture(table, groups, active.manifest["mapping"]["identity_field"])
-                or job.lease_until <= time.time()):
+                or deadline <= time.time()):
             raise ValueError("The reviewed mapping or its supporting observation has changed")
+        return deadline
 
 
 def propose(job_id, token, objective, memory, observation, groups):
@@ -90,15 +102,17 @@ def propose(job_id, token, objective, memory, observation, groups):
     if not table:
         return None
     with transaction() as session:
+        lock_controls(session)
         job = owned_job(session, job_id, token, write=True)
         if job.execution_state.get("mapping_proposed"):
             return None
         try:
-            active = _approved(session, job, objective, table, observation, groups)
+            approved = _approved(session, job, objective, table, observation, groups)
         except (ValueError, KeyError, TypeError, AttributeError, IndexError):
             return None  # An incompatible source leaves the ordinary fallback available.
-        if not active:
+        if not approved:
             return None
+        active, deadline = approved
         capture = table_mapping.checked_capture(table, groups, active.manifest["mapping"]["identity_field"])
         if capture is None:
             return None
@@ -110,8 +124,7 @@ def propose(job_id, token, objective, memory, observation, groups):
                             reason="Use the reviewed identity field and check every row against the objective",
                             expected_result="Unverified candidate rows for classification and verification",
                             confidence=confidence)
-        if job.lease_until <= time.time():
-            raise InterruptedError("Worker lease lost")
         job.execution_state = {**job.execution_state, "mapping_proposed": True}
+        commit_fence(session, deadline)
         return Proposal(active.version, active.revision, active.digest, table.fingerprint, decision,
                         job.id, sha256(token.encode()).digest())

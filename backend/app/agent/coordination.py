@@ -13,9 +13,9 @@ from sqlalchemy import bindparam, select
 
 from ..automation import policy_for_control
 from ..concurrency import database_call, finish_after_cancellation
-from ..db import AgentTask, AutomationControl, transaction, uid
-from ..jobs import claim_deadline, owned_job
-from .publication import commit_fence
+from ..db import AgentTask, AutomationControl, Website, transaction, uid
+from ..jobs import execution_deadline, owned_job
+from .publication import commit_fence, lock_controls
 from .review_protocol import digest
 
 
@@ -24,10 +24,12 @@ VERSION = 15
 # lock has been acquired. Never cache the returned values between admissions.
 _ADMISSION = (
     select(AgentTask.objective, AgentTask.mode, AgentTask.options, AgentTask.pending_step_id,
-           AgentTask.memory["adaptive_budget"].label("budget"), AutomationControl)
+           AgentTask.memory["adaptive_budget"].label("budget"), AutomationControl, Website.owner.label("site_owner"))
     .select_from(AgentTask)
+    .join(Website, Website.id == bindparam("review_site"))
     .outerjoin(AutomationControl, AutomationControl.id == 1)
     .where(AgentTask.job_id == bindparam("review_job"))
+    .with_for_update(read=True, of=Website)
 )
 
 
@@ -58,6 +60,8 @@ class Parent:
 
 
 def _capacity(session, job_id, token, parent=None, *, release=False, inline=False):
+    if not inline:
+        lock_controls(session)
     if inline and session.get_bind().dialect.name == "sqlite":
         # Inline review reads the complete claim and current policy twice,
         # never changing either. Legacy sqlite3 starts no transaction for
@@ -66,17 +70,12 @@ def _capacity(session, job_id, token, parent=None, *, release=False, inline=Fals
         if not connection.connection.driver_connection.in_transaction:
             connection.exec_driver_sql("BEGIN")
     job = owned_job(session, job_id, token, write=not inline)
-    # A live worker owns a bundle of execution, browser, domain and network
-    # resources. Any one can expire before the next heartbeat. The standalone
-    # review API has only a parent lease until a worker has actually started.
-    lease_until = job.lease_until
-    if job.execution_state.get("worker_started"):
-        lease_until = claim_deadline(session, job, token)
-        if lease_until is None:
-            raise InterruptedError("Independent review lost its worker assignment")
+    lease_until = execution_deadline(session, job)
     # Keep large evidence collections, session state and memory outside admission.
-    task = session.execute(_ADMISSION, {"review_job": job.id}).one_or_none()
-    if not task or job.job_type != "agent" or (parent and (
+    task = session.execute(_ADMISSION, {"review_job": job.id, "review_site": job.website_id}).one_or_none()
+    if not task or task.site_owner != job.owner:
+        raise InterruptedError("Worker site assignment changed")
+    if job.job_type != "agent" or (parent and (
             job.owner != parent.owner or job.website_id != parent.website
             or digest([task.objective, task.mode, job.snapshot["allowed_domains"]]) != parent.contract)):
         raise ValueError("Review scope changed")
