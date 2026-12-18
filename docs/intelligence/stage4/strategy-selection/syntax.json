@@ -1,0 +1,61 @@
+{
+  "python": "3.12.14",
+  "before": {
+    "revision": "4db47968f1772f3a88b1e572b2851cfc3a4a8531",
+    "files": {
+      "runner.py": {
+        "sha256": "ef4fc4f0402bad9250558376159c807566717ade3bd89a8711888bab40701310",
+        "physical_lines": 2932,
+        "functions": 81
+      }
+    },
+    "runner_method": {
+      "name": "execute_routed_steps",
+      "start": 1251,
+      "end": 2154,
+      "span": 904,
+      "decision_nodes": 215,
+      "await_sites": 53,
+      "transaction_sites": 7,
+      "checkpoint_sites": 8,
+      "memory_literals": 32
+    },
+    "query_call_sites": {
+      "runner.py": 4
+    },
+    "site_count": 60,
+    "ordered_site_sha256": "883e92fda7b809803305152c780e51444f3bf3b16112aeb52bc3aba36f582a8c"
+  },
+  "after": {
+    "revision": "b2a88babe65ae283d718b0840b9ca7179d1104b6",
+    "files": {
+      "runner.py": {
+        "sha256": "485cf525a17030237452b51bc52f4748a284ca876f6f4e14e08b7a40a8d297a0",
+        "physical_lines": 2898,
+        "functions": 80
+      },
+      "read_proposals.py": {
+        "sha256": "566c15931b85435cad6d43ad5c39ff96f1102fae566fc1f9ef6f01e8e1a736f0",
+        "physical_lines": 108,
+        "functions": 8
+      }
+    },
+    "runner_method": {
+      "name": "execute_routed_steps",
+      "start": 1252,
+      "end": 2131,
+      "span": 880,
+      "decision_nodes": 204,
+      "await_sites": 53,
+      "transaction_sites": 7,
+      "checkpoint_sites": 8,
+      "memory_literals": 32
+    },
+    "query_call_sites": {
+      "runner.py": 0,
+      "read_proposals.py": 1
+    },
+    "site_count": 60,
+    "ordered_site_sha256": "883e92fda7b809803305152c780e51444f3bf3b16112aeb52bc3aba36f582a8c"
+  }
+}
