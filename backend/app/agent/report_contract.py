@@ -38,8 +38,11 @@ _UNSUPPORTED = re.compile(
 )
 _REQUEST = re.compile(
     r"(?:please )?(?:collect|find|list|identify|gather|locate|return|show) (?:me )?"
-    r"(?:(?:exactly|at least) )?([1-9][0-9]{0,2}) (?:distinct |unique )?(.{1,80}?) where (.+)", re.I,
+    r"(?:(?:exactly|at least) )?([1-9][0-9]{0,2}) (?:distinct |unique )?(.{1,80}?)(?: where (.+))?", re.I,
 )
+_DRAFT = re.compile(r"(?:prepare|write|create|compose) (?:an? )?(?:personalized |personalised )?"
+                    r"(?:outreach |e-?mail )?drafts?(?: for each (.{1,80}?))?"
+                    r"(?: (?:about|regarding) (.{1,80}))?", re.I)
 _PREDICATE = re.compile(
     r"(.{1,80}?) (is on or after|is on or before|is after|is before|is not|is at most|is at least|"
     r"equals|is|!=|=|<=|>=|<|>) (.{1,120})", re.I,
@@ -170,6 +173,7 @@ class ReportContract:
     recheck: bool
     identity: str
     residual: tuple[str, ...] | None
+    multiple_sources: bool = False
 
     def supports_headings(self, headings):
         """An unprojected, stronger identity heading defeats a residual guess."""
@@ -214,7 +218,8 @@ def compile_report(objective, options, has_dataset=False):
     if not first:
         return None
     number, subject, conditions = first.groups()
-    multiple = re.search(r" (?:across|from) (?:multiple|at least two|different) (?:pages|sources)$", subject, re.I)
+    multiple = re.search(r" (?:across|from) (?:multiple|(?:at least )?(?:2|two)|different|distinct|separate)"
+                         r" (pages|sources)$", subject, re.I)
     if multiple:
         subject = subject[:multiple.start()]
     if (int(number) > 250 or not _NAME.fullmatch(subject) or _UNSUPPORTED.search(subject)
@@ -222,22 +227,28 @@ def compile_report(objective, options, has_dataset=False):
             or re.search(r"\b(?:across|from|independent|verified by|with|without|in|at)\b", subject, re.I)):
         return None
     columns, topic, recheck, requested = (), None, False, None
+    drafting = explicit_report = False
     units = {}
     for clause in clauses[1:]:
-        projection = re.fullmatch(r"(?:include|show|return) (.+)", clause, re.I)
+        projection = re.fullmatch(r"(?:include|show|return) (?:(?:fields|columns): )?(.+)", clause, re.I)
         identity = re.fullmatch(r"identify by (.{1,80})", clause, re.I)
         measure = _MEASURE.fullmatch(clause)
-        draft = re.fullmatch(r"(?:prepare|write|create) (?:personalized |personalised )?"
-                             r"(?:outreach |email )?drafts (?:about|regarding) (.{1,80})", clause, re.I)
-        if projection and not columns:
+        draft = _DRAFT.fullmatch(clause)
+        if re.fullmatch(r"(?:prepare|create|return|produce) (?:a )?(?:structured )?report", clause, re.I):
+            explicit_report = True
+        elif projection and not columns:
             columns = tuple(re.split(r", (?:and )?| and ", projection[1], flags=re.I))
-        elif draft and topic is None:
-            topic = label_key(draft[1])
+        elif draft and not drafting:
+            if draft[1] and normalized(draft[1]) not in _subject_keys(subject) | {"row", "record"}:
+                return None
+            drafting = True
+            topic = label_key(draft[2]) if draft[2] else None
         elif identity and requested is None:
             requested = label_key(identity[1])
         elif measure and label_key(measure[1]) not in units and not _UNSUPPORTED.search(measure[2]):
             units[label_key(measure[1])] = literal_text(measure[2])
-        elif re.fullmatch(r"(?:recheck|check again) once (?:and report (?:verified )?changes|for changes)", clause, re.I):
+        elif re.fullmatch(r"(?:recheck|check again)(?: once)? (?:and report (?:only )?(?:verified )?changes|"
+                          r"for changes)", clause, re.I):
             recheck = True
         elif not re.fullmatch(r"(?:do not|never) send(?: (?:them|anything|the drafts))?", clause, re.I):
             return None
@@ -250,10 +261,12 @@ def compile_report(objective, options, has_dataset=False):
         return None
     addresses = [name for name in columns if _PUBLIC_ADDRESS.fullmatch(name)]
     contact = addresses[0] if addresses else None
+    if not conditions and not (drafting or explicit_report or recheck):
+        return None
     if len(addresses) > 1 or topic is not None and (not contact or topic not in names or names[topic] == contact):
         return None
     rules = []
-    for condition in re.split(r" and ", conditions, flags=re.I):
+    for condition in re.split(r" and ", conditions, flags=re.I) if conditions else ():
         match = _PREDICATE.fullmatch(condition)
         if not match or len(rules) >= 12:
             return None
@@ -285,5 +298,13 @@ def compile_report(objective, options, has_dataset=False):
     identity = _identity(subject, columns, names.get(requested), contact, names.get(topic), rules)
     if not identity or identity[0] in {contact, names.get(topic)}:
         return None
+    if drafting and topic is None:
+        # A draft may use a single unambiguous descriptive attribute. Never
+        # guess between multiple topics or interpolate a qualification rule.
+        attributes = [name for name in columns if name not in {identity[0], contact, *(rule.field for rule in rules)}
+                      and not _ATTRIBUTE.search(name)]
+        if not contact or identity[1] is not None or len(attributes) != 1:
+            return None
+        topic = label_key(attributes[0])
     return ReportContract(int(number), subject, columns, tuple(rules), names.get(topic), contact, bool(multiple),
-                          recheck, *identity)
+                          recheck, *identity, bool(multiple and multiple[1].casefold() == "sources"))

@@ -186,7 +186,7 @@ def _field_label(segment):
     return " ".join(words(segment.get("label", "")))
 
 
-def automatic_capture(observation, groups, objective, *, rejected=(), max_rows=48, diagnostics=None):
+def automatic_capture(observation, groups, objective, *, rejected=(), max_rows=48, diagnostics=None, criteria=()):
     """Map explicit, coherent repeated identities, not arbitrary page headings.
 
     Validate against full observed rows, not their clipped summaries. Semantic
@@ -196,6 +196,9 @@ def automatic_capture(observation, groups, objective, *, rejected=(), max_rows=4
         dialog.get("visible") for dialog in observation.get("dialogs", [])
     ):
         return None
+    from .deliverables import additional_columns, requested_outputs
+
+    required = requested_outputs(objective, criteria).fields
     offered = {group["id"] for group in observation.get("record_groups", [])}
     choices = []
     diagnostics = diagnostics if diagnostics is not None else {}
@@ -236,9 +239,13 @@ def automatic_capture(observation, groups, objective, *, rejected=(), max_rows=4
         if not descriptions:
             reject("missing_description")
         matched_mapping = False
+        extras = additional_columns(example, required, ("Name", "Description")) if required else []
         for _, _, position in sorted(descriptions, reverse=True):
+            if any(field["position"] == position for field in extras):
+                continue
             capture = RecordCapture(group=group["id"], identity=identity, fields=[
                 {"name": "Name", "position": identity}, {"name": "Description", "position": position},
+                *extras,
             ], restrict_to_objective=True)
             try:
                 # Automatic mapping must not silently skip ambiguous rows.

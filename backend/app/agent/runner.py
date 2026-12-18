@@ -673,6 +673,16 @@ class AgentRunner(Runner):
                 problems.append("Not every qualifying record has a cited capture source")
                 valid = False
         from .outcomes import backed_by_capture, quantity_request, quantity_verdict
+        from .deliverables import missing_outputs
+        offered = list(qualified.values()) if enumeration else [
+            row for row in (structured or {}).get("records", {}).values() if row.get("classification", "match") == "match"
+        ]
+        dataset = (await database_call(self.dataset_review, True) if self.snapshot.get("extraction") else None)
+        gaps = missing_outputs(
+            self.objective, self.options.get("success_criteria", ()),
+            {"structured_records": offered, "evidence": list(evidence.values()), "verification": verification.model_dump()},
+            self.memory, policy=getattr(self, "policy", None), dataset=dataset,
+        )
         quantity = quantity_request(self.objective, objective_criteria)
         retainable = True
         if quantity and quantity.get("unit") == "claims":
@@ -688,16 +698,9 @@ class AgentRunner(Runner):
         elif quantity:
             # Counts are independently computed from observed identities. Do
             # not give the verifier an opportunity to rewrite the target.
-            offered = qualified.values() if enumeration else (
-                row for row in (structured or {}).get("records", {}).values()
-                if row.get("classification", "match") == "match"
-            )
             accepted = {key for check in checks if check.met and check.criterion == capture_criterion
                         for key in check.evidence_ids}
-            dataset_size = None
-            if self.snapshot.get("extraction"):
-                dataset_size = (artifact_context["rows"] if artifact_context
-                                else await database_call(self.dataset_count))
+            dataset_size = dataset.count if dataset is not None else None
             bindings = self.memory.get("capture_receipts", {})
             review_count = quantity_verdict(quantity, records=offered, observations=list(evidence.values()), bindings=bindings,
                                             supported=accepted, dataset_size=dataset_size)
@@ -709,6 +712,20 @@ class AgentRunner(Runner):
                                 f"Missing checks: {', '.join(review_count['missing'])}")
                 retainable = not set(review_count["missing"]) - {"record_count", "source_binding"}
                 valid = False
+        if gaps:
+            valid = False
+            problems.append("Requested outputs are missing or unsupported: " + ", ".join(gaps))
+            if "source_authorization" in gaps:
+                retainable = False
+            if enumeration or dataset:
+                count = dataset.count if dataset else len(offered)
+                review_count = self.memory.get("quantity_review", {}) if quantity else {}
+                supported_count = review_count.get("verified_count", count) if retainable else 0
+                self.memory["quantity_review"] = {
+                    **review_count, "verified_count": supported_count,
+                    "outcome": "verified_partial" if supported_count else "insufficient_evidence",
+                    "missing": list(dict.fromkeys([*review_count.get("missing", ()), *gaps])),
+                }
         if not valid:
             verification.complete = False
             if not research and not enumeration:
@@ -873,7 +890,8 @@ class AgentRunner(Runner):
 
     def capture_records(self, decision, observation, controller, step_id):
         capture = decision.capture
-        exhaustive = exhaustive_request(self.objective)
+        from .deliverables import requested_outputs
+        exhaustive = requested_outputs(self.objective, self.options.get("success_criteria", ())).exhaustive
         if getattr(self, "enumeration_mode", False):
             qualification.require_current(self.objective, self.memory)
             if any(proof.get("id") == f"capture-{step_id}" for proof in self.memory["evidence"]):
@@ -908,9 +926,8 @@ class AgentRunner(Runner):
         self.memory["structured_capture"] = state
         self.memory["planning"]["route"] = "structured_discovery"
         self.memory["evidence"].append(record_evidence)
-        from .outcomes import bind_capture, quantity_request
-        if getattr(self, "enumeration_mode", False) or quantity_request(self.objective, self.options.get("success_criteria", [])):
-            bind_capture(self.memory, record_evidence, state["records"].values())
+        from .outcomes import bind_capture
+        bind_capture(self.memory, record_evidence, state["records"].values())
         if getattr(self, "enumeration_mode", False):
             qualification.refresh(self.objective, self.memory, cfg)
         return {"records": len(state["records"]), "expected_count": state["expected_count"], **record_evidence}
@@ -996,6 +1013,14 @@ class AgentRunner(Runner):
             result = directory_result(directory.state, terminal or None)
             complete = result["verification"]["complete"]
             explanation = result["verification"]["explanation"]
+            if complete:
+                from .deliverables import missing_outputs
+                gaps = missing_outputs(self.objective, self.options.get("success_criteria", ()), result, self.memory)
+                if gaps:
+                    complete = False
+                    explanation = "Missing requested outputs: " + ", ".join(gaps)
+                    result["verification"].update(complete=False, explanation=explanation)
+                    result["partial"] = True
             preview = observation["screenshot_path"]
             preview_time = min(2, self.deadline - time.time() - 1)
             if not preview and preview_time > 0 and controller.page.url == observation["url"]:
@@ -2085,6 +2110,7 @@ class AgentRunner(Runner):
             diagnostics = observation.setdefault("discovery", {})
             candidate = automatic_capture(
                 observation, structural_groups, self.objective,
+                criteria=self.options.get("success_criteria", ()),
                 rejected=self.memory.get("rejected_collection_scopes", []),
                 diagnostics=diagnostics,
                 max_rows=min(48, max(0, settings().agent_classification_max_calls -
@@ -2620,23 +2646,18 @@ class AgentRunner(Runner):
     def dataset_count(self):
         if not self.snapshot.get("extraction"):
             return 0
-        from ..db import ExtractedRecord
+        return self.dataset_review().count
 
+    def dataset_review(self, final=False):
+        from .dataset_review import inspect_dataset
+        from .deliverables import requested_outputs
+
+        request = requested_outputs(self.objective, self.options.get("success_criteria", ()))
+        spec = self.memory.get("planning", {}).get("specification", {})
         with transaction() as session:
             job = owned_job(session, self.id, self.token)
-            scope = job.execution_state.get("agent_record_scope", {})
-            ids = list(scope)
-            for start in range(0, len(ids), 500):
-                rows = session.scalars(
-                    select(ExtractedRecord).where(
-                        ExtractedRecord.dataset_id == self.snapshot["extraction"]["dataset_id"],
-                        ExtractedRecord.id.in_(ids[start : start + 500]),
-                        ExtractedRecord.status == "active",
-                    )
-                ).all()
-                if len(rows) != len(ids[start : start + 500]) or any(row.content_hash != scope[row.id] for row in rows):
-                    raise ValueError("Task records changed in a concurrent run; re-observe before export")
-            return len(ids)
+            return inspect_dataset(session, job, request, final=final, output=self.memory.get("export_artifact"),
+                                   requested_format=spec.get("output_format"), requested_query=self.options.get("dataset_query"))
 
     async def prepare_plan(self, observation, *, deterministic=False):
         from .planning import specification, initial_plan, needs_model_plan, accept_model_plan, evaluate, TaskPlan
