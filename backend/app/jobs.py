@@ -126,6 +126,22 @@ def _domain_leases(domains):
     return {"domain:" + ".".join(domain.removeprefix("*.").split(".")[-2:]) for domain in domains}
 
 
+# Contention observations may only defer another attempt in the same queue
+# scan. Recheck early releases at least as often as the local idle poll.
+_CONTENTION_RECHECK = 0.5
+_MAX_BLOCKED_DOMAINS = 256
+
+
+def _held_until(session, names, token, now):
+    """Observe only live, external holders. Ignore our own provisional rows."""
+    count, earliest = session.execute(
+        select(func.count(), func.min(Lease.expires_at)).where(
+            Lease.name.in_(names), Lease.token != token, Lease.expires_at > now
+        )
+    ).one()
+    return min(earliest, now + _CONTENTION_RECHECK) if count == len(names) else 0
+
+
 def claim():
     token = uid()
     with transaction() as session:
@@ -150,15 +166,14 @@ def claim():
                    or_(Job.depends_on.is_(None),select(parent.id).where(parent.id==Job.depends_on,parent.status=='completed').exists()))
             .order_by((Job.priority + (now - Job.created_at) / settings().priority_aging_seconds).desc(),Job.created_at)
         ).yield_per(50)
+        blocked_domains = {}
+        agents_full_until = 0
+        agent_slots = tuple(f"agent-slot:{i}" for i in range(settings().max_concurrent_agents))
         for job in jobs:
             now = time.time()
-            if job.job_type == "agent":
-                active_agents = session.scalar(select(func.count()).select_from(Job).where(
-                    Job.job_type == "agent", Job.status.in_(["running", "paused", "waiting_user"]),
-                    Job.lease_until > now,
-                ))
-                if active_agents >= settings().max_concurrent_agents:
-                    continue
+            is_agent = job.job_type == "agent"
+            if is_agent and now < agents_full_until:
+                continue
             if job.job_type in control.disabled or (not control.enabled and not job.manual_release):
                 continue
             if job.depends_on:
@@ -172,14 +187,28 @@ def claim():
                 if parent.status!='completed':
                     continue
             names = sorted(_domain_leases(job.snapshot["allowed_domains"]))
+            if any(now < blocked_domains.get(name, 0) for name in names):
+                continue
+            if is_agent:
+                active, earliest = session.execute(
+                    select(func.count(), func.min(Job.lease_until)).where(
+                        Job.job_type == "agent", Job.status.in_(LEASED), Job.lease_until > now
+                    )
+                ).one()
+                if active >= len(agent_slots):
+                    agents_full_until = min(earliest, now + _CONTENTION_RECHECK)
+                    continue
             with session.begin_nested() as savepoint:
-                if job.job_type == "agent" and not any(
-                    acquire(session, f"agent-slot:{i}", token, now)
-                    for i in range(settings().max_concurrent_agents)
-                ):
+                if is_agent and not any(acquire(session, name, token, now) for name in agent_slots):
+                    agents_full_until = _held_until(session, agent_slots, token, now)
                     savepoint.rollback()
                     continue
-                if not all(acquire(session, name, token, now) for name in names):
+                blocked = next((name for name in names if not acquire(session, name, token, now)), None)
+                if blocked is not None:
+                    # Only this failed domain can block later candidates. All
+                    # other domains and the agent slot will be rolled back.
+                    if blocked in blocked_domains or len(blocked_domains) < _MAX_BLOCKED_DOMAINS:
+                        blocked_domains[blocked] = _held_until(session, (blocked,), token, now)
                     savepoint.rollback()
                     continue
                 slot = next(
