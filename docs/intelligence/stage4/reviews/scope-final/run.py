@@ -198,7 +198,14 @@ async def submit(client, case, question, conversation=None):
         assert result.status_code == 200
         counts["elapsed_ms"] = round((monotonic() - wall) * 1000, 3)
         counts["cpu_ms"] = round((process_time() - cpu) * 1000, 3)
-        return project(result.json(), case, counts), task["conversation_id"]
+        exported = result.json()
+        if exported.get("result"):
+            for field in ("evidence", "search_results"):
+                resource = API + "/tasks/" + task["id"] + "/" + field.replace("_", "-")
+                details = client.get(resource).json()
+                assert len(details["items"]) == details["total"]
+                exported["result"][field] = details["items"]
+        return project(exported, case, counts), task["conversation_id"]
 
 
 async def run_case(case):

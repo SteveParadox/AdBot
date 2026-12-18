@@ -1,0 +1,3 @@
+# Attempt log
+
+At 2026-12-18 04:17 UTC the first worker request reached the runner's readback stage on 1ba2bb0. The review harness d36ca67 compared the complete stored result directly with the task endpoint. That endpoint intentionally returns search results and evidence only through its separate paginated routes. The projection equality assertion failed on S01 before any record was emitted. The empty first.jsonl records this aborted diagnostic. No verdict was available to the reviewer. The second harness fetches both routes, checks page totals and still requires complete agreement with the stored result. Labels, simulated offers, model replies and grader are unchanged.
