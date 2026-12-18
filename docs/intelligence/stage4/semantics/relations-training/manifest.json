@@ -1,0 +1,570 @@
+{
+  "bytes": 578035,
+  "catalog_count": 30,
+  "catalogs": {
+    "animal-care": {
+      "by_subject": {
+        "dog walking services": {
+          "match": 9,
+          "nonmatch": 4,
+          "unknown": 2
+        },
+        "overnight dog boarding": {
+          "match": 5,
+          "nonmatch": 7,
+          "unknown": 3
+        }
+      },
+      "changed_verdicts": 8,
+      "opposite_verdicts": 5,
+      "records": 15
+    },
+    "animation": {
+      "by_subject": {
+        "desktop stop-motion animation software": {
+          "match": 7,
+          "nonmatch": 6,
+          "unknown": 3
+        },
+        "desktop vector graphics editors": {
+          "match": 8,
+          "nonmatch": 6,
+          "unknown": 2
+        }
+      },
+      "changed_verdicts": 5,
+      "opposite_verdicts": 4,
+      "records": 16
+    },
+    "apiary": {
+      "by_subject": {
+        "centrifugal honey extractors": {
+          "match": 8,
+          "nonmatch": 5,
+          "unknown": 2
+        },
+        "complete beehives": {
+          "match": 6,
+          "nonmatch": 7,
+          "unknown": 2
+        }
+      },
+      "changed_verdicts": 8,
+      "opposite_verdicts": 6,
+      "records": 15
+    },
+    "archives": {
+      "by_subject": {
+        "automatic offsite backups": {
+          "match": 6,
+          "nonmatch": 6,
+          "unknown": 3
+        },
+        "local backup software": {
+          "match": 7,
+          "nonmatch": 6,
+          "unknown": 2
+        }
+      },
+      "changed_verdicts": 7,
+      "opposite_verdicts": 4,
+      "records": 15
+    },
+    "bicycle-support": {
+      "by_subject": {
+        "mobile bicycle repair services": {
+          "match": 7,
+          "nonmatch": 6,
+          "unknown": 2
+        },
+        "self-service bicycle workshops": {
+          "match": 6,
+          "nonmatch": 7,
+          "unknown": 2
+        }
+      },
+      "changed_verdicts": 8,
+      "opposite_verdicts": 6,
+      "records": 15
+    },
+    "bookbinders": {
+      "by_subject": {
+        "book restoration services": {
+          "match": 6,
+          "nonmatch": 6,
+          "unknown": 2
+        },
+        "custom bookbinding services": {
+          "match": 7,
+          "nonmatch": 5,
+          "unknown": 2
+        }
+      },
+      "changed_verdicts": 5,
+      "opposite_verdicts": 3,
+      "records": 14
+    },
+    "bread": {
+      "by_subject": {
+        "gluten-free bread": {
+          "match": 6,
+          "nonmatch": 6,
+          "unknown": 4
+        },
+        "vegan bread": {
+          "match": 8,
+          "nonmatch": 5,
+          "unknown": 3
+        }
+      },
+      "changed_verdicts": 8,
+      "opposite_verdicts": 3,
+      "records": 16
+    },
+    "city-tracks": {
+      "by_subject": {
+        "in-person guided running tours": {
+          "match": 6,
+          "nonmatch": 7,
+          "unknown": 2
+        },
+        "private running coaching": {
+          "match": 8,
+          "nonmatch": 5,
+          "unknown": 2
+        }
+      },
+      "changed_verdicts": 8,
+      "opposite_verdicts": 6,
+      "records": 15
+    },
+    "coffee": {
+      "by_subject": {
+        "home espresso machines": {
+          "match": 8,
+          "nonmatch": 6,
+          "unknown": 1
+        },
+        "household burr coffee grinders": {
+          "match": 5,
+          "nonmatch": 6,
+          "unknown": 4
+        }
+      },
+      "changed_verdicts": 7,
+      "opposite_verdicts": 4,
+      "records": 15
+    },
+    "cold-chain": {
+      "by_subject": {
+        "frozen storage facilities": {
+          "match": 6,
+          "nonmatch": 7,
+          "unknown": 2
+        },
+        "refrigerated delivery services": {
+          "match": 5,
+          "nonmatch": 7,
+          "unknown": 3
+        }
+      },
+      "changed_verdicts": 8,
+      "opposite_verdicts": 7,
+      "records": 15
+    },
+    "court-languages": {
+      "by_subject": {
+        "court interpreting services": {
+          "match": 5,
+          "nonmatch": 6,
+          "unknown": 4
+        },
+        "legal document translation services": {
+          "match": 7,
+          "nonmatch": 6,
+          "unknown": 2
+        }
+      },
+      "changed_verdicts": 9,
+      "opposite_verdicts": 5,
+      "records": 15
+    },
+    "craft-pathways": {
+      "by_subject": {
+        "paid apprenticeships": {
+          "match": 4,
+          "nonmatch": 8,
+          "unknown": 3
+        },
+        "tuition scholarships": {
+          "match": 6,
+          "nonmatch": 7,
+          "unknown": 2
+        }
+      },
+      "changed_verdicts": 9,
+      "opposite_verdicts": 6,
+      "records": 15
+    },
+    "darkrooms": {
+      "by_subject": {
+        "film scanning services": {
+          "match": 5,
+          "nonmatch": 7,
+          "unknown": 3
+        },
+        "negative scanners": {
+          "match": 5,
+          "nonmatch": 9,
+          "unknown": 1
+        }
+      },
+      "changed_verdicts": 8,
+      "opposite_verdicts": 6,
+      "records": 15
+    },
+    "editorial-posts": {
+      "by_subject": {
+        "freelance copy editing opportunities": {
+          "match": 8,
+          "nonmatch": 5,
+          "unknown": 3
+        },
+        "fully remote copy editor jobs": {
+          "match": 8,
+          "nonmatch": 6,
+          "unknown": 2
+        }
+      },
+      "changed_verdicts": 6,
+      "opposite_verdicts": 3,
+      "records": 16
+    },
+    "fabrication": {
+      "by_subject": {
+        "hydraulic presses": {
+          "match": 4,
+          "nonmatch": 9,
+          "unknown": 3
+        },
+        "sheet metal shears": {
+          "match": 7,
+          "nonmatch": 8,
+          "unknown": 1
+        }
+      },
+      "changed_verdicts": 8,
+      "opposite_verdicts": 6,
+      "records": 16
+    },
+    "guest-houses": {
+      "by_subject": {
+        "dog-friendly guest rooms": {
+          "match": 8,
+          "nonmatch": 5,
+          "unknown": 2
+        },
+        "wheelchair-accessible guest rooms": {
+          "match": 6,
+          "nonmatch": 4,
+          "unknown": 5
+        }
+      },
+      "changed_verdicts": 7,
+      "opposite_verdicts": 4,
+      "records": 15
+    },
+    "home-generation": {
+      "by_subject": {
+        "electricity-generating wind turbines": {
+          "match": 4,
+          "nonmatch": 8,
+          "unknown": 3
+        },
+        "power inverters": {
+          "match": 6,
+          "nonmatch": 7,
+          "unknown": 2
+        }
+      },
+      "changed_verdicts": 6,
+      "opposite_verdicts": 5,
+      "records": 15
+    },
+    "kiln-house": {
+      "by_subject": {
+        "ceramic firing services": {
+          "match": 7,
+          "nonmatch": 4,
+          "unknown": 2
+        },
+        "pottery wheels for rent": {
+          "match": 5,
+          "nonmatch": 6,
+          "unknown": 2
+        }
+      },
+      "changed_verdicts": 6,
+      "opposite_verdicts": 4,
+      "records": 13
+    },
+    "language-school": {
+      "by_subject": {
+        "one-to-one language tutoring": {
+          "match": 6,
+          "nonmatch": 5,
+          "unknown": 4
+        },
+        "self-paced language courses": {
+          "match": 7,
+          "nonmatch": 7,
+          "unknown": 1
+        }
+      },
+      "changed_verdicts": 7,
+      "opposite_verdicts": 4,
+      "records": 15
+    },
+    "listening": {
+      "by_subject": {
+        "active noise-cancelling headphones": {
+          "match": 4,
+          "nonmatch": 8,
+          "unknown": 4
+        },
+        "hearing aids": {
+          "match": 6,
+          "nonmatch": 9,
+          "unknown": 1
+        }
+      },
+      "changed_verdicts": 8,
+      "opposite_verdicts": 5,
+      "records": 16
+    },
+    "metabolic-devices": {
+      "by_subject": {
+        "continuous glucose monitors": {
+          "match": 6,
+          "nonmatch": 7,
+          "unknown": 2
+        },
+        "insulin pumps": {
+          "match": 5,
+          "nonmatch": 6,
+          "unknown": 4
+        }
+      },
+      "changed_verdicts": 7,
+      "opposite_verdicts": 5,
+      "records": 15
+    },
+    "orchard": {
+      "by_subject": {
+        "automatic irrigation controllers": {
+          "match": 7,
+          "nonmatch": 6,
+          "unknown": 2
+        },
+        "soil moisture sensors": {
+          "match": 6,
+          "nonmatch": 6,
+          "unknown": 3
+        }
+      },
+      "changed_verdicts": 9,
+      "opposite_verdicts": 6,
+      "records": 15
+    },
+    "piano": {
+      "by_subject": {
+        "acoustic piano rentals": {
+          "match": 6,
+          "nonmatch": 7,
+          "unknown": 2
+        },
+        "acoustic piano tuning services": {
+          "match": 8,
+          "nonmatch": 5,
+          "unknown": 2
+        }
+      },
+      "changed_verdicts": 7,
+      "opposite_verdicts": 3,
+      "records": 15
+    },
+    "seats": {
+      "by_subject": {
+        "live radio commentary": {
+          "match": 6,
+          "nonmatch": 4,
+          "unknown": 3
+        },
+        "season tickets for home games": {
+          "match": 7,
+          "nonmatch": 4,
+          "unknown": 2
+        }
+      },
+      "changed_verdicts": 7,
+      "opposite_verdicts": 4,
+      "records": 13
+    },
+    "stargazing": {
+      "by_subject": {
+        "reflecting telescopes": {
+          "match": 6,
+          "nonmatch": 7,
+          "unknown": 2
+        },
+        "stellar spectrographs": {
+          "match": 5,
+          "nonmatch": 8,
+          "unknown": 2
+        }
+      },
+      "changed_verdicts": 5,
+      "opposite_verdicts": 5,
+      "records": 15
+    },
+    "studio-books": {
+      "by_subject": {
+        "invoicing software": {
+          "match": 5,
+          "nonmatch": 7,
+          "unknown": 4
+        },
+        "payroll software": {
+          "match": 7,
+          "nonmatch": 8,
+          "unknown": 1
+        }
+      },
+      "changed_verdicts": 9,
+      "opposite_verdicts": 6,
+      "records": 16
+    },
+    "textiles": {
+      "by_subject": {
+        "household electric sewing machines": {
+          "match": 6,
+          "nonmatch": 6,
+          "unknown": 3
+        },
+        "manual knitting machines": {
+          "match": 7,
+          "nonmatch": 5,
+          "unknown": 3
+        }
+      },
+      "changed_verdicts": 6,
+      "opposite_verdicts": 4,
+      "records": 15
+    },
+    "theatre-captions": {
+      "by_subject": {
+        "audio-described performances": {
+          "match": 6,
+          "nonmatch": 4,
+          "unknown": 3
+        },
+        "open-captioned performances": {
+          "match": 6,
+          "nonmatch": 4,
+          "unknown": 3
+        }
+      },
+      "changed_verdicts": 6,
+      "opposite_verdicts": 4,
+      "records": 13
+    },
+    "water-analysis": {
+      "by_subject": {
+        "benchtop pH meters": {
+          "match": 5,
+          "nonmatch": 9,
+          "unknown": 1
+        },
+        "portable pH meters": {
+          "match": 6,
+          "nonmatch": 7,
+          "unknown": 2
+        },
+        "portable turbidity meters": {
+          "match": 4,
+          "nonmatch": 9,
+          "unknown": 2
+        }
+      },
+      "changed_verdicts": 12,
+      "opposite_verdicts": 9,
+      "records": 15
+    },
+    "wildflower": {
+      "by_subject": {
+        "in-person guided wildflower walks": {
+          "match": 6,
+          "nonmatch": 5,
+          "unknown": 2
+        },
+        "wildflower identification apps": {
+          "match": 5,
+          "nonmatch": 6,
+          "unknown": 2
+        }
+      },
+      "changed_verdicts": 9,
+      "opposite_verdicts": 7,
+      "records": 13
+    }
+  },
+  "changed_verdicts": 223,
+  "classes": {
+    "match": 377,
+    "nonmatch": 384,
+    "unknown": 148
+  },
+  "dataset": "relations-training-v1",
+  "description_words": {
+    "max": 83,
+    "median": 35,
+    "min": 9
+  },
+  "file": "training.jsonl",
+  "judgments": 909,
+  "language": "en",
+  "license": "CC0-1.0",
+  "opposite_verdicts": 149,
+  "records": 447,
+  "sha256": "32bd6176fb8254fc59f52867009b998b077ae59f4a1a2cd3e0c2564414df3ff3",
+  "split": "training",
+  "strata": {
+    "accessory": 15,
+    "audience_or_description": 43,
+    "co_offering": 132,
+    "contradiction": 24,
+    "current_offer": 28,
+    "different_product": 64,
+    "downstream_output": 25,
+    "excluded": 76,
+    "explicit_name": 12,
+    "functional_equivalent": 174,
+    "future_only": 24,
+    "incidental_mention": 10,
+    "incompatible_qualifier": 61,
+    "interoperability": 14,
+    "missing_qualifier": 80,
+    "qualifying_variant": 31,
+    "uncertain_availability": 8,
+    "uncertain_owner": 15,
+    "upstream_input": 16,
+    "vague": 21,
+    "withdrawn": 36
+  },
+  "subject_in_description": {
+    "match": 30,
+    "nonmatch": 43,
+    "unknown": 7
+  },
+  "subjects": 61
+}
