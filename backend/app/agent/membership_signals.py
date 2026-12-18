@@ -55,6 +55,7 @@ _INCOMPATIBLE = _pattern(r"mandatory|restricted|permanently|conflicts?|instead|i
 _RESTRICTION = _pattern(r"requires?|must|only|exclusively|solely")
 _EXCLUSIVE = _pattern(r"only|solely|exclusively|exclusive|restricted to|limited to|reserved for")
 _COOFFER = _pattern(
+    r"(?:choose|select|try|book|buy|order|reserve|rent|purchase) (?:one|some|any) of our|"
     r"combin(?:es?|ed)(?: [^.!?;]{1,80} with)?|includes?|including|additional|also|plus|built.in|as well as|"
     r"along with|together with|"
     r"for sale|for rent|set of|collection of|selection of|pair of|choice of|range of|variety of|"
@@ -97,6 +98,24 @@ _HOST = re.compile(
 )
 _INTERFACE = _pattern(
     r"(?:interfac(?:es?|ing)|communicat(?:es?|ing)|interact(?:s|ing)|pair(?:s|ing|ed)) (?:directly )?with"
+)
+# A verb taking the customer's existing item, or only that item's
+# output, does not assert that the item itself is supplied.
+_USER_OBJECT = re.compile(
+    r"\b(?:mount|attach|fit|install|repair|hold|protect|carry|store|support|secure|connect|position|hang)s? "
+    r"(?:(?:an?|the) existing|your|their|his|her|another)(?: own)?$"
+)
+_CONSUMER = re.compile(
+    r"\b(?:read|display|monitor|show|relay|process|collect|import|receive|store|use|convert|record|analyse|analyze)s?"
+    r"(?: (?:the|your|their|an?|existing)){0,2}$"
+)
+_OUTPUT = re.compile(r"^(?:['’]s)? (?:data|results?|signals?|output|readings?|measurements?|reports?|logs?)\b")
+_GENERATED = re.compile(
+    r"^(?:create|build|generate|construct|develop|design|make) (?:[\w'-]+ ){1,6}(?:that|which|who)\b"
+)
+_INPUT = re.compile(
+    r"^(?:open|import|load|read|process|convert|upload|edit) (?:your )?existing "
+    r"(?:[\w'-]+ ){1,5}(?:for|into|to)\b"
 )
 _HISTORICAL = re.compile(
     r"\b(?:formerly|previously)(?: (?:offered|marketed|sold|known|advertised|listed) as)?(?: (?:an?|the))?$"
@@ -631,6 +650,8 @@ def read(item, subject):
         relation = coupled["primary"]
     external = bool(host or _OTHER.search(relation) or _TRANSFER.search(lead.rsplit(",", 1)[-1]))
     tail = text[mention.end():] if mention else ""
+    if mention and (_USER_OBJECT.search(relation) or (_CONSUMER.search(relation) and _OUTPUT.match(tail))):
+        external = True
     has_boundary = re.match(
         r"$|[.,;:!?]|\s+(?:for|with|that|which|and|or|from|by|to|in|as|including|combined|included|together|"
         r"works? with|connects? to|integrates? with|fits? (?:on|into))\b",
@@ -645,6 +666,12 @@ def read(item, subject):
     conditional = "if" in text and _conditional_identity(text, subject)
     incomplete = bool(conditional or _PREREQUISITE.search(text) or "?" in text or status_only(text) or _needs_detail(text)
                       or len(missing) > 1 or any(_topic_only(text, value) for value in audiences))
+    # A capability of the generated object or an operation on existing
+    # content can resemble an offer. If no separate assertion attributes
+    # that role to the listing, neither a label nor a vote resolves it.
+    if (not direct and not _CLAUSES.search(text)
+            and (_GENERATED.match(text) or (_INPUT.match(text) and not _terms(subject) & seen))):
+        incomplete = True
     if mention and (_HISTORICAL.search(lead) or _PAST_USE.match(tail)) and not _also_offered(text, noun):
         incomplete = True
     inquiry = _UNANSWERED.search(text)

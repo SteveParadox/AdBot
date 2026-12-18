@@ -186,10 +186,10 @@ def incompatible_head(description, subject):
     limited = {"only", "solely", "instead", "exclusively"}.intersection(observed)
     if limited and _SUPPLY.match(description):
         return target[-1].removesuffix("s") not in {word.removesuffix("s") for word in observed}
-    # An article can introduce a subject followed by a finite verb and
-    # object pronoun. It need not introduce a competing product name.
+    # A subject followed by a finite verb and a separate object is
+    # a clause. Its last noun need not be a competing product name.
     if (not limited and len(observed) >= 3 and observed[1].endswith(("s", "ed"))
-            and observed[2] in {"me", "us", "you", "him", "her", "it", "them"}):
+            and observed[2] in {"me", "us", "you", "him", "her", "it", "them", "the", "a", "an", "its"}):
         return False
     same_head = observed[-1].removesuffix("s") == target[-1].removesuffix("s")
     # A short alternative noun phrase can contradict a label even when
