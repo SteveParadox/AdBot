@@ -1,0 +1,5 @@
+# Adjacent cross-checks
+
+Keep the original study unchanged. Freeze twelve probes before execution on the prior assembled snapshot and the second corrections. Use the exact same headings, selectors and application boundaries as previously. Four scoped output commands now carry one separate negative restriction. The observed collection heading alternates between the requested heading and a different collection. Require a supported result only for the intended heading. A separate restriction against sending or submitting should never waive the heading requirement.
+
+Four further cases include a conventional inventory link. Only typing or submitting is forbidden. Two controls use a disabled query option or a different endpoint. In the other two, a GET or POST search form posts to the same address as the ordinary inventory link. The user explicitly asks to use that ordinary link and does not forbid opening the page. Expect plain navigation without entering the form. These are synthetic selectors. No link is followed.
