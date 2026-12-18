@@ -1,0 +1,644 @@
+{
+  "schema": "adbot.memory.dispatch.profile.v1",
+  "revisions": {
+    "base": "6639a6c9c0c3f5d911f5d8ca9fca054206806180",
+    "candidate": "f11b095cff0872972925b888b0c7aa194d6494a5",
+    "probe": "71915d81574e8f54ba67595b8e28447a5ddff72b"
+  },
+  "profile_sha256": "75b13104774b58af3b4fd6c0cade602dfcdaa3ee715fdd9180183244ff6b0878",
+  "provider": "httpx.MockTransport",
+  "live_provider_calls": 0,
+  "samples_per_arm": 6,
+  "base": {
+    "httpx": "0.28.1",
+    "probe": "hint_dispatch_v1",
+    "pytest": "8.4.2",
+    "python": "3.12.14",
+    "samples": [
+      {
+        "arm": "active",
+        "calls": 1,
+        "cpu_ms": 41.751,
+        "cycle": 1,
+        "estimated_input": 5971,
+        "history_sent": true,
+        "mock_input": 10,
+        "mock_output": 5,
+        "request_bytes": 5956,
+        "sql_statements": 16,
+        "wall_ms": 121.504
+      },
+      {
+        "arm": "opt_out",
+        "calls": 1,
+        "cpu_ms": 19.236,
+        "cycle": 1,
+        "estimated_input": 5971,
+        "history_sent": true,
+        "mock_input": 10,
+        "mock_output": 5,
+        "request_bytes": 5956,
+        "sql_statements": 16,
+        "wall_ms": 76.216
+      },
+      {
+        "arm": "empty",
+        "calls": 1,
+        "cpu_ms": 18.89,
+        "cycle": 1,
+        "estimated_input": 5534,
+        "history_sent": false,
+        "mock_input": 10,
+        "mock_output": 5,
+        "request_bytes": 5519,
+        "sql_statements": 16,
+        "wall_ms": 60.938
+      },
+      {
+        "arm": "opt_out",
+        "calls": 1,
+        "cpu_ms": 19.26,
+        "cycle": 2,
+        "estimated_input": 5971,
+        "history_sent": true,
+        "mock_input": 10,
+        "mock_output": 5,
+        "request_bytes": 5956,
+        "sql_statements": 16,
+        "wall_ms": 75.049
+      },
+      {
+        "arm": "empty",
+        "calls": 1,
+        "cpu_ms": 24.482,
+        "cycle": 2,
+        "estimated_input": 5534,
+        "history_sent": false,
+        "mock_input": 10,
+        "mock_output": 5,
+        "request_bytes": 5519,
+        "sql_statements": 16,
+        "wall_ms": 122.38
+      },
+      {
+        "arm": "active",
+        "calls": 1,
+        "cpu_ms": 21.62,
+        "cycle": 2,
+        "estimated_input": 5971,
+        "history_sent": true,
+        "mock_input": 10,
+        "mock_output": 5,
+        "request_bytes": 5956,
+        "sql_statements": 16,
+        "wall_ms": 101.38
+      },
+      {
+        "arm": "empty",
+        "calls": 1,
+        "cpu_ms": 38.858,
+        "cycle": 3,
+        "estimated_input": 5534,
+        "history_sent": false,
+        "mock_input": 10,
+        "mock_output": 5,
+        "request_bytes": 5519,
+        "sql_statements": 17,
+        "wall_ms": 182.526
+      },
+      {
+        "arm": "active",
+        "calls": 1,
+        "cpu_ms": 20.059,
+        "cycle": 3,
+        "estimated_input": 5971,
+        "history_sent": true,
+        "mock_input": 10,
+        "mock_output": 5,
+        "request_bytes": 5956,
+        "sql_statements": 16,
+        "wall_ms": 92.415
+      },
+      {
+        "arm": "opt_out",
+        "calls": 1,
+        "cpu_ms": 33.701,
+        "cycle": 3,
+        "estimated_input": 5971,
+        "history_sent": true,
+        "mock_input": 10,
+        "mock_output": 5,
+        "request_bytes": 5956,
+        "sql_statements": 16,
+        "wall_ms": 97.719
+      },
+      {
+        "arm": "active",
+        "calls": 1,
+        "cpu_ms": 122.04,
+        "cycle": 4,
+        "estimated_input": 5971,
+        "history_sent": true,
+        "mock_input": 10,
+        "mock_output": 5,
+        "request_bytes": 5956,
+        "sql_statements": 16,
+        "wall_ms": 420.022
+      },
+      {
+        "arm": "opt_out",
+        "calls": 1,
+        "cpu_ms": 34.995,
+        "cycle": 4,
+        "estimated_input": 5971,
+        "history_sent": true,
+        "mock_input": 10,
+        "mock_output": 5,
+        "request_bytes": 5956,
+        "sql_statements": 16,
+        "wall_ms": 127.204
+      },
+      {
+        "arm": "empty",
+        "calls": 1,
+        "cpu_ms": 24.381,
+        "cycle": 4,
+        "estimated_input": 5534,
+        "history_sent": false,
+        "mock_input": 10,
+        "mock_output": 5,
+        "request_bytes": 5519,
+        "sql_statements": 16,
+        "wall_ms": 89.597
+      },
+      {
+        "arm": "opt_out",
+        "calls": 1,
+        "cpu_ms": 32.914,
+        "cycle": 5,
+        "estimated_input": 5971,
+        "history_sent": true,
+        "mock_input": 10,
+        "mock_output": 5,
+        "request_bytes": 5956,
+        "sql_statements": 16,
+        "wall_ms": 120.573
+      },
+      {
+        "arm": "empty",
+        "calls": 1,
+        "cpu_ms": 13.472,
+        "cycle": 5,
+        "estimated_input": 5534,
+        "history_sent": false,
+        "mock_input": 10,
+        "mock_output": 5,
+        "request_bytes": 5519,
+        "sql_statements": 16,
+        "wall_ms": 31.538
+      },
+      {
+        "arm": "active",
+        "calls": 1,
+        "cpu_ms": 17.751,
+        "cycle": 5,
+        "estimated_input": 5971,
+        "history_sent": true,
+        "mock_input": 10,
+        "mock_output": 5,
+        "request_bytes": 5956,
+        "sql_statements": 16,
+        "wall_ms": 77.772
+      },
+      {
+        "arm": "empty",
+        "calls": 1,
+        "cpu_ms": 15.52,
+        "cycle": 6,
+        "estimated_input": 5534,
+        "history_sent": false,
+        "mock_input": 10,
+        "mock_output": 5,
+        "request_bytes": 5519,
+        "sql_statements": 16,
+        "wall_ms": 38.336
+      },
+      {
+        "arm": "active",
+        "calls": 1,
+        "cpu_ms": 14.919,
+        "cycle": 6,
+        "estimated_input": 5971,
+        "history_sent": true,
+        "mock_input": 10,
+        "mock_output": 5,
+        "request_bytes": 5956,
+        "sql_statements": 16,
+        "wall_ms": 59.683
+      },
+      {
+        "arm": "opt_out",
+        "calls": 1,
+        "cpu_ms": 18.728,
+        "cycle": 6,
+        "estimated_input": 5971,
+        "history_sent": true,
+        "mock_input": 10,
+        "mock_output": 5,
+        "request_bytes": 5956,
+        "sql_statements": 16,
+        "wall_ms": 41.243
+      }
+    ],
+    "sqlalchemy": "2.0.44",
+    "sqlite": "3.53.1",
+    "warmup_cycles": 1,
+    "summary": {
+      "empty": {
+        "history_sent": 0,
+        "wall_ms": {
+          "median": 75.267,
+          "p95": 182.526
+        },
+        "cpu_ms": {
+          "median": 21.636,
+          "p95": 38.858
+        },
+        "sql_statements": {
+          "median": 16.0,
+          "p95": 17
+        },
+        "request_bytes": {
+          "median": 5519.0,
+          "p95": 5519
+        },
+        "estimated_input": {
+          "median": 5534.0,
+          "p95": 5534
+        }
+      },
+      "active": {
+        "history_sent": 6,
+        "wall_ms": {
+          "median": 96.898,
+          "p95": 420.022
+        },
+        "cpu_ms": {
+          "median": 20.84,
+          "p95": 122.04
+        },
+        "sql_statements": {
+          "median": 16.0,
+          "p95": 16
+        },
+        "request_bytes": {
+          "median": 5956.0,
+          "p95": 5956
+        },
+        "estimated_input": {
+          "median": 5971.0,
+          "p95": 5971
+        }
+      },
+      "opt_out": {
+        "history_sent": 6,
+        "wall_ms": {
+          "median": 86.968,
+          "p95": 127.204
+        },
+        "cpu_ms": {
+          "median": 26.087,
+          "p95": 34.995
+        },
+        "sql_statements": {
+          "median": 16.0,
+          "p95": 16
+        },
+        "request_bytes": {
+          "median": 5956.0,
+          "p95": 5956
+        },
+        "estimated_input": {
+          "median": 5971.0,
+          "p95": 5971
+        }
+      }
+    }
+  },
+  "candidate": {
+    "httpx": "0.28.1",
+    "probe": "hint_dispatch_v1",
+    "pytest": "8.4.2",
+    "python": "3.12.14",
+    "samples": [
+      {
+        "arm": "active",
+        "calls": 1,
+        "cpu_ms": 19.921,
+        "cycle": 1,
+        "estimated_input": 5971,
+        "history_sent": true,
+        "mock_input": 10,
+        "mock_output": 5,
+        "request_bytes": 5956,
+        "sql_statements": 24,
+        "wall_ms": 37.872
+      },
+      {
+        "arm": "opt_out",
+        "calls": 1,
+        "cpu_ms": 35.309,
+        "cycle": 1,
+        "estimated_input": 5510,
+        "history_sent": false,
+        "mock_input": 10,
+        "mock_output": 5,
+        "request_bytes": 5495,
+        "sql_statements": 31,
+        "wall_ms": 80.539
+      },
+      {
+        "arm": "empty",
+        "calls": 1,
+        "cpu_ms": 16.722,
+        "cycle": 1,
+        "estimated_input": 5534,
+        "history_sent": false,
+        "mock_input": 10,
+        "mock_output": 5,
+        "request_bytes": 5519,
+        "sql_statements": 16,
+        "wall_ms": 44.084
+      },
+      {
+        "arm": "opt_out",
+        "calls": 1,
+        "cpu_ms": 41.358,
+        "cycle": 2,
+        "estimated_input": 5510,
+        "history_sent": false,
+        "mock_input": 10,
+        "mock_output": 5,
+        "request_bytes": 5495,
+        "sql_statements": 31,
+        "wall_ms": 92.27
+      },
+      {
+        "arm": "empty",
+        "calls": 1,
+        "cpu_ms": 21.081,
+        "cycle": 2,
+        "estimated_input": 5534,
+        "history_sent": false,
+        "mock_input": 10,
+        "mock_output": 5,
+        "request_bytes": 5519,
+        "sql_statements": 16,
+        "wall_ms": 70.925
+      },
+      {
+        "arm": "active",
+        "calls": 1,
+        "cpu_ms": 22.778,
+        "cycle": 2,
+        "estimated_input": 5971,
+        "history_sent": true,
+        "mock_input": 10,
+        "mock_output": 5,
+        "request_bytes": 5956,
+        "sql_statements": 24,
+        "wall_ms": 51.417
+      },
+      {
+        "arm": "empty",
+        "calls": 1,
+        "cpu_ms": 42.272,
+        "cycle": 3,
+        "estimated_input": 5534,
+        "history_sent": false,
+        "mock_input": 10,
+        "mock_output": 5,
+        "request_bytes": 5519,
+        "sql_statements": 17,
+        "wall_ms": 139.944
+      },
+      {
+        "arm": "active",
+        "calls": 1,
+        "cpu_ms": 33.889,
+        "cycle": 3,
+        "estimated_input": 5971,
+        "history_sent": true,
+        "mock_input": 10,
+        "mock_output": 5,
+        "request_bytes": 5956,
+        "sql_statements": 24,
+        "wall_ms": 147.441
+      },
+      {
+        "arm": "opt_out",
+        "calls": 1,
+        "cpu_ms": 28.682,
+        "cycle": 3,
+        "estimated_input": 5510,
+        "history_sent": false,
+        "mock_input": 10,
+        "mock_output": 5,
+        "request_bytes": 5495,
+        "sql_statements": 31,
+        "wall_ms": 72.605
+      },
+      {
+        "arm": "active",
+        "calls": 1,
+        "cpu_ms": 30.736,
+        "cycle": 4,
+        "estimated_input": 5971,
+        "history_sent": true,
+        "mock_input": 10,
+        "mock_output": 5,
+        "request_bytes": 5956,
+        "sql_statements": 24,
+        "wall_ms": 55.053
+      },
+      {
+        "arm": "opt_out",
+        "calls": 1,
+        "cpu_ms": 26.61,
+        "cycle": 4,
+        "estimated_input": 5510,
+        "history_sent": false,
+        "mock_input": 10,
+        "mock_output": 5,
+        "request_bytes": 5495,
+        "sql_statements": 31,
+        "wall_ms": 50.309
+      },
+      {
+        "arm": "empty",
+        "calls": 1,
+        "cpu_ms": 17.614,
+        "cycle": 4,
+        "estimated_input": 5534,
+        "history_sent": false,
+        "mock_input": 10,
+        "mock_output": 5,
+        "request_bytes": 5519,
+        "sql_statements": 16,
+        "wall_ms": 33.328
+      },
+      {
+        "arm": "opt_out",
+        "calls": 1,
+        "cpu_ms": 28.066,
+        "cycle": 5,
+        "estimated_input": 5510,
+        "history_sent": false,
+        "mock_input": 10,
+        "mock_output": 5,
+        "request_bytes": 5495,
+        "sql_statements": 31,
+        "wall_ms": 73.246
+      },
+      {
+        "arm": "empty",
+        "calls": 1,
+        "cpu_ms": 20.633,
+        "cycle": 5,
+        "estimated_input": 5534,
+        "history_sent": false,
+        "mock_input": 10,
+        "mock_output": 5,
+        "request_bytes": 5519,
+        "sql_statements": 16,
+        "wall_ms": 39.188
+      },
+      {
+        "arm": "active",
+        "calls": 1,
+        "cpu_ms": 58.163,
+        "cycle": 5,
+        "estimated_input": 5971,
+        "history_sent": true,
+        "mock_input": 10,
+        "mock_output": 5,
+        "request_bytes": 5956,
+        "sql_statements": 24,
+        "wall_ms": 150.235
+      },
+      {
+        "arm": "empty",
+        "calls": 1,
+        "cpu_ms": 38.636,
+        "cycle": 6,
+        "estimated_input": 5534,
+        "history_sent": false,
+        "mock_input": 10,
+        "mock_output": 5,
+        "request_bytes": 5519,
+        "sql_statements": 16,
+        "wall_ms": 89.309
+      },
+      {
+        "arm": "active",
+        "calls": 1,
+        "cpu_ms": 39.77,
+        "cycle": 6,
+        "estimated_input": 5971,
+        "history_sent": true,
+        "mock_input": 10,
+        "mock_output": 5,
+        "request_bytes": 5956,
+        "sql_statements": 25,
+        "wall_ms": 88.461
+      },
+      {
+        "arm": "opt_out",
+        "calls": 1,
+        "cpu_ms": 50.018,
+        "cycle": 6,
+        "estimated_input": 5510,
+        "history_sent": false,
+        "mock_input": 10,
+        "mock_output": 5,
+        "request_bytes": 5495,
+        "sql_statements": 31,
+        "wall_ms": 110.9
+      }
+    ],
+    "sqlalchemy": "2.0.44",
+    "sqlite": "3.53.1",
+    "warmup_cycles": 1,
+    "summary": {
+      "empty": {
+        "history_sent": 0,
+        "wall_ms": {
+          "median": 57.505,
+          "p95": 139.944
+        },
+        "cpu_ms": {
+          "median": 20.857,
+          "p95": 42.272
+        },
+        "sql_statements": {
+          "median": 16.0,
+          "p95": 17
+        },
+        "request_bytes": {
+          "median": 5519.0,
+          "p95": 5519
+        },
+        "estimated_input": {
+          "median": 5534.0,
+          "p95": 5534
+        }
+      },
+      "active": {
+        "history_sent": 6,
+        "wall_ms": {
+          "median": 71.757,
+          "p95": 150.235
+        },
+        "cpu_ms": {
+          "median": 32.312,
+          "p95": 58.163
+        },
+        "sql_statements": {
+          "median": 24.0,
+          "p95": 25
+        },
+        "request_bytes": {
+          "median": 5956.0,
+          "p95": 5956
+        },
+        "estimated_input": {
+          "median": 5971.0,
+          "p95": 5971
+        }
+      },
+      "opt_out": {
+        "history_sent": 0,
+        "wall_ms": {
+          "median": 76.892,
+          "p95": 110.9
+        },
+        "cpu_ms": {
+          "median": 31.995,
+          "p95": 50.018
+        },
+        "sql_statements": {
+          "median": 31.0,
+          "p95": 31
+        },
+        "request_bytes": {
+          "median": 5495.0,
+          "p95": 5495
+        },
+        "estimated_input": {
+          "median": 5510.0,
+          "p95": 5510
+        }
+      }
+    }
+  }
+}
