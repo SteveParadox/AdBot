@@ -1,5 +1,6 @@
 """Exercise real retrieval, final claim review and resume with network-free observations."""
 
+import asyncio
 from copy import deepcopy
 import json
 import time
@@ -9,11 +10,14 @@ import pytest
 
 from app.agent.review_protocol import digest
 from app.research.checkpoint import freeze
-from app.research.contracts import Mode
+from app.research.contracts import Mode, Question, budget_for, route
+from app.research.memory import build_context
 from app.research.publication import publishable
 from app.research.retrieval import Response, extract
 from app.research.search import Hit
+from app.research.service import Research
 from app.research.synthesis import report_markdown
+from test_research_memory import context, saved, turn as conversation_turn
 from test_research_objective import engine
 
 
@@ -250,3 +254,38 @@ async def test_fresh_projection_digest_cannot_substitute_unsupported_prose_or_ev
     else:
         result["verification"]["fact_requirements"] = [{"gap": "unsupported"}]
     assert not publishable(runner(session, result), time.time())
+
+
+@pytest.mark.parametrize("second,expected", [
+    ({"price": "50"}, 1), ({"condition": "NewCondition"}, 1),
+    ({"name": "Unrelated bowl"}, 1), ({"price": "49.99"}, 2),
+])
+async def test_budget_change_does_not_erase_the_original_user_scope_on_resume(second, expected):
+    goal = "Find two used fountains below €60."
+    history = [conversation_turn("a", goal, country=None, memory=saved(context(goal, [])))]
+    question = Question(question="Change my budget to under €50.")
+    intent, mode = route(question, history)
+    assert (intent, mode) == ("follow_up", Mode.SHOPPING)
+    scope = build_context(question, history, intent, mode)
+    gate = asyncio.Event()
+    gate.set()
+
+    async def emit(*args, **kwargs):
+        pass
+
+    def prepare(snapshot=None):
+        return Research("reader", question, mode, intent, budget_for(mode), time.monotonic() + 45, history,
+                        emit, gate, model=object(), saved=snapshot, context=scope)
+
+    fresh = prepare()
+    fresh.search_done = fresh.synthesis_done = True
+    add(fresh, 1, condition="UsedCondition")
+    add(fresh, 2, model="T82", **{"condition": "UsedCondition", **second})
+    restored = prepare(freeze(fresh))
+    assert restored.resumed
+    for item in fresh, restored:
+        result = await item.run()
+        receipt = result["verification"]["shopping"]
+        assert (receipt["minimum"], receipt["verified"]) == (2, expected)
+        assert result["verification"]["complete"] is (expected == 2)
+        assert publishable(runner(item, result), time.time())

@@ -286,6 +286,7 @@ def rank_products(products, question, country=None):
     # differences. The same variation can still be compared across retailers.
     text = question.casefold()
     budget_requested, target = price_ceiling(question, country_from(question, country))
+    request = purchase_request(question)
     unique = {}
     for product in products:
         if "offer_observed_at" in product and not offer_is_current(product["offer_observed_at"], product.get("offer_valid_until")):
@@ -297,7 +298,7 @@ def rank_products(products, question, country=None):
         price = Decimal(product["price"]) if product["price"] else None
         product["budget_requested"] = budget_requested
         product["within_budget"] = target.permits(price, product["currency"]) if target else None
-        product["suitability"] = suitability(product, question)
+        product["suitability"] = suitability(product, question, requested_condition=request.condition)
         product["comparison_group"] = comparable_identity(product)
         unique.setdefault(key, product)
     candidates = list(unique.values())
@@ -316,7 +317,6 @@ def rank_products(products, question, country=None):
         Decimal(p["price"]) if p["price"] else Decimal("Infinity"),
         p["url"], p.get("evidence_id", ""),
     ))
-    request = purchase_request(question)
     if request.minimum > 1:
         prioritized = _prioritize_distinct(request, ordered)
         if len(prioritized) > 20:

@@ -213,6 +213,11 @@ _PERIODIC = re.compile(
 _CURRENCY_WORD = re.compile(r"(?:naira|euros?|british pounds?|pounds? sterling|(?:US )?dollars?)\b", re.I)
 _AGGREGATE = re.compile(r"\b(?:(?:combined|total) (?:budget|price|cost)|in total|altogether|for both)\b", re.I)
 _AMOUNT = r"\d+(?:[.,]\d+)*(?:\s*(?:million|thousand|m|k)\b)?"
+_REPRICE = re.compile(
+    r"(?:please )?(?:(?:keep|remove|drop) (?:the |my )?budget|"
+    r"(?:make it|(?:change|increase|raise|reduce|lower) (?:the |my )?budget(?: to)?) "
+    rf"(?:{_PRICE_RELATION})?(?:[₦€£$¥₹₩]|[A-Z]{{3}})?\s*{_AMOUNT}"
+    rf"(?:\s*(?:{_CURRENCY_WORD.pattern}|[A-Z]{{3}}))?)[.!?]?", re.I)
 _PREFIXED = re.compile(_PRICE_RELATION + "$", re.I)
 _POSTFIX = re.compile(
     rf"(?<![\w.,])(?P<amount>(?:[₦€£$¥₹₩]|[A-Z]{{3}})\s*{_AMOUNT}|{_AMOUNT}\s*(?:{_CURRENCY_WORD.pattern}|[A-Z]{{3}}))"
@@ -235,6 +240,11 @@ def requests_price_limit(question):
     """A money citation alone does not change a general research route."""
     text = " ".join(question.split())
     return _mentions_price(text) and bool(_CEILING.search(text) or _POSTFIX.search(text))
+
+
+def price_revision(text):
+    """An entire turn that only revises or removes the current budget."""
+    return bool(_REPRICE.fullmatch(" ".join(text.split())))
 
 
 def _prefix_ceiling(match):
@@ -412,7 +422,7 @@ def requirements(question):
             for op, target in sorted(values) if target is not None]
 
 
-def suitability(product, question):
+def suitability(product, question, *, requested_condition=None):
     specs = {}
     for name, value in product.get("specifications", {}).items():
         key = SPEC_NAMES.get(norm(name), name)
@@ -467,18 +477,18 @@ def suitability(product, question):
     # A condition preference is explicit only in ordinary purchase wording.
     # Comparisons and alternatives do not require every offer to be new.
     condition = product.get("variant", {}).get("condition", "unknown")
-    if not re.search(r"\b(?:compare|versus|vs\.?|or)\b", question, re.I):
-        wanted = None
+    wanted = requested_condition
+    if not wanted and not re.search(r"\b(?:compare|versus|vs\.?|or)\b", question, re.I):
         if re.search(r"\b(?:new only|brand new|new (?:laptops?|phones?|products?))\b", question, re.I):
             wanted = "new"
         elif re.search(r"\b(?:refurbished only|refurbished (?:laptops?|phones?|products?))\b", question, re.I):
             wanted = "refurbished"
         elif re.search(r"\b(?:used only|second.hand (?:laptops?|phones?|products?)|used (?:laptops?|phones?|products?))\b", question, re.I):
             wanted = "used"
-        if wanted:
-            checks.append({"requirement": f"Condition {wanted}", "observed": condition,
-                           "status": "unknown" if condition == "unknown" else
-                           "met" if condition == wanted else "not_met"})
+    if wanted:
+        checks.append({"requirement": f"Condition {wanted}", "observed": condition,
+                       "status": "unknown" if condition == "unknown" else
+                       "met" if condition == wanted else "not_met"})
     # A workload heuristic, not a benchmark or claim of model compatibility.
     ai = bool(re.search(r"\b(?:ai engineering|machine learning|deep learning|local llms?|ai training)\b", question, re.I))
     workload = []
