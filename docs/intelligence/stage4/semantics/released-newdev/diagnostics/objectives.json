@@ -1,0 +1,258 @@
+{
+  "air.1": {
+    "candidate_f1": 0.7878787878787878,
+    "catalog": "air",
+    "domain": "Environmental consulting",
+    "n": 10,
+    "objective": "Show services that test homes for radon.",
+    "reference_f1": 0.8545454545454545
+  },
+  "animal.1": {
+    "candidate_f1": 0.675,
+    "catalog": "animal",
+    "domain": "Veterinary care",
+    "n": 11,
+    "objective": "Find veterinarians who make house calls for cats.",
+    "reference_f1": 0.8636363636363636
+  },
+  "capital.1": {
+    "candidate_f1": 0.6493506493506493,
+    "catalog": "capital",
+    "domain": "Business finance",
+    "n": 12,
+    "objective": "Find invoice factoring services for small businesses.",
+    "reference_f1": 0.7083333333333333
+  },
+  "capital.2": {
+    "candidate_f1": 0.8,
+    "catalog": "capital",
+    "domain": "Business finance",
+    "n": 12,
+    "objective": "List the business equipment leasing services here.",
+    "reference_f1": 0.8636363636363636
+  },
+  "clay.1": {
+    "candidate_f1": 0.8571428571428571,
+    "catalog": "clay",
+    "domain": "Arts funding",
+    "n": 12,
+    "objective": "Which entries offer ceramics residencies with accommodation?",
+    "reference_f1": 0.8571428571428571
+  },
+  "clay.2": {
+    "candidate_f1": 0.8571428571428571,
+    "catalog": "clay",
+    "domain": "Arts funding",
+    "n": 12,
+    "objective": "Find grants for buying pottery equipment here.",
+    "reference_f1": 0.8571428571428571
+  },
+  "clinic.1": {
+    "candidate_f1": 0.8131868131868132,
+    "catalog": "clinic",
+    "domain": "Community healthcare",
+    "n": 13,
+    "objective": "List the clinics offering hearing tests here.",
+    "reference_f1": 0.8131868131868132
+  },
+  "clinic.2": {
+    "candidate_f1": 0.4166666666666667,
+    "catalog": "clinic",
+    "domain": "Community healthcare",
+    "n": 13,
+    "objective": "I need clinics that provide eye exams. Which entries qualify?",
+    "reference_f1": 0.9166666666666667
+  },
+  "cycles.1": {
+    "candidate_f1": 0.125,
+    "catalog": "cycles",
+    "domain": "Local tourism",
+    "n": 12,
+    "objective": "Show bicycle rentals without a guide near the station.",
+    "reference_f1": 0.125
+  },
+  "cycles.2": {
+    "candidate_f1": 0.8611111111111112,
+    "catalog": "cycles",
+    "domain": "Local tourism",
+    "n": 12,
+    "objective": "Find guided bicycle tours near the station.",
+    "reference_f1": 0.8611111111111112
+  },
+  "film.1": {
+    "candidate_f1": 0.8080808080808081,
+    "catalog": "film",
+    "domain": "Creative production",
+    "n": 12,
+    "objective": "Which studios provide video subtitling services?",
+    "reference_f1": 0.9166666666666667
+  },
+  "film.2": {
+    "candidate_f1": 0.5064935064935066,
+    "catalog": "film",
+    "domain": "Creative production",
+    "n": 12,
+    "objective": "I'm looking for video dubbing services. Which studios can help?",
+    "reference_f1": 0.7916666666666667
+  },
+  "forge.1": {
+    "candidate_f1": 0.829059829059829,
+    "catalog": "forge",
+    "domain": "Industrial machinery",
+    "n": 13,
+    "objective": "Which robotic welding machines does this supplier offer?",
+    "reference_f1": 0.829059829059829
+  },
+  "forge.2": {
+    "candidate_f1": 0.8166666666666667,
+    "catalog": "forge",
+    "domain": "Industrial machinery",
+    "n": 13,
+    "objective": "Show me the laser cutters for metal in this directory.",
+    "reference_f1": 0.7272727272727273
+  },
+  "foundations.1": {
+    "candidate_f1": 0.8080808080808081,
+    "catalog": "foundations",
+    "domain": "Building services",
+    "n": 12,
+    "objective": "Which providers perform structural inspections of houses?",
+    "reference_f1": 0.9615384615384616
+  },
+  "foundations.2": {
+    "candidate_f1": 0.42857142857142855,
+    "catalog": "foundations",
+    "domain": "Building services",
+    "n": 12,
+    "objective": "I need foundation repair services for a house. Who does that?",
+    "reference_f1": 0.7596153846153846
+  },
+  "grow.1": {
+    "candidate_f1": 0.9666666666666667,
+    "catalog": "grow",
+    "domain": "Agriculture",
+    "n": 13,
+    "objective": "Find soil moisture sensors in the farm supply list.",
+    "reference_f1": 0.9666666666666667
+  },
+  "grow.2": {
+    "candidate_f1": 0.4117647058823529,
+    "catalog": "grow",
+    "domain": "Agriculture",
+    "n": 13,
+    "objective": "Show automatic irrigation controllers for sale.",
+    "reference_f1": 0.4117647058823529
+  },
+  "homepower.1": {
+    "candidate_f1": 0.905982905982906,
+    "catalog": "homepower",
+    "domain": "Residential energy",
+    "n": 13,
+    "objective": "List rooftop solar panel installation services for homes.",
+    "reference_f1": 0.905982905982906
+  },
+  "homepower.2": {
+    "candidate_f1": 1.0,
+    "catalog": "homepower",
+    "domain": "Residential energy",
+    "n": 13,
+    "objective": "Who offers home battery storage systems?",
+    "reference_f1": 1.0
+  },
+  "languages.1": {
+    "candidate_f1": 0.8210526315789474,
+    "catalog": "languages",
+    "domain": "Language services",
+    "n": 13,
+    "objective": "Find Spanish classes for adults in the directory.",
+    "reference_f1": 0.9736842105263157
+  },
+  "languages.2": {
+    "candidate_f1": 0.8819444444444444,
+    "catalog": "languages",
+    "domain": "Language services",
+    "n": 13,
+    "objective": "Where can I get documents translated into Spanish?",
+    "reference_f1": 0.8819444444444444
+  },
+  "meter.1": {
+    "candidate_f1": 0.8571428571428571,
+    "catalog": "meter",
+    "domain": "Electronics",
+    "n": 12,
+    "objective": "Which entries are digital multimeters?",
+    "reference_f1": 0.9285714285714286
+  },
+  "meter.2": {
+    "candidate_f1": 0.8035714285714286,
+    "catalog": "meter",
+    "domain": "Electronics",
+    "n": 12,
+    "objective": "Find oscilloscopes on this list.",
+    "reference_f1": 0.905982905982906
+  },
+  "museum.1": {
+    "candidate_f1": 0.9285714285714286,
+    "catalog": "museum",
+    "domain": "Collections care",
+    "n": 12,
+    "objective": "Which products are acid-free storage boxes for photographs?",
+    "reference_f1": 0.9285714285714286
+  },
+  "museum.2": {
+    "candidate_f1": 1.0,
+    "catalog": "museum",
+    "domain": "Collections care",
+    "n": 12,
+    "objective": "Which listings offer photograph restoration services?",
+    "reference_f1": 1.0
+  },
+  "payroll.1": {
+    "candidate_f1": 0.8444444444444444,
+    "catalog": "payroll",
+    "domain": "Employment",
+    "n": 11,
+    "objective": "Which openings are fully remote payroll jobs?",
+    "reference_f1": 0.8444444444444444
+  },
+  "wayfind.1": {
+    "candidate_f1": 0.6904761904761905,
+    "catalog": "wayfind",
+    "domain": "Travel software",
+    "n": 13,
+    "objective": "Which apps are tools for building interactive maps?",
+    "reference_f1": 0.5833333333333333
+  },
+  "wayfind.2": {
+    "candidate_f1": 0.905982905982906,
+    "catalog": "wayfind",
+    "domain": "Travel software",
+    "n": 13,
+    "objective": "Which ones offer turn-by-turn driving directions?",
+    "reference_f1": 0.8035714285714286
+  },
+  "webdesk.1": {
+    "candidate_f1": 0.8285714285714285,
+    "catalog": "webdesk",
+    "domain": "Web design",
+    "n": 12,
+    "objective": "Find website builders I can use myself in this list.",
+    "reference_f1": 0.9285714285714286
+  },
+  "webdesk.2": {
+    "candidate_f1": 0.46153846153846156,
+    "catalog": "webdesk",
+    "domain": "Web design",
+    "n": 12,
+    "objective": "Who offers a service to design a website for me?",
+    "reference_f1": 0.9285714285714286
+  },
+  "workshops.1": {
+    "candidate_f1": 0.8888888888888888,
+    "catalog": "workshops",
+    "domain": "Adult education",
+    "n": 11,
+    "objective": "Which courses teach woodworking for beginners on weekends?",
+    "reference_f1": 0.8444444444444444
+  }
+}

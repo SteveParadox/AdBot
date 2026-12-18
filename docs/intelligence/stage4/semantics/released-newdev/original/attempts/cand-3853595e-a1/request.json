@@ -1,0 +1,37 @@
+{
+  "assessments": 441,
+  "asset_hashes": {
+    "a150876415327c80daeff35ca6f68f5ed8cf5c24/model_quint8_avx2.onnx": "21b14751a95520953bfcc607ceeb617de7cbeaeb6d60f4c8966716c743985337",
+    "a150876415327c80daeff35ca6f68f5ed8cf5c24/tokenizer.json": "5124ef2ead1a10a717703bc436de7f353da76d6340e4587719b42b1693707964",
+    "a51e07b524299e309dd2b88d48b0cfa2bd9ec598/model_quantized.onnx": "4fcd879d3433e2fff506ac86221b4656f6a960653752ee87d087efd3a64cc128",
+    "a51e07b524299e309dd2b88d48b0cfa2bd9ec598/tokenizer.json": "6c8aaa9a542084f2457eab775d4eeb51f92a70c0fd9de28d5edb0ddec3c08d30",
+    "installed": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "asset_id": "membership-v1-596d35055680d64f",
+  "attempt": "cand-3853595e-a1",
+  "catalogs": 18,
+  "distinct_records": 217,
+  "eligible_for_unseen_gate": false,
+  "freeze_sha256": "5b94c5f1e3d59a18d80d11875b3cb36e00cd53866b943c098427be228e17d95b",
+  "generic_controls": 32,
+  "image": "sha256:c92b6727b82477d1495461898dfd6d8ab45a3d1f076c9b1523abbe3e79752482",
+  "mode": "installed",
+  "no_shared_content_token_paraphrases": 29,
+  "objectives_total": 36,
+  "operation_counts": {
+    "exact_label": 25,
+    "exact_tag": 25,
+    "semantic": 391
+  },
+  "panel_sha256": "fea817affcd980cac180032744b5f8a8223f78d3322c19af92db710ccc17e2a1",
+  "paraphrases": 44,
+  "projection_sha256": "6b6088f6f02f3154269c3d456957a6e85b49b4b915d9cfae3ddc77166426fe62",
+  "revision": "3853595e377eab3e09cdc78f741ee476cfa2bc43",
+  "semantic_objectives": 32,
+  "semantic_truth_counts": {
+    "match": 121,
+    "nonmatch": 216,
+    "unknown": 54
+  },
+  "utc": "2026-12-18T00:20:36.345924+00:00"
+}

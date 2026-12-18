@@ -1,0 +1,272 @@
+{
+  "both_correct": {
+    "by_stratum": {
+      "accessory": 10,
+      "builder_input": 4,
+      "comparison_or_reference": 3,
+      "contradiction": 7,
+      "different_offering": 84,
+      "different_scope": 12,
+      "direct": 61,
+      "explicit_exclusion": 3,
+      "future": 3,
+      "generic_control": 28,
+      "insufficient": 18,
+      "integration": 5,
+      "missing_constraint": 4,
+      "paraphrase": 26,
+      "record_type": 2,
+      "recruitment": 1,
+      "retired": 6,
+      "tutorial": 2
+    },
+    "by_truth": {
+      "match": {
+        "entailment to entailment": 87
+      },
+      "nonmatch": {
+        "different_offering to different_offering": 119,
+        "different_offering to related_only": 1,
+        "different_offering to scope": 10,
+        "record_type to record_type": 2,
+        "related_only to related_only": 31
+      },
+      "unknown": {
+        "conflict to conflict": 10,
+        "insufficient to insufficient": 19
+      }
+    },
+    "count": 279
+  },
+  "both_incorrect": {
+    "by_stratum": {
+      "accessory": 4,
+      "comparison_or_reference": 2,
+      "different_offering": 18,
+      "different_scope": 2,
+      "direct": 8,
+      "explicit_exclusion": 1,
+      "future": 4,
+      "generic_control": 1,
+      "insufficient": 11,
+      "integration": 2,
+      "missing_constraint": 7,
+      "paraphrase": 7,
+      "tutorial": 1
+    },
+    "by_truth": {
+      "match": {
+        "conflict to conflict": 2,
+        "different_offering to different_offering": 4,
+        "insufficient to insufficient": 8,
+        "related_only to related_only": 1
+      },
+      "nonmatch": {
+        "conflict to conflict": 8,
+        "entailment to entailment": 9,
+        "entailment to insufficient": 1,
+        "insufficient to insufficient": 17
+      },
+      "unknown": {
+        "different_offering to different_offering": 14,
+        "entailment to entailment": 3,
+        "related_only to related_only": 1
+      }
+    },
+    "count": 68
+  },
+  "fixed": {
+    "by_stratum": {
+      "builder_input": 1,
+      "different_offering": 3,
+      "generic_control": 1,
+      "insufficient": 3,
+      "missing_constraint": 2,
+      "paraphrase": 1,
+      "retired": 1,
+      "tutorial": 1
+    },
+    "by_truth": {
+      "match": {
+        "insufficient to entailment": 1
+      },
+      "nonmatch": {
+        "entailment to different_offering": 5,
+        "entailment to related_only": 1,
+        "insufficient to different_offering": 1
+      },
+      "unknown": {
+        "different_offering to insufficient": 5
+      }
+    },
+    "count": 13
+  },
+  "new_methods": {
+    "conflict": {
+      "n": 20,
+      "returned": {
+        "unknown": 20
+      },
+      "truth": {
+        "match": 2,
+        "nonmatch": 8,
+        "unknown": 10
+      }
+    },
+    "different_offering": {
+      "n": 150,
+      "returned": {
+        "nonmatch": 150
+      },
+      "truth": {
+        "match": 10,
+        "nonmatch": 125,
+        "unknown": 15
+      }
+    },
+    "entailment": {
+      "n": 107,
+      "returned": {
+        "match": 107
+      },
+      "truth": {
+        "match": 88,
+        "nonmatch": 15,
+        "unknown": 4
+      }
+    },
+    "insufficient": {
+      "n": 67,
+      "returned": {
+        "unknown": 67
+      },
+      "truth": {
+        "match": 20,
+        "nonmatch": 23,
+        "unknown": 24
+      }
+    },
+    "record_type": {
+      "n": 2,
+      "returned": {
+        "nonmatch": 2
+      },
+      "truth": {
+        "nonmatch": 2
+      }
+    },
+    "related_only": {
+      "n": 35,
+      "returned": {
+        "nonmatch": 35
+      },
+      "truth": {
+        "match": 1,
+        "nonmatch": 33,
+        "unknown": 1
+      }
+    },
+    "scope": {
+      "n": 10,
+      "returned": {
+        "nonmatch": 10
+      },
+      "truth": {
+        "nonmatch": 10
+      }
+    }
+  },
+  "old_methods": {
+    "conflict": {
+      "n": 20,
+      "returned": {
+        "unknown": 20
+      },
+      "truth": {
+        "match": 2,
+        "nonmatch": 8,
+        "unknown": 10
+      }
+    },
+    "different_offering": {
+      "n": 162,
+      "returned": {
+        "nonmatch": 162
+      },
+      "truth": {
+        "match": 4,
+        "nonmatch": 139,
+        "unknown": 19
+      }
+    },
+    "entailment": {
+      "n": 124,
+      "returned": {
+        "match": 124
+      },
+      "truth": {
+        "match": 105,
+        "nonmatch": 16,
+        "unknown": 3
+      }
+    },
+    "insufficient": {
+      "n": 48,
+      "returned": {
+        "unknown": 48
+      },
+      "truth": {
+        "match": 9,
+        "nonmatch": 18,
+        "unknown": 21
+      }
+    },
+    "record_type": {
+      "n": 2,
+      "returned": {
+        "nonmatch": 2
+      },
+      "truth": {
+        "nonmatch": 2
+      }
+    },
+    "related_only": {
+      "n": 35,
+      "returned": {
+        "nonmatch": 35
+      },
+      "truth": {
+        "match": 1,
+        "nonmatch": 33,
+        "unknown": 1
+      }
+    }
+  },
+  "regressed": {
+    "by_stratum": {
+      "accessory": 1,
+      "different_offering": 8,
+      "direct": 8,
+      "generic_control": 2,
+      "insufficient": 1,
+      "missing_constraint": 1,
+      "paraphrase": 10
+    },
+    "by_truth": {
+      "match": {
+        "entailment to different_offering": 6,
+        "entailment to insufficient": 12
+      },
+      "nonmatch": {
+        "different_offering to entailment": 4,
+        "different_offering to insufficient": 5,
+        "related_only to entailment": 2
+      },
+      "unknown": {
+        "insufficient to different_offering": 1,
+        "insufficient to entailment": 1
+      }
+    },
+    "count": 31
+  }
+}
