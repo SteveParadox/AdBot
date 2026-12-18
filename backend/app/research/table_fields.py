@@ -8,8 +8,7 @@ from dataclasses import dataclass
 import re
 
 from .integrity import FIELD_RATE, MONEY, NUMBER, currency_label, quantities, rate_periods
-from .ranking import TOKEN
-from .requirements import normalized, terms
+from .requirements import normalized, ordered_subject, terms
 
 
 _SIGNATURE = re.compile(r"[\w.]+\([^()]{0,80}\)")
@@ -64,8 +63,7 @@ class TableField:
         subject, label = (self.owner, self.label) if self.owner else (self.label, self.header)
         if not subject or not label or facet.subject != terms(subject):
             return False
-        name = tuple(TOKEN.findall(normalized(subject).removeprefix("the ")))
-        if facet.subject_order and name != facet.subject_order:
+        if facet.subject_order and ordered_subject(subject) != facet.subject_order:
             return False
         money = list(quantities(self.value))
         if not NUMBER.fullmatch(self.value) or len(money) != 1:

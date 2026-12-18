@@ -76,6 +76,8 @@ _RULE = re.compile(r"^(.+) (?:polic(?:y|ies)|rules?|terms?|conditions?|restricti
 _INTERVAL = dict(reversed([(unit, adjective) for adjective, unit in _FREQUENCY.items()]))
 _RATE_POSITION = re.compile(rf"\bper ({'|'.join(_INTERVAL)})\b")
 _PRICE_WORD = re.compile(r"\b(?:price|cost)s?\b")
+_INITIALS = re.compile(r"(?<![\w.])((?:[^\W\d_]\.){1,8}[^\W\d_])\.(?=\s|$|[?!])")
+_DETERMINER = re.compile(r"^(?:the|an?|my|your|our|their) ")
 _DELIVERABLE = re.compile(r"\b(?:lists?|catalogs?|sets?|collections?|reports?|examples?|templates?|"
                           r"drafts?|summaries|tables?|records?|datasets?|forms?|pages?|screens?|tabs?|carts?)\b")
 
@@ -96,6 +98,23 @@ def leading_question(text):
 
 def normalized(value):
     return " ".join(normalize("NFKC", value).casefold().split())
+
+
+def join_initials(text):
+    """Keep dotted initials together without swallowing a subsequent request."""
+    def replace(match):
+        following = text[match.end():match.end() + 60].lstrip()
+        if re.match(rf"(?:please |{_INQUIRY} |{_QUESTION} |why )", following, re.I):
+            return match[0]
+        return match[1]
+
+    return _INITIALS.sub(replace, text)
+
+
+def ordered_subject(text):
+    """Unstemmed identity, including meaningful symbols and model numbers."""
+    label = normalized(text).replace("’", "'").strip('"“”')
+    return tuple(_DETERMINER.sub("", join_initials(label)).split())
 
 
 def _stem(word):
@@ -352,7 +371,7 @@ def _parse(clause, previous):
             if interval and _PRICE_WORD.search(label):
                 label = interval + label
             field = _facet(subject, label, question)
-            requested.append(field if _REFERENCE.search(actor) else _with_name(field, actor))
+            requested.append(field if _REFERENCE.search(_DETERMINER.sub("", actor)) else _with_name(field, actor))
         return requested
     if _REFERENCE.search(body) and previous:
         return [_facet(previous, body, question)]
@@ -375,7 +394,7 @@ def _parse(clause, previous):
 def _with_name(facet, phrase):
     from dataclasses import replace
 
-    return replace(facet, subject_order=tuple(TOKEN.findall(re.sub(r"^(?:the|an?|my|our|your|their) ", "", phrase))))
+    return replace(facet, subject_order=ordered_subject(phrase))
 
 
 def answer_required(instruction):
@@ -404,7 +423,7 @@ def facets(instruction, *, context=()):
     """Carry an explicit antecedent into coordinated questions, including split criteria."""
     subject = next((item.subject for item in context if item.subject), frozenset())
     result = []
-    parts = _SPLIT.split(factual_text(instruction))
+    parts = _SPLIT.split(join_initials(factual_text(instruction)))
     for index, part in enumerate(parts):
         part = re.sub(r"^(?:and )?(?:please )?(?:also )?", "", part)
         if _CITATION_TRAILER.fullmatch(part):

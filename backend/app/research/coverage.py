@@ -12,13 +12,15 @@ import re
 from .comparison import RELATION, supported_dimensions
 from .field_values import (
     RULE_NOUNS, answer_values, counted, event_time, measured_clauses, measured_field, measurement,
-    ordered_name, price_terms, priced, stated_policy, supplied_by,
+    price_terms, priced, stated_policy, supplied_by,
 )
 from .integrity import MONEY, NUMBER, event_precision, quantities, rate_periods
 from .measurement_frame import _PHYSICAL
 from .ordering import order_request, ordered
 from .ranking import TOKEN, domain_group, supporting_lineages
-from .requirements import comparison_facets, fact_limits, facets, normalized, proposition, source_limit, terms
+from .requirements import (
+    comparison_facets, fact_limits, facets, join_initials, normalized, ordered_subject, proposition, source_limit, terms,
+)
 from .statements import DENIAL, NEGATION, declared_status, record_supported, statements
 from .table_fields import TableField
 
@@ -75,7 +77,7 @@ class Part:
     @cached_property
     def measured(self):
         if self.field:
-            owner = ordered_name(self.field.owner or self.field.label)
+            owner = ordered_subject(self.field.owner or self.field.label)
             label = self.field.label if self.field.owner else self.field.header
             return measured_field(owner, label, self.field.value)
         return measurement(self.text, self.measures, self.field_owner)
@@ -93,8 +95,14 @@ class Part:
         if facet.kind == "unresolved" or not facet.subject <= self.words | context:
             return False
         if facet.subject_order and facet.kind == "detail" and facet.predicate:
-            if facet.predicate & (_PRICE | _DIMENSIONS) or self.measures and self.measured.owner:
-                if self.measured.owner != facet.subject_order:
+            owner, requested = self.measured.owner, facet.subject_order
+            if owner != requested:
+                if facet.predicate & (_PRICE | _DIMENSIONS):
+                    return False
+                # A copula can follow a literal property ("plan rate is").
+                # Only the requested field may follow the exact actor.
+                if owner and (owner[:len(requested)] != requested
+                              or terms(" ".join(owner[len(requested):])) != facet.predicate):
                     return False
         if not facet.subject <= self.words and self.field_label:
             # A field label can name a different entity under a page heading.
@@ -158,7 +166,7 @@ class Part:
             # Accept a bare amount only if its label is the requested subject.
             bare = self.currency_label is not None and self.currency_label <= facet.subject
             return _FREE <= self.words or bool(
-                (bare or self.words & _PRICE) and priced(self.text, self.measures, facet.subject))
+                (bare or self.words & _PRICE) and priced(self.text, self.measures, facet.subject, facet.subject_order))
         return not facet.numeric or bool(self.measures)
 
     @cached_property
@@ -204,7 +212,7 @@ class Part:
 def _parts(text, field=None, record_subject="", field_owner=()):
     # Do not split at a period inside a parenthesized field qualifier.
     # The exact two-cell shape still has to pass the field-specific guard.
-    clauses = [text] if field else (part for s in statements(text) for part in measured_clauses(s))
+    clauses = [text] if field else (part for s in statements(join_initials(text)) for part in measured_clauses(s))
     for part in clauses:
         owner, record_subject = record_subject, ""
         if "?" in part or _UNKNOWN.search(part):
@@ -244,7 +252,7 @@ def passages(evidence):
         subject = row.get("record_subject", "")
         owned = (subject and row.get("extraction_method") == "rendered_dom"
                  and subject == row.get("heading") and not row.get("row"))
-        heading = ordered_name(row.get("heading") or row.get("source_title") or "") if context else ()
+        heading = ordered_subject(row.get("heading") or row.get("source_title") or "") if context else ()
         result[key] = context, tuple(_parts(row["quote"], field, subject if owned else "", heading))
     return result
 
