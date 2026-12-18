@@ -248,9 +248,14 @@ class Reading:
 def read(item, subject):
     text = " ".join((item.get("description") or "").casefold().split())
     objective = " ".join((item.get("objective") or "").casefold().split())
-    suffix = objective.partition(subject)[2].strip(".,!? ")
+    # A relative pronoun must attach to this occurrence of the subject.
+    # A new question can begin with the same word. Preserve sentence
+    # boundaries here, while retaining standalone recipient fragments.
+    span = re.search(rf"(?<!\w){re.escape(subject.casefold())}(?!\w)", objective) if subject else None
+    suffix = objective[span.end():].lstrip(" ,") if span else ""
     qualified = subject.partition(" for ")[2]
-    requested = re.split(r"[.!?;,\n]", suffix[4:], maxsplit=1)[0] if suffix.startswith("for ") else ""
+    fragment = suffix.lstrip(".!?; ")
+    requested = re.split(r"[.!?;,\n]", fragment[4:], maxsplit=1)[0] if fragment.startswith("for ") else ""
     audiences = tuple(dict.fromkeys(value for value in (qualified, requested) if value))
     relative = re.match(r"^(?:that|which|who) ([^.!?;\n]+)", suffix)
     requirement = relative[1] if relative else ""
