@@ -3,13 +3,18 @@
 An objective can restrict which observation is relevant. It cannot supply a
 missing subject, or turn a document title into evidence for an arbitrary claim.
 """
+from collections import defaultdict
 import re
 
+from sqlalchemy import select
+
+from ...db import AgentStep
+from ...document_status import usable_document
 from ...extraction.privacy import private_text
 from ...public_urls import credential_name
 
 UNDATED = "Undated finding, recheck before use: "
-_FIELD = re.compile(r"^([^:\r\n]{1,80}):\s+(\S[^\r\n]*)$")
+_FIELD = re.compile(r"^([^:=\r\n]{1,80})(?::[ \t]+|(?<!\d):(?!//)|=[ \t]*)(\S[^\r\n]*)$")
 _LEAD = re.compile(
     r"^(?:please )?(?:(?:what(?: is| are|'s)|which|show(?: me)?|tell me|find|look up|get) )?(?:the )?"
 )
@@ -19,16 +24,58 @@ def _words(text):
     return " ".join(text.casefold().split()) if isinstance(text, str) else ""
 
 
+def _core(query):
+    request = _words(query).replace("’", "'").removesuffix("?").rstrip()
+    return _LEAD.sub("", request, count=1)
+
+
+def target(query):
+    """Resolve an explicit subject and label for ordering before candidate limits."""
+    core = _core(query)
+    for marker in (" of ", " for ", "'s ", ": "):
+        left, separator, right = core.partition(marker)
+        if separator and left and right:
+            return (right, left) if marker in (" of ", " for ") else (left, right)
+
+
 def _requested(query, subject, label):
-    """One explicit relationship. Preserve modifiers, name order and suffixes."""
-    request = _words(query).replace("’", "'").rstrip(" ?!.")
-    core = _LEAD.sub("", request, count=1)
+    """Preserve modifiers, name order and suffixes."""
     subject = subject.replace("’", "'")
     label = label.replace("’", "'")
-    return core in {
-        f"{label} of {subject}", f"{label} for {subject}",
-        f"{subject} {label}", f"{subject}'s {label}", f"{subject}: {label}",
-    }
+    pair = target(query)
+    return pair == (subject, label) if pair else _core(query) == f"{subject} {label}"
+
+
+def observed_fields(session, job_id, evidence):
+    """Check field ownership against the task's stored observation, once per result.
+
+    A positive step ID or a title in the result alone cannot establish that
+    the step belonged to this task and contained this field.
+    """
+    from ...agent.review_protocol import provenance
+
+    steps = defaultdict(list)
+    for source in evidence.values():
+        step = source.get("step_id")
+        quote = source.get("quote")
+        if type(step) is int and 0 < step <= 2**31 - 1 and isinstance(quote, str) and _FIELD.fullmatch(quote):
+            steps[step].append(source)
+    confirmed = set()
+    if not steps or len(steps) > 200:
+        return confirmed
+    obs = AgentStep.observation
+    rows = session.execute(select(
+        AgentStep.id, obs["url"], obs["title"], obs["http_status"], obs["research_chunks"]
+    ).where(AgentStep.job_id == job_id, AgentStep.status == "succeeded",
+            AgentStep.id.in_(steps)).execution_options(yield_per=8))
+    for step, url, title, status, chunks in rows:
+        if not usable_document(status) or not isinstance(chunks, list) or len(chunks) > 200:
+            continue
+        fragments = [provenance({**chunk, "step_id": step, "url": url, "source_title": title,
+                                 "extraction_method": chunk.get("method", "rendered_dom")})
+                     for chunk in chunks if isinstance(chunk, dict)]
+        confirmed.update(s["id"] for s in steps[step] if provenance(s) in fragments)
+    return confirmed
 
 
 def _subject(source):
@@ -46,13 +93,13 @@ def _subject(source):
     return heading
 
 
-def attribute(content, sources, objective, *, confirmed):
+def attribute(content, sources, objective, observed):
     """Return graph fields, an empty mapping for prose, or abstain on ambiguity."""
     field = _FIELD.fullmatch(content)
-    if not field and not any(s.get("row") or _FIELD.fullmatch(s.get("quote") or "") for s in sources):
+    if not field and not any(s.get("row") or isinstance(s.get("quote"), str) and _FIELD.fullmatch(s["quote"])
+                             for s in sources):
         return {}
-    if (not confirmed or not field or not sources
-            or any(s.get("quote") != content for s in sources)):
+    if not field or not sources or any(s["id"] not in observed or s.get("quote") != content for s in sources):
         return None
     subjects = {_subject(s) for s in sources}
     if len(subjects) != 1:

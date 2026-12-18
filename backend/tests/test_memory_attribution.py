@@ -4,7 +4,7 @@ import hashlib
 import json
 
 import pytest
-from sqlalchemy import select
+from sqlalchemy import event, select
 
 from app.agent.claim_review import completion_digest, publishable
 from app.agent.outcomes import receipt_for
@@ -32,7 +32,8 @@ def observation(subject, text):
             "id": "row", "extraction_method": "rendered_dom", "verification_status": "verified"}
 
 
-def record(session, scope, subject="West Dyno", text=FIELD, *, change=None, modern=True, question=QUESTION):
+def record(session, scope, subject="West Dyno", text=FIELD, *, change=None, modern=True, question=QUESTION,
+           page=None, status="succeeded"):
     """Model a completed task, including the independently computed completion receipts."""
     job = Job(owner=scope.owner, website_id=scope.namespace, job_type="agent", status="completed", snapshot={})
     session.add(job)
@@ -40,10 +41,14 @@ def record(session, scope, subject="West Dyno", text=FIELD, *, change=None, mode
     task = AgentTask(job_id=job.id, objective=question, mode="autonomous", options={"memory_enabled": True})
     session.add(task)
     session.flush()
-    step = AgentStep(job_id=job.id, number=1, status="succeeded", observation={"title": subject, "http_status": 200})
+    source = {**observation(subject, text), **(change or {})}
+    chunk = {k: source[k] for k in ("quote", "heading", "record_subject") if k in source}
+    captured = {"http_status": 200, "title": source["source_title"], "url": source["url"],
+                "research_chunks": [chunk], **(page or {})}
+    step = AgentStep(job_id=job.id, number=1, status=status, observation=captured)
     session.add(step)
     session.flush()
-    row = {**observation(subject, text), "step_id": step.id, **(change or {})}
+    row = {"step_id": step.id, **source}
     task.result = {
         "claims": [{"text": text, "evidence_ids": ["row"]}], "evidence": [row],
         "verification": {"complete": True, "checks": [
@@ -92,6 +97,11 @@ def test_current_subject_recalled_with_exact_source_and_no_extra_permissions(tar
     {"change": {"record_subject": "Other machine"}}, {"change": {"extraction_method": "metadata"}},
     {"change": {"step_id": True}}, {"modern": False}, {"question": "Output rating for Dyno West"},
     {"question": "Output rating for West Dyno XL"}, {"question": "West Dyno rotor type"},
+    {"change": {"step_id": 828288}}, {"status": "failed"}, {"page": {"http_status": 206}},
+    {"page": {"title": "Other machine"}}, {"page": {"url": "https://fixture.invalid/another"}},
+    {"page": {"research_chunks": []}},
+    {"page": {"research_chunks": [{"quote": FIELD, "heading": "Another unit"}]}},
+    {"page": {"research_chunks": [{"quote": FIELD + "0", "heading": "West Dyno"}]}},
 ])
 def test_ambiguous_or_unreviewed_fields_do_not_become_contextless_facts(target, kwargs):
     with transaction() as session:
@@ -141,3 +151,45 @@ def test_prior_and_current_erasure_fingerprints_remain_effective(target):
         assert service.forget(session, scope, [row.id]) == 1
         assert not record(session, scope)
         assert not record(session, scope, subject="Test Rig", question="Output rating for Test Rig")
+
+
+def test_public_research_needs_a_self_contained_claim_and_preserves_undated_provenance():
+    """Public source titles are not record owners, even for a partial result."""
+    good = "West Dyno has a tested output rating of 50 kW."
+    bare = [FIELD, FIELD.replace(": ", ":"), FIELD.replace(": ", " = ")]
+    evidence = [{"id": str(i), "source_id": "a", "source_title": "West Dyno", "quote": text}
+                for i, text in enumerate([good, *bare])]
+    claims = [{"kind": "fact", "text": e["quote"], "evidence": [e["id"]], "freshness": "unknown"}
+              for e in evidence]
+    with transaction() as session:
+        job = Job(owner=OWNER, job_type="research", status="completed", snapshot={})
+        session.add(job)
+        session.flush()
+        integration.task_outcome(session, job, QUESTION, {"evidence": evidence, "claims": claims, "quality": "partial"})
+        fact, = session.scalars(select(MemoryEntry).where(MemoryEntry.category == "semantic")).all()
+        assert fact.content == "Undated finding, recheck before use: " + good and not fact.subject
+        assert fact.provenance == [{"type": "research", "reference": f"task:{job.id}", "evidence_ids": ["0"]}]
+        saved = [{"id": fact.id, "revision": fact.revision, "subject": "Other", "content": "Other"}]
+    current, = integration.filter_current(OWNER, saved)
+    assert current["content"].endswith(good) and "subject" not in current
+
+
+def test_matching_subject_wins_before_candidate_cutoff(target, monkeypatch):
+    """Many longer similarly named entities contain every query term."""
+    scope = service.Scope(OWNER, target["id"])
+    monkeypatch.setattr(settings(), "memory_candidates", 10)
+    with transaction() as session:
+        for n in range(13):
+            name = f"West Dyno Annex {n}"
+            other = record(session, scope, name, f"Output rating: {n} kW", question=f"Output rating for {name}")
+            assert other
+        # Ensure deterministic tie break against the target.
+        @event.listens_for(session, "before_flush")
+        def last_id(db, *_):
+            for row in db.new:
+                if isinstance(row, MemoryEntry) and row.category == "semantic":
+                    row.id = "z" * 36
+
+        assert record(session, scope)
+        item, = service.context(session, scope, QUESTION)["items"]
+        assert item["kind"] == "research" and item["subject"] == "west dyno" and item["content"] == FIELD
