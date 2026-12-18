@@ -15,7 +15,7 @@ from .offline_nli import COUNTER, LocalInference, Unavailable, installed
 from .routing import literal_category, literal_tag, words
 
 
-POLICY_VERSION = "membership-v3.2"
+POLICY_VERSION = "membership-v3.3"
 
 
 def _result(item, verdict="unknown", evidence="", method="insufficient"):
@@ -53,9 +53,14 @@ def _article(phrase):
 
 
 def _kind(subject):
-    head, preposition, audience = subject.partition(" for ")
+    # Only inflect a nominal head. A final word can also be the object
+    # of a relative clause or a preposition.
+    if (re.match(r"^(?:a|an|the) ", subject) or
+            re.search(r" (?:i|we|you|that|which|who|whose) |\b\w+(?<!s)s \w+(?:ing|ed)\b", subject)):
+        return subject
+    head = re.split(r" (?:for|with|without|of|near|on|to|in|by|at|from) ", subject, maxsplit=1)[0]
     singular = min(_forms(head), key=lambda word: (len(word), word))
-    return f"{_article(singular)} {singular}{preposition}{audience}"
+    return f"{_article(singular)} {singular}{subject[len(head):]}"
 
 
 def role_claim(subject):
@@ -130,7 +135,11 @@ def prepare(item):
         if explicit == "match" and quote and (
                 positive or (not denied and quote == label and not label_needs_review(description, subject))):
             return _result(item, "match", quote, "direct")
-    if has_denial(subject) and not reading.features["assertion"]:
+    remaining = subject
+    for relation, value in reading.conditions:
+        if relation == "without":
+            remaining = remaining.replace(f" without {value}", " ", 1)
+    if has_denial(remaining) and not reading.features["assertion"]:
         return _result(item)
     if label and _label_only(description) and not denied:
         if reading.features["scope_gap"] or set(words(label)) < set(words(subject)):
@@ -168,20 +177,25 @@ def _label_verdict(model, review):
 
 def _scope(model, review):
     description, reading = review.evidence, review.reading
-    target = f"This offering is intended for {reading.audience}."
-    if not reading.requirement:
-        claim = target
-    elif re.match(r"^(?:i|we|you|they|one) ", reading.requirement):
-        claim = f"{reading.requirement.capitalize()} {review.subject}."
-    else:
-        claim = f"They {reading.requirement}."
+    checks = [("This can be used without " if word == "without" else "It is near ") + value + "."
+              for word, value in reading.conditions]
+    if reading.requirement:
+        if re.match(r"^(?:i|we|you|they|one) ", reading.requirement):
+            checks.append(f"{reading.requirement.capitalize()} {review.subject}.")
+        else:
+            checks.append(f"They {reading.requirement}.")
+    if reading.audience:
+        checks.append(f"This offering is intended for {reading.audience}.")
+    if not checks or len(checks) > 2:
+        return "unknown"
+    claim = checks[0]
     contradiction, support, _ = model.score(description, claim, COUNTER)
     if contradiction >= .95:
         return "nonmatch"
-    if reading.audience and reading.requirement:
+    if len(checks) == 2:
         # Two independent constraints consume the two available probes.
         # A strong claim about one must never make the other optional.
-        against, applicable, _ = model.score(description, target, COUNTER)
+        against, applicable, _ = model.score(description, checks[1], COUNTER)
         if against >= .95:
             return "nonmatch"
         supported = min(support, applicable) >= .20 and support > contradiction and applicable > against
@@ -191,7 +205,7 @@ def _scope(model, review):
     # A description can establish applicability without explicitly naming
     # a beneficiary. Check it from a second angle when there is some
     # evidence of intent. Keep unrelated and contradictory claims out.
-    if not reading.requirement and support >= .015:
+    if reading.audience and support >= .015:
         against, applicable, _ = model.score(description, f"This can serve {reading.audience}.", COUNTER)
         return "match" if applicable >= .50 and applicable > contradiction and against < .20 else "unknown"
     if contradiction < .20 and model.score(description, claim) >= .80:
@@ -206,7 +220,7 @@ def _perspectives(subject):
     the unmodified request for identity and use, and never infer membership
     from either of the shorter phrases alone.
     """
-    phrase = re.split(r"\s+(?:of|for|by|from|in|with|on|to|and|or|at|that|which|who)\s+", subject, maxsplit=1)[0]
+    phrase = re.split(r"\s+(?:of|for|by|from|in|with|without|near|on|to|and|or|at|that|which|who)\s+", subject, maxsplit=1)[0]
     noun = phrase.split()
     if len(noun) < 2:
         return subject, subject

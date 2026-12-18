@@ -116,3 +116,87 @@ def test_a_present_service_triggered_at_the_buyers_request_can_be_reviewed():
         "Our maintenance crews may offer bench repairs on request.",
     ]:
         assert prepare(_request(item["subject"], unavailable))["prediction"] == "unknown"
+
+
+class IndependentConditions:
+    def __init__(self, missing=None):
+        self.calls = []
+        self.missing = missing
+
+    def score(self, premise, hypothesis, asset=None):
+        self.calls.append((premise, hypothesis))
+        if self.missing and self.missing in hypothesis and hypothesis.startswith(("It is", "This can")):
+            return (.02, .01, .97) if asset else .03
+        return (.01, .98, .01) if asset else .99
+
+
+@pytest.mark.parametrize("missing", [None, "without", "near"])
+def test_negative_and_locative_constraints_receive_independent_support(missing):
+    from app.agent.membership import evaluate
+
+    item = _request("exhibitions without a fee near the river", "Free entry to the rotating art displays at the quay.")
+    model = IndependentConditions(missing)
+    result, = evaluate([item], model=model)
+    assert result["prediction"] == ("unknown" if missing else "match")
+    assert len(model.calls) == 8
+    first, second = model.calls[-2:]
+    assert first[0] == second[0] == item["description"]
+    assert "without a fee" in first[1] and "near" not in first[1]
+    assert "near the river" in second[1] and "fee" not in second[1]
+
+
+@pytest.mark.parametrize("text", [
+    "An admission fee is required for every exhibition.",
+    "Exhibitions require a fee.",
+    "Exhibitions are available only with a fee.",
+])
+def test_a_declared_requirement_is_incompatible_with_an_exclusion(text):
+    from app.agent.membership import evaluate
+
+    row = _request("exhibitions without a fee", text)
+    result, = evaluate([row], model=object())
+    assert result["prediction"] == "nonmatch"
+
+
+def test_a_negation_does_not_allow_the_opposite_claim():
+    from app.agent.membership import evaluate
+
+    item = _request("non-reflective signs", "This is a reflective sign.")
+    result, = evaluate([item], model=object())
+    assert result["prediction"] != "match"
+
+
+def test_a_request_outside_the_condition_budget_is_unresolved():
+    from app.agent.membership import evaluate
+
+    item = _request("exhibitions for volunteers without a fee near the river", "Art displays for families.")
+    result, = evaluate([item], model=object())
+    assert result["prediction"] == "unknown"
+
+
+@pytest.mark.parametrize("subject", [
+    "theaters that seat families",
+    "a tailor who visits customers",
+    "libraries with accessible entrances",
+    "artists I can commission",
+])
+def test_inner_heads_do_not_change_the_number_or_article_of_the_object(subject):
+    from app.agent.membership import role_claim
+
+    claim = role_claim(subject.casefold())
+    assert "a a " not in claim
+    assert claim.split()[-2].rstrip(".") == subject.split()[-1]
+
+
+@pytest.mark.parametrize("tail", ["for children without a fee", "without a fee for children"])
+def test_external_constraints_work_in_either_order(tail):
+    from app.agent.membership import evaluate
+
+    item = _request("exhibitions", "Our exhibit welcomes children.")
+    item["objective"] = f"Find exhibitions {tail}."
+    model = IndependentConditions("without")
+    result, = evaluate([item], model=model)
+    assert result["prediction"] == "unknown"
+    assert [h for _, h in model.calls[-2:]] == [
+        "This can be used without a fee.", "This offering is intended for children.",
+    ]

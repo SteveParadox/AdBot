@@ -273,6 +273,32 @@ def _conflicting(text, denied, mention, *, direct, secondary):
     return bool(reversed_claim or (denied and repeated and not _EXCLUSIVE.search(text)))
 
 
+_CONDITION = re.compile(r"(?:^| )(without|near) (.+?)(?= (?:without|near|for) |[.!?;,]|$)")
+
+
+def _requirements(subject, suffix):
+    """Only parse explicit, bounded conditions. Never remove them from the request."""
+    target = subject
+    fragment = suffix.lstrip(".!?; ")
+    if fragment.startswith(("for ", "without ", "near ")):
+        target += " " + re.split(r"[.!?;,]", fragment, maxsplit=1)[0]
+    return tuple((m[1], m[2].strip()) for m in _CONDITION.finditer(target))
+
+
+def _required(text, exception):
+    # A declaration of necessity conflicts with an explicit omission.
+    noun = _noun(re.sub(r"^(?:a|an|the|any) ", "", exception))
+    for clause in re.split(r"[.!?;]", text):
+        for match in noun.finditer(clause):
+            before = clause[:match.start()].rstrip()
+            if not has_denial(before) and (
+                re.search(r"\b(?:requires?|only with)(?: (?:a|an|the))?$", before)
+                or re.match(r"^(?: is| are)? (?:required|mandatory|compulsory)\b", clause[match.end():])
+            ):
+                return True
+    return False
+
+
 @dataclass(frozen=True)
 class Reading:
     conflict: bool
@@ -283,6 +309,7 @@ class Reading:
     explicit_offer: bool
     audience: str
     requirement: str
+    conditions: tuple[tuple[str, str], ...]
     features: dict[str, float]
 
 
@@ -296,14 +323,19 @@ def read(item, subject):
     suffix = objective[span.end():].lstrip(" ,") if span else ""
     qualified = subject.partition(" for ")[2]
     fragment = suffix.lstrip(".!?; ")
-    requested = re.split(r"[.!?;,\n]", fragment[4:], maxsplit=1)[0] if fragment.startswith("for ") else ""
-    audiences = tuple(dict.fromkeys(value for value in (qualified, requested) if value))
+    requested = ""
+    if fragment.startswith(("for ", "without ", "near ")):
+        requested = re.split(r"[.!?;,]", fragment, maxsplit=1)[0].partition("for ")[2]
+    conditions = _requirements(subject, suffix)
+    audiences = tuple(dict.fromkeys(
+        re.split(r" (?:without|near) ", value, maxsplit=1)[0] for value in (qualified, requested) if value
+    ))
     relative = re.match(r"^(?:that|which|who) ([^.!?;\n]+)", suffix)
     requirement = relative[1] if relative else ""
     seen = _terms(text)
     missing = [value for value in audiences if _terms(value) - seen]
     audience = next(iter(missing or audiences), "")
-    missing_scope = bool(requirement or missing)
+    missing_scope = bool(requirement or missing or conditions)
     noun = _noun(subject)
     mention = noun.search(text)
     lead = re.split(r"[.!?;]", text[:mention.start()])[-1].strip() if mention else ""
@@ -336,6 +368,10 @@ def read(item, subject):
                       or len(missing) > 1 or any(_topic_only(text, value) for value in audiences))
     if not direct and (missing_scope or _terms(subject) - seen) and _UNANSWERED.search(text):
         incomplete = True
+    if len(conditions) + bool(requirement) + bool(audience) > 2 or any(
+        not value or len(value) > 160 for _, value in conditions
+    ):
+        incomplete = True
     secondary = external or bool(not direct and not incomplete and (role or _other_actor(text, subject)))
     conflict = retracted(text) or _conflicting(text, denied, mention, direct=direct, secondary=secondary)
     weak = bool(_PROMOTIONAL.search(lead if direct else text))
@@ -360,4 +396,11 @@ def read(item, subject):
         "promotional": float(weak),
     }
     excluded_audience = any(_excludes_audience(text, value) for value in audiences)
-    return Reading(conflict, incomplete, secondary, excluded, excluded_audience, explicit, audience, requirement, features)
+    for relation, value in conditions:
+        if relation == "without" and len(value) <= 160 and _required(text, value):
+            if "without " + value in text:
+                conflict = True
+            else:
+                excluded = True
+    return Reading(conflict, incomplete, secondary, excluded, excluded_audience, explicit, audience, requirement,
+                   conditions, features)
