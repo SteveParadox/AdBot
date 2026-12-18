@@ -538,3 +538,28 @@ async def test_publication_requires_original_verifier_snapshot(runner, change):
         checks.pop()
     runner.memory["completion_digest"] = claim_review.completion_digest(result)
     assert not claim_review.publishable(result, runner.memory, require_receipt=True)
+
+
+async def test_measurement_policy_update_cannot_reuse_an_old_verdict_or_refund_it(runner):
+    from app.agent.coordination import VERSION
+    from app.agent.review_protocol import digest
+
+    claims, proof, criteria, evidence = inputs(runner, "Birch is priced at €39.")
+    assert not await claim_review.review(runner, claims, proof, criteria, evidence)
+    evidence["a"]["verification_status"] = "verified"
+    result = {"claims": [claims[0].model_dump()], "verification": proof.model_dump(), "evidence": [dict(evidence["a"])]}
+    runner.memory["planning"] = {"plan": {"subtasks": [{"kind": "verify", "status": "completed"}]}}
+    runner.memory["completion_digest"] = claim_review.completion_digest(result)
+    assert VERSION >= 4
+    assert claim_review.publishable(result, runner.memory, require_receipt=True)
+    runner.memory["claim_review"]["version"] = 3
+    runner.memory["review_stamp"] = digest(runner.memory["claim_review"])
+    assert not claim_review.publishable(result, runner.memory, require_receipt=True)
+    with transaction() as session:
+        job = session.get(Job, runner.id)
+        ledger = {**job.execution_state["review_ledger"], "version": 3}
+        job.execution_state = {**job.execution_state, "review_ledger": ledger}
+    assert not await claim_review.review(runner, claims, proof, criteria, evidence)
+    assert runner.memory["claim_review"]["reused"] == []
+    assert state(runner)["review_units"] == 6
+    assert claim_review.publishable(result, runner.memory, require_receipt=True)
