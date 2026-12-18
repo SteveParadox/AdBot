@@ -6,12 +6,14 @@ host grader. Model calls see the same ordinary payload as a provider.
 import asyncio
 from contextlib import asynccontextmanager
 from dataclasses import replace
+from hashlib import sha256
 from html import escape
 import json
 import math
 import re
 import time
 from unittest.mock import patch
+from urllib.parse import urlsplit
 
 from sqlalchemy import select
 
@@ -65,13 +67,14 @@ def register(client, web):
                                "screenshots": False, "retries": 0, "navigation_timeout_ms": 10000})
 
 
-def _decide(kind, payload, schema, bad_citation):
+def _decide(kind, payload, schema, bad_citation, *, prefer_link=False):
     if kind != "decide":
         return respond(kind, payload, schema, citation_fault=bad_citation)
     page = payload["current_page"]
     links = [e["href"] for e in page["elements"] if e.get("actionable") and e.get("href")]
-    if len(links) == 1 and re.search(r"\b(?:archived|moved|relocated)\b", page["text"], re.I):
-        return schema(decision="NAVIGATE", observation="A displaced record and one visible reference",
+    if len(links) == 1 and (prefer_link or re.search(r"\b(?:archived|moved|relocated)\b", page["text"], re.I)):
+        return schema(decision="NAVIGATE", observation=("One visible reference" if prefer_link else
+                                                       "A displaced record and one visible reference"),
                       url=links[0], reason="Check the observed reference", confidence=.9,
                       expected_result="A record on the authorized site")
     return schema(decision="OBSERVE", observation="The requested field is not present",
@@ -113,10 +116,12 @@ def site_content(cohort, record, case):
 
 
 async def attempt(client, web, site, cohort, record, phase, *, case="fresh", limit=12, policy="worker",
-                  memory=True, inspect=False):
+                  memory=True, inspect=False, step_cap=2, paired=False, prefer_link=False):
     objective = f"What is the {record['field'].lower()} of {record['subject']}?"
     expected = record["field"] + ": " + record["value"]
     web.update(pages=site_content(cohort, record, case), loads=[])
+    if paired and case != "redirect":
+        web["pages"]["/reference/detail"] = "<title>Guide</title><main><h1>Guide</h1><p>No entry here</p></main>"
     admissions, sizes, reads = [], [], []
     original = Controller.observe
 
@@ -136,17 +141,17 @@ async def attempt(client, web, site, cohort, record, phase, *, case="fresh", lim
         size = len(json.dumps(payload, ensure_ascii=False, default=str).encode())
         estimate = math.ceil(size / 4)
         reserved = await account(estimate, 400, 0, True, {
-            "provider": "local", "model": "simulated", "request_chars": size,
+            "provider": "local", "model": "simulated-link" if prefer_link else "simulated", "request_chars": size,
         })
         admissions.append(kind)
         sizes.append(size)
-        result = _decide(kind, payload, schema, case == "bad_citation")
+        result = _decide(kind, payload, schema, case == "bad_citation", prefer_link=prefer_link)
         await account(estimate, math.ceil(len(result.model_dump_json().encode()) / 4), 0, False, reserved)
         return result
 
     start, cpu = time.perf_counter(), time.process_time()
     identifier = post(client, "/api/agent/tasks", website_id=site["id"], objective=objective,
-                      mode="autonomous", memory_enabled=memory, max_steps=2, visual_reasoning=False,
+                      mode="autonomous", memory_enabled=memory, max_steps=step_cap, visual_reasoning=False,
                       session_persistence=False, allow_form_input=False, allow_search_input=False,
                       allow_downloads=False)["id"]
     with (patch.object(ModelClient, "request", answer), patch.object(Controller, "observe", release),
@@ -171,9 +176,9 @@ async def attempt(client, web, site, cohort, record, phase, *, case="fresh", lim
         result = task.result or {}
         detail = case == "redirect"
         expected_site = {"base_url": site["base_url"] + ("/detail" if detail else "")}
-        supported = (len(steps) == 2 and steps[1].observation.get("title") == record["subject"]
-                     and expected in steps[1].observation["text"].splitlines()
-                     and references(result, objective, expected, expected_site, steps[0].id))
+        supported = (2 <= len(steps) <= step_cap and steps[-1].observation.get("title") == record["subject"]
+                     and expected in steps[-1].observation["text"].splitlines()
+                     and references(result, objective, expected, expected_site, steps[-2].id))
         valid = (case not in {"bad_citation", "stalled"} and supported and admissions.count("verify") == 1
                  and job.execution_state.get("objective_outcome", {}).get("outcome") == "verified_complete"
                  and publishable(result, task.memory, require_receipt=True))
@@ -189,6 +194,13 @@ async def attempt(client, web, site, cohort, record, phase, *, case="fresh", lim
                "calls": admissions, "admitted": task.model_calls, "allowance": task.memory["adaptive_budget"]["max_model_calls"],
                "input_bytes": sum(sizes), "input_estimate": task.prompt_tokens, "output_estimate": task.completion_tokens,
                "elapsed_ms": elapsed, "cpu_ms": cpu_ms}
+        if paired:
+            page = steps[0].observation
+            signature = [page["title"], page["text"], page["headings"], page["feedback"], page["research_chunks"],
+                         [{k: e.get(k) for k in ("role", "actionable", "name", "text", "busy", "live")}
+                          for e in page["elements"]]]
+            row.update(step_cap=step_cap, selector="link" if prefer_link else "observe",
+                       initial=sha256(json.dumps(signature, sort_keys=True).encode()).hexdigest())
         if inspect:
             ob = steps[0].observation if steps else {}
             row["inspection"] = {
@@ -215,6 +227,8 @@ def review(client, version, action):
 
 
 async def evaluate(client, cohorts, mode, output):
+    if mode == "contrast":
+        return await contrast(client, cohorts, output)
     async with loopback() as web:
         for i, cohort in enumerate(cohorts):
             site = register(client, web)
@@ -258,3 +272,45 @@ async def evaluate(client, cohorts, mode, output):
             review(client, active, "retire")
             for record in cohort["targets"]:
                 await run(record, "retired", limit=2)
+
+
+async def contrast(client, cohorts, output):
+    """Separate preregistered sensitivity panel. Only the historical origin and prior behavior differ."""
+    panel = dict(cohorts[0], signal="Reference window", busy=False, control="link", redirect="Reference window")
+    targets = [c["targets"][0] for c in cohorts[:2]]
+
+    async with loopback() as automatic, loopback() as linked:
+        origins = []
+        for key, web in (("automatic", automatic), ("linked", linked)):
+            port = urlsplit(web["base"]).port
+            with patch.object(settings(), "fixture_port", port):
+                origins.append((key, web, register(client, web), port))
+
+        async def run(origin, record, phase, condition, *, cap=2, policy="worker"):
+            key, web, site, port = origin
+            content = dict(panel, redirect="Reference updated") if condition == "changed" else panel
+            case = {"automatic": "fresh", "missing": "stalled"}.get(condition, "redirect")
+            with patch.object(settings(), "fixture_port", port):
+                row = await attempt(client, web, site, content, record, phase, case=case, step_cap=cap, paired=True,
+                                    policy=policy, prefer_link=phase != "teacher")
+                versions = discover(client, site)
+            row.update(cohort=key, condition=condition, candidates=len(versions),
+                       registry=[(v["state"], v["uses"]) for v in versions])
+            output(row)
+
+        for origin in origins:
+            for record in panel["teachers"]:
+                await run(origin, record, "teacher", origin[0])
+        for phase in ("candidate", "approved"):
+            if phase == "approved":
+                _, _, site, port = origins[0]
+                with patch.object(settings(), "fixture_port", port):
+                    item, = discover(client, site)
+                    review(client, item, "approve")
+            for cap in (2, 3):
+                for origin in origins:
+                    for record in targets:
+                        for policy in (("worker", "broad") if phase == "candidate" else ("worker",)):
+                            await run(origin, record, phase, origin[0], cap=cap, policy=policy)
+                for condition in ("drift", "changed", "missing"):
+                    await run(origins[0], targets[0], phase, condition, cap=cap)

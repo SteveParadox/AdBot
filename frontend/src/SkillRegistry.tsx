@@ -20,6 +20,7 @@ export type SkillVersion = {
     suite: string; challenges: number; required: number; passed: number; baseline_passed: number; panel_digest: string;
   };
   lookup?: {kind: string; pattern: string; precision: number; unit: string};
+  recovery?: {control: "link" | "button"; busy: boolean};
   mapping?: {
     strategy: string; identity_field: string; row_limit: number; proposal_limit: number;
     evaluation: {
@@ -91,7 +92,16 @@ export function VersionReview({ skill, site, disabled, review }: {
   const score = mapping?.evaluation;
   const checks = skill.validation;
   const format = fieldFormat(skill.lookup);
-  const scopeSafe = skill.lookup ? !!format && !mapping && skill.permission === "propose_observed_field_for_verification" &&
+  const recovery = skill.recovery;
+  const scopeSafe = recovery ? !mapping && !skill.lookup && ["link", "button"].includes(recovery.control) &&
+    typeof recovery.busy === "boolean" && skill.permission === "propose_one_passive_observation" &&
+    skill.capability === "render_recovery" && skill.engine === "passive-render-v1" && skill.fields.length === 0 &&
+    skill.operations.length === 1 && skill.operations[0] === "propose_render_refresh" &&
+    skill.budget.proposals === 1 && skill.budget.observations === 1 && skill.budget.wait_ms === 300 &&
+    skill.budget.verified_examples === 2 && Object.keys(skill.budget).length === 4 &&
+    checks?.suite === "passive-render-transfer-v1" && checks.challenges === 25 && checks.baseline_passed >= 22 &&
+    checks.challenges === skill.fixture_count :
+    skill.lookup ? !!format && !mapping && skill.permission === "propose_observed_field_for_verification" &&
     skill.operations.length === 1 && skill.operations[0] === "propose_field_citation" && skill.capability === "rendered_field" &&
     skill.engine === "literal-field-v3" && skill.fields.length === 1 && skill.budget.proposals === 1 &&
     skill.budget.references === 1 && skill.budget.observations === 1 && skill.budget.fields === 12 &&
@@ -105,14 +115,14 @@ export function VersionReview({ skill, site, disabled, review }: {
   const transferPassed = checks ? Number.isSafeInteger(checks.challenges) && checks.challenges > 0 &&
     checks.required === checks.challenges && checks.passed === checks.required &&
     Number.isSafeInteger(checks.baseline_passed) && checks.baseline_passed >= 0 &&
-    (mapping || skill.lookup ? checks.passed > checks.baseline_passed : checks.passed >= checks.baseline_passed) &&
+    (mapping || skill.lookup || recovery ? checks.passed > checks.baseline_passed : checks.passed >= checks.baseline_passed) &&
     /^[a-f0-9]{64}$/.test(checks.panel_digest) : !identityAudit;
   const eligible = skill.compatible && !skill.unavailable_reason && skill.fixture_count > 0 &&
     skill.failed_fixtures === 0 && scopeSafe && transferPassed;
   const activate = skill.state === "candidate" ? "approve" :
     skill.state === "superseded" && skill.reviewed_at ? "rollback" : null;
   return <details className="skill-version" onToggle={event => {if (!event.currentTarget.open) setAction(undefined);}}>
-    <summary><Badge status={skill.state} /> v{skill.version} · {site?.name || skill.website_id} · {skill.fields.join(", ")}
+    <summary><Badge status={skill.state} /> v{skill.version} · {site?.name || skill.website_id} · {recovery ? "Render recovery" : skill.fields.join(", ")}
       {skill.unavailable_reason === "negative_source_feedback" && " · Unavailable after negative feedback"}</summary>
     <p>{skill.fixture_count - skill.failed_fixtures} of {skill.fixture_count} fixtures passed · {skill.uses} uses
       {skill.reviewed_at && <> · Last review {new Date(skill.reviewed_at * 1000).toLocaleString()}</>}</p>
@@ -122,6 +132,18 @@ export function VersionReview({ skill, site, disabled, review }: {
     <dl>
       <dt>Operations</dt><dd>{skill.operations.map(readable).join(" → ")}</dd>
       <dt>Scope</dt><dd>{readable(skill.permission)} · {readable(skill.capability)} · {skill.engine}</dd>
+      {recovery && <>
+        <dt>Passive observation</dt><dd>One recheck on the same origin for a single requested field.
+          The initial page must match the observed status, busy flag ({String(recovery.busy)}) and one {recovery.control}.
+          This spends a step and waits up to 300 ms. It cannot click, reload, navigate or supply an answer.
+          Fresh evidence and independent verification are required.</dd>
+        <dt>Live prerequisites</dt><dd>Approval and use require the retained source and another current verified
+          example for a different subject. The second example must be among the eight most recent eligible
+          three-call tasks on this site.</dd>
+        <dt>Comparison</dt><dd>Synthetic checks measure when to recheck a page. The baseline takes the better
+          result from always declining and accepting every eligible sparse state. A match does not guarantee
+          that a field will appear.</dd>
+      </>}
       {skill.lookup && <>
         <dt>Field format</dt><dd>{format || "Unavailable"}</dd>
         <dt>Read-only field selection</dt><dd>Proposes one source excerpt on this site for independent verification.
@@ -153,7 +175,8 @@ export function VersionReview({ skill, site, disabled, review }: {
       <dt>Version digest</dt><dd><code>{skill.digest}</code></dd>
     </dl>
     {action ? <div role="group" aria-label="Confirm review">
-      <p>{action === "retire" ? "Retirement permanently prevents reuse of this version." : skill.lookup ?
+      <p>{action === "retire" ? "Retirement permanently prevents reuse of this version." : recovery ?
+        "This replaces the active version for this render pattern. Allow one passive recheck before a model decision. It uses the existing step and time budgets. It cannot authorize another action or verify a result." : skill.lookup ?
         "This version replaces the active version for this field on this site. It can select one observed excerpt before verification. It cannot authorize an action or verify an answer." : mapping ?
         "This version replaces the active version for these fields on this site. It can propose a read-only mapping before model selection. Each row still requires fresh classification and verification." :
         "This version will replace any active version for these fields on this site. It can only process verified captures."}</p>
@@ -199,7 +222,7 @@ export function SkillRegistry({ token, sites, namespace }: { token: string; site
   }
   return <details className="panel skill-registry" onToggle={event => setOpen(event.currentTarget.open)}>
     <summary>Review reusable skills</summary>
-    <p>Verified tasks can suggest a report format, table mapping or literal field selection for the same site. Review each version before reuse.</p>
+    <p>Verified tasks can suggest a report format, table mapping, literal field selection or passive render recovery for the same site. Review each version before reuse.</p>
     {namespace === "workspace" && <form className="skill-actions" onSubmit={event => {
       event.preventDefault();
       if (job.trim()) void change("/from-task", {job_id: job.trim()});
@@ -220,6 +243,7 @@ export function SkillRegistry({ token, sites, namespace }: { token: string; site
         site={sites.find(site => site.id === skill.website_id)} disabled={busy || versions.isFetching || versions.isError}
         review={action => void change(`/${encodeURIComponent(skill.id)}/review`, {action, revision: skill.revision, digest: skill.digest,
           ...(action !== "retire" && skill.mapping ? {acknowledge_mapping: true} : {}),
+          ...(action !== "retire" && skill.recovery ? {acknowledge_recovery: true} : {}),
           ...(action !== "retire" && skill.lookup ? {acknowledge_lookup: true} : {})})} />
     )}
     {(page > 0 || (versions.data?.total || 0) > 25) && <Pager page={page} setPage={setPage} total={versions.data?.total || 0} />}
