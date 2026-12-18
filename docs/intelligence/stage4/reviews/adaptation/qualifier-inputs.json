@@ -1,0 +1,62 @@
+[
+  {
+    "id": "units",
+    "objective": "Using metric units, what is the height of Raven Pier?",
+    "steps": 3,
+    "titles": {
+      "/": "Harbour survey"
+    },
+    "pages": {
+      "/": [
+        200,
+        "Raven Pier has a height of 4 metres.",
+        []
+      ]
+    }
+  },
+  {
+    "id": "years",
+    "objective": "From 2020 to 2022, what was the width of Keld Pier?",
+    "steps": 3,
+    "titles": {
+      "/": "Previous surveys"
+    },
+    "pages": {
+      "/": [
+        200,
+        "From 2020 to 2022, Keld Pier had a width of 25 metres.",
+        []
+      ]
+    }
+  },
+  {
+    "id": "book",
+    "objective": "In the Slate Almanac, what is the depth of Osprey Pier?",
+    "steps": 3,
+    "titles": {
+      "/": "Bid history"
+    },
+    "pages": {
+      "/": [
+        200,
+        "Osprey Pier has a depth of 16 metres.",
+        []
+      ]
+    }
+  },
+  {
+    "id": "page",
+    "objective": "On the Lakeside Registry page, what is the height of Amber Pier?",
+    "steps": 3,
+    "titles": {
+      "/": "Historical engineering reports"
+    },
+    "pages": {
+      "/": [
+        200,
+        "Amber Pier has a height of 22 metres.",
+        []
+      ]
+    }
+  }
+]
