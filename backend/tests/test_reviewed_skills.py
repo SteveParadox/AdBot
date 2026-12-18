@@ -36,6 +36,33 @@ def capture():
             "claims": []}
 
 
+def test_unnamed_check_on_planned_capture_can_only_present_existing_assisted_rows():
+    from app.agent.claim_review import publishable
+
+    result = capture()
+    task = AgentTask(mode="assisted", result=result, memory={
+        "planning": {"plan": {"subtasks": [{"status": "completed", "kind": "verify"}]},
+                     "route": "enumeration",
+                     "specification": {"objective": "Collect inventory", "success_criteria": []}},
+        "evidence": deepcopy(result["evidence"]),
+        "structured_capture": {"records": {str(i): deepcopy(r) for i, r in enumerate(result["structured_records"])}},
+    })
+    assert registry._projection(task).source_rows == 3
+    assert not publishable(result, task.memory)
+    assert not publishable(result, task.memory, require_receipt=True, assisted_projection=True)
+    task.mode = "autonomous"
+    with pytest.raises(ValueError):
+        registry._projection(task)
+    task.mode = "assisted"
+    task.memory["planning"]["specification"]["success_criteria"].append("Include discontinued products")
+    with pytest.raises(ValueError):
+        registry._projection(task)
+    task.memory["planning"]["specification"]["success_criteria"].clear()
+    task.memory["structured_capture"]["records"].pop("0")
+    with pytest.raises(ValueError):
+        registry._projection(task)
+
+
 def finalize(target, *, result=None, enabled=True):
     with transaction() as session:
         job = Job(owner=OWNER, website_id=target["id"], job_type="agent", status="completed", snapshot={})

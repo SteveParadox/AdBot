@@ -23,14 +23,17 @@ def adaptive_budget(objective, route, options, *, started_at, duration, previous
                 and all(read_only_candidate(criterion) for criterion in criteria))
     tier = "configured"
     if eligible:
+        from .outcomes import quantity_request
+
         terms = len(objective.split())
-        complex_request = (len(criteria) > 3 or terms > 45 or
+        target = (quantity_request(objective, criteria) or {}).get("minimum", 0)
+        complex_request = (len(criteria) > 3 or terms > 45 or target >= 20 or
                            re.search(r"\b(?:exhaustive|every|all|comprehensive|systematic)\b", objective, re.I))
         if complex_request:
             tier, limits = "complex", (90000, 80, 600, 48)
         elif route.name == "informational" and prompt_lookup(objective) and len(criteria) == 1 and terms <= 20:
             tier, limits = "simple", (12000, 8, 120, 6)
-        elif route.name == "comparison" or len(criteria) > 1 or terms > 20:
+        elif route.name == "comparison" or len(criteria) > 1 or terms > 20 or target >= 5:
             tier, limits = "moderate", (45000, 40, 240, 24)
         else:
             tier, limits = "simple", (20000, 20, 120, 12)

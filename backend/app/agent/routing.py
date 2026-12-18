@@ -4,6 +4,8 @@ import re
 
 from pydantic import Field
 
+from ..research.periods import ATTRIBUTION, WINDOW_PATTERN
+from ..research.requirements import leading_question, question_text as _question_text
 from ..schemas import Strict
 
 
@@ -54,6 +56,14 @@ def requested_operation(objective):
     tokens = words(objective)
     prefix = {"please", "could", "would", "can", "you", "me", "a", "the"}
     leading = next((token for token in tokens if token not in prefix), "")
+    if leading in {"find", "gather", "locate", "identify", "show", "give", "provide", "compile", "return", "list",
+                   "collect", "extract", "enumerate", "retrieve", "obtain", "supply", "deliver"}:
+        from .outcomes import quantity_request
+        bounds = quantity_request(objective)
+        if bounds and bounds.get("unit") == "claims":
+            return None
+        if bounds and (bounds["minimum"] > 1 or bounds["maximum"] is not None):
+            return "enumeration"
     if leading in {"list", "enumerate", "catalog", "catalogue", "collect", "extract", "inventory"} or re.match(
         r"\s*(?:please\s+)?(?:give|show|provide)\s+(?:me\s+)?(?:a\s+|the\s+)?list\b", objective, re.I,
     ):
@@ -174,6 +184,8 @@ def ambiguous_subject(objective):
 def title_lookup(objective):
     """Recognize a short heading while leaving commands to their normal routes."""
     tokens = words(objective)
+    if re.match(r"^(?:please )?(?:describe|explain|outline|summari[sz]e|research)\b", objective.strip(), re.I):
+        return False
     # Capitalized field names in a request are not a bare page title.
     if len(tokens) >= 5 and tokens[0] in {"report", "return", "give", "show", "provide", "retrieve"}:
         if "and" in tokens and set(tokens[tokens.index("and") + 2:]) & {"for", "from", "of", "in"}:
@@ -212,19 +224,35 @@ def informational_question(objective):
     ))
 
 
-def factual_question(objective):
+QUESTION_PREFIX = (
+    r"^(?:please )?(?:(?:open|visit|go to|navigate to) (?P<destination>[^.!?;]{1,160})[.;] )?"
+    rf"(?:{WINDOW_PATTERN}, )?"
+    rf"(?:(?P<attribution>{ATTRIBUTION}) (?P<reference>[^,?!;]{{1,140}}), (?:{WINDOW_PATTERN}, )?)?"
+)
+
+
+def factual_question(objective, *, compound=False):
     """Recognize a read-only question, optionally preceded by a source to open."""
     from .semantic_routing import read_only_candidate
 
-    text = " ".join(objective.split())
+    text = _question_text(objective)
     if (len(text) > 600 or not read_only_candidate(text) or requested_operation(text)
             or re.search(r"\b(?:then|afterwards|compare|recommend|write|draft|create|generate|export|"
                          r"filter|sort|select|choose|press|type|navigate away|switch|should|would)\b", text, re.I)):
         return None
+    if compound:
+        # Recognize the route only after vetting the whole request. The
+        # runner's direct lookup path stays limited to simple questions.
+        text = leading_question(text)
     return re.match(
-        r"^(?:please )?(?:(?:open|visit|go to|navigate to) (?P<destination>[^.!?;]{1,160})[.;] )?"
-        r"(?:(?:according to|based on|using|from|in|on) [^,?!;]{1,140}, )?"
-        r"(?:who|what|when|where|which|how (?:many|much|long|often|far))\b.+\?",
+        QUESTION_PREFIX +
+        r"(?:(?:who|what|when|where|which|why|how (?:many|much|long|often|far|soon|deep|tall|wide|high)|"
+        r"do(?:es)?|did|have|has|was|were|will|can)\b.+\?$|"
+        # Without a question mark, require an interrogative construction
+        # and only one clause. The whole-objective exclusions above apply.
+        r"(?:(?:what|where|when|who) (?:is|are|was|were|did|does|do)|how (?:many|much)) "
+        r"(?!.*\b(?:and|or|but|also)\b)[^.!?;,]+\.?$|"
+        r"(?:describe|explain|outline|summari[sz]e)\s+[^.!?;]+[.!?]?$)",
         text, re.I,
     )
 
@@ -277,6 +305,11 @@ def execution_intent(objective):
 
 
 def select_route(objective, options, has_dataset=False):
+    from .report_contract import compile_report
+
+    if compile_report(objective, options, has_dataset):
+        return ExecutionRoute("report", "Check named fields in observed tables, reconcile identities and verify "
+                              "eligibility before preparing any unsent drafts.")
     entity = directory_intent(objective, options, has_dataset)
     if entity:
         return inventory_route(entity)
@@ -302,15 +335,21 @@ def select_route(objective, options, has_dataset=False):
         return ExecutionRoute("comparison", "Gather independent sources for each entity and requested criterion. Identify missing evidence for either side.")
     if operation == "recommendation":
         return ExecutionRoute("research", "Gather relevant options and compare their observed merits against the requested ranking or recommendation criteria.")
-    intent = execution_intent(objective)["category"]
+    if not operation:
+        from .cardinality import quantity_request
+        from .semantic_routing import read_only_candidate
+
+        if read_only_candidate(objective) and (quantity_request(objective) or {}).get("unit") == "claims":
+            return ExecutionRoute("research", "Gather distinct cited statements for each requested topic.")
+    intent = execution_intent(_question_text(objective))["category"]
     if intent == "comparison":
         from .research import comparison_entities
 
         if len(comparison_entities(objective)) >= 2:
             return ExecutionRoute("comparison", "Gather independent sources for each entity and requested criterion. Identify missing evidence for either side.")
     if intent == "informational" or (
-        intent in {"general", "navigation"} and not options.get("allow_form_input")
-        and task_text_only(objective, options) and factual_question(objective)
+        intent in {"general", "navigation", "research"} and not options.get("allow_form_input")
+        and options.get("output_format") in {None, "answer"} and factual_question(objective, compound=True)
     ):
         return ExecutionRoute("informational", "Find a relevant authorized source and answer with verified passages.")
     if intent == "document_retrieval":

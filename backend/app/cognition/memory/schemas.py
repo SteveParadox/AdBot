@@ -14,6 +14,12 @@ class Source(Strict):
     evidence_ids: list[str] = Field(default_factory=list, max_length=20)
 
 
+def episode_bound(provenance, job_id):
+    """Older native episodes can omit the empty evidence list."""
+    source = {"type": "observation", "reference": f"task:{job_id}"}
+    return provenance == [source] or provenance == [{**source, "evidence_ids": []}]
+
+
 class Candidate(Strict):
     category: Literal["working", "episodic", "semantic", "procedural", "user", "workspace"]
     kind: Literal["user", "observation", "research", "inference"]
@@ -48,6 +54,14 @@ class Candidate(Strict):
         if self.category in {"user", "workspace"} and self.kind != "user":
             raise ValueError("Preferences and configuration require explicit user input")
         return self
+
+
+class NativeEpisode(Candidate):
+    """Internal worker counters. The public Candidate contract keeps its 12-key cap."""
+    category: Literal["episodic"] = "episodic"
+    kind: Literal["observation"] = "observation"
+    source_job_id: str = Field(min_length=1, max_length=36)
+    properties: dict[str, str] = Field(default_factory=dict, max_length=24)
 
 
 class Search(Strict):

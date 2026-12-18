@@ -22,6 +22,9 @@ class Decision(BaseModel):
     digest: str = Field(pattern="^[0-9a-f]{64}$")
     revision: int = Field(ge=1, strict=True)
     action: Literal["approve", "retire", "rollback"]
+    acknowledge_mapping: bool = Field(default=False, strict=True)
+    acknowledge_lookup: bool = Field(default=False, strict=True)
+    acknowledge_recovery: bool = Field(default=False, strict=True)
 
 
 @router.get("")
@@ -33,7 +36,7 @@ def skills(owner: Owner, offset: Offset = 0, limit: Limit = 25, website_id: str 
 def _change(operation, owner, *args):
     try:
         with transaction() as session:
-            return registry.public(operation(session, owner, *args))
+            return registry.presented(session, owner, [operation(session, owner, *args)])[0]
     except ValueError:
         raise HTTPException(422, "Skill requires a compatible verified source, passing fixtures and available budget") from None
     except IntegrityError:

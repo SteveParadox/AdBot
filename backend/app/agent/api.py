@@ -9,7 +9,7 @@ from sqlalchemy.exc import IntegrityError
 
 from ..config import settings
 from ..db import AgentMemory, AgentStep, AgentTask, Job, PageVisit, Session, Website, emit, transaction
-from ..jobs import make_job
+from ..jobs import TERMINAL, make_job
 from ..api_support import Limit, Offset, Owner, collection, output, owned
 from .contracts import ReviewInput, TaskInput
 from .search import validate_post_endpoints
@@ -26,17 +26,46 @@ def task_for(session, identifier, owner):
     return job, task
 
 
+def _plan_view(state, *, running, terminal, confirmed):
+    """A saved selection is a resume point. Only a running worker can own it.
+
+    Derive this view from the job on every read, including queue cancellation
+    and lease expiry. Never rewrite the underlying checkpoint or its receipts.
+    """
+    if not isinstance(state, dict) or not state.get("plan"):
+        return state
+    nodes = []
+    for node in state["plan"].get("subtasks", []):
+        if node.get("kind") == "verify" and node.get("status") == "completed" and not confirmed:
+            node = {**node, "status": "blocked" if terminal else "pending", "evidence_ids": [],
+                    "outcome": "Final verification was not published." if terminal else ""}
+        elif not running and node.get("status") == "active":
+            node = {**node, "status": "blocked" if terminal else "pending",
+                    "outcome": "The job stopped before this subtask finished." if terminal else node.get("outcome", "")}
+        nodes.append(node)
+    selection = {} if running else {"active_subtask": None, "ready_subtasks": []}
+    return {**state, **selection, "plan": {**state["plan"], "subtasks": nodes}}
+
+
 def task_output(job, task):
     now = job.completed_at or time.time()
     elapsed = max(0, now - job.started_at) if job.started_at else 0
     adaptive = task.memory.get("adaptive_budget") or {}
     maximum_calls = adaptive.get("max_model_calls")
+    submitted = task.options.get("max_steps", settings().agent_max_steps)
+    step_ceiling = min(submitted, adaptive.get("max_steps", submitted))
+    steps = (job.execution_state or {}).get("observed_steps")
+    if steps is None and not job.started_at:
+        steps = 0
     directory = task.memory.get("directory") or {}
     structured = task.memory.get("structured_capture") or {}
     records = directory.get("records", {})
     route = task.memory.get("execution_route") or {}
     entity = route.get("entity") or directory.get("entity") or ""
     result = task.result or {}
+    report = (result or task.memory.get("research_partial") or {}).get("report")
+    if route.get("name") != "report" or not isinstance(report, dict) or report.get("version") != 1:
+        report = None
     verification = result.get("verification") or {}
     planning = task.memory.get("planning")
     # Earlier semantic inventories had no source-type gate. Preserve the stored
@@ -61,7 +90,16 @@ def task_output(job, task):
     provider_request = (task.memory.get("model_requests") or [{}])[-1]
     review = task.memory.get("claim_review")
     confirmed = job.status == "completed" and verification.get("complete") is True and not result.get("partial")
-    uncertain = (job.execution_state or {}).get("uncertain_effect") is True
+    from .effects import summary
+    effects = summary(job.execution_state or {})
+    uncertain = bool(effects["uncertain"])
+    confirmed = confirmed and not uncertain
+    running = (job.status == "running" and job.lease_until > now
+               and (job.execution_state or {}).get("worker_started") and not job.cancel_requested)
+    lifecycle = {"running": running, "terminal": job.status in TERMINAL, "confirmed": confirmed}
+    planning = _plan_view(planning, **lifecycle)
+    if "planning" in result:
+        result = {**result, "planning": _plan_view(result["planning"], **lifecycle)}
     outcome = ("unverified_effect" if uncertain else "verified" if confirmed else "partial" if result.get("partial")
                else "failed" if job.status == "failed" else "cancelled" if job.status == "cancelled" else "unresolved")
     return output(job) | {
@@ -72,7 +110,8 @@ def task_output(job, task):
         "options": task.options,
         "result": result,
         "pending_step_id": task.pending_step_id,
-        "memory": {**task.memory, "planning": planning} if planning else task.memory,
+        "memory": {key: planning if key == "planning" else value for key, value in task.memory.items()
+                   if key not in {"capture_receipts", "report_capture", "report_recheck_step"}},
         "prompt_tokens": task.prompt_tokens,
         "completion_tokens": task.completion_tokens,
         "model_calls": task.model_calls,
@@ -86,8 +125,10 @@ def task_output(job, task):
             "entity": entity or None,
             "collection_kind": directory.get("collection_kind"),
             "collection_url": structured.get("source_url") or directory.get("collection_url"),
-            "unique_records": len(structured["records"]) if structured else len(records),
-            "matched_records": (len(result.get("structured_records", [])) if structured and verification.get("complete") else
+            "unique_records": (report.get("candidate_identities", 0) if report else
+                               len(structured["records"]) if structured else len(records)),
+            "matched_records": (report.get("qualifying", 0) if report else
+                                len(result.get("structured_records", [])) if structured and verification.get("complete") else
                                 sum(row.get("classification") == "match" for row in records.values())),
             "advertised_total": (structured["expected_count"] if structured else
                                  directory["totals"][0] if len(directory.get("totals", [])) == 1 else None),
@@ -104,6 +145,9 @@ def task_output(job, task):
             "coverage_verified": confirmed,
             "assessment": {
                 "outcome": outcome,
+                "objective_outcome": (job.execution_state or {}).get("objective_outcome"),
+                "record_review": task.memory.get("quantity_review"),
+                "effects": effects,
                 "runtime": task.memory.get("runtime_kind", "unknown"),
                 "review": review,
                 "model": provider_request.get("model"),
@@ -117,6 +161,8 @@ def task_output(job, task):
                 if task.memory.get("first_evidence_at") and job.started_at else None,
         },
         "budget": {
+            "effective_max_steps": step_ceiling,
+            "remaining_steps": max(0, step_ceiling - steps) if steps is not None else None,
             "elapsed_seconds": elapsed,
             "remaining_seconds": max(0, min(job.snapshot["configuration"]["max_duration_seconds"] - elapsed,
                                             adaptive.get("deadline", float("inf")) - now)),
@@ -222,10 +268,11 @@ def create_task(data: TaskInput, owner: Owner, idempotency_key: Annotated[str | 
                 raise HTTPException(422, str(exc)) from None
             from .planning import specification, initial_plan
             from .routing import directory_intent
+            from .report_contract import compile_report
 
-            if cfg.ai_provider == "disabled" and not directory_intent(
-                data.objective, options, bool(data.dataset_id or website.configuration.get("extraction_dataset_id"))
-            ):
+            has_dataset = bool(data.dataset_id or website.configuration.get("extraction_dataset_id"))
+            if (cfg.ai_provider == "disabled" and not directory_intent(data.objective, options, has_dataset)
+                    and not compile_report(data.objective, options, has_dataset)):
                 raise HTTPException(503, "This task requires a configured AI provider")
             job = make_job(
                 session, website, priority=data.priority, depends_on=data.depends_on, dataset_id=data.dataset_id
@@ -332,13 +379,22 @@ def steps(identifier: str, owner: Owner, offset: Offset = 0, limit: Limit = 100,
 
 @router.post("/tasks/{identifier}/review")
 def review(identifier: str, data: ReviewInput, owner: Owner):
+    from .publication import DeadlineExpired, commit_fence, review_window
+
     with transaction() as session:
-        job, task = task_for(session, identifier, owner)
-        step = session.get(AgentStep, data.step_id)
+        token = owned(session, Job, identifier, owner).lease_token
+        try:
+            job, task, lease, deadline = review_window(session, identifier, token)
+        except (InterruptedError, DeadlineExpired):
+            raise HTTPException(409, "This review is stale or already answered") from None
+        if job.owner != owner:
+            raise HTTPException(404, "Resource not found")
+        step = session.scalar(select(AgentStep).where(AgentStep.job_id == identifier)
+                              .order_by(AgentStep.number.desc()).limit(1).with_for_update())
         if (
             job.status not in {"running", "paused", "waiting_user"}
             or not step
-            or step.job_id != identifier
+            or step.id != data.step_id
             or task.pending_step_id != step.id
             or step.status != "waiting_user"
             or step.approved is not None
@@ -358,6 +414,10 @@ def review(identifier: str, data: ReviewInput, owner: Owner):
             "User approved action" if data.approved else "User declined action",
             step_id=step.id,
         )
+        try:
+            commit_fence(session, lease, deadline)
+        except (InterruptedError, DeadlineExpired):
+            raise HTTPException(409, "This review expired before the answer was recorded") from None
         return {"accepted": True}
 
 

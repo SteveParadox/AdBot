@@ -3,15 +3,31 @@ from dataclasses import dataclass
 from enum import Enum
 from hashlib import sha256
 import json
+import re
 from typing import Protocol
 
 
 class SkillOperation(str, Enum):
+    PROPOSE_RENDER_REFRESH = "propose_render_refresh"
+    PROPOSE_FIELD_CITATION = "propose_field_citation"
+    PROPOSE_TABLE_MAPPING = "propose_table_mapping"
     EXTRACT_FIELDS = "extract_fields"
     NORMALIZE_RECORDS = "normalize_records"
     DEDUPLICATE = "deduplicate"
+    AUDIT_IDENTITIES = "audit_identities"
     VERIFY_CITATIONS = "verify_citations"
     COMPOSE_REPORT = "compose_report"
+
+
+def lookup_dispatch_stamp(job, step_id, receipt):
+    """Bind descriptive attribution to an admitted version and one actual step."""
+    if (not isinstance(receipt, dict) or set(receipt) != {"version", "revision", "digest"}
+            or type(step_id) is not int or step_id < 1
+            or not all(type(receipt[k]) is int and 0 < receipt[k] < 10**18 for k in ("version", "revision"))
+            or not isinstance(receipt["digest"], str) or not re.fullmatch("[a-f0-9]{64}", receipt["digest"])):
+        return None
+    identity = [job.owner, job.website_id, job.id, step_id, receipt]
+    return sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
 
 
 @dataclass(frozen=True)

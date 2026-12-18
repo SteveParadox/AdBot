@@ -8,24 +8,19 @@ import time
 
 from playwright.async_api import Error as BrowserError
 
+from ..public_urls import redact_text as redact
 from .memory import fingerprint
-from .semantics import COHERENT_SCOPE, CONTROL_SELECTOR, DOM, METADATA
+from .semantics import (
+    BOUND_METADATA, COHERENT_SCOPE, CONTROL_SELECTOR, DOM, INSPECT_CONTROLS, MATCH_CONTROL, METADATA,
+)
 
-# Read the metadata and persistent document-local node identity in the same
-# browser turn so a dynamic rerender cannot separate those observations.
-BOUND_METADATA = """(element, state) => {
-    if (!state.nodes.has(element)) state.nodes.set(element, ++state.next);
-    return [metadata(element), state.nodes.get(element)];
-}""".replace("metadata(element)", "(" + METADATA + ")(element)")
+NEW_SCOPE = "({document,root:document.documentElement,nodes:new WeakMap(),next:0})"
+SAME_SCOPE = "s=>s.document===document && s.root===document.documentElement"
+CONTROL_WINDOW = 80
 
 ARIA_ROLES = set(
     "alert alertdialog application article banner blockquote button caption cell checkbox code columnheader combobox complementary contentinfo definition deletion dialog directory document emphasis feed figure form generic grid gridcell group heading img insertion link list listbox listitem log main marquee math menu menubar menuitem menuitemcheckbox menuitemradio meter navigation none note option paragraph presentation progressbar radio radiogroup region row rowgroup rowheader scrollbar search searchbox separator slider spinbutton status strong subscript superscript switch tab table tablist tabpanel term textbox time timer toolbar tooltip tree treegrid treeitem".split()
 )
-
-
-def redact(text):
-    text = re.sub(r"(?i)(bearer\s+)[A-Za-z0-9._~-]{12,}", r"\1[redacted]", text)
-    return re.sub(r"(?i)((?:api[_-]?key|password|access[_-]?token|secret)\s*[:=]\s*)[^\s,;]+", r"\1[redacted]", text)
 
 
 def native_semantics(snapshot, fallback):
@@ -65,7 +60,7 @@ class Observer:
             return self.scopes[info["id"]][0]
         return page
 
-    async def frame_allowed(self, frame):
+    async def frame_allowed(self, frame, path=None):
         # The browser route still enforces destination and method policy.
         # Only inspect descendants of already admitted, visible frame hosts.
         while frame.parent_frame:
@@ -80,6 +75,12 @@ class Observer:
                 meta = await element.evaluate(METADATA)
                 if not meta["visible"] or meta["disabled"] or meta["blocked_by_modal"]:
                     return False
+                if path is not None:
+                    context = meta.get("context") or {}
+                    parts = [meta["name"], *(context.get(key) for key in (
+                        "row_header", "item_label", "column_header", "legend", "heading"
+                    ))]
+                    path.append(" / ".join(dict.fromkeys(p[:100] for p in parts if p)))
             finally:
                 await element.dispose()
             frame = frame.parent_frame
@@ -90,16 +91,22 @@ class Observer:
         self.scopes = {}
         nodes = data.pop("visited")
         roots = data.pop("open_shadow_roots")
-        blocked = 0
+        blocked = timeouts = 0
         pending = [(f, 1) for f in page.main_frame.child_frames[:13]]
         scanned = 0
-        while pending and scanned < 12 and nodes < 6000 and len(data["elements"]) < 2000:
+        # Share the former 12 x 500 ms ceiling. A slow but permitted child
+        # can consume more of the window without extending the total budget.
+        loop = asyncio.get_running_loop()
+        deadline = loop.time() + 6
+        while (pending and scanned < 12 and nodes < 6000 and len(data["elements"]) < 2000
+               and loop.time() < deadline):
             frame, depth = pending.pop(0)
             scanned += 1
             doc = None
             try:
-                async with asyncio.timeout(.5):
-                    if depth > 3 or not await self.frame_allowed(frame):
+                async with asyncio.timeout_at(min(loop.time() + 1.5, deadline)):
+                    path, after = [], []
+                    if depth > 3 or not await self.frame_allowed(frame, path):
                         blocked += 1
                         continue
                     previous = next((k for k, (f, _, url) in old.items() if f == frame and url == frame.url), None)
@@ -107,7 +114,7 @@ class Observer:
                     # while invalidating the old document's execution context.
                     if previous:
                         try:
-                            if not await old[previous][1].evaluate("s=>s.document===document"):
+                            if not await old[previous][1].evaluate(SAME_SCOPE):
                                 previous = None
                         except BrowserError:
                             previous = None
@@ -117,28 +124,34 @@ class Observer:
                     else:
                         self.frame_seq += 1
                         key = f"f{self.frame_seq}"
-                        doc = await frame.evaluate_handle("({document,nodes:new WeakMap(),next:0})")
+                        doc = await frame.evaluate_handle(NEW_SCOPE)
                     extra = await doc.evaluate(DOM, {"nodes": 6000 - nodes, "controls": 2000 - len(data["elements"])})
-                    if frame.url != extra["source_url"] or not await self.frame_allowed(frame):
+                    if frame.url != extra["source_url"] or not await self.frame_allowed(frame, after) or after != path:
                         blocked += 1
                         continue
-                    info = {"id": key, "depth": depth, "name": frame.name[:100], "title": extra["title"][:100]}
+                    info = {"id": key, "depth": depth, "name": frame.name[:100], "title": extra["title"][:100],
+                            "path": path}
                     self.scopes[key] = (frame, doc, frame.url)
                     doc = None
                     nodes += extra["visited"]
                     roots += extra["open_shadow_roots"]
                     data["candidate_limit"] |= extra["candidate_limit"]
+                    if extra.get("control_deadline"):
+                        data["control_deadline"] = True
                     data["sensitive_values"].extend(extra["sensitive_values"])
                     data["elements"].extend({**entry, "frame": info} for entry in extra["elements"])
                     pending.extend((child, depth + 1) for child in frame.child_frames[:13])
-            except (BrowserError, ValueError, TimeoutError):
+            except TimeoutError:
+                timeouts += 1
+                blocked += 1
+            except (BrowserError, ValueError):
                 blocked += 1
             finally:
                 if doc is not None:
                     await doc.dispose()
         await asyncio.gather(*(doc.dispose() for _, doc, _ in old.values()), return_exceptions=True)
         data["candidate_limit"] |= bool(pending or blocked)
-        return {"blocked_frames": blocked, "frames_observed": len(self.scopes),
+        return {"blocked_frames": blocked, "frame_timeouts": timeouts, "frames_observed": len(self.scopes),
                 "frame_limit": bool(pending), "open_shadow_roots": roots,
                 "closed_shadow_roots": "unsupported", "scanned_nodes": nodes}
 
@@ -164,14 +177,58 @@ class Observer:
             return {k: self.sanitize(v) for k, v in value.items()}
         return value
 
+    async def confirm_controls(self, page, candidates, results):
+        """Discard changed controls. A scope change invalidates the whole read."""
+        groups = {key: [] for key in (None, *self.scopes)}
+        for i, (original, result) in enumerate(zip(candidates, results)):
+            if result:
+                _, _, position = result
+                groups[original.get("frame", {}).get("id")].append((i, original, position))
+
+        async def check(key):
+            entries = groups[key]
+            scope, document = page, self.document
+            try:
+                if key:
+                    scope, document, url = self.scopes[key]
+                    path = []
+                    async with asyncio.timeout(1.5):
+                        if scope.url != url or not await self.frame_allowed(scope, path):
+                            return False
+                    if entries and entries[0][1]["frame"]["path"] != path:
+                        return False
+                if not entries:
+                    return await document.evaluate(COHERENT_SCOPE)
+                targets = [[index, e["identity"]] for _, e, index in entries]
+                updates = await scope.locator(CONTROL_SELECTOR).evaluate_all(INSPECT_CONTROLS, [document, targets])
+            except BrowserError:
+                if page.is_closed():
+                    raise
+                return False
+            except (ValueError, TimeoutError):
+                return False
+            if updates is None or len(updates) != len(entries):
+                return False
+            for (i, e, _), current in zip(entries, updates):
+                if not current or current[1] != e["association"] or current[0] != {
+                    k: v for k, v in e.items() if k not in {"index", "identity", "frame", "shadow_depth", "association"}
+                }:
+                    results[i] = None
+            return True
+
+        if self.scopes and not all(await asyncio.gather(*(check(key) for key in self.scopes))):
+            return False
+        return await check(None)
+
     async def observe(self, page, tab_id, goal="", _retry=0, *, directory=False, structure=False, research=False):
         start = time.perf_counter()
-        await asyncio.gather(*(h.dispose() for h in self.bindings.values()), return_exceptions=True)
+        bindings = self.bindings
         self.bindings, self.registry, self.private_targets = {}, {}, {}
+        await asyncio.gather(*(h.dispose() for h in bindings.values()), return_exceptions=True)
         same_document = False
         if self.document is not None and self.page == page:
             try:
-                same_document = await self.document.evaluate("s=>s.document===document")
+                same_document = await self.document.evaluate(SAME_SCOPE)
             except BrowserError:
                 pass
         if not same_document:
@@ -185,7 +242,7 @@ class Observer:
             self.directory_cache = None
             self.research_cache = None
             self.previous_research = set()
-            self.document = await page.evaluate_handle("({document,nodes:new WeakMap(),next:0})")
+            self.document = await page.evaluate_handle(NEW_SCOPE)
             self.generation += 1
         self.page, self.tab_id = page, tab_id
         query, self.pending_query = self.pending_query, None
@@ -199,6 +256,28 @@ class Observer:
         self.observed_url = page.url
         data = await self.document.evaluate(DOM)
         coverage = await self.collect_scopes(page, data)
+        deadline = data.pop("control_deadline", False)
+
+        async def retry():
+            self.pending_query = query
+            result = await self.observe(
+                page, tab_id, goal, _retry=1, directory=directory, structure=structure, research=research,
+            )
+            metrics = result["observation_metrics"]
+            if deadline:
+                metrics["control_scan_timeouts"] = 1 + metrics.get("control_scan_timeouts", 0)
+            metrics["duration_ms"] = round((time.perf_counter() - start) * 1000, 2)
+            metrics.pop("characters")
+            metrics["characters"] = len(json.dumps(result, ensure_ascii=False))
+            return result
+
+        # A busy renderer can hit the time guard even on a small form. Use
+        # the existing single retry before extraction or ARIA work. Node,
+        # control and shadow limits by themselves never justify another scan.
+        if deadline:
+            if not _retry and (query or sum(not e["sensitive"] for e in data["elements"]) < CONTROL_WINDOW):
+                return await retry()
+            coverage["control_scan_timeouts"] = 1
         # Guard extraction before reading background data, even when a scoped
         # control expansion omits the dialog itself.
         modal = data.pop("blocking_modal")
@@ -252,6 +331,7 @@ class Observer:
             structural_groups = await page.evaluate(READ_STRUCTURE, {
                 "rows": min(250, settings().agent_collection_batch_rows), "nodes": 1000,
                 "individual": structure == "enumeration",
+                "report": structure == "report",
             })
         directory_cache_hit = False
         if directory and not modal:
@@ -310,7 +390,7 @@ class Observer:
         # A directory-only observation deliberately binds few controls. When
         # the scan found no batch, retain ordinary discovery controls instead.
         compact_directory = bool(directory and data.get("directory"))
-        limit = 12 if compact_directory else 80
+        limit = 12 if compact_directory else CONTROL_WINDOW
         eligible = [element for element in all_elements if not element["sensitive"]]
         if compact_directory and not query:
             # Bind forward controls and directory routes. Record extraction reads
@@ -326,7 +406,8 @@ class Observer:
                 frame = e.get("frame") or {}
                 label = " ".join((e["name"], e["role"], context.get("heading") or "", context.get("name") or "",
                                   context.get("row_header") or "", context.get("legend") or "",
-                                  frame.get("name") or "", frame.get("title") or ""))
+                                  context.get("item_label") or "", context.get("column_header") or "",
+                                  frame.get("name") or "", frame.get("title") or "", *frame.get("path", [])))
                 return len(query.intersection(re.findall(r"\w+", label.casefold())))
 
             eligible = [e for e in eligible if e["visible"] and not e["blocked_by_modal"]
@@ -351,87 +432,69 @@ class Observer:
                     if page.is_closed():
                         raise
                     positions[key] = {}
+        source_url = data.pop("source_url")
         semaphore = asyncio.Semaphore(8)
+        retry_required = False
 
         async def inspect(element):
+            nonlocal retry_required
             async with semaphore:
-                scope = self.scope_for(element, page)
-                doc = self.scopes[element["frame"]["id"]][1] if element.get("frame") else self.document
+                # A missing target already forces a new observation. Don't
+                # queue another window of ARIA waits for a disappearing page.
+                if retry_required:
+                    return None
                 scope_id = element.get("frame", {}).get("id")
+                scope, doc, url = self.scopes[scope_id] if scope_id else (page, self.document, source_url)
                 index = positions[scope_id].get(element["identity"]) if scope_id in positions else element["index"]
-                if index is None:
+                if (index is None or page.url != source_url or scope.url != url
+                        or scope_id and scope.is_detached()):
+                    retry_required = not _retry
                     return None
                 locator = scope.locator(CONTROL_SELECTOR).nth(index)
                 try:
-                    handle = await locator.element_handle(timeout=1500)
-                except BrowserError:
-                    if page.is_closed():
-                        raise
-                    return None
-                if handle is None:
-                    return None
-                try:
-                    current, token = await handle.evaluate(BOUND_METADATA, doc)
-                    if token != element["identity"] or current != {
-                        k: v for k, v in element.items() if k not in {"index", "identity", "frame", "shadow_depth"}
-                    }:
-                        await handle.dispose()
-                        return None
-                    physical_id = node_key(element)
-                    element = {k: v for k, v in element.items() if k != "identity" and (k != "shadow_depth" or v)}
                     snapshot = await locator.aria_snapshot(timeout=1500) if element["visible"] else ""
                     role, name, source = native_semantics(snapshot, element)
                     element = {
-                        **element,
+                        **{k: v for k, v in element.items() if k != "shadow_depth" or v},
                         "role": role,
                         "name": name,
                         "accessible_name": name,
                         "semantic_source": source,
-                        "node_token": physical_id,
+                        "node_token": node_key(element),
                     }
-                    resolved, strategy, ambiguous = await self.locate(scope, locator, handle, element)
+                    binding = [doc, element["identity"]]
+                    resolved, strategy, ambiguous = await self.locate(scope, locator, binding, element)
+                    ambiguous = ambiguous or element["association"] is None
                     element["locator_strategy"], element["ambiguous"] = strategy, ambiguous
                     element["actionable"] = element["actionable"] and not ambiguous
-                    return element, resolved, handle
+                    return element, resolved, index
                 except BrowserError:
-                    await handle.dispose()
                     if page.is_closed():
                         raise
+                    retry_required = not _retry
                     return None
-                except BaseException:
-                    await handle.dispose()
-                    raise
 
-        inspected = [item for item in await asyncio.gather(*(inspect(e) for e in candidates)) if item]
-        source_url = data.pop("source_url")
-        try:
-            coherent = await self.document.evaluate(COHERENT_SCOPE) and page.url == source_url
-        except BrowserError:
-            coherent = False
+        results = await asyncio.gather(*(inspect(e) for e in candidates))
+        coherent = not retry_required and await self.confirm_controls(page, candidates, results) and page.url == source_url
+        inspected = [item for item in results if item]
+        if (not coherent or len(inspected) < len(candidates)) and _retry < 1:
+            return await retry()
         if not coherent:
-            await asyncio.gather(*(item[2].dispose() for item in inspected), return_exceptions=True)
-            if _retry < 1:
-                return await self.observe(page, tab_id, goal, _retry=1, directory=directory, structure=structure, research=research)
             raise ValueError("Page changed repeatedly during semantic observation; no coherent evidence available")
-        if len(inspected) < len(candidates) and _retry < 1:
-            await asyncio.gather(*(item[2].dispose() for item in inspected), return_exceptions=True)
-            self.pending_query = query
-            retried = await self.observe(page, tab_id, goal, _retry=1, directory=directory, structure=structure, research=research)
-            retried["observation_metrics"]["read_attempts"] = 2
-            retried["observation_metrics"]["duration_ms"] = round((time.perf_counter() - start) * 1000, 2)
-            return retried
         if query:
             self.expansions += 1
             self.expanded_nodes.update(item[0]["node_token"] for item in inspected)
             expansion.update(expansion="matched" if inspected else "exhausted",
                              matching_remaining=len(eligible) - len(inspected))
-        data["elements"] = [item[0] for item in inspected]
+        data["elements"] = [
+            {k: v for k, v in item.items() if k not in {"association", "identity"}} for item, _, _ in inspected
+        ]
         data["url"], data["tab_id"] = source_url, tab_id
         data["form_state"] = hashlib.sha256(
             json.dumps(
                 [
-                    {k: e[k] for k in ("node_token", "value", "checked", "selected", "invalid")}
-                    for e in data["elements"]
+                    {k: e[k] for k in ("node_token", "value", "checked", "selected", "invalid", "association")}
+                    for e, _, _ in inspected
                 ],
                 sort_keys=True,
             ).encode()
@@ -448,11 +511,10 @@ class Observer:
             f"- {e['role']} {json.dumps(e['name'])}" for e in data["elements"] if e["visible"]
         )[:6000]
         snapshot_key = fingerprint(data)[:10]
-        for i, (private, locator, handle) in enumerate(inspected):
+        for i, (private, locator, _) in enumerate(inspected):
             public = data["elements"][i]
             public["element_id"] = f"e{snapshot_key}_{i}"
             self.registry[public["element_id"]] = (locator, public)
-            self.bindings[public["element_id"]] = handle
             # Redaction is a presentation boundary, not target identity. Raw
             # metadata stays in this bounded, observation-scoped private map.
             self.private_targets[public["element_id"]] = {**private, "element_id": public["element_id"]}
@@ -508,7 +570,7 @@ class Observer:
         return {"first_seen": first_seen, "updated": len(changed) - first_seen,
                 "removed": len(removed), "outside_window": len(outside), "scan_complete": complete}
 
-    async def locate(self, page, fallback, handle, element):
+    async def locate(self, page, fallback, binding, element):
         name, role = element["name"], element["role"]
         scopes = [(page, "")]
         context = element.get("context")
@@ -529,6 +591,17 @@ class Observer:
         if context and context.get("row_header"):
             header = page.get_by_role("rowheader", name=context["row_header"], exact=True)
             scopes.insert(0, (page.get_by_role("row").filter(has=header), "row header + "))
+        if context and context.get("item_label"):
+            label = page.get_by_text(context["item_label"], exact=True)
+            owners = page.locator('tr,[role=row],li,[role=listitem],article,[role=article]')
+            scopes.insert(0, (owners.filter(has=label), "record label + "))
+        if context and context.get("column_header"):
+            column = int(context["column"])
+            selector = f":is(td,th):nth-child({column})"
+            # Only an explicit header in a simple table authorizes the position.
+            # The locator must still resolve to the observed physical node.
+            columns = [(scope.locator(selector), prefix + "column header + ") for scope, prefix in scopes]
+            scopes = columns + scopes
         attempts = []
         for scope, prefix in scopes:
             if name and role != "generic":
@@ -537,10 +610,6 @@ class Observer:
                 attempts.append((scope.get_by_label(label, exact=True), prefix + "associated label"))
             if element["placeholder"]:
                 attempts.append((scope.get_by_placeholder(element["placeholder"], exact=True), prefix + "placeholder"))
-        if element["test_id"]:
-            attempts.append((page.get_by_test_id(element["test_id"]), "test identifier"))
-        if element["dom_id"]:
-            attempts.append((page.locator("[id=" + json.dumps(element["dom_id"]) + "]"), "unique DOM identifier"))
         if element["href"] and name:
             attempts.append(
                 (
@@ -551,39 +620,89 @@ class Observer:
                 )
             )
         for locator, strategy in attempts:
-            if await locator.evaluate_all("(nodes, original) => nodes.length === 1 && nodes[0] === original", handle):
+            if await locator.evaluate_all(MATCH_CONTROL, binding):
                 return locator, strategy, False
         count = await page.get_by_role(role, name=name, exact=True).count() if role != "generic" else 0
-        return fallback, "bound DOM fallback", count > 1
+        if count > 1:
+            # Opaque DOM/test IDs alone cannot disambiguate identical choices.
+            return fallback, "conflicting semantic controls", True
+        if element["test_id"]:
+            candidate = page.get_by_test_id(element["test_id"])
+            if await candidate.evaluate_all(MATCH_CONTROL, binding):
+                return candidate, "test identifier", False
+        if element["dom_id"]:
+            candidate = page.locator("[id=" + json.dumps(element["dom_id"]) + "]")
+            if await candidate.evaluate_all(MATCH_CONTROL, binding):
+                return candidate, "unique DOM identifier", False
+        return fallback, "bound DOM fallback", False
 
     def target(self, decision):
         if not decision.target or decision.target.element_id not in self.registry:
             raise ValueError("Action must reference an element from the latest observation")
         return self.registry[decision.target.element_id]
 
+    async def bound_control(self, locator, document, element):
+        """Pin only a used control. Recheck the live locator even for an existing pin."""
+        key = element["element_id"]
+        handle = self.bindings.get(key)
+        new = handle is None
+        if new:
+            # Fetch the exact node that passed the observation check. Never
+            # acquire a replacement by re-running a selector against the page.
+            handle = await document.evaluate_handle("(s,token)=>s.pins?.[token]", element["identity"])
+        try:
+            current = await locator.evaluate_all(BOUND_METADATA, [document, element["identity"], handle])
+            if not current or self.private_targets.get(key) is not element:
+                raise ValueError("Target changed or detached since observation; reobserve")
+            return self.bindings.setdefault(key, handle), current
+        finally:
+            if new and self.bindings.get(key) is not handle:
+                await handle.dispose()
+
+    async def current_frame(self, info):
+        try:
+            frame, document, url = self.scopes[info["id"]]
+            path = []
+            if (frame.url != url or not await self.frame_allowed(frame, path) or path != info["path"]
+                    or not await document.evaluate(SAME_SCOPE)):
+                raise ValueError("Frame changed or blocked by a modal")
+            return document
+        except (BrowserError, KeyError, ValueError) as exc:
+            raise ValueError("Frame changed or detached; reobserve") from exc
+
     async def resolve(self, decision, page, tab_id):
         locator, _ = self.target(decision)
         element = self.private_targets[decision.target.element_id]
-        handle = self.bindings[decision.target.element_id]
-        if element.get("frame"):
-            frame, document, url = self.scopes[element["frame"]["id"]]
-            try:
-                if (frame.url != url or not await self.frame_allowed(frame)
-                        or not await document.evaluate("s=>s.document===document")):
-                    raise ValueError("Frame changed or blocked by a modal")
-            except (BrowserError, ValueError) as exc:
-                raise ValueError("Frame changed or detached; reobserve") from exc
+        frame = element.get("frame")
+        document = await self.current_frame(frame) if frame else self.document
         if element["ambiguous"]:
-            raise ValueError("Ambiguous semantic target; inspect context or request clarification")
-        if (self.page != page or self.tab_id != tab_id or self.observed_url != page.url
-                or not await handle.evaluate("e=>e.isConnected")):
+            raise ValueError("Ambiguous semantic control target; inspect context or request clarification")
+        if self.page != page or self.tab_id != tab_id or self.observed_url != page.url:
             raise ValueError("Target changed or detached since observation; reobserve")
-        if not await locator.evaluate_all("(nodes,original)=>nodes.length===1&&nodes[0]===original", handle):
-            raise ValueError("Target changed: locator resolved to a replaced control")
-        current = await handle.evaluate(METADATA)
-        role, name, _ = native_semantics(await locator.aria_snapshot(timeout=1500), current)
+        # A failed identity check is stale. Let actual Playwright failures,
+        # including native lookup timeouts, reach the controller's recovery path.
+        if not await locator.evaluate_all(MATCH_CONTROL, [document, element["identity"]]):
+            raise ValueError("Target changed or detached since observation; reobserve")
+        aria = await locator.aria_snapshot(timeout=1500)
+        if element["locator_strategy"] in {"unique DOM identifier", "test identifier", "bound DOM fallback"}:
+            scope = self.scope_for(element, page)
+            if element["role"] != "generic" and await scope.get_by_role(
+                element["role"], name=element["name"], exact=True
+            ).count() > 1:
+                raise ValueError("Ambiguous semantic control after observation; reobserve")
+        # The document can remain attached while its host becomes hidden,
+        # moves to another record or falls behind a modal during lookup.
+        if frame:
+            await self.current_frame(frame)
+        handle, (current, binding) = await self.bound_control(locator, document, element)
+        if self.observed_url != page.url or self.private_targets.get(decision.target.element_id) is not element:
+            raise ValueError("Target changed or detached since observation; reobserve")
+        if binding != element["association"]:
+            raise ValueError("Target relationships changed since observation; reobserve")
+        role, name, _ = native_semantics(aria, current)
         keys = ("type", "safe", "disabled", "readonly", "href", "form", "expanded", "checked", "selected", "value", "blocked_by_modal",
-                "context", "controls", "pressed", "busy", "required", "invalid", "validation_message")
+                "context", "controls", "pressed", "busy", "required", "invalid", "validation_message",
+                "description", "describedby", "labelledby", "labels", "placeholder")
         if decision.decision == "SET_SLIDER" and current.get("slider") != element.get("slider"):
             raise ValueError("Slider limits changed since observation; reobserve")
         if decision.decision == "SEARCH":

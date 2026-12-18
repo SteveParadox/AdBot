@@ -10,13 +10,19 @@ from urllib.parse import urljoin, urlsplit, urlunsplit
 import pycountry
 from courlan import extract_domain
 
-from .integrity import (claim_freshness, freshness_status, numerical_support, observed_offer_time,
+from .comparison import comparison_number_supported
+from .integrity import (claim_freshness, freshness_status, observed_offer_time,
                         offer_is_current, quoted_support)
+from .offer_costs import pricing
+from .offer_observations import volatile
+from .measurement_frame import name as actor_name
 from .policy import PublicPolicy, canonical_key
 from .retrieval import clean
 from .ranking import lexical_scores, source_signals, supporting_groups
+from .statements import subject_supported
 from .search import terms
-from .shopping import budget_constraint, comparable_identity, condition_value, suitability
+from .shopping import comparable_identity, condition_value, suitability
+from .shopping_request import distinct, purchase_request
 
 
 def source_domain(url):
@@ -27,9 +33,13 @@ def quote_id(source_id, location, quote):
     return hashlib.sha256(f"{source_id}:{location}:{quote}".encode()).hexdigest()[:16]
 
 
+def source_id(url):
+    return hashlib.sha256(url.encode()).hexdigest()[:16]
+
+
 def source_record(doc, query, provider):
     return {
-        "id": hashlib.sha256(doc.url.encode()).hexdigest()[:16],
+        "id": source_id(doc.url),
         "url": doc.url, "canonical_url": doc.canonical, "title": doc.title,
         "domain": urlsplit(doc.url).hostname, "independence_group": source_domain(doc.url),
         "published_at": doc.published, "modified_at": doc.modified,
@@ -49,27 +59,33 @@ def quote_record(source, quote, location, kind="quote"):
     }
 
 
+def _table_candidates(rows, keywords):
+    """Keep the observed first row as context, never as a body measurement."""
+    headers = {(r.get("page"), r["table"]): r["cells"] for r in rows if r["row"] == 1}
+    for row in rows:
+        page, table, number = row.get("page"), row["table"], row["row"]
+        first = headers.get((page, table))
+        if number == 1 or not first or len(first) != len(row["cells"]):
+            continue
+        observed = {"cells": row["cells"], "first_row": first}
+        quote = json.dumps(observed, ensure_ascii=False, separators=(",", ":"))
+        score = len(terms(" ".join(first)) & keywords) + 2 * len(terms(" ".join(row["cells"])) & keywords)
+        if score and len(quote) <= 1400:
+            prefix = f"pdf:page-{page}" if page else "html"
+            yield score, page, quote, f"{prefix}:table-{table}:row-{number}", "structured"
+
+
 def pdf_evidence(doc, source, question):
     keywords = terms(question) | terms(source["query"])
     candidates = []
     for block, loc in zip(doc.blocks, doc.block_locations):
         for offset, quote in enumerate(re.split(r"(?<=[.!?])\s+", block), 1):
-            quote = quote[:460].strip()
+            quote = quote.strip()
             score = len(terms(quote) & keywords)
-            if score and len(quote) >= 25:
+            if score and 25 <= len(quote) <= 460:
                 candidates.append((score, loc["page"], quote,
                                    f"pdf:page-{loc['page']}:line-{loc['line']}:sentence-{offset}", "quote"))
-    # Keep the observed first row as context, not an inferred semantic header.
-    headers = {(row["page"], row["table"]): row["cells"] for row in doc.table_rows if row["row"] == 1}
-    for row in doc.table_rows:
-        page, table, number = row["page"], row["table"], row["row"]
-        observed = {"cells": row["cells"]}
-        if number != 1 and (page, table) in headers:
-            observed["first_row"] = headers[page, table]
-        quote = json.dumps(observed, ensure_ascii=False, separators=(",", ":"))
-        score = len(terms(quote) & keywords)
-        if score and len(quote) <= 1400:
-            candidates.append((score, page, quote, f"pdf:page-{page}:table-{table}:row-{number}", "structured"))
+    candidates.extend(_table_candidates(doc.table_rows, keywords))
     candidates.sort(key=lambda row: (-row[0], row[1], row[3]))
     unique = {}
     per_page = Counter()
@@ -85,27 +101,75 @@ def pdf_evidence(doc, source, question):
     return list(unique.values())
 
 
-def text_evidence(doc, source, question):
+def _offer_text(rows, doc):
+    for row in rows:
+        if row["kind"] == "quote" and volatile(row["quote"]):
+            row["offer_observation"] = {
+                "observed_at": observed_offer_time(doc.retrieved, doc.cache_headers),
+                "valid_until": None, "volatile_fields": True,
+            }
+    return rows
+
+
+def text_evidence(doc, source, question, *, shopping=False, offers=None, withheld_offers=None):
+    """Select source rows, reporting any missing commercial context to the caller."""
     if doc.metadata.get("document_type") == "pdf":
-        return pdf_evidence(doc, source, question)
+        rows = pdf_evidence(doc, source, question)
+        return _offer_text(rows, doc) if shopping else rows
     keywords = terms(question) | terms(source["query"])
+    # Rank exact source-local identities independently of question tokens.
+    # A plural request can have no lexical overlap with a singular offer.
+    if offers is None:
+        offers = doc.products[:12] if shopping else ()
+    scopes = {p["name"]: re.compile(rf"(?<!\w){re.escape(actor)}(?!\w)")
+              for p in offers if (actor := actor_name(p["name"]))}
+    withheld = set() if withheld_offers is None else withheld_offers
     scored = []
     for block_number, block in enumerate(doc.blocks, 1):
         context_score = int(bool(terms(block) & keywords))
+        normalized = actor_name(block) if scopes else ""
+        linked = tuple(owner for owner, pattern in scopes.items() if pattern.search(normalized))
         for offset, quote in enumerate(re.split(r"(?<=[.!?])\s+", block), 1):
-            quote = quote[:460].strip()
+            quote = quote.strip()
             score = len(terms(quote) & keywords) * 2 + context_score
-            if score and len(quote) >= 35:
-                scored.append((score, block_number, offset, quote))
+            # Preserve concise label/value facts. A matching paragraph
+            # cannot make an otherwise unrelated short field relevant.
+            field = (score > context_score and 8 <= len(quote) < 35
+                     and re.fullmatch(r"[^:]{2,}:\s+\S.*", quote))
+            # Concise stock and price corrections in the same passage may
+            # qualify or contradict a longer statement about a product.
+            commercial = shopping and len(quote) >= 4 and volatile(quote)
+            if linked and commercial and len(quote) > 460:
+                withheld.update(linked)
+            priority = 0
+            if linked:
+                sentence = actor_name(quote)
+                priority = 2 if commercial else int(any(scopes[key].search(sentence) for key in linked))
+            if (score or priority) and len(quote) <= 460 and (len(quote) >= 35 or field or commercial):
+                scored.append((score, block_number, offset, quote, priority, linked))
     relevance = lexical_scores(question, [row[3] for row in scored])
-    scored = [row for _, row in sorted(zip(relevance, scored), key=lambda pair: (-pair[0], -pair[1][0], pair[1][1], pair[1][2]))]
+    ordered = sorted(zip(relevance, scored), key=lambda p: (-p[1][4], -p[0], -p[1][0], p[1][1], p[1][2]))
     unique = {}
-    for _, block, offset, quote in scored:
-        if quote.casefold() not in unique:
-            unique[quote.casefold()] = quote_record(source, quote, f"normalized-text:block-{block}:sentence-{offset}")
-        if len(unique) == 4:
+    limit = 8 if shopping else 4
+    for _, (_, block, offset, quote, priority, linked) in ordered:
+        # A repeated pronoun in two passages can refer to different items.
+        key = (quote.casefold(), doc.blocks[block - 1].casefold()) if priority == 2 else quote.casefold()
+        if key in unique:
+            continue
+        if priority == 2 and len(unique) >= 12:
+            withheld.update(linked)
+            continue
+        if priority < 2 and len(unique) >= limit:
             break
-    return list(unique.values())
+        unique[key] = quote_record(source, quote, f"normalized-text:block-{block}:sentence-{offset}")
+    tables = sorted(_table_candidates(doc.table_rows, keywords), key=lambda row: -row[0])
+    for _, _, quote, location, kind in tables:
+        if len(unique) >= 12:
+            break
+        if quote not in unique:
+            unique[quote] = quote_record(source, quote, location, kind)
+    rows = list(unique.values())
+    return _offer_text(rows, doc) if shopping else rows
 
 
 AVAILABILITY = {
@@ -118,6 +182,8 @@ AVAILABILITY = {
 def market_hint(country, source, offer):
     if not country:
         return "unknown"
+    if offer.get("doesNotShip"):
+        return "excluded"
     if offer.get("country"):
         return "explicit" if country == offer["country"] else "excluded"
     if source["domain"].endswith("." + country.lower()):
@@ -156,20 +222,25 @@ def country_from(question, country=None):
     return None
 
 
+def _offer_url(source, offer):
+    url = source["url"]
+    if offer.get("url"):
+        try:
+            candidate = PublicPolicy().check(urljoin(url, offer["url"]))
+            if urlsplit(candidate).hostname == source["domain"]:
+                return candidate
+        except ValueError:
+            pass
+    return url
+
+
 def product_evidence(doc, source, country):
     products, evidence = [], []
     for index, raw in enumerate(doc.products):
         if not raw["name"]:
             continue
         for offer_index, offer in enumerate(raw["offers"] or [{}]):
-            product_url = source["url"]
-            if offer.get("url"):
-                try:
-                    candidate = PublicPolicy().check(urljoin(product_url, offer["url"]))
-                    if urlsplit(candidate).hostname == source["domain"]:
-                        product_url = candidate
-                except ValueError:
-                    pass
+            product_url = _offer_url(source, offer)
             geo = market_hint(country, source, offer)
             if geo == "excluded" or (country and geo == "unknown"):
                 continue
@@ -204,6 +275,7 @@ def product_evidence(doc, source, country):
                 "specifications": {k: v for k, v in raw["specs"].items() if v},
                 "price": price, "currency": currency if price is not None else None,
                 "retailer": offer.get("seller") or source["domain"], "availability": status, "url": product_url,
+                "seller_observed": bool(offer.get("seller")),
                 "warranty": offer.get("warranty") or None, "shipping": offer.get("shipping") or None,
                 "review_summary": raw["rating"], "last_verified": doc.retrieved,
                 "offer_observed_at": observed_at, "offer_valid_until": valid_until or None,
@@ -215,12 +287,20 @@ def product_evidence(doc, source, country):
             observed_fields = {k: v for k, v in offer.items() if v and k not in {"price", "priceCurrency", "availability"}}
             if price is not None:
                 observed_fields.update(price=price, priceCurrency=currency)
+                if offer.get("shippingRate"):
+                    data["shipping_rate"] = offer["shippingRate"]
+            else:
+                observed_fields.pop("shippingRate", None)
             if status:
                 observed_fields["availability"] = status
             observation = {"product": raw["name"], "offer": observed_fields,
                            "specifications": data["specifications"], "variant": variant,
                            "brand": raw["brand"], "model": raw["model"], "category": raw.get("category", ""),
                            "product_condition": raw.get("itemCondition", "")}
+            if gtin:
+                observation["gtin"] = gtin
+            if raw["rating"]:
+                observation["rating"] = raw["rating"]
             if origin == "dom":
                 # Price and stock appear only in the validated offer object.
                 raw_fields = raw.get("observations", {})
@@ -242,23 +322,42 @@ def product_evidence(doc, source, country):
     return products, evidence
 
 
+def _prioritize_distinct(request, ordered):
+    """Do not let duplicates exhaust a window before another eligible unit is seen."""
+    selected = distinct(request, [item for item in ordered if request.eligible(item)])[:request.minimum]
+    keep = {id(item) for item in selected}
+    return [*selected, *(item for item in ordered if id(item) not in keep)]
+
+
 def rank_products(products, question, country=None):
     # Exact offer identity preserves storage, memory, condition and seller
     # differences. The same variation can still be compared across retailers.
     text = question.casefold()
-    budget_requested, target = budget_constraint(question, country_from(question, country))
+    terms = pricing(question, country_from(question, country))
+    request = purchase_request(question)
     unique = {}
     for product in products:
         if "offer_observed_at" in product and not offer_is_current(product["offer_observed_at"], product.get("offer_valid_until")):
             product["price"] = product["currency"] = product["availability"] = None
+            product.pop("shipping_rate", None)
             product["offer_freshness"] = "stale_or_unknown"
-        key = (canonical_key(product["url"]), product["retailer"], product["price"], product["currency"],
-               product["availability"], product["name"], product["model"], product["gtin"],
-               json.dumps(product["variant"], sort_keys=True), json.dumps(product["specifications"], sort_keys=True))
+        key = (canonical_key(product["url"]), product["retailer"], product.get("seller_observed"),
+               product["price"], product["currency"],
+               product["availability"], product["name"], product.get("brand"), product["model"], product["gtin"],
+               json.dumps(product["variant"], sort_keys=True), json.dumps(product["specifications"], sort_keys=True),
+               json.dumps(product.get("shipping_rate"), sort_keys=True))
         price = Decimal(product["price"]) if product["price"] else None
-        product["budget_requested"] = budget_requested
-        product["within_budget"] = price <= target[1] if target and target[0] == product["currency"] and price is not None else None
-        product["suitability"] = suitability(product, question)
+        product["budget_requested"] = terms.requested
+        product["within_budget"] = None
+        product.pop("purchase_cost", None)
+        if not terms.simple or terms.freight:
+            cost = product["purchase_cost"] = terms.assess(product)
+            if terms.simple and terms.upper and cost["status"] != "unknown":
+                product["within_budget"] = cost["status"] == "met"
+        elif terms.upper:
+            product["within_budget"] = terms.upper.permits(price, product["currency"])
+        product["suitability"] = suitability(product, question, requested_condition=request.condition,
+                                             additional=request.criteria.checks(product))
         product["comparison_group"] = comparable_identity(product)
         unique.setdefault(key, product)
     candidates = list(unique.values())
@@ -275,7 +374,17 @@ def rank_products(products, question, country=None):
         0 if cheapest else -p["suitability"]["score"],
         p["currency"] or "~",
         Decimal(p["price"]) if p["price"] else Decimal("Infinity"),
-    ))[:20]
+        p["url"], p.get("evidence_id", ""),
+    ))
+    if request.minimum > 1:
+        prioritized = _prioritize_distinct(request, ordered)
+        if len(prioritized) > 20:
+            # Seller assignments can depend on offers outside the display.
+            # Resolve ties on the same retained pool seen at publication.
+            visible = {id(p) for p in prioritized[:20]}
+            prioritized = _prioritize_distinct(request, [p for p in ordered if id(p) in visible])
+        ordered = prioritized
+    ordered = ordered[:20]
     groups = {}
     for item in ordered:
         identity = item["comparison_group"]
@@ -301,9 +410,9 @@ def select_evidence(evidence, sources, char_budget, freshness=None):
             continue
         seen.add(key)
         counts[group] += 1
-        if record["kind"] == "structured" and len(record["quote"]) > 1400:
+        if len(record["quote"]) > (1400 if record["kind"] == "structured" else 550):
             continue
-        quote = record["quote"] if record["kind"] == "structured" else record["quote"][:550]
+        quote = record["quote"]
         row = dict(id=record["id"], source=group, quote=quote,
                    date=record["published_at"], kind=record["kind"])
         if freshness:
@@ -328,6 +437,15 @@ def valid_reference(identifier, evidence, sources):
     source = sources.get(record.get("source_id"))
     if not source or source.get("id", record["source_id"]) != record["source_id"]:
         return False
+    if {"retrieved_at", "content_hash"} <= source.keys():
+        # Every retrieved observation carries these immutable fields.
+        # Removing a location must never downgrade one to a minimal record.
+        required = {"id", "source_id", "source_url", "content_hash", "location",
+                    "retrieved_at", "published_at", "quote", "kind"}
+        if not required <= record.keys() or not record["location"]:
+            return False
+        if source.get("metadata", {}).get("document_type") == "pdf" and "page" not in record:
+            return False
     # Retrieved rows are content-addressed. A changed quote or location
     # cannot reuse the old reference after a checkpoint round trip.
     if "location" in record and "content_hash" in record:
@@ -343,6 +461,8 @@ def valid_reference(identifier, evidence, sources):
             return False
     if "id" in record and record["id"] != identifier:
         return False
+    if "location" in record and not isinstance(record["location"], str):
+        return False
     if "url" in source:
         try:
             if PublicPolicy().check(source["url"]) != source["url"]:
@@ -356,7 +476,37 @@ def valid_reference(identifier, evidence, sources):
                 or not 1 <= page <= metadata.get("pages_examined", 0)
                 or not record.get("location", "").startswith(f"pdf:page-{page}:")):
             return False
+    if record.get("location", "").startswith("html:table-"):
+        cell = re.fullmatch(r"html:table-([1-8]):row-([1-9]\d{0,2})", record["location"])
+        limits = source.get("metadata", {}).get("html_table_rows", {})
+        if (not cell or record.get("kind") != "structured" or not isinstance(limits, dict)
+                or type(limits.get(cell[1])) is not int or not 2 <= int(cell[2]) <= limits[cell[1]] <= 160):
+            return False
     return True
+
+
+def claim_supported(kind, text, quotes):
+    """Recheck the final labels, including claims recovered from checkpoints."""
+    if not isinstance(text, str) or not text.strip():
+        return False
+    if kind == "excerpt":
+        # The fallback copies the full public observation. A substring
+        # can silently drop a qualification, negation or unit.
+        return len(quotes) == 1 and text == quotes[0]
+    if kind not in ("fact", "inference", "recommendation", "conflict") or not 2 <= len(text) <= 520:
+        return False
+    if not comparison_number_supported(text, quotes) or not quoted_support(text, quotes):
+        return False
+    if kind == "conflict":
+        # The disagreement path also requires two different groups and a
+        # conflicting verifier verdict, and always marks the result partial.
+        return True
+    if kind == "recommendation":
+        # An imperative before an article is an instruction to the reader,
+        # not an additional named entity in the evidence.
+        if re.match(r"^\w+\s+(?:the|a|an)\s", text):
+            text = text[:1].lower() + text[1:]
+    return subject_supported(text, quotes)
 
 
 def verified_claims(proposals, checked, evidence, sources, freshness=None):
@@ -380,7 +530,7 @@ def verified_claims(proposals, checked, evidence, sources, freshness=None):
         if claim.kind == "conflict" and check.status != "conflicting":
             continue
         quotes = [evidence[item]["quote"] for item in ids]
-        if not numerical_support(claim.text, quotes) or not quoted_support(claim.text, quotes):
+        if not claim_supported(claim.kind, claim.text, quotes):
             continue
         result.append({"text": claim.text, "kind": claim.kind, "evidence": ids,
                        "independent_sources": len(groups),
@@ -388,11 +538,13 @@ def verified_claims(proposals, checked, evidence, sources, freshness=None):
     return result
 
 
-def citation_markdown(claims, evidence, sources):
+def citation_markdown(claims, evidence, sources, *, require_all=False):
     numbers = {source: i for i, source in enumerate(sources, 1)}
     lines = []
     for claim in claims:
         if not claim.get("evidence") or any(not valid_reference(i, evidence, sources) for i in claim["evidence"]):
+            if require_all:
+                raise ValueError("Cannot render an unbound citation")
             continue
         references = []
         for identifier in claim["evidence"]:

@@ -1,6 +1,7 @@
 """One bounded declarative skill. No network, DOM, file or model access."""
 from collections import Counter
 import json
+from unicodedata import normalize
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -10,6 +11,11 @@ ENGINE = "capture-matrix-v1"
 OPERATIONS = (SkillOperation.EXTRACT_FIELDS, SkillOperation.VERIFY_CITATIONS,
               SkillOperation.NORMALIZE_RECORDS, SkillOperation.DEDUPLICATE, SkillOperation.COMPOSE_REPORT)
 MAX_ROWS, MAX_COLUMNS, MAX_BYTES, MAX_REFERENCES = 100, 12, 64000, 32
+
+
+def comparison_key(value):
+    """Conservative collision signal only. Preserve original cells and identifiers."""
+    return " ".join(normalize("NFKC", value).casefold().split())
 
 
 class ProjectionRow(BaseModel):
@@ -36,7 +42,7 @@ def field_names(result):
         raise ValueError("Unsupported column count")
     if (any(not isinstance(name, str) or not name.strip() or len(name) > 64
             or not name.isprintable() for name in values)
-            or len({name.strip().casefold() for name in values}) != len(values)):
+            or len({comparison_key(name) for name in values}) != len(values)):
         raise ValueError("Unsupported field names")
     return tuple(sorted(values))
 

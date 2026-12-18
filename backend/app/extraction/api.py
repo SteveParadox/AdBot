@@ -1,3 +1,6 @@
+import os
+from pathlib import Path
+import tempfile
 import time
 from typing import Annotated
 
@@ -378,6 +381,8 @@ def start_export(identifier: str, data: ExportInput, owner: Owner):
             options=options,
             expires_at=time.time() + settings().extraction_export_ttl_seconds,
         )
+        from .exporter import bind_intent
+        bind_intent(job, artifact)
         session.add(artifact)
         session.flush()
         return output(artifact)
@@ -401,6 +406,24 @@ def exports(identifier: str, owner: Owner, offset: Offset = 0, limit: Limit = 10
         return values
 
 
+class _VerifiedDownload(FileResponse):
+    """Keep range and disconnect handling without reopening the mutable export."""
+
+    def __init__(self, snapshot, **options):
+        self.snapshot = snapshot
+        snapshot.flush()
+        super().__init__(snapshot.name, stat_result=os.fstat(snapshot.fileno()), **options)
+
+    async def __call__(self, scope, receive, send):
+        # A deferred pathsend could outlive this response's temporary file.
+        extensions = dict(scope.get("extensions", {}))
+        extensions.pop("http.response.pathsend", None)
+        try:
+            await super().__call__({**scope, "extensions": extensions}, receive, send)
+        finally:
+            self.snapshot.close()
+
+
 @router.get("/exports/{job_id}/download")
 def download(job_id: str, owner: Owner):
     with Session() as session:
@@ -408,18 +431,26 @@ def download(job_id: str, owner: Owner):
         row = session.get(DatasetExport, job_id)
         if not row or job.status != "completed" or not row.filename or row.expires_at < time.time():
             raise HTTPException(409, "Export is not ready or has expired")
-        owned(session, Dataset, row.dataset_id, owner)
+        dataset = owned(session, Dataset, row.dataset_id, owner)
+        if dataset.website_id != job.website_id:
+            raise HTTPException(409, "Export site assignment changed")
+        owned(session, Website, job.website_id, owner)
         path = settings().artifact_dir / "exports" / row.filename
-        if not path.resolve().is_relative_to((settings().artifact_dir / "exports").resolve()) or not path.is_file():
+        if Path(row.filename).name != row.filename or path.is_symlink() or not path.is_file():
             raise HTTPException(404, "Export artifact unavailable")
-        from .exporter import intact
-        if not intact(row, allow_legacy=True):
-            raise HTTPException(409, "Export integrity check failed")
-        return FileResponse(
-            path,
-            filename=("partial-" if row.options.get("partial") else "") + "dataset-" + row.dataset_id + "." + row.format,
-            media_type="application/json" if row.format == "json" else "text/csv; charset=utf-8",
-        )
+        from .exporter import checked_snapshot
+        snapshot = tempfile.NamedTemporaryFile(prefix="adbot-download-")
+        try:
+            if not checked_snapshot(job, row, allow_legacy=True, snapshot=snapshot):
+                raise HTTPException(409, "Export integrity check failed")
+            return _VerifiedDownload(
+                snapshot,
+                filename=("partial-" if row.options.get("partial") else "") + "dataset-" + row.dataset_id + "." + row.format,
+                media_type="application/json" if row.format == "json" else "text/csv; charset=utf-8",
+            )
+        except BaseException:
+            snapshot.close()
+            raise
 
 
 @router.delete("/datasets/{identifier}", status_code=204)

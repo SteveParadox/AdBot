@@ -1,5 +1,7 @@
 # Model dispatch and reviewed routing
 
+The [Stage 4 provider study](stage4/providers/README.md) documents optional per-purpose and private endpoint restrictions, the first eligible review baseline, quota-window changes and the frozen fault comparison.
+
 ## Transport audit
 
 A syntactically valid answer could previously survive a content filter, an explicit refusal, a pending tool request or a duplicate JSON field in the response envelope. Oversized usage values could reach accounting. A context rejection removed a dispatched request from the shared minute counter. A 422 response that explicitly rejected a schema stranded otherwise usable endpoints. Strict schema requests also sent the schema as prompt text. A 4,000 character decision fixture could fail before the first dispatch.

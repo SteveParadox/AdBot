@@ -8,9 +8,13 @@ from playwright.async_api import Error as BrowserError
 from ..config import settings
 from ..browser import BrowserCrashed
 from ..db import uid
+from ..document_status import usable_document
+from ..public_urls import redact_url
 from ..security import PolicyError
 from .observe import Observer
-from .interaction import InteractionEngine, ActionabilityTimeout
+from .dom_context import FOCUSED_CONTROL
+from .interaction import InteractionEngine, ActionabilityTimeout, editing_identity
+from .navigation import Documents
 from .semantics import METADATA
 
 
@@ -22,6 +26,7 @@ class Controller:
     def __init__(self, runner, context, page, memory):
         self.runner, self.context, self.page = runner, context, page
         self.observer = Observer()
+        self.documents = Documents(runner)
         self.observer.frame_policy = getattr(runner, "policy", None)
         self.engine = InteractionEngine(min(runner.cfg["navigation_timeout_ms"], 3000))
         self.tabs = {"t1": {"page": page, "purpose": "Initial task page", "history": []}}
@@ -29,6 +34,8 @@ class Controller:
         self.memory = memory
         self.mutation = None
         self.dispatched_write = self.write_status = None
+        self.effect_step = self.effect_key = self.effect_operation = None
+        self.write_blocked = False
         self.egress_grant = None
         self.search_scope = None
         self.creating = False
@@ -62,7 +69,8 @@ class Controller:
     def remember_response(self, response):
         if response.request == self.dispatched_write:
             self.write_status = response.status
-        if response.request.is_navigation_request():
+        if (response.request.is_navigation_request() and response.status not in {204, 205}
+                and not response.headers.get("content-disposition", "").lower().lstrip().startswith("attachment")):
             for tab in self.tabs.values():
                 if response.frame == tab["page"].main_frame:
                     tab["last_response"] = response
@@ -75,6 +83,8 @@ class Controller:
     async def observe(self, *, directory=False, structure=False, research=False):
         self.check_page()
         self.prune_tabs()
+        tab = self.tabs[self.active]
+        response = tab.get("last_response")
         planning = self.memory.get("planning", {})
         active = next(
             (n for n in planning.get("plan", {}).get("subtasks", []) if n["id"] == planning.get("active_subtask")), {}
@@ -85,15 +95,23 @@ class Controller:
             **({"structure": structure} if structure else {}),
             **({"research": True} if research else {}),
         )
-        if research or structure == "enumeration":
-            response = self.runner.response_for(self.page)
-            data["http_status"] = response.status if response and response.url == data["url"] else None
+        if response is not tab.get("last_response") or tab is not self.tabs.get(self.active):
+            raise ValueError("Document changed during observation")
+        # All routes, including general EXTRACT and directory traversal, use
+        # the main document response. A fragment or history change cannot
+        # turn a partial/error response into a fresh source.
+        status = response.status if response is not None else None
+        same = response is not None and response.url.partition("#")[0] == data["url"].partition("#")[0]
+        data["http_status"] = status if same or not usable_document(status) else None
         data["tabs"] = [
-            {"tab_id": key, "url": tab["page"].url, "purpose": tab["purpose"]} for key, tab in self.tabs.items()
+            {"tab_id": key, "url": redact_url(tab["page"].url), "purpose": tab["purpose"]} for key, tab in self.tabs.items()
         ]
         data["screenshot_path"] = (await self.runner.screenshot(self.page)
                                    if not directory or self.runner.options.get("visual_reasoning") else None)
         return data
+
+    async def goto_document(self, url, *, page=None, **options):
+        return await self.documents.goto(page or self.page, url, **options)
 
     async def navigate(self, url):
         if url.startswith(("http://", "https://")):
@@ -179,12 +197,46 @@ class Controller:
                         )
                     ):
                         raise PolicyError("This request requires an active click submission")
-                    self.egress_grant = (request.method, request.url, time.monotonic() + 5)
+                    # Consume before yielding. A second concurrent request
+                    # cannot borrow the same click while SQL admission waits.
                     self.mutation = None
                     self.dispatched_write = request
+                    try:
+                        if request.redirected_from is not None or request.frame != self.page.main_frame:
+                            raise PolicyError("Unexpected write origin or redirected browser submission")
+                        await self.runner.permitted(request.url)
+                        if hasattr(self.runner, "reserve_effect"):
+                            self.effect_key = await self.runner.reserve_effect(
+                                self.effect_step, request, permit.get("field_key"),
+                            )
+                            self.effect_operation = await self.runner.dispatch_effect(self.effect_step, self.effect_key)
+                    except Exception:
+                        self.write_blocked = True
+                        raise
+                    gate = getattr(self.runner, "gate", None)
+                    if (time.monotonic() >= permit["until"] or self.dispatched_write is not request
+                            or (gate is not None and not gate.is_set())
+                            or not self.engine.dispatch_started):
+                        raise PolicyError("Browser submission authorization expired")
+                    if actual.scheme == "http":
+                        issued_grant = (request.method, request.url, permit["until"])
+                        self.egress_grant = issued_grant
+                    # Browser redirect handling would silently resend a payload
+                    # on 307/308. Consume exactly one request at this boundary.
+                    response = await route.fetch(
+                        max_redirects=0, max_retries=0,
+                        timeout=max(1, int((permit["until"] - time.monotonic()) * 1000)),
+                    )
+                    try:
+                        if 300 <= response.status < 400:
+                            raise PolicyError("External submission returned a redirect")
+                        await route.fulfill(response=response)
+                    finally:
+                        await response.dispose()
+                    return
             if request.is_navigation_request():
-                await self.runner.permitted(request.url)
-            await route.continue_()
+                return await self.documents.read(route)
+            await self.documents.resource(route)
         except Exception:
             await route.abort("blockedbyclient")
         finally:
@@ -244,6 +296,23 @@ class Controller:
                 from .semantics import ORDINARY_LINK
                 return await binding.evaluate(ORDINARY_LINK)
 
+            activation = action == "CLICK" or action == "PRESS_KEY" and decision.key in {"Enter", "Space"}
+            preview = False
+            if activation:
+                from .effect_policy import protect_activation, local_form_preview
+                form = element.get("form")
+                if (form and (element["type"] in {"submit", "image"} or action == "PRESS_KEY" and decision.key == "Enter")
+                        and form["invalid_count"]):
+                    raise ValueError(
+                        "Form validation is unresolved; inspect required fields and validation feedback before submission"
+                    )
+                try:
+                    protect_activation(self.runner, element)
+                except PermissionError:
+                    if read_only or not await local_form_preview(
+                            self.runner, self.page, binding, element, decision, options):
+                        raise
+                    preview = True
             if prefer_navigation and read_only and await ordinary_link():
                 await revalidate()
                 await self.navigate(element["href"])
@@ -251,7 +320,12 @@ class Controller:
                     "changed": self.page.url != before_url, "verified": self.page.url != before_url,
                     "verification": "Authorized ordinary hyperlink navigated directly",
                 }}
-            if action == "CLICK" and element["role"] in {"checkbox", "radio", "switch", "option", "slider"}:
+            if action == "CLICK" and (
+                element["role"] in {"checkbox", "radio", "switch", "option", "slider"}
+                or element["type"] in {"checkbox", "radio", "range"}
+            ):
+                if options.get("block_forms"):
+                    raise PermissionError("Explicit task prohibition blocks form input")
                 if not options.get("allow_form_input", False):
                     raise ValueError("Enable form input before changing a selection control")
                 if element["readonly"]:
@@ -259,7 +333,8 @@ class Controller:
             if action == "SEARCH" and read_only and options.get("allow_read_search"):
                 from .search import execute_scoped_search
 
-                result = await execute_scoped_search(self, decision, locator, element, binding, options)
+                async with self.documents.activation(self, element, expected_text=decision.expected_text):
+                    result = await execute_scoped_search(self, decision, locator, element, binding, options)
                 if self.page.url != before_url:
                     self.runner.policy.check(self.page.url)
                     await self.runner.visit(self.page, self.page.url, navigate=False)
@@ -308,27 +383,25 @@ class Controller:
                 if not element["focused"]:
                     raise ValueError("Focus the observed control before sending a targeted key")
                 await self.keyboard_policy(decision, options, element)
-            activation = action == "CLICK" or action == "PRESS_KEY" and decision.key in {"Enter", "Space"}
             if activation:
                 if element.get("href"):
                     await self.runner.permitted(element["href"])
                 form = element.get("form")
-                if (
-                    form
-                    and (element["type"] == "submit" or action == "PRESS_KEY" and decision.key == "Enter")
-                    and form["invalid_count"]
-                ):
-                    raise ValueError(
-                        "Form validation is unresolved; inspect required fields and validation feedback before submission"
-                    )
                 if read_only:
                     if form:
                         raise PermissionError("Directory pagination cannot submit forms")
+                elif hasattr(self.runner, "objective") and (
+                    element.get("href") or (form and form.get("method") == "GET")
+                ):
+                    # Neither a link nor an observed GET form grants an unobserved write.
+                    self.mutation = None
                 elif form and form["method"] != "GET":
+                    from .submission_subject import observe_subject
                     destination = urlsplit(await self.runner.permitted(form["action"]))
                     self.mutation = {
                         "method": form["method"],
                         "destination": (destination.scheme, destination.netloc, destination.path),
+                        "field_key": await observe_subject(binding, getattr(self.runner, "objective", "")),
                         "until": time.monotonic() + 5,
                     }
                 else:
@@ -336,16 +409,24 @@ class Controller:
                     # write during this click; revoke it as soon as the action ends.
                     self.mutation = {"method": None, "destination": None, "until": time.monotonic() + 5}
             try:
-                result = await self.engine.perform(
-                    self.observer.scope_for(element, self.page), decision, locator, self.active, binding=binding,
-                    revalidate=revalidate,
-                    require_content=read_only and action == "CLICK" and not open_search,
-                )
+                async with self.documents.activation(
+                    self, element, activation or action == "SEARCH", expected_text=decision.expected_text,
+                ):
+                    result = await self.engine.perform(
+                        self.observer.scope_for(element, self.page), decision, locator, self.active, binding=binding,
+                        revalidate=revalidate,
+                        require_content=read_only and action == "CLICK" and not open_search,
+                    )
+                if preview:
+                    result["interaction"]["scope"] = "offline_preview"
+                if self.write_blocked:
+                    raise PermissionError("Browser submission was blocked before dispatch")
                 if self.dispatched_write is not None:
                     # A dispatched write with no observed result is ambiguous.
                     # Raising here preserves the runner's existing no-replay fence.
                     outcome = result["interaction"]
-                    if (self.write_status is None or self.write_status >= 400 or not outcome["verified"]
+                    from .effects import _accepted
+                    if (not _accepted(self.write_status) or not outcome["verified"]
                             or not (decision.expected_text or self.dispatched_write.is_navigation_request())):
                         raise ValueError("Write dispatched without confirmed UI response; inspect before retrying")
                     outcome["write_response_status"] = self.write_status
@@ -383,14 +464,10 @@ class Controller:
                 self.runner.policy.check(self.page.url)
                 await self.runner.visit(self.page, self.page.url, navigate=False)
                 self.tabs[self.active]["history"].append(self.page.url)
-        elif action in {"SCROLL", "SCROLL_BACK", "PRESS_KEY", "WAIT"}:
+        elif action == "PRESS_KEY":
+            result = await self.press_unbound_key(decision, options)
+        elif action in {"SCROLL", "SCROLL_BACK", "WAIT"}:
             binding = None
-            if action == "PRESS_KEY":
-                if decision.key in {"Enter", "Space"}:
-                    raise ValueError("Keyboard activation requires an observed focused target")
-                await self.keyboard_policy(
-                    decision, options, await self.page.evaluate("() => (" + METADATA + ")(document.activeElement)")
-                )
             if decision.target:
                 locator, _, binding = await self.observer.resolve(decision, self.page, self.active)
             else:
@@ -449,6 +526,41 @@ class Controller:
         self.mutation = None
         return result
 
+    async def press_unbound_key(self, decision, options):
+        if decision.key in {"Enter", "Space"}:
+            raise ValueError("Keyboard activation requires an observed focused target")
+        # document.activeElement stops at a shadow host or frame. Never send
+        # editing keys based on the apparent permissions of the outer host.
+        focused = await self.page.evaluate_handle(f"() => ({FOCUSED_CONTROL})(document)")
+        try:
+            async def inspect_focus():
+                current = await focused.evaluate(
+                    """e => {
+                        if (!e?.isConnected || e!==(FOCUSED_CONTROL)(document))return null;
+                        if (e.shadowRoot?.activeElement) return null;
+                        return (METADATA)(e);
+                    }""".replace("FOCUSED_CONTROL", FOCUSED_CONTROL).replace("METADATA", METADATA)
+                )
+                if not current:
+                    raise ValueError("Focus changed or unavailable; use an observed focused target")
+                unresolved = current["tag"] in {"iframe", "frame", "object", "embed"} or (
+                    current["role"] == "generic" and current["tag"] not in {"body", "html"}
+                )
+                if unresolved and decision.key not in {"Tab", "Shift+Tab", "Escape"}:
+                    raise ValueError("Keyboard input in an opaque scope requires an observed focused target")
+                await self.keyboard_policy(decision, options, current)
+                return editing_identity(current)
+
+            original = await inspect_focus()
+
+            async def check_focus():
+                if original != await inspect_focus():
+                    raise ValueError("Focused control changed; inspect before sending a key")
+
+            return await self.engine.perform(self.page, decision, tab_id=self.active, revalidate=check_focus)
+        finally:
+            await focused.dispose()
+
     async def keyboard_policy(self, decision, options, element):
         from .planning import check_input_restrictions
         check_input_restrictions(decision, element, options)
@@ -456,7 +568,10 @@ class Controller:
             raise ValueError("Secret, payment and file fields are unavailable")
         if element["blocked_by_modal"] and decision.key not in {"Tab", "Shift+Tab", "Escape"}:
             raise ValueError("Focus must remain inside the active modal")
-        editing = element["role"] in {
+        native_editing = element.get("tag") in {"textarea", "select"} or (
+            element.get("tag") == "input" and element.get("type") not in {"button", "submit", "reset", "image"}
+        )
+        editing = native_editing or (element.get("search_interface") or {}).get("editable") or element["role"] in {
             "textbox",
             "searchbox",
             "combobox",
@@ -469,6 +584,10 @@ class Controller:
             "option",
         }
         if editing and decision.key not in {"Tab", "Shift+Tab", "Escape"}:
+            if element.get("disabled") or element.get("visible") is False:
+                raise ValueError("Keyboard target is unavailable or disabled")
+            if options.get("block_forms"):
+                raise PermissionError("Explicit task prohibition blocks form input")
             if not options.get("allow_form_input", False):
                 raise ValueError("Enable form input before sending keys to an editable control")
             if element["readonly"]:

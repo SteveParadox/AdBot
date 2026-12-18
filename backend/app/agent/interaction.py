@@ -5,21 +5,22 @@ import hashlib
 import json
 from decimal import Decimal, InvalidOperation
 import random
+import re
 import time
 from contextlib import contextmanager
 
-from playwright.async_api import TimeoutError as PlaywrightTimeout
+from playwright.async_api import Error as BrowserError, TimeoutError as PlaywrightTimeout
 from .. import polymorph
-from .semantics import METADATA
+from .dom_context import ACTIVE_MODAL, FOCUSED_CONTROL, RENDERED_SURFACE
+from .semantics import FORM_INVALID_COUNT, METADATA, SAFE_IMPLICIT_SUBMIT
 
-VISIBLE_TEXT = "document.body.innerText.slice(0,18000)"
+VISIBLE_TEXT = "(" + RENDERED_SURFACE + ")()"
+FOCUS = """() => {
+ const e=(FOCUSED_CONTROL)(document);
+ return {tag:e?.tagName,id:e?.id,role:e?.getAttribute('role')};
+}""".replace("FOCUSED_CONTROL", FOCUSED_CONTROL)
 
-# Values participate in change detection but never appear in persisted traces.
-STATE = """() => JSON.stringify({url:location.href,ready:document.readyState,
- text:VISIBLE_TEXT,y:Math.round(scrollY),height:document.documentElement.scrollHeight,
- focus:[document.activeElement?.tagName,document.activeElement?.id,document.activeElement?.getAttribute('aria-label')],
- controls:[...document.querySelectorAll('input,textarea,select,button,[role],[aria-expanded],[aria-busy]')].slice(0,250).map(e=>
- [e.tagName,e.type==='password'||e.type==='file'?'':e.value,e.checked,e.disabled,e===e.getRootNode().activeElement,e.getAttribute('aria-expanded'),e.getAttribute('aria-checked'),e.getAttribute('aria-selected'),e.getAttribute('aria-valuenow'),e.getAttribute('aria-activedescendant'),e.getAttribute('aria-busy'),!!e.getClientRects().length])})""".replace("VISIBLE_TEXT", VISIBLE_TEXT)
+STATE = "() => (" + RENDERED_SURFACE + ")('interaction')"
 
 
 CONTROL_OUTCOME = r"""(e,{state,value,controls}) => {
@@ -65,6 +66,50 @@ def verification_method(action, activation, expected_text, expected_control, req
     return methods.get(action, "URL or visible text change" if require_content else "observable UI change")
 
 
+EDIT_FIELDS = ("tag", "type", "role", "name", "context", "labels", "labelledby", "placeholder",
+               "disabled", "sensitive", "readonly", "blocked_by_modal")
+OWNER_FIELDS = ("name", "method", "action", "target")
+
+# Keep the per-key check next to the physical node. The check only
+# returns a boolean, without copying field contents across the bridge.
+KEY_GUARD = """e=>{
+ const inspect=METADATA, form=e.form||e.closest('form'), root=e.getRootNode();
+ const identity=m=>JSON.stringify([EDIT_FIELDS.map(k=>m[k]),OWNER_FIELDS.map(k=>m.form?.[k])]);
+ const original=identity(inspect(e));
+ return focus=>{
+   if(!e.isConnected||root!==e.getRootNode()||form!==(e.form||e.closest('form')))return false;
+   if(focus&&(!document.hasFocus()||e!==(FOCUSED_CONTROL)(document)))return false;
+   const current=inspect(e);
+   return current.actionable&&!current.readonly&&identity(current)===original;
+ };
+}""".replace("METADATA", METADATA).replace("EDIT_FIELDS", json.dumps(EDIT_FIELDS)).replace(
+    "OWNER_FIELDS", json.dumps(OWNER_FIELDS)
+).replace("FOCUSED_CONTROL", FOCUSED_CONTROL)
+
+
+def editing_identity(element):
+    """Stable context across keystrokes. The value and validation can change."""
+    form = element.get("form") or {}
+    return tuple(element.get(k) for k in EDIT_FIELDS), tuple(form.get(k) for k in OWNER_FIELDS)
+
+
+def confirmation_count(visible, expected):
+    """Count literal, whole-phrase UI signals, rejecting obvious negations.
+
+    A positive occurrence only establishes a change of rendered UI. It
+    cannot independently verify a transaction or the user's objective.
+    """
+    phrase = " ".join(expected.split())
+    if not phrase:
+        return 0
+    text = " ".join(visible.split())
+    start = r"(?<!\w)" if phrase[0].isalnum() else ""
+    end = r"(?!\w)" if phrase[-1].isalnum() else ""
+    negative = re.compile(r"(?:\b(?:no|not|never|without)|n['’]t)(?: (?:yet|been|be|currently|longer)){0,2} $", re.I)
+    occurrences = re.finditer(start + re.escape(phrase) + end, text)
+    return sum(not negative.search(text[max(0, found.start()-40):found.start()]) for found in occurrences)
+
+
 class ActionabilityTimeout(PlaywrightTimeout):
     """The trial timed out before a real input action was dispatched."""
 
@@ -99,6 +144,28 @@ class InteractionEngine:
     async def state(self, page):
         return await page.evaluate(STATE)
 
+    async def wait_for_confirmation(self, page, text, previous_count):
+        """Read through a document transition. Never repeat an input event."""
+        with self.phase("waiting", condition="expected text", timeout_ms=self.timeout_ms):
+            try:
+                async with asyncio.timeout(self.timeout_ms / 1000):
+                    while True:
+                        try:
+                            content = await page.evaluate(VISIBLE_TEXT)
+                        except BrowserError as exc:
+                            message = str(exc).lower()
+                            if getattr(page, "page", page).is_closed() or not any(marker in message for marker in (
+                                "execution context was destroyed", "cannot find context with specified id",
+                                "execution context is not available",
+                            )):
+                                raise
+                        else:
+                            if confirmation_count(content, text) > previous_count:
+                                return
+                        await asyncio.sleep(0.075)
+            except TimeoutError:
+                pass  # Inspect a final snapshot, even if the text just arrived.
+
     async def changed(self, page, before, *, require_content=False):
         predicate = f"before => ({STATE})() !== before"
         argument = before
@@ -109,7 +176,7 @@ class InteractionEngine:
         condition = "URL or visible text change" if require_content else "observable UI change"
         with self.phase("waiting", condition=condition, timeout_ms=self.timeout_ms):
             try:
-                await page.wait_for_function(predicate, arg=argument, timeout=self.timeout_ms)
+                await page.wait_for_function(predicate, arg=argument, timeout=self.timeout_ms, polling=75)
                 return True
             except PlaywrightTimeout:
                 return False
@@ -125,6 +192,37 @@ class InteractionEngine:
             except PlaywrightTimeout as exc:
                 raise ActionabilityTimeout("Target could not receive pointer input before the action deadline") from exc
 
+    async def type_keys(self, target, text, *, bound):
+        # A single page-level keyboard.type() can continue into a second
+        # field when an input handler moves focus. Keep each real keystroke
+        # bound to one control under the original type operation's timeout.
+        handle = target if bound else await target.element_handle(timeout=self.timeout_ms)
+        if handle is None:
+            raise ValueError("Keyboard target is missing")
+        guard = None
+        try:
+            frame = await handle.owner_frame()
+            guard = await handle.evaluate_handle(KEY_GUARD)
+            if frame is None or not await guard.evaluate("allowed=>allowed(false)"):
+                raise ValueError("Keyboard target is no longer editable")
+            self.dispatch_started = True
+            await handle.fill("", timeout=self.timeout_ms)
+            await asyncio.sleep(polymorph.get_random_wait_time(0.05, 0.15))
+            async with asyncio.timeout(self.timeout_ms / 1000):
+                for char in text:
+                    if not await guard.evaluate("allowed=>allowed(true)"):
+                        raise ValueError("Keyboard target or focus changed while typing; inspect before continuing")
+                    await frame.page.keyboard.type(char)
+                if not await guard.evaluate("allowed=>allowed(false)"):
+                    raise ValueError("Keyboard target changed after input; inspect before continuing")
+        except TimeoutError as exc:
+            raise ValueError("Keyboard input timed out; inspect the partial value") from exc
+        finally:
+            if guard is not None:
+                await guard.dispose()
+            if not bound:
+                await handle.dispose()
+
     async def slider_state(self, target):
         meta = await target.evaluate(METADATA)
         slider = meta.get("slider")
@@ -134,12 +232,12 @@ class InteractionEngine:
             current = Decimal(slider["current"])
             if not current.is_finite():
                 raise ValueError("Invalid slider value")
-            return slider, current
+            return slider, current, editing_identity(meta)
         except InvalidOperation as exc:
             raise ValueError("Slider has no readable numeric value") from exc
 
     async def set_slider(self, target, value):
-        slider, current = await self.slider_state(target)
+        slider, current, identity = await self.slider_state(target)
         desired = Decimal(str(value))
         try:
             low, high = Decimal(slider["min"]), Decimal(slider["max"])
@@ -169,8 +267,8 @@ class InteractionEngine:
                 key = "ArrowUp" if desired > current else "ArrowDown"
                 self.dispatch_started = True
                 await target.press(key, timeout=self.timeout_ms)
-                updated, actual = await self.slider_state(target)
-                if any(updated[k] != slider[k] for k in ("min", "max", "step", "native")):
+                updated, actual, latest = await self.slider_state(target)
+                if identity != latest or any(updated[k] != slider[k] for k in ("min", "max", "step", "native")):
                     raise ValueError("Slider changed during adjustment")
                 if actual == desired:
                     return False
@@ -183,12 +281,32 @@ class InteractionEngine:
                       revalidate=None):
         self.dispatch_started = False
         action = decision.decision
-        idempotent = False
         target = binding if binding is not None else locator
         activation = action in {"CLICK", "SEARCH"} or action == "PRESS_KEY" and decision.key in {"Enter", "Space"}
         if decision.expected_text and not decision.expected_text.strip():
             raise ValueError("Expected UI text must be meaningful")
         control = await target.evaluate(METADATA) if activation and target is not None else None
+        submitted = control and control.get("form") and (
+            control["type"] in {"submit", "image"} or action == "SEARCH"
+            or action == "PRESS_KEY" and decision.key == "Enter"
+        )
+        # The submitter itself can disappear on validation failure. Retain
+        # only the live owner, never a selector that can retarget a new form.
+        owner = await target.evaluate_handle("e=>e.form||e.closest('form')") if submitted else None
+        try:
+            return await self._perform(
+                page, decision, locator, tab_id, binding, require_content=require_content,
+                revalidate=revalidate, activation=activation, control=control, owner=owner,
+            )
+        finally:
+            if owner is not None:
+                await owner.dispose()
+
+    async def _perform(self, page, decision, locator, tab_id, binding, *, require_content, revalidate,
+                       activation, control, owner):
+        action = decision.decision
+        target = binding if binding is not None else locator
+        idempotent = False
         expected_control = expected_state(control) if control and action != "SEARCH" and (
             action == "CLICK" or control["role"] in {"button", "tab", "option", "switch", "checkbox", "radio"}
         ) else None
@@ -203,9 +321,7 @@ class InteractionEngine:
         else:
             self.keyboard_hops[tab_id] = 0
         dialogs_before = await self.dialogs(page)
-        focus_before = await page.evaluate(
-            "() => ({tag:document.activeElement?.tagName,id:document.activeElement?.id,role:document.activeElement?.getAttribute('role')})"
-        )
+        focus_before = await page.evaluate(FOCUS)
         # Use semantic action parameters, excluding the model's varying explanations.
         key = hashlib.sha256(
             (
@@ -233,14 +349,22 @@ class InteractionEngine:
                 await asyncio.sleep(polymorph.get_random_wait_time(0.01, 0.05))
             elif action in {"TYPE", "SEARCH"} and decision.input_method != "keyboard":
                 await asyncio.sleep(polymorph.get_random_wait_time(0.05, 0.1))
-            if revalidate is not None:
-                await revalidate()
-            if binding is not None and not await binding.evaluate("e=>e.isConnected"):
-                raise ValueError("Target detached before input dispatch; reobserve")
             if activation:
                 # Exclude any unrelated change during trial, scroll or waiting.
                 before = await self.state(page)
+            if action == "TYPE":
+                idempotent = await target.evaluate(
+                    "(e,q)=>(e.isContentEditable?e.textContent:e.value)===q", decision.text
+                )
             initial = json.loads(before)
+            if binding is not None and not await binding.evaluate("e=>e.isConnected"):
+                raise ValueError("Target detached before input dispatch; reobserve")
+            if revalidate is not None:
+                # Even the pre-dispatch state read can yield to a virtual list.
+                await revalidate()
+            if (owner is not None and action == "PRESS_KEY" and decision.key == "Enter"
+                    and not await target.evaluate(SAFE_IMPLICIT_SUBMIT)):
+                raise ValueError("Implicit form submitter is ambiguous or overrides the form; choose an observed submitter")
             # Trial checks above dispatch no input. From this point a failed write
             # may have reached the page even if its confirmation was not observed.
             self.dispatch_started = False
@@ -256,17 +380,14 @@ class InteractionEngine:
                 self.dispatch_started = True
                 await target.click(timeout=self.timeout_ms)
             elif action in {"TYPE", "SEARCH"}:
-                self.dispatch_started = True
                 if decision.input_method == "keyboard":
-                    await target.fill("", timeout=self.timeout_ms)
-                    await asyncio.sleep(polymorph.get_random_wait_time(0.05, 0.15))
-                    if binding is not None:
-                        await binding.type(decision.text, timeout=self.timeout_ms)
-                    else:
-                        await target.press_sequentially(decision.text, timeout=self.timeout_ms)
+                    await self.type_keys(target, decision.text, bound=binding is not None)
                 else:
+                    self.dispatch_started = True
                     await target.fill(decision.text, timeout=self.timeout_ms)
                 if action == "SEARCH":
+                    from .search import CAN_SUBMIT_SEARCH
+
                     await asyncio.sleep(polymorph.get_random_wait_time(0.1, 0.2))
                     updated = await target.evaluate(METADATA)
                     if (not updated["actionable"] or updated["readonly"] or updated["invalid"]
@@ -274,6 +395,8 @@ class InteractionEngine:
                             or any((updated["form"] or {}).get(k) != (control["form"] or {}).get(k)
                                    for k in ("action", "method"))
                             or (updated["form"] or {}).get("invalid_count")
+                            or not await target.evaluate(SAFE_IMPLICIT_SUBMIT)
+                            or not await target.evaluate(CAN_SUBMIT_SEARCH)
                             or not await target.evaluate(
                                 "(e,q)=>e.isConnected&&(e.isContentEditable?e.textContent:e.value)===q", decision.text)):
                         raise ValueError("Search input changed or failed validation; submission withheld")
@@ -346,7 +469,8 @@ class InteractionEngine:
             elif action != "WAIT":
                 raise ValueError("Unsupported interaction")
         # Explicit outcome waits supersede a second, generic change wait.
-        specific_wait = expected_control or decision.expected_text and activation
+        value_check = action in {"TYPE", "FOCUS", "SELECT_OPTION", "SET_SLIDER"}
+        specific_wait = expected_control or decision.expected_text or value_check
         changed = False if idempotent or specific_wait else await self.changed(page, before, require_content=require_content)
         focus_recovery = None
         if action == "PRESS_KEY" and decision.key in {"Tab", "Shift+Tab"}:
@@ -392,16 +516,14 @@ class InteractionEngine:
                 except PlaywrightTimeout:
                     pass
         if decision.expected_text:
-            previous_count = initial["text"].count(decision.expected_text) if activation else 0
-            with self.phase("waiting", condition="expected text", timeout_ms=self.timeout_ms):
-                try:
-                    await page.wait_for_function(
-                        f"([text,count]) => {VISIBLE_TEXT}.split(text).length-1 > count",
-                        arg=[decision.expected_text, previous_count],
-                        timeout=self.timeout_ms,
-                    )
-                except PlaywrightTimeout:
-                    pass
+            previous_count = confirmation_count(initial["text"], decision.expected_text) if activation else 0
+            await self.wait_for_confirmation(page, decision.expected_text, previous_count)
+        elif value_check and not idempotent:
+            # Resolve focus and value transitions on a render turn. This
+            # avoids waiting for an unrelated mutation of the visible text.
+            with self.phase("waiting", condition="rendered control state", timeout_ms=self.timeout_ms):
+                async with asyncio.timeout(self.timeout_ms / 1000):
+                    await page.evaluate("() => document.hidden || new Promise(resolve => requestAnimationFrame(() => resolve()))")
         with self.phase("inspection"):
             after = await self.state(page)
             data = json.loads(after)
@@ -413,7 +535,7 @@ class InteractionEngine:
                     "(e,value)=>e.isConnected&&(e.isContentEditable?e.textContent:e.value)===value", decision.text
                 )
             elif action == "SET_SLIDER":
-                _, actual = await self.slider_state(target)
+                _, actual, _ = await self.slider_state(target)
                 verified = actual == Decimal(str(decision.slider_value))
             elif action == "SET_CHECKED":
                 verified = await target.evaluate(
@@ -438,13 +560,21 @@ class InteractionEngine:
                 after = await self.state(page)
                 data = json.loads(after)
             if decision.expected_text:
-                verified = data["text"].count(decision.expected_text) > previous_count and (
+                verified = confirmation_count(data["text"], decision.expected_text) > previous_count and (
                     verified
                     if action in {"TYPE", "FOCUS", "SET_SLIDER", "SET_CHECKED", "SELECT_OPTION"} or expected_control
                     else True
                 )
+            if owner is not None and initial["url"] == data["url"]:
+                # A same-document submit can update a success banner and
+                # signal a rejected field at the same time. Do not retry it.
+                invalid = await owner.evaluate(f"f=>f?.isConnected ? ({FORM_INVALID_COUNT})(f) : 0")
+                if invalid > control["form"]["invalid_count"]:
+                    raise ValueError("Form validation conflicts with the observed result; inspect before retrying")
             if specific_wait:
-                changed = after != before if expected_control else data["text"] != initial["text"] or data["url"] != initial["url"]
+                changed = data["text"] != initial["text"] or data["url"] != initial["url"]
+                if expected_control or value_check:
+                    changed = after != before or (value_check and not idempotent and verified)
             if action == "SCROLL" and not changed:
                 history.pop()
             outcome = {
@@ -458,9 +588,7 @@ class InteractionEngine:
                 "focus_recovery": focus_recovery,
                 "expected_control": expected_control,
                 "focus_before": focus_before,
-                "focus_after": await page.evaluate(
-                    "() => ({tag:document.activeElement?.tagName,id:document.activeElement?.id,role:document.activeElement?.getAttribute('role')})"
-                ),
+                "focus_after": await page.evaluate(FOCUS),
             }
             dialogs_after = await self.dialogs(page)
             opened = [d for d in dialogs_after if d["id"] not in {x["id"] for x in dialogs_before}]
@@ -490,8 +618,8 @@ class InteractionEngine:
     async def dialogs(self, page):
         return await page.evaluate(
             """() => {
- const modals=[...document.querySelectorAll('dialog[open],[role=dialog][aria-modal=true],[role=alertdialog][aria-modal=true]')].filter(e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'&&(e.tagName!=='DIALOG'||e.matches(':modal')||e.getAttribute('aria-modal')==='true'));
- const active=[...modals].reverse().find(e=>e.contains(document.activeElement));
- return [...modals.filter(e=>e!==active),...(active?[active]:[])].slice(-10).map((e,i)=>({id:e.id||'unidentified-modal-'+i,focus_contained:e.contains(document.activeElement)}));
- }"""
+ const {dialogs,active,focused}=(ACTIVE_MODAL)(document);
+ return [...dialogs.filter(e=>e!==active),...(active?[active]:[])].slice(-10).map((e,i)=>(
+   {id:e.id||'unidentified-modal-'+i,focus_contained:e===focused}));
+ }""".replace("ACTIVE_MODAL", ACTIVE_MODAL)
         )

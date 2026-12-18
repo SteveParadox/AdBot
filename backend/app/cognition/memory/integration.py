@@ -1,35 +1,88 @@
 """Native task boundaries; no capture of browser state, credentials or raw histories."""
+import time
+
 from sqlalchemy import select
 
 from ...config import settings
 from ...db import AgentTask, MemoryEntry, transaction
-from .schemas import Candidate
+from .attribution import UNDATED, attribute, observed_fields
+from .schemas import Candidate, NativeEpisode
 from .service import Scope, best_effort, context, forget, ingest
 
 
-def task_outcome(session, job, objective, result, conversation_id=None, *, require_corroboration=False):
+def terminal_receipt_allows_learning(session, job, task):
+    """Older captures have no worker outcome. Rebuild any modern receipt."""
+    from ...agent.effects import check_receipts, uncertain
+    from ...agent.outcomes import receipt_for
+    state = getattr(job, "execution_state", {})
+    if not isinstance(state, dict) or uncertain(state):
+        return False
+    if "objective_outcome" not in state:
+        # Neither half of a modern terminal receipt may be discarded to
+        # reinterpret the remaining task as pre-verification history.
+        return not state.get("effect_ledger") and not (task and "completion_digest" in (task.memory or {}))
+    receipt = state["objective_outcome"]
+    if not task or task.job_id != job.id or not isinstance(receipt, dict) or receipt.get("outcome") != "verified_complete":
+        return False
+    # The worker independently checks publishability. This cross-check covers
+    # the separate count, units, missing evidence and durable effect receipts.
+    try:
+        if not check_receipts(session, job, task):
+            return False
+        expected = receipt_for(task, job, task.result, publishable=True)
+    except (KeyError, AttributeError, TypeError, ValueError, IndexError):
+        return False
+    return all(key in receipt and type(receipt[key]) is type(value) and receipt[key] == value
+               for key, value in expected.items())
+
+
+def task_outcome(session, job, objective, result, conversation_id=None, *, require_corroboration=False, legacy_expiry=None):
     if not settings().memory_enabled or job.status != "completed" or job.cancel_requested:
         return
     namespace = job.website_id or "workspace"
     # An observation about a completed task is not a verified external fact.
     partial = result.get("quality") == "partial" or result.get("partial") or result.get("verification", {}).get("complete") is False
     task = session.get(AgentTask, job.id) if job.job_type == "agent" else None
+    state = getattr(job, "execution_state", None)
+    modern = isinstance(state, dict) and "objective_outcome" in state
+    if job.job_type == "agent" and (not settings().agent_memory_enabled or (
+            not task and (modern or not terminal_receipt_allows_learning(session, job, task)))):
+        return
     properties = {}
     if task:
         from .experience import describe
-        if not settings().agent_memory_enabled or not task.options.get("memory_enabled"):
+        if task.options.get("memory_enabled") is not True:
             return
-        partial = partial or result.get("verification", {}).get("complete") is not True
-        properties = describe(job, task, "partial" if partial else "verified")
+        verification = result.get("verification", {})
+        partial = (partial or not terminal_receipt_allows_learning(session, job, task)
+                   or (modern and (objective != task.objective or result != task.result))
+                   or verification.get("complete") is not True or verification.get("historical_unverified")
+                   or any(check.get("met") is not True for check in verification.get("checks", [])))
+        # Never replay an invalid modern receipt as a legacy success.
+        receipt = False
+        if modern or "completion_digest" in (task.memory or {}):
+            from ...agent.claim_review import publishable
+            receipt = publishable(result, task.memory, require_receipt=True)
+            partial = partial or not receipt
+        properties = describe(session, job, task, "partial" if partial else "verified", receipt=receipt)
+    if legacy_expiry is not None and partial:
+        return
     label = "Partial result for task" if partial else "Completed authorized task"
-    candidate = Candidate(category="episodic", kind="observation", namespace=namespace,
+    candidate = NativeEpisode(namespace=namespace,
         source_job_id=job.id, conversation_id=conversation_id, properties=properties,
         content=f"{label}: {objective[:900]}", importance=.6,
         provenance=[{"type": "observation", "reference": f"task:{job.id}"}])
-    episode = ingest(session, job.owner, candidate, trusted=True)
-    if task and not partial and episode and result.get("structured_records"):
+    episode = ingest(session, job.owner, candidate, trusted=True, expiry_limit=legacy_expiry)
+    if job.job_type == "agent" and not episode:
+        return
+    # Migrating historical rows must never trigger new task output or proposals.
+    if task and not partial and legacy_expiry is None and result.get("structured_records"):
         from ..skills.registry import on_verified_capture
         best_effort(on_verified_capture, session, job, task, episode)
+    elif (task and not partial and legacy_expiry is None and properties.get("route") == "informational"
+          and properties.get("worker_receipt") == "confirmed" and len(result.get("claims", [])) == 1):
+        from ..skills.registry import on_verified_lookup
+        best_effort(on_verified_lookup, session, job, task, episode)
     if job.job_type == "agent" and partial:
         return
     # Retain the episode and the user's partial result. A disputed fact
@@ -40,6 +93,8 @@ def task_outcome(session, job, objective, result, conversation_id=None, *, requi
     evidence = {e["id"]: e for e in result.get("evidence", []) if isinstance(e, dict) and e.get("id")}
     if len(evidence) != len(result.get("evidence", [])):
         return  # Ambiguous or missing identifiers cannot support a durable fact.
+    observed = (observed_fields(session, job.id, evidence)
+                if modern and properties.get("worker_receipt") == "confirmed" else set())
     verification = result.get("verification") or {}
     supported = {key for check in verification.get("checks", []) if check.get("met") is True
                  for key in check.get("evidence_ids", [])}
@@ -68,14 +123,18 @@ def task_outcome(session, job, objective, result, conversation_id=None, *, requi
             exact = all(" ".join(evidence[i].get("quote", "").split()) == " ".join(content.split()) for i in ids)
             if not exact and checked.get(f"Claim {number}: {content}") != set(ids):
                 continue
+        binding = attribute(content, [evidence[i] for i in ids], objective, observed)
+        if binding is None:
+            continue
         if claim.get("freshness") == "unknown":
-            content = "Undated finding, recheck before use: " + content[:3950]
+            content = UNDATED + content[:3950]
         refs = [{"type": "research", "reference": f"task:{job.id}", "evidence_ids": list(ids)}]
         item = Candidate(category="semantic", kind="research", namespace=namespace,
             source_job_id=job.id, conversation_id=conversation_id, content=content,
-            confidence=.65, importance=.6, provenance=refs)
+            confidence=.65, importance=.6, provenance=refs, **binding)
         # A single rejected source must not discard other useful, safe memories.
-        best_effort(ingest, session, job.owner, item, trusted=True)
+        best_effort(ingest, session, job.owner, item, trusted=True, expiry_limit=legacy_expiry)
+    return episode
 
 
 def task_context(owner, namespace, objective, task_id=None, budget=None):
@@ -94,38 +153,38 @@ def remove_sources(session, owner, *, jobs=None, conversation_id=None):
 
 def migrate_legacy(session, owner, rows):
     """Explicit migration uses normal ingestion screening; never copies sessions."""
-    from ...db import Job
+    from ...db import AgentMemory, Job
+    from .service import policy
+
+    if not settings().memory_enabled or not settings().agent_memory_enabled or not policy(session, owner, lock=True).enabled:
+        return 0
     count = 0
-    for old in rows[:settings().memory_batch_size]:
-        job = session.get(Job, old.source_job_id) if old.source_job_id else None
-        if job and job.owner == owner:
-            task_outcome(session, job, old.objective, old.content)
+    for identifier in dict.fromkeys(row.id for row in rows[:settings().memory_batch_size]):
+        source = session.execute(select(AgentMemory, Job, AgentTask)
+            .join(Job, Job.id == AgentMemory.source_job_id).join(AgentTask, AgentTask.job_id == Job.id)
+            .where(AgentMemory.id == identifier, AgentMemory.owner == owner, AgentMemory.expires_at > time.time(),
+                   Job.owner == owner, Job.job_type == "agent", Job.website_id == AgentMemory.website_id)
+            .execution_options(populate_existing=True)).first()
+        if not source:
+            continue
+        old, job, task = source
+        if old.objective != task.objective or old.content != task.result:
+            continue
+        episode = task_outcome(session, job, task.objective, task.result, legacy_expiry=old.expires_at)
+        if episode and episode.state == "active" and episode.expires_at > time.time():
             session.delete(old)
             count += 1
     return count
 
 
 def filter_current(owner, items):
-    import time
-    if (not isinstance(items, list) or not items or not settings().memory_enabled
-            or not settings().memory_context_tokens or len(items) > 16):
+    from .dispatch import rebuild, references
+    from .service import policy
+    refs = references(items)
+    if (not refs or any(revision is None for _, revision in refs)
+            or not settings().memory_enabled or not settings().memory_context_tokens):
         return []
-    if any(not isinstance(item, dict) or not isinstance(item.get("id"), str)
-           or type(item.get("revision")) is not int for item in items):
-        return []
-    from .service import policy, public
-    from .relevance import pack
     with transaction() as session:
         if not policy(session, owner).enabled:
             return []
-        now = time.time()
-        current = {r.id: r for r in session.scalars(select(MemoryEntry).where(
-            MemoryEntry.owner == owner, MemoryEntry.namespace == "workspace", MemoryEntry.access == "workspace",
-            MemoryEntry.id.in_([item["id"] for item in items]), MemoryEntry.expires_at > now,
-            MemoryEntry.valid_from <= now, (MemoryEntry.valid_until.is_(None) | (MemoryEntry.valid_until > now)),
-            MemoryEntry.state == "active"))}
-        # Research hints are workspace-only; rebuild from the current row, never
-        # forward a mutable checkpoint payload simply because its ID survived.
-        eligible = {row.id: public(row) for item in items
-                    if (row := current.get(item["id"])) and row.revision == item["revision"]}
-        return pack(eligible.values(), settings().memory_context_tokens)
+        return rebuild(session, Scope(owner), refs)

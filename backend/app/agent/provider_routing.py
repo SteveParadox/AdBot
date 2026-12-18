@@ -10,7 +10,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from .capabilities import capabilities
+from .capabilities import capabilities, eligible_deployments
 from .model_contract import response_schema
 
 
@@ -72,7 +72,12 @@ def routing_signature(cfg, kind, schema, system, *, visual=False):
     for name in cfg.ai_provider_order.split(","):
         name = name.strip()
         base, _, model = cfg.provider_endpoint(name)
-        deployments.append((name, base.rstrip("/"), model, capabilities(cfg, name, model).snapshot()))
+        snapshot = capabilities(cfg, name, model).snapshot()
+        profile = cfg.ai_wire_profiles.get(f"{name}:{model}")
+        if profile and (profile.family != "chat" or profile.allowed_purposes is not None):
+            snapshot["family"] = profile.family
+            snapshot["allowed_purposes"] = profile.allowed_purposes
+        deployments.append((name, base.rstrip("/"), model, snapshot))
     binding = {
         "version": 1, "purpose": kind, "schema": response_schema(schema), "system": system,
         "deployments": deployments, "visual": visual, "json_mode": cfg.ai_json_mode,
@@ -80,13 +85,19 @@ def routing_signature(cfg, kind, schema, system, *, visual=False):
         "thinking": cfg.nvidia_thinking_enabled, "primary_timeout": cfg.ai_timeout_seconds,
         "fallback_timeout": cfg.ai_fallback_timeout_seconds,
     }
+    if kind in cfg.ai_local_only_purposes:
+        binding["local_only"] = True
+    # A TPM limit can compact the actual prompt. Neither its measured
+    # quality nor recovery latency under RPM limits transfers unchanged.
+    if cfg.ai_provider_rpm or cfg.ai_provider_tpm:
+        binding["rpm"], binding["tpm"] = cfg.ai_provider_rpm, cfg.ai_provider_tpm
     return hashlib.sha256(json.dumps(binding, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
 def reviewed_order(cfg, indices, kind, payload, schema, system, *, visual, available_ms):
     """Promote one qualified peer, leaving every fallback in original order."""
-    if (not cfg.ai_routing_reviews or not cfg.ai_provider_order or len(indices) < 2 or indices[0] != 0
-            or any(cfg.model_provider_is_local(i) for i in indices)):
+    if (not cfg.ai_routing_reviews or not cfg.ai_provider_order or len(indices) < 2
+            or any(name.strip() == "local" for name in cfg.ai_provider_order.split(","))):
         return indices, None
     tier = complexity_for(kind, payload)
     mode = "fixture" if cfg.fixture_mode else "live"
@@ -100,9 +111,15 @@ def reviewed_order(cfg, indices, kind, payload, schema, system, *, visual, avail
         return indices, None
     review = matches[0]
     names = [name.strip() for name in cfg.ai_provider_order.split(",")]
+    eligible_indices = eligible_deployments(cfg, cfg.model_providers(), names, kind)
+    # Compare against the first eligible deployment. A filtered-out
+    # primary cannot be the quality baseline, and a rotating handoff may
+    # not reorder a chain using a review of the default order.
+    if list(indices) != eligible_indices:
+        return indices, None
     scores = {s.provider: s for s in review.scores}
-    baseline = scores.get(names[0])
-    if not baseline or set(scores) - set(names):
+    baseline = scores.get(names[indices[0]])
+    if not baseline or set(scores) - {names[i] for i in eligible_indices}:
         return indices, None
     candidates = []
     for index in indices[1:]:

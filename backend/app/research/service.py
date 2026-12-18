@@ -15,18 +15,23 @@ from ..config import settings
 from .contracts import Direct, Mode, Plan, RelevanceRatings, Summary, Verification
 from .checkpoint import freeze, restore
 from .shared_cache import SharedCache
-from .evidence import (product_evidence, rank_products, select_evidence, valid_reference,
+from .evidence import (claim_supported, product_evidence, rank_products, select_evidence, source_id, valid_reference,
                        source_record, text_evidence, verified_claims)
 from .gaps import Coverage, GapPlan, normalize
-from .graph import reconcile, subject_supported
-from .integrity import WINDOWS, claim_freshness, numerical_support, offer_is_current, quoted_support
+from .graph import reconcile
+from .integrity import WINDOWS, claim_freshness, offer_is_current
 from .memory import build_context
-from .navigation import rank_links, safe_link
+from .navigation import possible_continuation, rank_links, safe_link, table_continuation
 from .policy import PublicPolicy, canonical_key
-from .ranking import Independence, source_signals, supporting_groups
+from .ranking import Independence, source_signals, supporting_groups, supporting_lineages
 from .retrieval import Fetcher
+from .scope import checks as scope_checks
 from .search import Hit, ProviderPool, rank_hits, terms
-from .synthesis import batch_rows, evidence_rows, fits, offered_evidence, profile_for, report_markdown, unique_claims
+from . import offer_observations, shopping_review
+from .shopping_request import distinct, purchase_request
+from .synthesis import (batch_rows, evidence_rows, fits, objective_checks, offered_evidence,
+                        profile_for, report_markdown, unique_claims)
+from .tables import coverage as table_coverage
 
 INSTRUCTIONS = (
     "Return only one compact JSON object matching the schema. The user question defines the task. "
@@ -144,7 +149,7 @@ class Research:
             self.result_quality = "partial"
         self.semaphore = asyncio.Semaphore(settings().research_parallelism)
         self.conversation, self.checkpoint = conversation, checkpoint
-        self.next_round, self.round_page_start, self.round_page_limit = 0, 0, 0
+        self.next_round = self.round_page_start = self.round_page_limit = self.round_link_attempts = 0
         self.pending_ranked = None
         self.search_done = self.synthesis_done = False
         self.synthesis_state = None
@@ -175,18 +180,49 @@ class Research:
 
     async def account(self, prompt, completion, latency, reserve, previous):
         if reserve:
+            from ..agent.model_accounting import AdmissionPaused, AdmissionScopeChanged, HintsRevoked
+
             estimate = prompt + completion
             if self.metrics["model_calls"] >= self.budget.calls or self.token_count + estimate > self.budget.tokens:
                 raise ModelBudgetExceeded("Research model budget exhausted")
+            binding = (previous or {}).get("hint_binding")
+            if (binding is not None and self.charge is not None
+                    and getattr(self.charge, "checks_memory_admission", False) is not True):
+                # A custom usage callback may store every keyword as a
+                # counter. It cannot authorize replay of private history.
+                raise HintsRevoked
+            if binding is not None and self.charge is None:
+                # Direct research has no durable worker ledger to fence admission.
+                from ..cognition.memory.service import Scope
+                from ..concurrency import database_call
+                from ..db import transaction
+
+                def validate():
+                    with transaction() as session:
+                        binding.require(session, Scope(self.owner))
+                await database_call(validate)
             self.metrics["model_calls"] += 1
             self.token_count += estimate
-            await self.charge_usage(model_calls=1, tokens_charged=estimate)
+            try:
+                await self.charge_usage(model_calls=1, tokens_charged=estimate,
+                                        **({"hint_binding": binding} if binding is not None else {}))
+            except (AdmissionPaused, AdmissionScopeChanged, HintsRevoked):
+                # Only an explicit refusal before any task charge can roll
+                # back this local estimate. A scope change is terminal.
+                self.metrics["model_calls"] -= 1
+                self.token_count -= estimate
+                raise
             return estimate
-        # An ambiguous transport outcome keeps its conservative reservation.
-        if prompt or completion:
-            delta = prompt + completion - previous
-            self.token_count += delta
+        # The transport settles unknown outcomes with the original estimate.
+        # A zero receipt is a definite rejection and still consumed one call.
+        delta = prompt + completion - previous
+        if delta:
+            if delta > 0:
+                self.token_count += delta
             await self.charge_usage(tokens_charged=delta)
+            if delta < 0:
+                # Do not reopen local capacity until the refund is durable.
+                self.token_count += delta
         self.metrics["prompt_tokens"] += prompt
         self.metrics["completion_tokens"] += completion
         self.metrics["model_ms"] += round(latency)
@@ -239,10 +275,7 @@ class Research:
         return " ".join(p for p in (self.question.question, names, self.context["topic"][:300]) if p)
 
     def shopping_question(self):
-        if self.intent != "follow_up":
-            return self.question.question
-        # Observed product/source names are data, not user constraints.
-        return " ".join(p for p in (self.question.question, self.context["constraints"]) if p)
+        return shopping_review.shopping_question(self.question.question, self.context, self.intent)
 
     def planning_context(self):
         # Only prior user questions, never retailer descriptions or answers,
@@ -465,6 +498,7 @@ class Research:
             self.pending_ranked = [asdict(hit) for hit in ranked]
             self.round_page_start = self.page_count
             self.round_page_limit = pages_left
+            self.round_link_attempts = 0
             await self.save_checkpoint()
         else:
             ranked = [Hit(**row) for row in self.pending_ranked]
@@ -476,7 +510,16 @@ class Research:
         navigate = (settings().research_browser_enabled
                     and self.mode in {Mode.DEEP, Mode.TECHNICAL, Mode.FACT_CHECK, Mode.SHOPPING})
         reserved = min(2, max(0, pages_left // 3)) if navigate else 0
-        available = [hit for hit in ranked if hit.canonical_url not in self.attempted]
+        available = []
+        allowance = max(0, 2 - self.round_link_attempts) if navigate else 0
+        for hit in ranked:
+            if hit.canonical_url in self.attempted:
+                continue
+            if hit.provider == "observed_link":
+                if not allowance:
+                    continue
+                allowance -= 1
+            available.append(hit)
         initial = available[:pages_left - reserved]
         await self.stage("retrieving", "Retrieving public sources", candidates=len(initial))
         documents = await self.retrieve_batch(fetcher, initial)
@@ -491,19 +534,40 @@ class Research:
             return
         candidates = self.navigation_hits(documents)
         self.metrics["observed_link_candidates"] += len(candidates)
-        selected = candidates[:min(2, remaining)]
-        self.metrics["observed_link_attempts"] += len(selected)
+        # A resumed round may already have spent one or both navigation
+        # slots. Never allocate another pair after an interruption.
+        limit = max(0, min(2 - self.round_link_attempts, remaining))
+        selected = candidates[:limit]
         if selected:
             await self.stage("navigating", "Following relevant public source links", candidates=len(selected))
+        if limit == 2 and len(selected) == 1 and selected[0].source_metadata.get("table_continuation"):
+            # A sole next page can reveal one further adjacent page within
+            # the existing two-link allowance. No URL is manufactured.
+            page = selected[0]
+            self.hits.setdefault(page.canonical_url, asdict(page))
+            linked = await self.retrieve_batch(fetcher, [page])
+            remaining -= 1
+            selected = [candidate for hit, doc in linked if doc
+                        and (candidate := self.next_table_page(hit, doc)) and candidate.url not in self.attempted]
+            self.metrics["observed_link_candidates"] += len(selected)
         # Spend any unused slots on the original search results, not more links.
         keys = {hit.canonical_url for hit in selected}
-        selected += [hit for hit in available if hit.canonical_url not in self.attempted
+        selected += [hit for hit in available if hit.provider != "observed_link" and hit.canonical_url not in self.attempted
                      and hit.canonical_url not in keys][:remaining - len(selected)]
         for hit in selected:
             self.hits.setdefault(hit.canonical_url, asdict(hit))
         await self.retrieve_batch(fetcher, selected)
         if not self.checkpoint:
             self.pending_ranked = None
+
+    def next_table_page(self, hit, doc):
+        link = table_continuation(doc, self.question.question)
+        if not link:
+            return None
+        url = link["url"]
+        return Hit(link["label"], url, url, link["label"], "observed_link", urlsplit(url).hostname,
+                   None, time.time(), 1, "web", {"parent_url": doc.url, "link_label": link["label"],
+                                                "table_continuation": True}, hit.query)
 
     def navigation_hits(self, documents):
         candidates = {}
@@ -512,6 +576,8 @@ class Research:
                 continue
             # A source page or one of its aliases must not be followed again.
             self.attempted.update((canonical_key(doc.url), canonical_key(doc.canonical)))
+            if (next_page := self.next_table_page(hit, doc)) and next_page.url not in self.attempted:
+                candidates.setdefault(next_page.url, next_page)
             ranked = rank_links(getattr(doc, "links", []), self.contextual_question() + " " + hit.query,
                                 self.mode == Mode.SHOPPING)
             for rank, row in enumerate(ranked[:4], 1):
@@ -519,6 +585,11 @@ class Research:
                 if not link or link["url"] in self.attempted:
                     continue
                 url = link["url"]
+                if (getattr(doc, "table_rows", None) and urlsplit(url).query
+                        and urlsplit(url).path == urlsplit(doc.url).path):
+                    # A generic keyword match cannot override the stricter
+                    # adjacency or ambiguity checks for table pagination.
+                    continue
                 candidates.setdefault(url, Hit(
                     link["label"], url, url, link["label"], "observed_link",
                     urlsplit(url).hostname, None, time.time(), rank, "web",
@@ -535,6 +606,9 @@ class Research:
                 return await fetcher.retrieve(hit, self.mode == Mode.SHOPPING, self.freshness)
         self.attempted.update(hit.canonical_url for hit in queued)
         self.page_count += len(queued)
+        linked = sum(hit.provider == "observed_link" for hit in queued)
+        self.round_link_attempts += linked
+        self.metrics["observed_link_attempts"] += linked
         if queued:
             await self.charge_usage(pages_attempted=len(queued))
         retrievals = []
@@ -559,22 +633,44 @@ class Research:
             return
         self.content_hashes.add(doc.digest)
         source = source_record(doc, hit.query, hit.provider)
+        next_page = self.next_table_page(hit, doc)
+        if next_page:
+            source["metadata"] = {**source["metadata"], "next_table_source": source_id(next_page.url)}
+        elif possible_continuation(doc):
+            source["metadata"] = {**source["metadata"], "unresolved_next_table": True}
         if hit.provider == "observed_link":
             source["metadata"] = {**source["metadata"], "discovered_from": hit.source_metadata["parent_url"],
                                   "observed_link_label": hit.source_metadata["link_label"]}
         source["credibility"] = source_signals(doc.url, doc.metadata, self.mode == Mode.TECHNICAL)
         self.sources[source["id"]] = source
+        # Preserve the observed forward link in the same checkpoint as its
+        # parent. The normal fetch path rechecks origin, robots and policy.
+        if (self.checkpoint and self.pending_ranked is not None and settings().research_browser_enabled
+                and self.mode in {Mode.DEEP, Mode.TECHNICAL, Mode.FACT_CHECK, Mode.SHOPPING}
+                and sum(r["provider"] == "observed_link" for r in self.pending_ranked) < 2
+                and next_page and next_page.url not in self.attempted
+                and all(r["canonical_url"] != next_page.url for r in self.pending_ranked)):
+            self.pending_ranked.insert(0, asdict(next_page))
         # Identical retail specifications are expected across retailers and
         # should not collapse independently observed offers.
         self.independence.add(source, doc.blocks, compare_content=self.mode != Mode.SHOPPING)
         self.metrics["shared_origin_sources"] = self.independence.apply(self.sources)
-        records = text_evidence(doc, source, self.contextual_question())
         if self.mode == Mode.SHOPPING:
             products, structured = product_evidence(doc, source, self.country)
             structured_by_id = {item["id"]: item for item in structured}
             offers = rank_products(products, self.shopping_question(), self.country)[:12]
+            withheld = set()
+            records = text_evidence(doc, source, self.contextual_question(), shopping=True, offers=offers,
+                                    withheld_offers=withheld)
+            # Omitted clauses cannot be rechecked on publication. Withhold
+            # their owners while retaining the 24-row checkpoint limit.
+            if withheld:
+                offers = [item for item in offers if item["name"] not in withheld]
+                self.notes.append("Some offers were withheld because their commercial evidence exceeded the page limit.")
             self.products.extend(offers)
             records = [structured_by_id[item["evidence_id"]] for item in offers] + records
+        else:
+            records = text_evidence(doc, source, self.contextual_question())
         for record in records:
             self.evidence[record["id"]] = record
 
@@ -586,13 +682,18 @@ class Research:
 
     def sufficient(self):
         if self.mode == Mode.SHOPPING:
-            offers = rank_products(self.products, self.shopping_question(), self.country)
-            eligible = [p for p in offers if p["price"] and (not p["budget_requested"] or p["within_budget"] is True)
-                        and p["availability"] not in {"Out of stock", "Sold out", "Discontinued"}
-                        and p["suitability"]["status"] in {"met", "not_requested"}]
+            question = self.shopping_question()
+            request = purchase_request(question)
+            if request.unresolved or len(self.products) < max(5, request.minimum):
+                return False
+            offers = rank_products(self.products, question, self.country)
+            eligible, _ = shopping_review.reviewed_offers(request, offers, self.evidence)
             domains = {self.sources[p["source_id"]]["independence_group"] for p in eligible}
-            return len(domains) >= 3 and len(eligible) >= 5
+            return (len(domains) >= 3 and len(eligible) >= 5
+                    and len(distinct(request, eligible)) >= request.minimum)
         if self.mode == Mode.FACT_CHECK:
+            return False
+        if any(not row["evidence"] for row in scope_checks(self.question.question, self.evidence)):
             return False
         if self.mode == Mode.DEEP:
             return bool(self.gap_plan and self.gap_plan.complete() and self.independent_count() >= 2)
@@ -610,6 +711,7 @@ class Research:
             **({"shopping_assessments": [
                 {"evidence_id": p["evidence_id"], "fit": p["suitability"]["status"],
                  "budget_fit": p["within_budget"], "budget_requested": p["budget_requested"],
+                 **({"purchase_cost": p["purchase_cost"]} if "purchase_cost" in p else {}),
                  "availability": p["availability"], "workload_hint_score": p["suitability"]["score"]}
                 for p in self.products[:5] if p["evidence_id"] in {row["id"] for row in evidence}
             ]} if self.mode == Mode.SHOPPING else {}),
@@ -645,6 +747,8 @@ class Research:
         batches = progress.get("batches", 0)
         max_batches = min(max(0, profile.batches - batches),
                           max(0, (self.budget.calls - self.metrics["model_calls"]) // 2))
+        if self.mode == Mode.SHOPPING and max_batches > 1:
+            remaining = offer_observations.interleave_evidence(remaining)
         batch_prompt = SYNTHESIS + (
             " This is one bounded evidence batch, not the entire research corpus. "
             "Only propose claims supported by this batch. Prefer complementary findings, preserve "
@@ -731,7 +835,7 @@ class Research:
         self.claims = unique_claims(accepted, evidence=self.evidence, sources=self.sources)
         self.metrics["synthesis_batches"] = batches
         self.metrics["synthesis_evidence_presented"] = len(presented)
-        oversized = sum(r["kind"] == "structured" and len(r["quote"]) > profile.quote_chars for r in records)
+        oversized = sum(len(r["quote"]) > profile.quote_chars for r in records)
         self.metrics["synthesis_evidence_remaining"] = len(remaining) + oversized
         self.metrics["verification_ms"] = verification_ms
         self.metrics["claims_proposed"] = proposed_total
@@ -754,6 +858,11 @@ class Research:
             from ..cognition.memory.embeddings import recall
             recalled = await recall(self.owner, "workspace", self.question.question)
             self.long_term_hints = recalled["items"]
+            if self.mode == Mode.SHOPPING:
+                # Older versions could have stored a changing retail price
+                # or condition as a fact, before offer timestamps existed.
+                self.long_term_hints = [row for row in self.long_term_hints
+                                        if not offer_observations.volatile(row.get("content", ""))]
             self.metrics["memory_input_tokens_upper_bound"] = recalled["tokens_upper_bound"]
             self.metrics["memory_retrieval_ms"] = recalled.get("retrieval_ms", 0)
 
@@ -811,6 +920,12 @@ class Research:
         # Recovery rebuilds the graph under today's policy and freshness window.
         self.synthesis_done = True
         await self.save_checkpoint()
+        await self.prepare_answer()
+
+    async def prepare_answer(self):
+        # Wait for the last possible pause before checking the live evidence.
+        # There is no model or IO callback between this audit and rendering.
+        await self.stage("answering", "Preparing the answer")
         self.audit_final_claims()
 
     def finalize_synthesis(self, evidence, rejected_citations, proposed_count):
@@ -845,28 +960,30 @@ class Research:
                     if isinstance(row.get("quote"), str) and valid_reference(i, self.evidence, self.sources)}
         for claim in self.claims:
             ids = claim.get("evidence", [])
-            if not ids or len(ids) != len(set(ids)) or not set(ids) <= retained.keys():
+            if (not isinstance(ids, list) or not 1 <= len(ids) <= 4
+                    or any(not isinstance(i, str) for i in ids)
+                    or len(ids) != len(set(ids)) or not set(ids) <= retained.keys()):
                 self.metrics["invalid_citation_claims"] += 1
                 self.result_quality = "partial"
                 continue
             quotes = [self.evidence[i]["quote"] for i in ids]
-            groups = supporting_groups(ids, self.evidence, self.sources)
-            if ((claim["kind"] == "conflict" and len(groups) < 2)
-                    or (claim["kind"] == "fact" and not subject_supported(claim["text"], quotes))
-                    or (claim["kind"] == "excerpt" and not any(claim["text"] in quote for quote in quotes))
-                    or (claim["kind"] != "excerpt" and
-                        (not numerical_support(claim["text"], quotes) or not quoted_support(claim["text"], quotes)))):
+            if ((claim.get("kind") == "conflict" and len(supporting_groups(ids, retained, self.sources)) < 2)
+                    or not claim_supported(claim.get("kind"), claim.get("text"), quotes)):
                 self.metrics["invalid_citation_claims"] += 1
                 self.result_quality = "partial"
                 continue
-            claim["independent_sources"] = len(groups)
             offers = [self.evidence[i].get("offer_observation", {}) for i in ids]
             if any(o.get("volatile_fields") and not offer_is_current(o.get("observed_at"), o.get("valid_until")) for o in offers):
                 self.notes = list(dict.fromkeys([*self.notes, "Claims using expired retailer observations were omitted."]))
                 self.result_quality = "partial"
                 continue
             valid.append(claim)
-        valid, self.evidence_graph, disputed, contextual = reconcile(valid, retained, self.sources)
+        if self.mode == Mode.SHOPPING:
+            review = shopping_review.reconcile_offers(valid, retained, self.sources, self.products,
+                                                     self.shopping_question())
+        else:
+            review = reconcile(valid, retained, self.sources)
+        valid, self.evidence_graph, disputed, contextual = review
         self.claims = valid
         conflicts = len(self.evidence_graph["conflicts"])
         self.metrics.update(evidence_conflicts=conflicts, disputed_claims=disputed,
@@ -874,7 +991,8 @@ class Research:
         # Reapply the answer-wide source requirement after citation pruning
         # and on recovered final batches, including quick and technical modes.
         used = {i for claim in valid for i in claim["evidence"]}
-        if used and len(supporting_groups(used, retained, self.sources)) < 2:
+        lineages = supporting_lineages(used, retained, self.sources)
+        if used and len(set(lineages.values())) < 2:
             self.result_quality = "partial"
             note = "The answer relies on fewer than two potentially independent source groups."
             if note not in self.notes:
@@ -884,11 +1002,31 @@ class Research:
         if conflicts:
             self.result_quality = "partial"
             if disputed:
-                self.notes.append("Conflicting observations were found. Disputed facts are shown as source excerpts.")
+                self.notes.append("Conflicting observations were found. The evidence graph identifies the disputed sources.")
         if self.freshness:
             for claim in valid:
                 claim["freshness"] = claim_freshness(claim["evidence"], retained, self.sources, self.freshness)
         facts = [c for c in valid if c["kind"] == "fact"]
+        if self.mode != Mode.SHOPPING:
+            observed = {i: retained[i] for fact in facts for i in fact["evidence"]}
+            self.evidence_graph["objective_checks"] = objective_checks(
+                self.question.question, facts, observed, lineages)
+            tables = table_coverage(self.question.question, self.sources, retained, observed)
+            if tables:
+                self.evidence_graph["table_coverage"] = tables
+                if not tables["complete"]:
+                    self.result_quality = "partial"
+                    note = "Some table pages or rows lack complete, cited evidence."
+                    self.notes = list(dict.fromkeys([*self.notes, note]))
+            scope = scope_checks(self.question.question, observed)
+            if scope:
+                self.evidence_graph["objective_scope"] = scope
+                missing = sum(not row["evidence"] for row in scope)
+                self.metrics["unverified_scope"] = missing
+                if missing:
+                    self.result_quality = "partial"
+                    note = "The factual citations do not establish every requested country or event period."
+                    self.notes = list(dict.fromkeys([*self.notes, note]))
         self.metrics["uncorroborated_facts"] = sum(c["independent_sources"] < 2 for c in facts)
         if self.mode == Mode.FACT_CHECK:
             if not facts or self.metrics["uncorroborated_facts"] or any(c["kind"] == "conflict" for c in valid):
@@ -916,14 +1054,67 @@ class Research:
             if self.metrics.get("claims_proposed"):
                 self.metrics["citation_coverage"] = 0.0
 
-    async def finish(self, answer):
-        await self.stage("answering", "Preparing the answer")
+    def verify_objective(self):
+        """Reconcile answer coverage with all preceding retrieval and claim checks."""
+        checks = self.evidence_graph["objective_checks"]
+        missing = list(checks["missing"])
+        if self.evidence_graph["conflicts"] and "conflicting_evidence" not in missing:
+            missing.append("conflicting_evidence")
+        if self.metrics["invalid_citation_claims"]:
+            missing.append("invalid_citations")
+        if self.metrics.get("unverified_scope"):
+            missing.append("geographic_or_temporal_scope")
+        if not missing and self.result_quality != "complete":
+            missing.append("incomplete_research")
+        if missing:
+            self.result_quality = "partial"
+        for i, row in enumerate(checks["fact_requirements"], 1):
+            count = row["verified"]
+            if row["gap"] == "fact_count":
+                self.notes.append(f"Fact requirement {i} has {count} distinct supported facts. "
+                                  f"The requested minimum is {row['minimum']}.")
+            elif row["gap"] == "maximum_fact_count":
+                self.notes.append(f"Fact requirement {i} has {count} distinct supported facts. "
+                                  f"The requested maximum is {row['maximum']}.")
+        inventory = checks.get("shopping")
+        if inventory and inventory["offer_conflicts"]:
+            self.notes.append("A listed offer conflicts with another statement on the same page. "
+                              "The disputed offer is excluded from the verified count.")
+        if inventory and (total := inventory["selected_total"]):
+            self.notes.append(f"Verified subtotal for {inventory['verified']} selected {inventory['unit']} "
+                              f"is {total['currency']} {total['amount']}.")
+        if inventory and inventory["shortfall"]:
+            self.notes.append(f"Verified {inventory['verified']} distinct {inventory['unit']} with eligible offers. "
+                              f"The requested minimum is {inventory['minimum']}.")
+        if set(checks["missing"]) - {"fact_count", "maximum_fact_count", "purchase_count"}:
+            self.notes.append("The cited facts do not establish all requested details or source requirements.")
+        self.metrics["objective_gaps"] = len(missing)
+        if not missing:
+            outcome = "verified_complete"
+        elif "conflicting_evidence" in missing:
+            outcome = "unresolved"
+        elif ("factual_evidence" in missing or checks["fact_requirements"] and
+              not any(row["verified"] for row in checks["fact_requirements"])):
+            outcome = "insufficient_evidence"
+        else:
+            outcome = "verified_partial"
+        return {**checks, "basis": "cited_observations", "complete": not missing, "outcome": outcome,
+                "missing": missing}
+
+    async def finish(self, answer=None):
+        verification = None
+        if self.mode == Mode.DIRECT:
+            await self.stage("answering", "Preparing the answer")
+        else:
+            verification = self.verify_objective()
+            answer = report_markdown(self.claims, self.evidence, self.sources, self.mode)
         self.metrics["first_answer_ms"] = round((time.monotonic() - self.started) * 1000)
         self.metrics["total_ms"] = self.metrics["first_answer_ms"]
         self.metrics.update(search_requests=self.search_count, pages_attempted=self.page_count,
                             sources_retrieved=len(self.sources), tokens_charged=self.token_count)
         return {
             "answer": answer, "quality": self.result_quality, "notes": self.notes,
+            **({"verification": verification} if verification else {}),
             "conversation_memory": {key: self.context[key] for key in ("version", "country", "freshness", "slots", "topic")},
             "conversation_context": {key: self.context[key] for key in ("anchor_id", "references", "unresolved", "constraints", "country", "freshness")},
             "queries": self.queries, "search_results": list(self.hits.values()), "sources": list(self.sources.values()),
@@ -949,11 +1140,16 @@ class Research:
             from ..cognition.solver import solve
 
             if (solution := solve(self.question.question)) is not None:
-                if solution["status"] == "unresolved":
+                if solution["status"] != "computed":
                     self.result_quality = "partial"
                     self.notes.append("The calculation could not be resolved from the supplied inputs.")
                 result = await self.finish(solution["answer"])
                 result["calculation"] = solution
+                complete = self.result_quality == "complete"
+                result["verification"] = {
+                    "basis": "deterministic_calculation", "complete": complete,
+                    "outcome": "verified_complete" if complete else "unresolved",
+                }
                 return result
             reply = await self.ask("research_direct", DIRECT, Direct, {
                 "question": self.question.question, "history": [
@@ -961,10 +1157,19 @@ class Research:
                     for turn in self.context["turns"][:3]
                 ],
             })
+            # A model-only response can be useful as a draft but supplies no
+            # independent evidence, including when Direct was forced explicitly.
+            self.result_quality = "partial"
             if reply is None:
-                self.result_quality = "partial"
                 self.notes.append("A configured model is required for a direct answer.")
-            return await self.finish(reply.answer if reply else "")
+            else:
+                self.notes.append("This direct model response has no independent verification.")
+            result = await self.finish(reply.answer if reply else "")
+            result["verification"] = {
+                "basis": "direct_generation", "complete": False,
+                "outcome": "insufficient_evidence" if reply else "failed",
+            }
+            return result
         synthesis_reserve = min(65 if self.mode == Mode.DEEP else 35 if self.mode != Mode.QUICK else 18,
                                 self.budget.seconds / 3)
         search_deadline = max(0.1, self.deadline - time.monotonic() - synthesis_reserve)
@@ -1016,11 +1221,11 @@ class Research:
         if not self.synthesis_done:
             await self.synthesize()
         else:
-            self.audit_final_claims()
+            await self.prepare_answer()
         if self.metrics["shared_origin_sources"]:
             self.notes.append("Some sources share text or publisher declarations and were grouped as a possible common origin.")
         if any(source.get("metadata", {}).get("extraction_truncated") for source in self.sources.values()):
-            self.notes.append("One or more PDF sources exceeded extraction limits; only examined pages and rows were considered.")
+            self.notes.append("One or more sources exceeded extraction limits. Only complete observations within those limits were considered.")
             self.result_quality = "partial"
         if self.metrics.get("pdf_parse_failures"):
             self.notes.append("One or more PDF sources could not be parsed within the document limits or extraction policy.")
@@ -1040,17 +1245,20 @@ class Research:
             self.metrics["research_subquestions"] = len(self.gap_plan.questions)
             self.metrics["research_subquestions_answered"] = len(self.gap_plan.questions) - len(unresolved)
         if self.mode == Mode.SHOPPING:
-            self.products = rank_products(self.products, self.shopping_question(), self.country)
+            question = self.shopping_question()
+            self.products = rank_products(self.products, question, self.country)
+            if not shopping_review.bound_inventory(self.products, self.evidence, self.sources, self.country, 20):
+                raise ValueError("Purchase observations changed during verification")
+            self.products = shopping_review.limited_products(self.products, question, self.country)
+            checks = shopping_review.objective_checks(question, self.products, self.claims, self.evidence, self.sources)
+            self.evidence_graph["objective_checks"] = checks
             if not self.products:
                 self.notes.append("No retrieved offers had usable product and market details.")
                 self.result_quality = "partial"
-            elif not any(p["price"] and (not p["budget_requested"] or p["within_budget"] is True)
-                         and p["suitability"]["status"] in {"met", "not_requested"}
-                         and p["availability"] not in {"Out of stock", "Sold out", "Discontinued"}
-                         for p in self.products):
+            elif not checks["shopping"]["verified"]:
                 self.notes.append("No retrieved offer had a usable price and met the observed requirements; unknown specifications are not assumed to match.")
                 self.result_quality = "partial"
         if self.model_failed:
             self.notes.append("The configured model did not finish every research stage.")
             self.result_quality = "partial"
-        return await self.finish(report_markdown(self.claims, self.evidence, self.sources, self.mode))
+        return await self.finish()

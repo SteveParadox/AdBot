@@ -348,3 +348,34 @@ async def test_informational_browser_benchmark(client, target, agent_config, age
     else:
         assert any(step["decision"].get("decision") == "SEARCH" and step["status"] == "succeeded" for step in steps)
     assert not failed_completions
+
+
+@pytest.mark.parametrize("supported", [True, False])
+async def test_final_research_step_does_not_consume_an_unusable_navigation(supported):
+    objective = "Recommend a bicycle suited for steep slopes."
+    runner = object.__new__(AgentRunner)
+    runner.comparison_mode = False
+    runner.recommendation_mode = True
+    runner.objective = objective
+    runner.options = {"success_criteria": [objective]}
+    url = "https://example.test/"
+    quote = "The Ridge bicycle has low gearing for steep slopes but is heavier."
+    runner.memory = {"evidence": [{"id": "a", "url": url, "quote": quote}],
+                     "planning": initial_plan(specification(objective, [objective], runner.options, ["example.test"]))}
+    view = {"url": url, "elements": [{"role": "link", "actionable": True, "name": "Bicycles for steep slopes",
+                                     "href": url + "cycling"}]}
+    calls = []
+
+    async def ask(kind, payload, schema):
+        calls.append(kind)
+        assert payload["evidence"][0]["quote"] == quote
+        return schema(claims=[{"text": quote, "evidence_ids": ["a"]}] if supported else [])
+
+    runner.ask_model = ask
+    proposed = await runner.research_decision(view, final=True)
+    if supported:
+        assert proposed.decision == "COMPLETE" and proposed.claims[0].evidence_ids == ["a"]
+    else:
+        assert proposed is None
+    assert await runner.research_decision(view, final=True) is None
+    assert calls == ["synthesize"]

@@ -4,6 +4,7 @@ from dataclasses import dataclass
 
 from ..agent.model import ModelError, bounded_request_text
 from .contracts import Mode, Summary, Verification
+from .coverage import coverage_gaps
 from .evidence import citation_markdown
 from .integrity import freshness_status
 from .ranking import lexical_scores, supporting_groups
@@ -42,12 +43,11 @@ def evidence_rows(records, sources, objective, preferred, quote_chars, freshness
     groups = {}
     seen = set()
     for record in ordered:
-        # Do not truncate structured observations into invalid or misleading
-        # fragments. Very large observations remain in the evidence panel.
+        # The ID and restored checkpoint both refer to this exact text.
+        # A clipped value or missing negation could change a conclusion.
         quote = record["quote"]
-        if record["kind"] == "structured" and len(quote) > quote_chars:
+        if len(quote) > quote_chars:
             continue
-        quote = quote[:quote_chars]
         key = quote.casefold()
         if key in seen:
             continue
@@ -130,6 +130,20 @@ def unique_claims(claims, *, evidence=None, sources=None):
                 ids = distinct + extra
             previous["evidence"] = ids[:4]
     return list(result.values())
+
+
+def objective_checks(question, facts, observed, lineages):
+    """Only cited, reconciled facts can satisfy explicit factual requirements."""
+    assertions = [{"text": row["text"], "evidence_ids": row["evidence"]} for row in facts]
+    audit = []
+    missing = coverage_gaps(question, [], assertions, observed, lineages=lineages, audit=audit)
+    # Do not duplicate user text, evidence or proposal wording in receipts.
+    requirements = [{key: row[key] for key in ("minimum", "maximum", "verified", "gap")} for row in audit]
+    if not facts:
+        missing.append("factual_evidence")
+    elif len({lineages[i] for i in observed}) < 2:
+        missing.append("independent_factual_sources")
+    return {"missing": missing, "fact_requirements": requirements}
 
 
 def report_markdown(claims, evidence, sources, mode):

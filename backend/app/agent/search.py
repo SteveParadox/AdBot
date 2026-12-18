@@ -12,6 +12,8 @@ from pydantic import Field, model_validator
 
 from ..schemas import Strict
 from ..security import normalize
+from .dom_context import RENDERED_SURFACE
+from .rendering import PAINTED_LABEL
 
 
 class ApprovedPostSearch(Strict):
@@ -117,38 +119,101 @@ def search_interface(element, endpoints=()):
     return "scripted"
 
 
-SUGGESTIONS = r"""e => {
- const norm=s=>String(s||'').trim().replace(/\s+/g,' ');
- const visible=n=>!!n.getClientRects().length&&getComputedStyle(n).visibility==='visible'&&!n.closest('[hidden],[inert],[aria-hidden=true],[aria-disabled=true]');
- const roots=[...(e.getAttribute('aria-controls')||'').split(/\s+/),...(e.getAttribute('aria-owns')||'').split(/\s+/)]
-   .filter(Boolean).map(id=>e.getRootNode().getElementById(id)).filter(Boolean);
- const scope=e.closest('[role=search],search,form');
- if(scope) roots.push(...scope.querySelectorAll('[role=listbox],[role=menu]'));
- const options=[...new Set(roots.flatMap(r=>[...r.querySelectorAll('[role=option],[role=menuitem],a[href]')]))]
-   .filter(n=>visible(n)&&!n.matches(':disabled,[download],input[type=file],input[type=image]')&&!['formaction','formmethod','formtarget','formenctype','formnovalidate'].some(a=>n.hasAttribute(a))).slice(0,24);
- return options.map(n=>({label:norm(n.getAttribute('aria-label')||n.innerText).slice(0,180),role:n.getAttribute('role')||n.tagName.toLowerCase()})).filter(n=>n.label);
+# null means the field's suggestions cannot be disambiguated within the
+# inspection budget. Never fall through to implicit Enter in that state.
+SUGGESTION_OPTIONS = r"""e => {
+""" + PAINTED_LABEL + r"""
+ const visible=n=>!!n.getClientRects().length && getComputedStyle(n).visibility==='visible' &&
+   !n.closest('[hidden],[inert],[aria-hidden=true],[aria-disabled=true]') &&
+   (!n.checkVisibility||n.checkVisibility({opacityProperty:true,visibilityProperty:true,
+                                          checkOpacity:true,checkVisibilityCSS:true}));
+ const references=['aria-controls','aria-owns'].map(a=>e.getAttribute(a)||'').join(' ');
+ if(references.length>1024)return null;
+ const ids=new Set(references.split(/\s+/).filter(Boolean));
+ if(ids.size>16)return null;
+ const roots=[], scope=e.closest('[role=search],search,form'), root=e.getRootNode();
+ if(ids.size){
+   // Explicit ownership takes precedence over nearby, unrelated menus.
+   for(const id of ids){
+     const matches=root.querySelectorAll('#'+CSS.escape(id));
+     if(matches.length!==1)return null;
+     roots.push(matches[0]);
+   }
+ }else if(scope){
+   const fields=scope.querySelectorAll('input:not([type=hidden]),textarea,[role=searchbox],[role=combobox],[contenteditable=true]');
+   const menus=scope.querySelectorAll('[role=listbox],[role=menu]');
+   if(fields.length>16||menus.length>16)return null;
+   if([...fields].some(field=>field!==e&&visible(field)&&!field.matches('input:is([type=submit],[type=button])')))return null;
+   roots.push(...[...menus].filter(visible));
+   if(roots.length>1)return null;
+ }
+ const options=new Set();
+ const norm=s=>String(s||'').trim().replace(/\s+/g,' ').toLowerCase();
+ for(const popup of roots){
+   const nodes=popup.querySelectorAll('[role=option],[role=menuitem],a[href]');
+   if(nodes.length>24)return null;
+   for(const n of nodes){
+     if(!visible(n))continue;
+     if(!paintedLabel(n))return null;
+     if(n.matches('a[href]')&&!n.closest('[role=listbox],[role=menu]'))return null;
+     if(n.matches(':disabled,[download],input[type=file],input[type=image]')||
+        ['formaction','formmethod','formtarget','formenctype','formnovalidate'].some(a=>n.hasAttribute(a)))return null;
+     const label=norm(n.getAttribute('aria-label')||n.innerText);
+     if(!label||label.length>180||norm(n.innerText)&&norm(n.innerText)!==label)return null;
+     const refs=n.getAttribute('aria-labelledby');
+     if(refs){
+       if(refs.length>1024)return null;
+       const ids=refs.trim().split(/\s+/), parts=[];
+       if(ids.length>4)return null;
+       for(const id of ids){
+         if(!id)return null;
+         const matches=root.querySelectorAll('#'+CSS.escape(id));
+         if(matches.length!==1||!paintedLabel(matches[0]))return null;
+         parts.push(matches[0].textContent);
+       }
+       if(norm(parts.join(' '))!==label)return null;
+     }
+     options.add(n);
+     if(options.size>24)return null;
+   }
+ }
+ return [...options];
 }"""
+
+
+SUGGESTIONS = r"""e => {
+ const options=(SUGGESTION_OPTIONS)(e);
+ const norm=s=>String(s||'').trim().replace(/\s+/g,' ');
+ if(options===null)return null;
+ return options.map(n=>({label:norm(n.getAttribute('aria-label')||n.innerText).slice(0,180),
+                        role:n.getAttribute('role')||n.tagName.toLowerCase()}));
+}""".replace("SUGGESTION_OPTIONS", SUGGESTION_OPTIONS)
 
 
 SUGGESTION_TARGET = r"""(e,query) => {
+ const options=(SUGGESTION_OPTIONS)(e);
  const norm=s=>String(s||'').trim().replace(/\s+/g,' ').toLowerCase();
- const roots=[...(e.getAttribute('aria-controls')||'').split(/\s+/),...(e.getAttribute('aria-owns')||'').split(/\s+/)]
-   .filter(Boolean).map(id=>e.getRootNode().getElementById(id)).filter(Boolean);
- const scope=e.closest('[role=search],search,form');
- if(scope) roots.push(...scope.querySelectorAll('[role=listbox],[role=menu]'));
- const found=[...new Set(roots.flatMap(r=>[...r.querySelectorAll('[role=option],[role=menuitem],a[href]')]))]
-   .filter(n=>!!n.getClientRects().length&&getComputedStyle(n).visibility==='visible'&&!n.closest('[hidden],[inert],[aria-hidden=true],[aria-disabled=true]')&&!n.matches(':disabled,[download],input[type=file],input[type=image]')&&!['formaction','formmethod','formtarget','formenctype','formnovalidate'].some(a=>n.hasAttribute(a))&&norm(n.getAttribute('aria-label')||n.innerText)===norm(query));
+ if(!options || !norm(query))return null;
+ const found=options.filter(n=>norm(n.getAttribute('aria-label')||n.innerText)===norm(query));
  return found.length===1?found[0]:null;
-}"""
+}""".replace("SUGGESTION_OPTIONS", SUGGESTION_OPTIONS)
+
+
+CAN_SUBMIT_SEARCH = """e => {
+ const options=(SUGGESTION_OPTIONS)(e);
+ return options?.length===0 && !e.getAttribute('aria-activedescendant') &&
+   e.getAttribute('aria-expanded')!=='true' && !e.closest('[aria-busy=true]');
+}""".replace("SUGGESTION_OPTIONS", SUGGESTION_OPTIONS)
 
 
 SEARCH_BUTTON = r"""e => {
+""" + PAINTED_LABEL + r"""
  const scope=e.closest('[role=search],search,form');
- if(!scope) return null;
+ if(!scope||!(CAN_SUBMIT_SEARCH)(e)) return null;
  const found=[...scope.querySelectorAll('button,[role=button],input[type=submit]')]
    .filter(n=>!!n.getClientRects().length&&getComputedStyle(n).visibility==='visible'&&!n.matches(':disabled')&&!n.closest('[hidden],[inert],[aria-hidden=true],[aria-disabled=true]')&&/^(search|find|go|submit search)$/i.test((n.getAttribute('aria-label')||n.innerText||n.value||'').trim())&&!['formaction','formmethod','formtarget','formenctype','formnovalidate'].some(a=>n.hasAttribute(a)));
- return found.length===1?found[0]:null;
-}"""
+ return found.length===1&&paintedLabel(found[0])?found[0]:null;
+}""".replace("CAN_SUBMIT_SEARCH", CAN_SUBMIT_SEARCH)
 
 
 SAFE_FORM = r"""e => {
@@ -162,22 +227,7 @@ SAFE_FORM = r"""e => {
      !x.name&&!x.required&&!['password','file'].includes(x.type)));
 }"""
 
-SEARCH_STATE = r"""() => {
- const scope=document.querySelector('main,[role=main]')||document.body;
- // A search landmark may also contain the result list. Ignore actual
- // input/chrome, not the whole landmark or form.
- const parts=[];
- const walker=document.createTreeWalker(scope,NodeFilter.SHOW_TEXT);
- let n,count=0,length=0;
- while((n=walker.nextNode())&&count++<2500&&length<18000){
-   const e=n.parentElement;
-   if(!e||!e.getClientRects().length||getComputedStyle(e).visibility!=='visible'||
-      e.closest('script,style,template,[hidden],[inert],[aria-hidden=true],input,textarea,button,label,[role=button],[role=listbox],[role=menu],[role=status],[role=progressbar],[contenteditable=true]')) continue;
-   const text=n.textContent.trim();
-   if(text){parts.push(text);length+=text.length;}
- }
- return {url:location.href,text:parts.join(' ').slice(0,18000),busy:!!document.querySelector('[aria-busy=true]')};
-}"""
+SEARCH_STATE = "() => (" + RENDERED_SURFACE + ")('search')"
 
 
 async def execute_scoped_search(controller, decision, locator, element, binding, options):
@@ -190,6 +240,7 @@ async def execute_scoped_search(controller, decision, locator, element, binding,
     from .semantics import METADATA
 
     page, engine = controller.page, controller.engine
+    frame = controller.observer.scope_for(element, page)
     endpoints = options.get("approved_post_search", [])
     query = decision.text
     kind = search_interface(element, endpoints)
@@ -203,11 +254,19 @@ async def execute_scoped_search(controller, decision, locator, element, binding,
     initial_destination = (initial_form.get("method"), initial_form.get("action"))
 
     async def validate_input(*, filled=False):
+        if frame is not page:
+            path = []
+            if not await controller.observer.frame_allowed(frame, path) or element["frame"]["path"] != path:
+                raise ValueError("Search frame or host changed; reobserve")
         if not await target.evaluate("e=>e.isConnected"):
             raise ValueError("Search control detached; reobserve")
         current = await target.evaluate(METADATA)
         form = current.get("form") or {}
         if (search_interface(current, endpoints) != kind or current["context"] != live["context"]
+                or not await target.evaluate(
+                    """(e,b)=>b.form===(e.form||e.closest('form')) && b.root===e.getRootNode() &&
+                      b.name===e.name && (!b.controls||b.controls===e.getAttribute('aria-controls')) &&
+                      (!b.owns||b.owns===e.getAttribute('aria-owns'))""", ownership)
                 or (form.get("method"), form.get("action")) != initial_destination
                 or not await target.evaluate(SAFE_FORM)):
             raise ValueError("Search control or form changed; reobserve")
@@ -243,7 +302,7 @@ async def execute_scoped_search(controller, decision, locator, element, binding,
     def on_request(request):
         if request.resource_type in {"xhr", "fetch", "document"}:
             try:
-                if request.frame != page.main_frame:
+                if request.frame != (page.main_frame if frame is page else frame):
                     return
             except BrowserError:
                 return
@@ -257,7 +316,7 @@ async def execute_scoped_search(controller, decision, locator, element, binding,
 
     async def read_state():
         try:
-            return await page.evaluate(SEARCH_STATE)
+            return await frame.evaluate(SEARCH_STATE)
         except BrowserError:
             if page.is_closed():
                 raise
@@ -270,7 +329,7 @@ async def execute_scoped_search(controller, decision, locator, element, binding,
         except BrowserError:
             if page.is_closed():
                 raise
-        return []
+        return None
 
     async def settle(before, seconds, *, inspect_suggestions=False):
         end = min(scope["until"], time.monotonic() + seconds)
@@ -286,7 +345,7 @@ async def execute_scoped_search(controller, decision, locator, element, binding,
             if signature != previous:
                 previous, stable_since = signature, time.monotonic()
             changed = latest["url"] != before["url"] or latest["text"] != before["text"]
-            if (changed or choices) and not latest["busy"] and not pending and time.monotonic() - stable_since >= 0.35:
+            if (changed or choices or choices is None) and not latest["busy"] and not pending and time.monotonic() - stable_since >= 0.35:
                 break
         return latest or before, choices
 
@@ -303,11 +362,20 @@ async def execute_scoped_search(controller, decision, locator, element, binding,
             if (not metadata["actionable"] or metadata["sensitive"] or metadata["blocked_by_modal"]
                     or metadata["role"] not in {"option", "menuitem", "link", "button"}):
                 return False
+            # A visible string can disagree with the linked accessible name.
+            label = " ".join(metadata["name"].split()).casefold()
+            if arg is not None and label != " ".join(arg.split()).casefold():
+                return False
+            if arg is None and label not in {"search", "find", "go", "submit search"}:
+                return False
             if metadata.get("href"):
                 await controller.runner.permitted(metadata["href"])
             form = metadata.get("form")
             if form and (not live.get("form") or any(form[k] != live["form"][k] for k in ("action", "method"))):
                 return False
+            if time.monotonic() >= scope["until"]:
+                return False
+            await control.click(trial=True, timeout=min(engine.timeout_ms, max(1, int((scope["until"]-time.monotonic())*1000))))
             await validate_input(filled=True)
             # An asynchronous policy check must not authorize a replaced or
             # relabelled suggestion/button. Resolve the same unique control again.
@@ -332,6 +400,10 @@ async def execute_scoped_search(controller, decision, locator, element, binding,
     before = await read_state()
     if before is None:
         raise ValueError("Search page changed before input")
+    ownership = await target.evaluate_handle(
+        """e=>({form:e.form||e.closest('form'),root:e.getRootNode(),name:e.name,
+                controls:e.getAttribute('aria-controls'),owns:e.getAttribute('aria-owns')})"""
+    )
     controller.search_scope = scope
     page.on("request", on_request)
     page.on("requestfinished", on_done)
@@ -341,17 +413,17 @@ async def execute_scoped_search(controller, decision, locator, element, binding,
         with engine.phase("search", interface=kind):
             await engine.actionable(locator)
             await validate_input()
+            if binding is not None:
+                _, _, current = await controller.observer.resolve(decision, page, controller.active)
+                if current is not binding:
+                    raise ValueError("Search control changed since observation")
             if time.monotonic() >= scope["until"]:
                 raise ValueError("Search time budget expired before input")
-            engine.dispatch_started = True
             async def enter_query():
                 if decision.input_method == "keyboard":
-                    await target.fill("", timeout=engine.timeout_ms)
-                    if binding is not None:
-                        await binding.type(query, timeout=engine.timeout_ms)
-                    else:
-                        await locator.press_sequentially(query, timeout=engine.timeout_ms)
+                    await engine.type_keys(target, query, bound=binding is not None)
                 else:
+                    engine.dispatch_started = True
                     await target.fill(query, timeout=engine.timeout_ms)
 
             await asyncio.wait_for(enter_query(), timeout=max(0.001, scope["until"]-time.monotonic()))
@@ -367,6 +439,8 @@ async def execute_scoped_search(controller, decision, locator, element, binding,
                 strategy = "pending_results"
             elif changed and (kind.startswith("scripted") or network["finished"]):
                 strategy = "live_results"
+            elif choices is None:
+                strategy = "ambiguous_suggestions"
             elif choices:
                 if await click_scoped(SUGGESTION_TARGET, query):
                     strategy = "exact_suggestion"
@@ -382,7 +456,8 @@ async def execute_scoped_search(controller, decision, locator, element, binding,
                     strategy = "search_button"
                 elif time.monotonic() < scope["until"]:
                     # Never let Enter implicitly pick an unrelated active option.
-                    if await suggestions() or current.get("active_descendant"):
+                    await validate_input(filled=True)
+                    if not await target.evaluate(CAN_SUBMIT_SEARCH):
                         strategy = "suggestions_observed"
                     else:
                         await target.press("Enter", timeout=min(engine.timeout_ms, max(1, int((scope["until"]-time.monotonic())*1000))))
@@ -399,7 +474,7 @@ async def execute_scoped_search(controller, decision, locator, element, binding,
                                     "verified": content_changed and settled,
                                     "verification": "Observed settled search content change, not evidence of task completion",
                                     "search": {"interface": kind, "strategy": strategy,
-                                               "suggestions": choices[:12], "requests": network["requests"],
+                                               "suggestions": (choices or [])[:12], "requests": network["requests"],
                                                "responses": network["finished"], "pending": len(pending),
                                                "settled": settled,
                                                "approved_posts": scope["approved"], "blocked_posts": scope["blocked"]}}}
@@ -410,3 +485,4 @@ async def execute_scoped_search(controller, decision, locator, element, binding,
         controller.search_scope = None
         controller.egress_grant = None
         controller.mutation = None
+        await ownership.dispose()
