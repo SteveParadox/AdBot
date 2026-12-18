@@ -20,6 +20,9 @@ _LOCAL_LEDGER = object()
 # Only applies after a stop, per local operation. A stalled lock or SQL
 # receipt cannot claim the worker's entire remaining lease for cleanup.
 _CLEANUP_SECONDS = 5.0
+# A standalone IOExecutor must finish draining its native thread even
+# after the caller's receipt deadline. Retain that exact task until done.
+_draining: set[asyncio.Task] = set()
 
 
 def local_ledger(callback):
@@ -77,14 +80,26 @@ def check_model_admission(session, job, gate):
     return admission_deadline(session, job)
 
 
+def _drained(pending):
+    _draining.discard(pending)
+    if not pending.cancelled():
+        pending.exception()
+
+
 async def _finish(pending):
-    # Keep ownership through repeated cancellation. Expiry interrupts the
-    # wait for a receipt, never retries the write or assumes a rollback.
-    timer = asyncio.get_running_loop().call_later(_CLEANUP_SECONDS, pending.cancel)
-    try:
-        return await finish_after_cancellation(pending)
-    finally:
-        timer.cancel()
+    # Wait for a receipt through repeated stops, with one fixed deadline.
+    # Cancelling a database_call can itself wait for its standalone pool
+    # to close. Keep ownership of that drain without blocking cancellation
+    # or interpreting a late result as permission to refund or retry.
+    if not pending.done():
+        wait = asyncio.create_task(asyncio.wait((pending,), timeout=_CLEANUP_SECONDS))
+        await finish_after_cancellation(wait)
+    if not pending.done():
+        _draining.add(pending)
+        pending.add_done_callback(_drained)
+        pending.cancel()
+        raise asyncio.CancelledError
+    return pending.result()
 
 
 async def _reconcile(operation):
