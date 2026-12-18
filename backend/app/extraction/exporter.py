@@ -420,6 +420,10 @@ def export(job_id, token, stop=None):
         with _publication_window(job_id, token, filename, stop) as (session, job, lease, deadline):
             from ..agent.publication import commit_fence
             artifact = session.get(DatasetExport, job_id, with_for_update=True)
+            # A missing row or an existing file without a matched receipt
+            # must be reconciled, never replaced by the current writer.
+            if not artifact or artifact.filename:
+                raise InterruptedError("Export target changed")
             dataset = session.get(Dataset, dataset_id, with_for_update={"read": True})
             if (not dataset or dataset.version != version or dataset.owner != job.owner
                     or dataset.website_id != job.website_id or artifact.dataset_id != dataset_id):
