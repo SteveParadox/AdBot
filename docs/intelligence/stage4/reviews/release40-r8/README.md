@@ -1,5 +1,7 @@
 # PR 40 independent release recheck
 
+**Latest qualifier review.** [The final recheck](polarity/final/README.md) resolves the earlier publication findings at `36ca649` and measures one conservative coverage limitation. Earlier findings below apply to their named revisions.
+
 **Clause review update.** [The v9 recheck](polarity/README.md) reproduces four resolved regressions and documents remaining restrictive headings that can still receive a wrong publication receipt.
 
 **Follow-up.** The [restoration correction](restoration/README.md) passed the previously failing JSON upgrade checks at `fba31abb2923ed4814579798e5d83ead1840af30`. The findings below describe the earlier `bbfb300` candidate.
