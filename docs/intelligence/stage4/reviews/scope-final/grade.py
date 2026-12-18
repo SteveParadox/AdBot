@@ -9,8 +9,8 @@ from statistics import median
 import sys
 
 
-def grade(path):
-    with Path(__file__).with_name("expected.tsv").open() as source:
+def grade(path, key_file=None):
+    with (Path(key_file) if key_file else Path(__file__).with_name("expected.tsv")).open() as source:
         labels = {row["code"]: row for row in csv.DictReader(source, delimiter="\t")}
     data = [json.loads(line) for line in Path(path).read_text().splitlines()]
     assert set(labels) == set(row["code"] for row in data) and len(data) == len(labels)
@@ -63,4 +63,4 @@ def grade(path):
 
 
 if __name__ == "__main__":
-    print(json.dumps(grade(sys.argv[1]), indent=2, sort_keys=True))
+    print(json.dumps(grade(*sys.argv[1:]), indent=2, sort_keys=True))
