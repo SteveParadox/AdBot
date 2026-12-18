@@ -1,4 +1,5 @@
 import asyncio
+from contextlib import contextmanager
 import csv
 import hashlib
 import io
@@ -10,6 +11,7 @@ import threading
 
 from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import defer
 
 from ..config import settings
 from ..db import Dataset, DatasetExport, ExtractedRecord, RecordRevision, Job, Session, transaction, uid
@@ -185,6 +187,53 @@ def _admit(session, job):
     return lease, deadline
 
 
+def _page_complete(session, dataset_id, version, batch, batch_size, selected_ids, offset):
+    """Check the version on every read, including an empty or paused page."""
+    query = select(Dataset.version).where(Dataset.id == dataset_id)
+    # A full cursor page alone cannot prove exhaustion. Ask about the next
+    # key alongside the existing version check, without loading another row.
+    full = selected_ids is None and batch and len(batch) == batch_size
+    if full:
+        tail = select(ExtractedRecord.id).where(
+            ExtractedRecord.dataset_id == dataset_id, ExtractedRecord.id > batch[-1].id,
+        )
+        query = query.add_columns(tail.exists())
+    current = session.execute(query).one_or_none()
+    if current is None or current[0] != version:
+        raise ValueError("Dataset changed during export; retry to obtain a consistent version")
+    if selected_ids is not None:
+        return offset + len(batch or []) == len(selected_ids)
+    return not full or not current[1]
+
+
+def _wait_for_resume(stop):
+    if stop is None:
+        raise InterruptedError("Export is paused")
+    stop.wait(0.25)
+
+
+@contextmanager
+def _publication_window(job_id, token, filename, stop):
+    """Wait outside locks and repeat all authority checks after each pause."""
+    from ..agent.publication import lock_controls
+    from ..automation import get_policy
+
+    while True:
+        with transaction() as session:
+            lock_controls(session)
+            job = owned_job(session, job_id, token, write=True)
+            lease, deadline = _admit(session, job)
+            policy = get_policy(session)
+            if (policy.emergency_stop or job.job_type in policy.disabled or job.website_id in policy.disabled_websites
+                    or job.execution_state.get("export_filename") != filename
+                    or "export_receipt" in job.execution_state or (stop is not None and stop.is_set())):
+                raise InterruptedError("Export cancelled before publication")
+            if not job.pause_requested and not policy.paused:
+                yield session, job, lease, deadline
+                return
+        _wait_for_resume(stop)
+
+
 def export(job_id, token, stop=None):
     root = settings().artifact_dir / "exports"
     root.mkdir(parents=True, exist_ok=True)
@@ -290,7 +339,9 @@ def export(job_id, token, stop=None):
                     else:
                         if selected_ids is not None:
                             ids = selected_ids[selected_offset:selected_offset + batch_size]
-                            found = {r.id: r for r in session.scalars(select(ExtractedRecord).where(ExtractedRecord.dataset_id == dataset_id, ExtractedRecord.id.in_(ids)))}
+                            found = {r.id: r for r in session.scalars(select(ExtractedRecord).where(
+                                ExtractedRecord.dataset_id == dataset_id, ExtractedRecord.id.in_(ids),
+                            ))} if ids else {}
                             if len(found) != len(ids) or any(found[i].content_hash != selected_hashes[i] for i in ids):
                                 raise ValueError("Query records changed during export")
                             batch = [found[i] for i in ids]
@@ -300,8 +351,9 @@ def export(job_id, token, stop=None):
                             )
                             batch = session.scalars(query.order_by(ExtractedRecord.id).limit(batch_size)).all()
 
-                    if session.get(Dataset, dataset_id).version != version:
-                        raise ValueError("Dataset changed during export; retry to obtain a consistent version")
+                    # Exhaustion depends on the scanned keys, never on how
+                    # many rows survive task-specific scope validation.
+                    complete = _page_complete(session, dataset_id, version, batch, batch_size, selected_ids, selected_offset)
                     values = []
                     for row in batch or []:
                         if scope is not None:
@@ -330,9 +382,7 @@ def export(job_id, token, stop=None):
                         values.append(value)
                     next_cursor = batch[-1].id if batch else None
                 if paused:
-                    if stop is None:
-                        raise InterruptedError("Export is paused")
-                    stop.wait(0.25)
+                    _wait_for_resume(stop)
                     continue
                 if not batch:
                     break
@@ -355,21 +405,20 @@ def export(job_id, token, stop=None):
                     _admit(session, job)
                     if job.execution_state.get("export_filename") != filename:
                         raise InterruptedError("Export writer changed")
-                    artifact = session.get(DatasetExport, job_id)
+                    # The options may hold the hashes for an entire query.
+                    # Check them in full at selection and publication only.
+                    artifact = session.get(DatasetExport, job_id, options=(defer(DatasetExport.options),))
+                    if not artifact or artifact.dataset_id != dataset_id or artifact.filename:
+                        raise InterruptedError("Export target changed")
                     artifact.rows, artifact.bytes = rows, written
+                if complete:
+                    if stop is not None and stop.is_set():
+                        raise InterruptedError("Export worker stopped")
+                    break
             if kind == "json":
                 write(file, "]}")
-        with transaction() as session:
-            from ..agent.publication import commit_fence, lock_controls
-            from ..automation import get_policy
-            lock_controls(session)
-            job = owned_job(session, job_id, token, write=True)
-            lease, deadline = _admit(session, job)
-            policy = get_policy(session)
-            if (policy.emergency_stop or job.job_type in policy.disabled or job.website_id in policy.disabled_websites
-                    or job.execution_state.get("export_filename") != filename
-                    or "export_receipt" in job.execution_state or (stop is not None and stop.is_set())):
-                raise InterruptedError("Export cancelled before publication")
+        with _publication_window(job_id, token, filename, stop) as (session, job, lease, deadline):
+            from ..agent.publication import commit_fence
             artifact = session.get(DatasetExport, job_id, with_for_update=True)
             dataset = session.get(Dataset, dataset_id, with_for_update={"read": True})
             if (not dataset or dataset.version != version or dataset.owner != job.owner
