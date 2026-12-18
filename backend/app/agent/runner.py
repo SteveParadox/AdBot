@@ -17,7 +17,7 @@ from ..db import AgentStep, AgentTask, emit, transaction
 from ..document_status import usable_document
 from ..jobs import owned_job
 from . import qualification
-from .adaptation import read_issue, record_read, retired_sources
+from .adaptation import limited_recovery, observed_frontier, read_issue, record_read, retired_sources
 from .contracts import AnswerDraft, Decision, ExcerptSelection, Verification
 from .controller import Controller, NavigationFailed
 from .directory import DirectoryCollection, directory_link, directory_result, matching_collection
@@ -2120,7 +2120,7 @@ class AgentRunner(Runner):
         # checks. Never substitute it for an explicitly requested destination.
         if getattr(self, "factual_destination", None):
             return None
-        return frontier_candidate(self.memory.get("discovery_frontier", {}), observation, self.policy,
+        return frontier_candidate(observed_frontier(self.memory), observation, self.policy,
                                   self.discovery_exclusions())
 
     def discover_search(self, observation, approved_posts):
@@ -2319,6 +2319,9 @@ class AgentRunner(Runner):
                                 reason="Verify a concise answer from the collected source passages", confidence=1,
                                 expected_result="Verified answer or identified evidence gaps", claims=draft.claims)
         if final or getattr(self, "factual_destination", None):
+            return None
+        if (getattr(self, "factual_lookup", False)
+                and (not usable_document(observation.get("http_status")) or limited_recovery(self.memory))):
             return None
         if not evidence or signature == self.memory.get("informational_evidence"):
             return navigation_candidate(observation, self.objective, self.policy, excluded=self.discovery_exclusions(observation))

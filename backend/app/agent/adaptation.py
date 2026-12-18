@@ -13,6 +13,28 @@ _READ_FAILURES = {
     "unusable_document": "The response cannot support an answer. Inspect a different observed source",
     "empty_document": "Use the last discovery step on an observed source and reserve calls for verification",
 }
+_SOURCE = re.compile(r"\b(?:according to|based on)\b|^(?:using|from|in|on)\s+[^,?!;]{1,140},", re.I)
+
+
+def limited_recovery(memory):
+    """Conservative abstention for explicitly constrained source selection."""
+    state = memory.get("planning", {})
+    spec = state.get("specification", {})
+    return bool(state.get("read_issues") and (
+        spec.get("constraints") or any(_SOURCE.search(text.strip()) for text in
+                                       [spec.get("objective", ""), *spec.get("success_criteria", ())])
+    ))
+
+
+def observed_frontier(memory):
+    """A saved recovery link must still be traceable to an observed page."""
+    frontier = memory.get("discovery_frontier", {})
+    if not memory.get("planning", {}).get("read_issues"):
+        return frontier
+    if limited_recovery(memory):
+        return {}
+    visited = set(memory.get("visited_urls", ()))
+    return {key: row for key, row in frontier.items() if row.get("observed_on") in visited}
 
 
 def _source_key(url):
@@ -72,7 +94,7 @@ def read_issue(memory, page, step, remaining):
     last = issues[-1]
     if last.get("required") and last["cause"] != "empty_document":
         return "required_source_unavailable"
-    if remaining < 2:
+    if remaining < 2 or limited_recovery(memory):
         return None
     if last["cause"] == "empty_document":
         # A sparse page may still be loading. Prefer the existing render
