@@ -1,5 +1,6 @@
 """Check the real export receipt across loss of the original worker."""
 from contextlib import contextmanager
+import os
 from pathlib import Path
 import time
 
@@ -155,6 +156,42 @@ async def test_download_keeps_range_support(delivery, client):
     assert body.status_code == 200
     response = client.get(url, headers={"Range": "bytes=0-1"})
     assert response.status_code == 206 and response.content == body.content[:2]
+
+
+@pytest.mark.parametrize("bad", [[], None, {"receipt_version": True}, {"receipt_version": 2}])
+async def test_malformed_export_metadata_withholds_delivery(delivery, client, bad):
+    from sqlalchemy.orm.attributes import flag_modified
+    await worker.execute(*delivery)
+    with transaction() as session:
+        artifact = session.get(DatasetExport, delivery[0])
+        artifact.options = bad if not isinstance(bad, dict) else {**artifact.options, **bad}
+        # SQLAlchemy's default Python equality treats True and 1 as equal.
+        flag_modified(artifact, "options")
+    assert client.get(f"/api/extraction/exports/{delivery[0]}/download").status_code == 409
+
+
+@pytest.mark.parametrize("state", ["pending", "available", "expired"])
+async def test_expiration_uses_the_record_until_it_is_truly_orphaned(delivery, client, state):
+    exporter.export(*delivery)
+    if state != "pending":
+        await worker.execute(*delivery)
+    with transaction() as session:
+        artifact = session.get(DatasetExport, delivery[0])
+        path = settings().artifact_dir / "exports" / artifact.filename
+        orphan = path.with_name("old-unclaimed.json")
+        orphan.write_bytes(b"{}")
+        old = time.time() - settings().extraction_export_ttl_seconds - 30
+        for file in (path, orphan):
+            os.utime(file, (old, old))
+        if state == "expired":
+            artifact.expires_at = time.time() - 1
+    with transaction() as session:
+        exporter.cleanup(session)
+    assert not orphan.exists() and path.exists() == (state != "expired")
+    if state == "pending":
+        await worker.execute(*delivery)
+    status = client.get(f"/api/extraction/exports/{delivery[0]}/download").status_code
+    assert status == (409 if state == "expired" else 200)
 
 
 async def test_final_deadline_records_the_failure(delivery, monkeypatch):
