@@ -12,7 +12,7 @@ import time
 from sqlalchemy import bindparam, select
 
 from ..automation import policy_for_control
-from ..concurrency import database_call
+from ..concurrency import database_call, finish_after_cancellation
 from ..db import AgentTask, AutomationControl, transaction, uid
 from ..jobs import owned_job
 from .review_protocol import digest
@@ -172,21 +172,22 @@ def _transition(parent, operation, role=None, message=None):
         return used, maximum, reports
 
 
+async def _owned_call(function, *args):
+    """Do not retire a ticket while its debit, child or release can still run."""
+    pending = asyncio.create_task(database_call(function, *args))
+    try:
+        return await asyncio.shield(pending)
+    except asyncio.CancelledError:
+        # IOExecutor retains the thread's slot if its waiter is cancelled.
+        # Join the original operation instead, including when it faults.
+        await finish_after_cancellation(asyncio.gather(pending, return_exceptions=True))
+        raise
+
+
 async def _ready(gate, parent, operation, *args):
     while True:
         await gate.wait()
-        call = database_call(_transition, parent, operation, *args)
-        if operation == "start":
-            # Cancellation cannot undo an in-flight SQL commit. Join admission
-            # first so cleanup cannot race ahead of a new reservation.
-            admission = asyncio.create_task(call)
-            try:
-                transition = await asyncio.shield(admission)
-            except asyncio.CancelledError:
-                await admission
-                raise
-        else:
-            transition = await call
+        transition = await _owned_call(_transition, parent, operation, *args)
         if transition:
             return transition
         await asyncio.sleep(.25)
@@ -203,7 +204,7 @@ async def _run_all(stopped, operations):
         stopped.set()
         for task in tasks:
             task.cancel()
-        await asyncio.gather(joined, *tasks, return_exceptions=True)
+        await finish_after_cancellation(asyncio.gather(joined, *tasks, return_exceptions=True))
         raise
 
 
@@ -235,7 +236,7 @@ async def dispatch(runner, review, binding, calls, *, parallel):
                 return {role: check(role) for role in calls}
             await _ready(runner.gate, parent, "inline")
             if sum(len(text) for _, text in review.observations) > 4096:
-                reports, = await _run_all(stopped, [database_call(serial)])
+                reports, = await _run_all(stopped, [_owned_call(serial)])
             else:
                 reports = serial()
             await _ready(runner.gate, parent, "inline")
@@ -244,8 +245,7 @@ async def dispatch(runner, review, binding, calls, *, parallel):
 
         async def run(role):
             await runner.gate.wait()
-            result = await database_call(calls[role], checkpoint)
-            packed = review.encode(role, result)
+            packed = await _owned_call(check, role)
             await _ready(runner.gate, parent, "store", role, packed)
 
         try:
@@ -259,7 +259,7 @@ async def dispatch(runner, review, binding, calls, *, parallel):
             return reports, {"used": used, "maximum": maximum, "reused": [r for r in calls if r in completed]}
         except BaseException:
             try:
-                await database_call(_transition, parent, "interrupt")
+                await _owned_call(_transition, parent, "interrupt")
             except (InterruptedError, TimeoutError, ValueError, asyncio.CancelledError):
                 # A revoked worker cannot clear another attempt's reservation.
                 pass
