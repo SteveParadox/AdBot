@@ -206,7 +206,11 @@ def normalize_value(value, rule, source_url, zone):
 
 
 def process_record(raw, definition, source_url, methods=None):
-    schema = SchemaDefinition.model_validate(definition)
+    return normalize_record(raw, SchemaDefinition.model_validate(definition), source_url, methods)
+
+
+def normalize_record(raw, schema: SchemaDefinition, source_url, methods=None):
+    """Normalize one untrusted row against the validated schema for this capture."""
     bounded_json(raw)
     if raw.get("_private_control"):
         raise PrivateObservation()

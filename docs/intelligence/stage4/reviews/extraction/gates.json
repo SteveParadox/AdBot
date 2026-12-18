@@ -1,0 +1,54 @@
+[
+  {
+    "revision": "870d77e5a801162cb1dde4d71e28cd2cbaa1f16d",
+    "scope": "broader",
+    "tests": 112,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "failed": [],
+    "seconds": 93.055
+  },
+  {
+    "revision": "2754ce5d1bb34407c517c6da5547353c2f201be7",
+    "scope": "integrated",
+    "tests": 34,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "failed": [],
+    "seconds": 21.128
+  },
+  {
+    "revision": "6fe84295d577a0a5c735217c2c3c15632fa91e34",
+    "scope": "broader",
+    "tests": 113,
+    "errors": 0,
+    "failures": 1,
+    "skipped": 0,
+    "failed": [
+      "tests.test_reliability_features.test_worker_slow_heartbeat_does_not_block_loop"
+    ],
+    "seconds": 88.599
+  },
+  {
+    "revision": "6fe84295d577a0a5c735217c2c3c15632fa91e34",
+    "scope": "broader",
+    "tests": 113,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "failed": [],
+    "seconds": 43.512
+  },
+  {
+    "revision": "288199b669527a6cab0fb39b72e0c6b20ee379eb",
+    "scope": "broader",
+    "tests": 119,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "failed": [],
+    "seconds": 47.465
+  }
+]

@@ -51,16 +51,19 @@ def require_public(source, fields):
 
 
 def public_evidence(text):
-    """Keep original substrings available for exact quotes, withholding private lines."""
-    clean = redact_text(text)
-    if private_text(clean):
-        # A line boundary could separate a credential name from its value.
-        # Removing only one side would still send the value to the model.
-        if re.search(r"[:=]\s*[\r\n]|[\r\n]\s*[:=]", clean):
-            raise PrivateObservation()
-        clean = "\n".join("[redacted]" if private_text(line) else line for line in clean.splitlines())
-        if private_text(clean):
-            raise PrivateObservation()
-    if clean != text and not clean.replace("[redacted]", "").strip():
-        raise PrivateObservation()
-    return clean
+    """Keep exact public substrings. A following line could continue a private value."""
+    if not private_text(text):
+        return text
+    offset = 0
+    for line in text.splitlines(keepends=True):
+        if private_text(line):
+            # Locate the boundary before redaction can hide the assignment.
+            # Without a trustworthy terminator the remaining text is unsafe.
+            clean = redact_text(line)
+            prefix = text[:offset] + ("[redacted]" if private_text(clean) else clean)
+            if private_text(prefix) or not prefix.replace("[redacted]", "").strip():
+                raise PrivateObservation()
+            return prefix
+        offset += len(line)
+    # An assignment spanning multiple lines wasn't attributable to one line.
+    raise PrivateObservation()

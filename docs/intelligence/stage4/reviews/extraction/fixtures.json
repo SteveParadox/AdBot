@@ -1,0 +1,262 @@
+{
+  "before": {
+    "test_normalization_cannot_hide_private_original_or_evidence[change0]": {
+      "status": "failure",
+      "seconds": 0.043
+    },
+    "test_normalization_cannot_hide_private_original_or_evidence[change1]": {
+      "status": "failure",
+      "seconds": 0.028
+    },
+    "test_normalization_cannot_hide_private_original_or_evidence[change2]": {
+      "status": "failure",
+      "seconds": 0.034
+    },
+    "test_normalization_cannot_hide_private_original_or_evidence[change3]": {
+      "status": "failure",
+      "seconds": 0.033
+    },
+    "test_normalization_cannot_hide_private_original_or_evidence[change4]": {
+      "status": "failure",
+      "seconds": 0.026
+    },
+    "test_normalization_cannot_hide_private_original_or_evidence[change5]": {
+      "status": "failure",
+      "seconds": 0.025
+    },
+    "test_normalization_cannot_hide_private_original_or_evidence[change6]": {
+      "status": "failure",
+      "seconds": 0.03
+    },
+    "test_private_values_in_structured_fields[linked0]": {
+      "status": "failure",
+      "seconds": 0.024
+    },
+    "test_private_values_in_structured_fields[linked1]": {
+      "status": "failure",
+      "seconds": 0.028
+    },
+    "test_private_values_in_structured_fields[linked2]": {
+      "status": "failure",
+      "seconds": 0.028
+    },
+    "test_public_relative_urls_preserve_original_and_normalized[/item?title=Session&sort=asc]": {
+      "status": "passed",
+      "seconds": 0.028
+    },
+    "test_public_relative_urls_preserve_original_and_normalized[/item?keynote=read#details]": {
+      "status": "passed",
+      "seconds": 0.023
+    },
+    "test_public_relative_urls_preserve_original_and_normalized[/item#signatures]": {
+      "status": "passed",
+      "seconds": 0.024
+    },
+    "test_sql_rechecks_source_fields_and_diagnostics": {
+      "status": "failure",
+      "seconds": 0.246
+    },
+    "test_mixed_rows_mark_capture_partial_without_deleting_unseen_records": {
+      "status": "failure",
+      "seconds": 0.102
+    },
+    "test_ready_transition_cannot_replace_extraction_source": {
+      "status": "failure",
+      "seconds": 0.075
+    },
+    "test_model_projection_requires_public_verbatim_evidence": {
+      "status": "failure",
+      "seconds": 0.067
+    },
+    "test_private_raw_or_private_schema_never_dispatches": {
+      "status": "failure",
+      "seconds": 0.063
+    },
+    "test_chromium_records_and_selected_pagers_are_independently_filtered": {
+      "status": "failure",
+      "seconds": 0.982
+    },
+    "test_sensitive_controls_are_excluded_before_storage": {
+      "status": "failure",
+      "seconds": 0.779
+    },
+    "test_selected_pager_inherits_crawl_depth_across_document_change[1]": {
+      "status": "failure",
+      "seconds": 0.779
+    },
+    "test_selected_pager_inherits_crawl_depth_across_document_change[2]": {
+      "status": "failure",
+      "seconds": 0.666
+    },
+    "test_pager_omission_alone_invalidates_complete_coverage[links0]": {
+      "status": "failure",
+      "seconds": 0.083
+    },
+    "test_pager_omission_alone_invalidates_complete_coverage[links1]": {
+      "status": "failure",
+      "seconds": 0.081
+    },
+    "test_pager_omission_alone_invalidates_complete_coverage[links2]": {
+      "status": "failure",
+      "seconds": 0.086
+    },
+    "test_credential_named_hidden_controls_do_not_become_field_values": {
+      "status": "failure",
+      "seconds": 0.638
+    },
+    "test_ambiguous_wrapped_access_value_stays_out_of_model[Note auth=\\n]": {
+      "status": "failure",
+      "seconds": 0.224
+    },
+    "test_ambiguous_wrapped_access_value_stays_out_of_model[Note auth\\n=]": {
+      "status": "failure",
+      "seconds": 0.076
+    },
+    "test_ambiguous_wrapped_access_value_stays_out_of_model[Note auth:  \\n]": {
+      "status": "failure",
+      "seconds": 0.07
+    },
+    "test_masked_ambiguity_keeps_other_rows_and_prevents_exhaustive_claims[False]": {
+      "status": "failure",
+      "seconds": 0.076
+    },
+    "test_masked_ambiguity_keeps_other_rows_and_prevents_exhaustive_claims[True]": {
+      "status": "failure",
+      "seconds": 0.076
+    },
+    "test_private_metadata_parent_cannot_be_flattened_into_plain_field": {
+      "status": "failure",
+      "seconds": 0.673
+    }
+  },
+  "after": {
+    "test_normalization_cannot_hide_private_original_or_evidence[change0]": {
+      "status": "passed",
+      "seconds": 0.039
+    },
+    "test_normalization_cannot_hide_private_original_or_evidence[change1]": {
+      "status": "passed",
+      "seconds": 0.028
+    },
+    "test_normalization_cannot_hide_private_original_or_evidence[change2]": {
+      "status": "passed",
+      "seconds": 0.026
+    },
+    "test_normalization_cannot_hide_private_original_or_evidence[change3]": {
+      "status": "passed",
+      "seconds": 0.064
+    },
+    "test_normalization_cannot_hide_private_original_or_evidence[change4]": {
+      "status": "passed",
+      "seconds": 0.032
+    },
+    "test_normalization_cannot_hide_private_original_or_evidence[change5]": {
+      "status": "passed",
+      "seconds": 0.024
+    },
+    "test_normalization_cannot_hide_private_original_or_evidence[change6]": {
+      "status": "passed",
+      "seconds": 0.027
+    },
+    "test_private_values_in_structured_fields[linked0]": {
+      "status": "passed",
+      "seconds": 0.027
+    },
+    "test_private_values_in_structured_fields[linked1]": {
+      "status": "passed",
+      "seconds": 0.027
+    },
+    "test_private_values_in_structured_fields[linked2]": {
+      "status": "passed",
+      "seconds": 0.024
+    },
+    "test_public_relative_urls_preserve_original_and_normalized[/item?title=Session&sort=asc]": {
+      "status": "passed",
+      "seconds": 0.027
+    },
+    "test_public_relative_urls_preserve_original_and_normalized[/item?keynote=read#details]": {
+      "status": "passed",
+      "seconds": 0.023
+    },
+    "test_public_relative_urls_preserve_original_and_normalized[/item#signatures]": {
+      "status": "passed",
+      "seconds": 0.029
+    },
+    "test_sql_rechecks_source_fields_and_diagnostics": {
+      "status": "passed",
+      "seconds": 0.391
+    },
+    "test_mixed_rows_mark_capture_partial_without_deleting_unseen_records": {
+      "status": "passed",
+      "seconds": 0.146
+    },
+    "test_ready_transition_cannot_replace_extraction_source": {
+      "status": "passed",
+      "seconds": 0.079
+    },
+    "test_model_projection_requires_public_verbatim_evidence": {
+      "status": "passed",
+      "seconds": 0.069
+    },
+    "test_private_raw_or_private_schema_never_dispatches": {
+      "status": "passed",
+      "seconds": 0.065
+    },
+    "test_chromium_records_and_selected_pagers_are_independently_filtered": {
+      "status": "passed",
+      "seconds": 0.902
+    },
+    "test_sensitive_controls_are_excluded_before_storage": {
+      "status": "passed",
+      "seconds": 0.693
+    },
+    "test_selected_pager_inherits_crawl_depth_across_document_change[1]": {
+      "status": "passed",
+      "seconds": 0.914
+    },
+    "test_selected_pager_inherits_crawl_depth_across_document_change[2]": {
+      "status": "passed",
+      "seconds": 0.69
+    },
+    "test_pager_omission_alone_invalidates_complete_coverage[links0]": {
+      "status": "passed",
+      "seconds": 0.084
+    },
+    "test_pager_omission_alone_invalidates_complete_coverage[links1]": {
+      "status": "passed",
+      "seconds": 0.084
+    },
+    "test_pager_omission_alone_invalidates_complete_coverage[links2]": {
+      "status": "passed",
+      "seconds": 0.088
+    },
+    "test_credential_named_hidden_controls_do_not_become_field_values": {
+      "status": "passed",
+      "seconds": 0.924
+    },
+    "test_ambiguous_wrapped_access_value_stays_out_of_model[Note auth=\\n]": {
+      "status": "passed",
+      "seconds": 0.088
+    },
+    "test_ambiguous_wrapped_access_value_stays_out_of_model[Note auth\\n=]": {
+      "status": "passed",
+      "seconds": 0.078
+    },
+    "test_ambiguous_wrapped_access_value_stays_out_of_model[Note auth:  \\n]": {
+      "status": "passed",
+      "seconds": 0.123
+    },
+    "test_masked_ambiguity_keeps_other_rows_and_prevents_exhaustive_claims[False]": {
+      "status": "passed",
+      "seconds": 0.095
+    },
+    "test_masked_ambiguity_keeps_other_rows_and_prevents_exhaustive_claims[True]": {
+      "status": "passed",
+      "seconds": 0.096
+    },
+    "test_private_metadata_parent_cannot_be_flattened_into_plain_field": {
+      "status": "passed",
+      "seconds": 0.804
+    }
+  }
+}
