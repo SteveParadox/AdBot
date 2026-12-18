@@ -47,6 +47,21 @@ def start(client, monkeypatch):
     return create
 
 
+@pytest.fixture
+async def rendered():
+    async with async_playwright() as pw:
+        browser = await pw.chromium.launch()
+        try:
+            async def ready(doc):
+                page = await browser.new_page(service_workers="block")
+                await page.route("**/*", lambda route: route.fulfill(body=doc, content_type="text/html"))
+                return page
+
+            yield ready
+        finally:
+            await browser.close()
+
+
 def assert_public(session):
     for table in (ExtractionIssue, ExtractedRecord, DataChange, RecordRevision, Frontier, ExtractionRun):
         for row in session.execute(select(table.__table__)).mappings():
@@ -207,7 +222,7 @@ async def test_private_raw_or_private_schema_never_dispatches(start, monkeypatch
 
 
 @pytest.mark.browser
-async def test_chromium_records_and_selected_pagers_are_independently_filtered(start):
+async def test_chromium_records_and_selected_pagers_are_independently_filtered(start, rendered):
     runner = start(pagination_selector="a[rel=next]")
     doc = f"""
     <article class=product><h2 class=name>North</h2><a class=product-url href="/p?sku=1">View</a></article>
@@ -215,23 +230,17 @@ async def test_chromium_records_and_selected_pagers_are_independently_filtered(s
     <article class=product><h2 class=name>West</h2><a class=product-url href="/p?signature={MARK}">View</a></article>
     <a rel=next href="/next?signature={MARK}">Next</a><a rel=next href="/next#token={MARK}">Next</a>
     <a rel=next href="/catalog?page=2">Next</a>"""
-    async with async_playwright() as pw:
-        browser = await pw.chromium.launch()
-        try:
-            page = await browser.new_page(service_workers="block")
-            await page.route("**/*", lambda route: route.fulfill(body=doc, content_type="text/html"))
-            for source in (SIGNED, SOURCE + "#token=" + MARK):
-                await page.goto(source)
-                await extract_page(runner, page)
-                assert MARK not in runner.extraction_source
-                with Session() as session:
-                    assert session.scalar(select(ExtractedRecord)) is None
-                    assert list(session.scalars(select(Frontier.normalized_url))) == [SOURCE]
-                    assert_public(session)
-            await page.goto(SOURCE)
-            await extract_page(runner, page)
-        finally:
-            await browser.close()
+    page = await rendered(doc)
+    for source in (SIGNED, SOURCE + "#token=" + MARK):
+        await page.goto(source)
+        await extract_page(runner, page)
+        assert MARK not in runner.extraction_source
+        with Session() as session:
+            assert session.scalar(select(ExtractedRecord)) is None
+            assert list(session.scalars(select(Frontier.normalized_url))) == [SOURCE]
+            assert_public(session)
+    await page.goto(SOURCE)
+    await extract_page(runner, page)
     with Session() as session:
         assert_public(session)
         assert [row.data["name"] for row in session.scalars(select(ExtractedRecord))] == ["North"]
@@ -242,23 +251,17 @@ async def test_chromium_records_and_selected_pagers_are_independently_filtered(s
 
 
 @pytest.mark.browser
-async def test_sensitive_controls_are_excluded_before_storage(start):
+async def test_sensitive_controls_are_excluded_before_storage(start, rendered):
     schema = definition()
     schema["fields"]["name"]["attribute"] = "value"
     runner = start(schema=schema)
-    async with async_playwright() as pw:
-        browser = await pw.chromium.launch()
-        try:
-            page = await browser.new_page(service_workers="block")
-            doc = f"""
-            <article class=product><input class=name value="Public"><a class=product-url href="/p">a</a></article>
-            <article class=product><input type=password class=name value="{MARK}"><a class=product-url href="/q">b</a></article>
-            <article class=product><input autocomplete=one-time-code class=name value="{MARK}"><a class=product-url href="/r">c</a></article>"""
-            await page.route("**/*", lambda route: route.fulfill(body=doc, content_type="text/html"))
-            await page.goto(SOURCE)
-            await extract_page(runner, page)
-        finally:
-            await browser.close()
+    doc = f"""
+    <article class=product><input class=name value="Public"><a class=product-url href="/p">a</a></article>
+    <article class=product><input type=password class=name value="{MARK}"><a class=product-url href="/q">b</a></article>
+    <article class=product><input autocomplete=one-time-code class=name value="{MARK}"><a class=product-url href="/r">c</a></article>"""
+    page = await rendered(doc)
+    await page.goto(SOURCE)
+    await extract_page(runner, page)
     with Session() as session:
         assert_public(session)
         assert [row.data["name"] for row in session.scalars(select(ExtractedRecord))] == ["Public"]
@@ -267,7 +270,7 @@ async def test_sensitive_controls_are_excluded_before_storage(start):
 
 @pytest.mark.browser
 @pytest.mark.parametrize("depth", [1, 2])
-async def test_selected_pager_inherits_crawl_depth_across_document_change(start, depth):
+async def test_selected_pager_inherits_crawl_depth_across_document_change(start, rendered, depth):
     runner = start(pagination_selector="a[rel=next]")
     runner.cfg.update(respect_robots=False, screenshots=False, scroll=False, wait_until="domcontentloaded")
     with transaction() as session:
@@ -278,15 +281,9 @@ async def test_selected_pager_inherits_crawl_depth_across_document_change(start,
     <script>history.replaceState({}, "", "/current#details")</script>
     <article class=product><h2 class=name>Plain</h2><a class=product-url href="/a">View</a></article>
     <a rel=next href="/next">Continue</a>"""
-    async with async_playwright() as pw:
-        browser = await pw.chromium.launch()
-        try:
-            page = await browser.new_page(service_workers="block")
-            await page.route("**/*", lambda route: route.fulfill(body=doc, content_type="text/html"))
-            _, _, error = await runner.visit(page, SOURCE, frontier_id=identifier)
-            assert not error and page.url.endswith("/current#details")
-        finally:
-            await browser.close()
+    page = await rendered(doc)
+    _, _, error = await runner.visit(page, SOURCE, frontier_id=identifier)
+    assert not error and page.url.endswith("/current#details")
     with Session() as session:
         run = session.get(ExtractionRun, runner.id)
         assert run.valid_count == 1 and run.invalid_count == 0
@@ -318,7 +315,7 @@ async def test_pager_omission_alone_invalidates_complete_coverage(start, monkeyp
 
 
 @pytest.mark.browser
-async def test_credential_named_hidden_controls_do_not_become_field_values(start):
+async def test_credential_named_hidden_controls_do_not_become_field_values(start, rendered):
     schema = definition()
     schema["fields"]["name"]["attribute"] = "value"
     runner = start(schema=schema)
@@ -326,15 +323,9 @@ async def test_credential_named_hidden_controls_do_not_become_field_values(start
     <article class=product><input type=hidden name=product_id class=name value="Public"><a class=product-url href="/p">a</a></article>
     <article class=product><input type=hidden name=access_token class=name value="{MARK}"><a class=product-url href="/q">b</a></article>
     <article class=product><input type=hidden name=csrf class=name value="{MARK}"><a class=product-url href="/r">c</a></article>"""
-    async with async_playwright() as pw:
-        browser = await pw.chromium.launch()
-        try:
-            page = await browser.new_page(service_workers="block")
-            await page.route("**/*", lambda route: route.fulfill(body=doc, content_type="text/html"))
-            await page.goto(SOURCE)
-            await extract_page(runner, page)
-        finally:
-            await browser.close()
+    page = await rendered(doc)
+    await page.goto(SOURCE)
+    await extract_page(runner, page)
     with Session() as session:
         assert_public(session)
         assert [row.data["name"] for row in session.scalars(select(ExtractedRecord))] == ["Public"]
@@ -356,3 +347,49 @@ async def test_ambiguous_wrapped_access_value_stays_out_of_model(start, monkeypa
     with pytest.raises(ValueError, match="private"):
         await enrich(runner, snap["definition"], {}, text + MARK, snap["options"])
     assert not payloads
+
+
+@pytest.mark.parametrize("echo", [False, True])
+async def test_masked_ambiguity_keeps_other_rows_and_prevents_exhaustive_claims(start, monkeypatch, echo):
+    runner = start(ai_fallback=True)
+
+    async def capture(*args):
+        return {"text": "Public detail\n" + SIGNED, "truncated": False, "records": [
+            {"name": "First", "price": "$5", "product_url": "/one"},
+            {"name": "Second", "price": None, "product_url": "/two"},
+        ]}
+
+    async def response(self, kind, payload, *args, **kwargs):
+        assert MARK not in json.dumps(payload)
+        return AIRecord(values={"price": EvidenceValue(value="[redacted]", quote="[redacted]")} if echo else {})
+
+    monkeypatch.setattr("app.extraction.service.capture", capture)
+    monkeypatch.setattr(ModelClient, "request", response)
+    await extract_page(runner, SimpleNamespace(url=SOURCE))
+    with transaction() as session:
+        job = session.get(Job, runner.id)
+        job.status = "completed"
+        finish(session, job)
+    with Session() as session:
+        names = set(row.data["name"] for row in session.scalars(select(ExtractedRecord)))
+        assert names == ({"First"} if echo else {"First", "Second"})
+        run = session.get(ExtractionRun, runner.id)
+        assert run.status == "partial" and run.truncated
+        assert_public(session)
+
+
+@pytest.mark.browser
+async def test_private_metadata_parent_cannot_be_flattened_into_plain_field(start, rendered):
+    schema = definition()
+    schema["fields"]["name"] = {"method": "jsonld", "path": "options.authorization.value"}
+    runner = start(schema=schema)
+    doc = f"""
+    <script type="application/ld+json">{{"@type":"Product","options":{{"authorization":{{"value":"{MARK}"}}}}}}</script>
+    <article class=product><a class=product-url href="/p">View</a></article>"""
+    page = await rendered(doc)
+    await page.goto(SOURCE)
+    await extract_page(runner, page)
+    with Session() as session:
+        assert_public(session)
+        assert session.scalar(select(ExtractedRecord)) is None
+        assert session.get(ExtractionRun, runner.id).truncated
