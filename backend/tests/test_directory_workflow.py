@@ -8,6 +8,7 @@ from sqlalchemy import select
 from app import fixture
 from app.agent.classification import AssessmentBatch
 from app.agent.model import ModelClient
+from app.agent.offline_nli import installed
 from app.config import settings
 from app.db import AgentStep, transaction
 from app.jobs import claim
@@ -28,6 +29,14 @@ DIRECTORY_CASES = pytest.mark.parametrize("case,steps,completed", [
 @pytest.mark.browser
 @DIRECTORY_CASES
 async def test_directory_workflow(client, target, fixture_server, monkeypatch, case, steps, completed):  # noqa: F811
+    if not installed():
+        pytest.skip("Original semantic compatibility suite requires the explicitly installed offline models")
+    await run_directory(client, target, monkeypatch, case, steps, completed, "offline")
+
+
+@pytest.mark.browser
+@DIRECTORY_CASES
+async def test_exact_directory_entries(client, target, fixture_server, monkeypatch, case, steps, completed):  # noqa: F811
     await run_directory(client, target, monkeypatch, case, steps, completed, "label")
 
 
@@ -39,6 +48,7 @@ async def test_reviewed_directory_workflow(client, target, fixture_server, monke
 
 @pytest.mark.browser
 async def test_original_objective_needs_semantic_evidence(client, target, fixture_server, monkeypatch):  # noqa: F811
+    monkeypatch.setattr(settings(), "offline_semantics", "disabled")
     await run_directory(client, target, monkeypatch, "normal", 20, False, "disabled")
 
 
@@ -131,6 +141,10 @@ async def run_directory(client, target, monkeypatch, case, steps, completed, mod
         assert names == EXPECTED
         assert answer["directory"]["unique_records"] == RECORD_COUNT
         assert answer["directory"]["unknown"] == 0 and answer["directory"]["pages"] == 8
+        if mode == "offline":
+            usage = directory["offline_semantics"]
+            assert 0 < usage["pairs"] <= settings().offline_semantic_max_pairs
+            assert usage["cache_hits"] > 0 and usage["tokens"] > 0 and usage["reserved_pairs"] == 0
     elif case == "cycle":
         assert answer["directory"]["repeated_pages"] >= 1
         assert answer["directory"]["unique_records"] < RECORD_COUNT
@@ -138,8 +152,8 @@ async def run_directory(client, target, monkeypatch, case, steps, completed, mod
         assert "step budget" in answer["verification"]["explanation"]
         assert directory["unique_records"] == 30
         # Step exhaustion occurs before the terminal semantic assessment.
-        assert directory["unknown"] == (30 if simulated else 0)
-        assert len(names) == (0 if simulated else 6)
+        assert directory["unknown"] == (0 if mode == "label" else 30)
+        assert len(names) == (6 if mode == "label" else 0)
     if case in {"recovery", "reload"}:
         assert answer["directory"]["repeated_pages"] >= 1
         assert answer["directory"]["recovery_actions"] >= 1

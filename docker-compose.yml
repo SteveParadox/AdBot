@@ -87,6 +87,11 @@ services:
 
   worker:
     <<: *backend
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+      args:
+        INSTALL_OFFLINE_SEMANTICS: ${ADBOT_INSTALL_OFFLINE_SEMANTICS:-false}
     command: ["python", "-m", "app.worker"]
     shm_size: 1gb
     mem_limit: 2g

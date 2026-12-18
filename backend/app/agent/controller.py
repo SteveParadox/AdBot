@@ -8,6 +8,7 @@ from playwright.async_api import Error as BrowserError
 from ..config import settings
 from ..browser import BrowserCrashed
 from ..db import uid
+from ..public_urls import redact_url
 from ..security import PolicyError
 from .observe import Observer
 from .interaction import InteractionEngine, ActionabilityTimeout
@@ -31,6 +32,7 @@ class Controller:
         self.dispatched_write = self.write_status = None
         self.egress_grant = None
         self.search_scope = None
+        self._review_view = None
         self.creating = False
         self.crashed_pages = set()
         context.on("page", self.popup)
@@ -40,6 +42,8 @@ class Controller:
         page.on("crash", lambda _: self.crashed_pages.add(page))
         page.on("dialog", self.dismiss_dialog)
         page.on("response", self.remember_response)
+        page.on("framenavigated", self.commit_response)
+        page.on("requestfailed", self.discard_response)
 
     async def dismiss_dialog(self, dialog):
         try:
@@ -65,16 +69,41 @@ class Controller:
         if response.request.is_navigation_request():
             for tab in self.tabs.values():
                 if response.frame == tab["page"].main_frame:
-                    tab["last_response"] = response
+                    tab.pop("pending_response", None)
+                    disposition = response.headers.get("content-disposition", "").casefold()
+                    if (response.status not in (204, 205) and not 300 <= response.status < 400
+                            and not disposition.lstrip().startswith("attachment")):
+                        tab["pending_response"] = response
                     break
+
+    def discard_response(self, request):
+        for tab in self.tabs.values():
+            pending = tab.get("pending_response")
+            if pending and pending.request == request:
+                tab.pop("pending_response", None)
+
+    def commit_response(self, frame):
+        # A response alone is not a new document (downloads and no-content
+        # responses may leave an earlier failed page fully visible).
+        for tab in self.tabs.values():
+            if frame == tab["page"].main_frame:
+                pending = tab.pop("pending_response", None)
+                if pending and pending.url.partition("#")[0] == frame.url.partition("#")[0]:
+                    tab["last_response"] = pending
+                break
 
     def popup(self, page):
         if not self.creating:
             asyncio.create_task(page.close())
 
-    async def observe(self, *, directory=False, structure=False, research=False):
+    async def observe(self, *, directory=False, structure=False, research=False, _review_controls=None):
+        self._review_view = None
         self.check_page()
         self.prune_tabs()
+        location = self.page.url
+        policy = getattr(self.runner, "policy", None)
+        if policy is not None and location != "about:blank":
+            policy.check(location)
         planning = self.memory.get("planning", {})
         active = next(
             (n for n in planning.get("plan", {}).get("subtasks", []) if n["id"] == planning.get("active_subtask")), {}
@@ -84,16 +113,48 @@ class Controller:
             **({"directory": directory} if directory else {}),
             **({"structure": structure} if structure else {}),
             **({"research": True} if research else {}),
+            **({"_review_controls": _review_controls} if _review_controls else {}),
         )
+        if self.page.url != location:
+            raise ValueError("Document location changed during observation. Reobserve before proceeding.")
         if research or structure or directory:
             response = self.runner.response_for(self.page)
-            data["http_status"] = response.status if response and response.url == data["url"] else None
+            # A hash change or history.replaceState updates the address without
+            # fetching a new document. Only a new main-frame response replaces it.
+            data["http_status"] = response.status if response else None
         data["tabs"] = [
-            {"tab_id": key, "url": tab["page"].url, "purpose": tab["purpose"]} for key, tab in self.tabs.items()
+            {"tab_id": key, "url": redact_url(tab["page"].url), "purpose": tab["purpose"]} for key, tab in self.tabs.items()
         ]
         data["screenshot_path"] = (await self.runner.screenshot(self.page)
                                    if not directory or self.runner.options.get("visual_reasoning") else None)
+        # Keep projection arguments private and bind them to this exact live
+        # observation. A route may fall back after an initial catalog scan.
+        self._review_view = {
+            "observation": data, "fingerprint": data["fingerprint"], "tab": self.active,
+            "documents": (self.observer.generation, tuple(self.observer.scopes)),
+            "targets": self.observer.private_targets,
+            "options": {"directory": directory, "structure": structure, "research": research,
+                        "_review_controls": self.observer.control_scope},
+        }
         return data
+
+    async def observe_for_review(self, previous):
+        view = self._review_view
+        if (view is None or view["observation"] is not previous
+                or view["fingerprint"] != previous.get("fingerprint")
+                or view["tab"] != self.active or self.page.url != self.observer.observed_url
+                or self.observer.pending_query is not None):
+            raise ValueError("Page changed or observation superseded while awaiting review")
+        current = await self.observe(**view["options"])
+        # A different signed destination can have exactly the same public
+        # representation. Compare raw metadata only in live controller memory,
+        # never in a persisted fingerprint, exception or review payload.
+        if (view["documents"] != self._review_view["documents"]
+                or view["targets"] != self._review_view["targets"]):
+            self._review_view = None
+            await self.observer.discard_targets()
+            raise ValueError("Page changed while awaiting review; replanning required")
+        return current
 
     async def navigate(self, url):
         if url.startswith(("http://", "https://")):
@@ -350,13 +411,16 @@ class Controller:
                         raise ValueError("Write dispatched without confirmed UI response; inspect before retrying")
                     outcome["write_response_status"] = self.write_status
                 result["semantic"] = {
-                    "role": element["role"],
-                    "name": element["name"],
-                    "strategy": element["locator_strategy"],
-                    "element_id": element["element_id"],
-                    "context": element["context"],
-                    "actionable": element["actionable"],
+                    "role": observed["role"],
+                    "name": observed["name"],
+                    "strategy": observed["locator_strategy"],
+                    "element_id": observed["element_id"],
+                    "context": observed["context"],
+                    "actionable": observed["actionable"],
                 }
+                # Focus and dialog identifiers can also embed the original
+                # page's private values. Redact before a navigation replaces it.
+                result = self.observer.sanitize(result)
             except ActionabilityTimeout:
                 # The trial dispatched no click. Only an unchanged ordinary link
                 # can recover through the normal authorized navigation path.

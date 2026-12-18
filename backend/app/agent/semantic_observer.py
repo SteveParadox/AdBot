@@ -8,6 +8,8 @@ import time
 
 from playwright.async_api import Error as BrowserError
 
+from ..public_urls import redact_text as redact
+from .collection_state import COLLECTION_STATE, RENDER_REVISION
 from .memory import fingerprint
 from .semantics import COHERENT_SCOPE, CONTROL_SELECTOR, DOM, METADATA
 
@@ -16,16 +18,11 @@ from .semantics import COHERENT_SCOPE, CONTROL_SELECTOR, DOM, METADATA
 BOUND_METADATA = """(element, state) => {
     if (!state.nodes.has(element)) state.nodes.set(element, ++state.next);
     return [metadata(element), state.nodes.get(element)];
-}""".replace("metadata(element)", "(" + METADATA + ")(element)")
+}""".replace("metadata(element)", "(" + METADATA + ")(element,{modal:state.modal})")
 
 ARIA_ROLES = set(
     "alert alertdialog application article banner blockquote button caption cell checkbox code columnheader combobox complementary contentinfo definition deletion dialog directory document emphasis feed figure form generic grid gridcell group heading img insertion link list listbox listitem log main marquee math menu menubar menuitem menuitemcheckbox menuitemradio meter navigation none note option paragraph presentation progressbar radio radiogroup region row rowgroup rowheader scrollbar search searchbox separator slider spinbutton status strong subscript superscript switch tab table tablist tabpanel term textbox time timer toolbar tooltip tree treegrid treeitem".split()
 )
-
-
-def redact(text):
-    text = re.sub(r"(?i)(bearer\s+)[A-Za-z0-9._~-]{12,}", r"\1[redacted]", text)
-    return re.sub(r"(?i)((?:api[_-]?key|password|access[_-]?token|secret)\s*[:=]\s*)[^\s,;]+", r"\1[redacted]", text)
 
 
 def native_semantics(snapshot, fallback):
@@ -44,12 +41,14 @@ class Observer:
     def __init__(self):
         self.registry, self.bindings, self.previous = {}, {}, {}
         self.private_targets = {}
+        self.collection_projection = None
         self.document = self.page = self.tab_id = None
         self.frame_policy = None
         self.scopes = {}
         self.frame_seq = 0
         self.generation = 0
         self.pending_query = None
+        self.control_scope = None
         self.expanded_nodes = set()
         self.expansions = 0
         self.observed_url = None
@@ -85,20 +84,25 @@ class Observer:
             frame = frame.parent_frame
         return not frame.is_detached()
 
-    async def collect_scopes(self, page, data):
+    async def collect_scopes(self, page, data, *, collection=False):
         old = self.scopes
         self.scopes = {}
         nodes = data.pop("visited")
         roots = data.pop("open_shadow_roots")
-        blocked = 0
+        blocked = timeouts = 0
         pending = [(f, 1) for f in page.main_frame.child_frames[:13]]
         scanned = 0
-        while pending and scanned < 12 and nodes < 6000 and len(data["elements"]) < 2000:
+        # Share the former 12 x 500 ms ceiling. A slow but permitted child
+        # can consume more of the window without extending the total budget.
+        loop = asyncio.get_running_loop()
+        deadline = loop.time() + 6
+        while (pending and scanned < 12 and nodes < 6000 and len(data["elements"]) < 2000
+               and loop.time() < deadline):
             frame, depth = pending.pop(0)
             scanned += 1
             doc = None
             try:
-                async with asyncio.timeout(.5):
+                async with asyncio.timeout_at(min(loop.time() + 1.5, deadline)):
                     if depth > 3 or not await self.frame_allowed(frame):
                         blocked += 1
                         continue
@@ -107,7 +111,9 @@ class Observer:
                     # while invalidating the old document's execution context.
                     if previous:
                         try:
-                            if not await old[previous][1].evaluate("s=>s.document===document"):
+                            if not await old[previous][1].evaluate(
+                                "s=>s.document===document && s.root===document.documentElement"
+                            ):
                                 previous = None
                         except BrowserError:
                             previous = None
@@ -117,8 +123,9 @@ class Observer:
                     else:
                         self.frame_seq += 1
                         key = f"f{self.frame_seq}"
-                        doc = await frame.evaluate_handle("({document,nodes:new WeakMap(),next:0})")
-                    extra = await doc.evaluate(DOM, {"nodes": 6000 - nodes, "controls": 2000 - len(data["elements"])})
+                        doc = await frame.evaluate_handle("({document,root:document.documentElement,nodes:new WeakMap(),next:0})")
+                    extra = await doc.evaluate(DOM, {"nodes": 6000 - nodes, "controls": 2000 - len(data["elements"]),
+                                                    "collection": collection})
                     if frame.url != extra["source_url"] or not await self.frame_allowed(frame):
                         blocked += 1
                         continue
@@ -129,16 +136,20 @@ class Observer:
                     roots += extra["open_shadow_roots"]
                     data["candidate_limit"] |= extra["candidate_limit"]
                     data["sensitive_values"].extend(extra["sensitive_values"])
+                    data["form_revisions"].extend(extra["form_revisions"])
                     data["elements"].extend({**entry, "frame": info} for entry in extra["elements"])
                     pending.extend((child, depth + 1) for child in frame.child_frames[:13])
-            except (BrowserError, ValueError, TimeoutError):
+            except TimeoutError:
+                timeouts += 1
+                blocked += 1
+            except (BrowserError, ValueError):
                 blocked += 1
             finally:
                 if doc is not None:
                     await doc.dispose()
         await asyncio.gather(*(doc.dispose() for _, doc, _ in old.values()), return_exceptions=True)
         data["candidate_limit"] |= bool(pending or blocked)
-        return {"blocked_frames": blocked, "frames_observed": len(self.scopes),
+        return {"blocked_frames": blocked, "frame_timeouts": timeouts, "frames_observed": len(self.scopes),
                 "frame_limit": bool(pending), "open_shadow_roots": roots,
                 "closed_shadow_roots": "unsupported", "scanned_nodes": nodes}
 
@@ -164,14 +175,22 @@ class Observer:
             return {k: self.sanitize(v) for k, v in value.items()}
         return value
 
-    async def observe(self, page, tab_id, goal="", _retry=0, *, directory=False, structure=False, research=False):
-        start = time.perf_counter()
-        await asyncio.gather(*(h.dispose() for h in self.bindings.values()), return_exceptions=True)
+    async def discard_targets(self):
+        """Retire the current target set before yielding to browser cleanup."""
+        handles = self.bindings
         self.bindings, self.registry, self.private_targets = {}, {}, {}
+        await asyncio.gather(*(h.dispose() for h in handles.values()), return_exceptions=True)
+
+    async def observe(self, page, tab_id, goal="", _retry=0, *, directory=False, structure=False, research=False,
+                      _review_controls=None):
+        start = time.perf_counter()
+        await self.discard_targets()
         same_document = False
         if self.document is not None and self.page == page:
             try:
-                same_document = await self.document.evaluate("s=>s.document===document")
+                same_document = await self.document.evaluate(
+                    "s=>s.document===document && s.root===document.documentElement"
+                )
             except BrowserError:
                 pass
         if not same_document:
@@ -185,25 +204,45 @@ class Observer:
             self.directory_cache = None
             self.research_cache = None
             self.previous_research = set()
-            self.document = await page.evaluate_handle("({document,nodes:new WeakMap(),next:0})")
+            self.document = await page.evaluate_handle("({document,root:document.documentElement,nodes:new WeakMap(),next:0})")
             self.generation += 1
         self.page, self.tab_id = page, tab_id
-        query, self.pending_query = self.pending_query, None
+        if _review_controls is not None:
+            if self.pending_query:
+                raise ValueError("Control scope changed while awaiting review")
+            query, excluded = _review_controls
+        else:
+            query, self.pending_query = self.pending_query, None
+            excluded = self.expanded_nodes
+        self.control_scope = None
         expansion = {}
         if not same_document or page.url != self.observed_url:
             self.expanded_nodes.clear()
             self.expansions = 0
+            if _review_controls is not None:
+                raise ValueError("Control document changed while awaiting review")
             if query:
                 expansion["expansion"] = "document_changed"
                 query = None
         self.observed_url = page.url
-        data = await self.document.evaluate(DOM)
-        coverage = await self.collect_scopes(page, data)
+        # Interactive tasks can expose structural groups without switching
+        # their ordinary form observation to the collection-only projection.
+        collection = bool(directory or (structure and structure != "interactive"))
+        if self.collection_projection != collection:
+            self.previous.clear()
+            self.collection_projection = collection
+        data = await self.document.evaluate(DOM, {"nodes": 6000, "controls": 2000, "collection": collection})
+        coverage = await self.collect_scopes(page, data, collection=collection)
         # Guard extraction before reading background data, even when a scoped
         # control expansion omits the dialog itself.
         modal = data.pop("blocking_modal")
         coverage["blocking_modal"] = modal
         coverage["viewport_truncated"] = data.pop("viewport_limited")
+        if (research or directory) and not modal:
+            # CSSOM changes and media queries can change visibility without a
+            # DOM mutation. Keep the comparison local to the document handle.
+            # Large views are re-read instead of caching a clipped prefix.
+            rendered = await self.document.evaluate(RENDER_REVISION)
         if research and not modal:
             from .research import READ_RESEARCH, terms
             revision = await self.document.evaluate("""s => {
@@ -228,7 +267,7 @@ class Observer:
                 if (s.researchWatch.takeRecords().length) s.researchRevision++;
                 return s.researchRevision;
             }""")
-            key = (self.generation, revision, goal, page.url)
+            key = (self.generation, revision, rendered, goal, page.url)
             cached = self.research_cache
             hit = cached is not None and cached[0] == key and time.monotonic() - cached[1] < .75
             if hit:
@@ -261,18 +300,23 @@ class Observer:
             subject = directory.removeprefix("semantic:") if isinstance(directory, str) else ""
             arguments = {"limit": limit, "table": directory in {"table", "table rows"}, "subject": subject.casefold()}
             stamp = await self.document.evaluate(r"""s=>{
+                const clean=s=>(s||'').replace(/\s+/g,' ').trim();
+            """ + COLLECTION_STATE + r"""
                 if(!s.watch) {
                     s.revision=0;
                     s.watch=new MutationObserver(()=>s.revision++);
-                    s.watch.observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true});
+                    s.watch.observe(document,{subtree:true,childList:true,characterData:true,attributes:true});
                     s.events=new AbortController();
                     for(const event of ['input','change','scroll','resize','load'])
                         addEventListener(event,()=>s.revision++,{capture:true,signal:s.events.signal});
                 }
                 if(s.watch.takeRecords().length)s.revision++;
-                return [location.href,document.readyState,s.revision,scrollX,scrollY,innerWidth,innerHeight];
+                // selectedIndex, checked and value may change without a DOM mutation or input event.
+                const scope=document.querySelector('main,[role=main]') || document.body;
+                return [location.href,document.readyState,s.revision,scrollX,scrollY,innerWidth,innerHeight,
+                        !!scope && collectionFiltered(scope)];
             }""")
-            key = (tab_id, stamp, limit, arguments["table"], subject)
+            key = (self.generation, tab_id, stamp, rendered, limit, arguments["table"], subject)
             cached = self.directory_cache
             if cached is not None and cached[0] == key and time.monotonic() - cached[1] < 0.75:
                 data["directory"] = cached[2]
@@ -313,6 +357,10 @@ class Observer:
         compact_directory = bool(directory and data.get("directory"))
         limit = 12 if compact_directory else 80
         eligible = [element for element in all_elements if not element["sensitive"]]
+        if collection:
+            eligible = [e for e in eligible if e["visible"] and (
+                not e["search_interface"]["editable"] or e["search_interface"]["search_semantics"]
+            )]
         if compact_directory and not query:
             # Bind forward controls and directory routes. Record extraction reads
             # the visible cards directly, so their individual links need no handles.
@@ -331,7 +379,7 @@ class Observer:
                 return len(query.intersection(re.findall(r"\w+", label.casefold())))
 
             eligible = [e for e in eligible if e["visible"] and not e["blocked_by_modal"]
-                        and node_key(e) not in self.expanded_nodes and score(e)]
+                        and node_key(e) not in excluded and score(e)]
             limit = 12
             candidates = sorted(eligible, key=lambda e: (-score(e), priority(e)))[:limit]
         else:
@@ -374,7 +422,8 @@ class Observer:
                 try:
                     current, token = await handle.evaluate(BOUND_METADATA, doc)
                     if token != element["identity"] or current != {
-                        k: v for k, v in element.items() if k not in {"index", "identity", "frame", "shadow_depth"}
+                        k: v for k, v in element.items()
+                        if k not in {"index", "identity", "frame", "shadow_depth", "publication"}
                     }:
                         await handle.dispose()
                         return None
@@ -412,28 +461,46 @@ class Observer:
         if not coherent:
             await asyncio.gather(*(item[2].dispose() for item in inspected), return_exceptions=True)
             if _retry < 1:
-                return await self.observe(page, tab_id, goal, _retry=1, directory=directory, structure=structure, research=research)
+                return await self.observe(page, tab_id, goal, _retry=1, directory=directory, structure=structure,
+                                          research=research, _review_controls=_review_controls)
             raise ValueError("Page changed repeatedly during semantic observation; no coherent evidence available")
         if len(inspected) < len(candidates) and _retry < 1:
             await asyncio.gather(*(item[2].dispose() for item in inspected), return_exceptions=True)
-            self.pending_query = query
-            retried = await self.observe(page, tab_id, goal, _retry=1, directory=directory, structure=structure, research=research)
+            if _review_controls is None:
+                self.pending_query = query
+            retried = await self.observe(page, tab_id, goal, _retry=1, directory=directory, structure=structure,
+                                         research=research, _review_controls=_review_controls)
             retried["observation_metrics"]["read_attempts"] = 2
             retried["observation_metrics"]["duration_ms"] = round((time.perf_counter() - start) * 1000, 2)
             return retried
         if query:
-            self.expansions += 1
-            self.expanded_nodes.update(item[0]["node_token"] for item in inspected)
+            # Approval must inspect the same query window, without consuming
+            # another expansion or letting previously returned controls back in.
+            self.control_scope = (query, frozenset(excluded))
+            if _review_controls is None:
+                self.expansions += 1
+                self.expanded_nodes.update(item[0]["node_token"] for item in inspected)
             expansion.update(expansion="matched" if inspected else "exhausted",
                              matching_remaining=len(eligible) - len(inspected))
-        data["elements"] = [item[0] for item in inspected]
+        data["elements"] = []
+        for control, _, _ in inspected:
+            # A read-side observation may need a search control. Its private
+            # field contents are neither public evidence nor tool arguments.
+            publication = control.pop("publication", {})
+            public = {**control, **publication}
+            if collection and public.get("context"):
+                context = public["context"].copy()
+                if context.get("heading") not in data["headings"]:
+                    context["heading"] = ""
+                public["context"] = context
+            data["elements"].append(public)
         data["url"], data["tab_id"] = source_url, tab_id
         data["form_state"] = hashlib.sha256(
             json.dumps(
-                [
-                    {k: e[k] for k in ("node_token", "value", "checked", "selected", "invalid")}
+                {"revision": data.pop("form_revisions"), "controls": [
+                    {k: e[k] for k in ("node_token", "checked", "selected", "invalid")}
                     for e in data["elements"]
-                ],
+                ]},
                 sort_keys=True,
             ).encode()
         ).hexdigest()
@@ -566,6 +633,7 @@ class Observer:
         locator, _ = self.target(decision)
         element = self.private_targets[decision.target.element_id]
         handle = self.bindings[decision.target.element_id]
+        document = self.document
         if element.get("frame"):
             frame, document, url = self.scopes[element["frame"]["id"]]
             try:
@@ -584,7 +652,8 @@ class Observer:
         current = await handle.evaluate(METADATA)
         role, name, _ = native_semantics(await locator.aria_snapshot(timeout=1500), current)
         keys = ("type", "safe", "disabled", "readonly", "href", "form", "expanded", "checked", "selected", "value", "blocked_by_modal",
-                "context", "controls", "pressed", "busy", "required", "invalid", "validation_message")
+                "context", "controls", "pressed", "busy", "required", "invalid", "validation_message",
+                "description", "labels", "labelledby", "describedby", "placeholder")
         if decision.decision == "SET_SLIDER" and current.get("slider") != element.get("slider"):
             raise ValueError("Slider limits changed since observation; reobserve")
         if decision.decision == "SEARCH":
@@ -597,4 +666,8 @@ class Observer:
             raise ValueError("Target changed since observation; reobserve")
         if not current["actionable"]:
             raise ValueError("Target is hidden, disabled, sensitive, or outside the active modal")
+        if not await document.evaluate(
+            "s=>s.document===document && s.root===document.documentElement && s.observedForm===s.formReader(s)"
+        ):
+            raise ValueError("Form or document changed since observation; inspect before acting")
         return locator, element, handle

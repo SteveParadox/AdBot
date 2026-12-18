@@ -94,13 +94,23 @@ def directory_intent(objective, options, has_dataset=False):
     return inventory_subject(objective)
 
 
-def inventory_subject(objective):
+def _inventory_start(terms):
+    start = next((i for i, term in enumerate(terms) if term not in _PREFIX), len(terms))
+    return start if start < len(terms) and terms[start] in _INVENTORY else None
+
+
+def inventory_lead(objective):
+    """Recognize the request frame even when its subject is too complex."""
+    return _inventory_start(words(objective)) is not None
+
+
+def inventory_subject(objective, *, coordinated=False):
     """Extract a simple literal category for either kind of inventory."""
     wording = _wording(objective)
     tokens = list(re.finditer(r"[^\W_]+", wording))
     terms = [token[0] for token in tokens]
-    start = next((i for i, term in enumerate(terms) if term not in _PREFIX), len(terms))
-    if start == len(terms) or terms[start] not in _INVENTORY:
+    start = _inventory_start(terms)
+    if start is None:
         return None
     start += 1
     # Only consume request framing. Words such as "inventory" and "surface"
@@ -128,9 +138,36 @@ def inventory_subject(objective):
             return entity
     # Keep the entire subject. Stripping internal words or replacing it with
     # a familiar synonym can silently change which records qualify.
-    if _simple_subject(terms[start:]):
+    if _simple_subject(terms[start:]) or coordinated and shared_modifiers(phrase):
         return "semantic:" + phrase
     return None
+
+
+def shared_modifiers(subject):
+    """Retain both modifiers of one explicit collection head.
+
+    'Editing and publishing tools' has one head. Separate inventories,
+    disjunctions and instructions joined to an inventory remain unresolved.
+    """
+    terms = words((subject or "").removeprefix("semantic:"))
+    if not (4 <= len(terms) <= 8 and terms.count("and") == 1):
+        return ()
+    split = terms.index("and")
+    left, right = terms[:split], terms[split+1:-1]
+    if not (_simple_subject(left) and _simple_subject(right)):
+        return ()
+    if terms[-1] not in _NOUNS:
+        # Coordinated nominalized actions can also qualify unseen plural
+        # heads. Do not infer this structure from two arbitrary nouns.
+        if (not terms[-1].endswith("s") or terms[-1].endswith(("ss", "us", "is"))
+                or terms[-1] in _SCOPE_MODIFIERS | _INVENTORY or not terms[-1].isalpha()
+                or right[-1].endswith("s")
+                or not left[-1].endswith(("ing", "ion", "ment", "ance", "ence", "ism"))):
+            return ()
+    if any(term in _INVENTORY or term in _NOUNS or term in _NOUNS.values()
+           for term in left + right) or (left[-1].endswith("s") and not left[-1].endswith(("is", "ss"))):
+        return ()
+    return left, right
 
 
 def _simple_subject(terms):
@@ -147,9 +184,16 @@ def literal_category(entity):
     return match[1] if match else ""
 
 
+def literal_tag(entity):
+    if not entity.startswith("semantic:"):
+        entity = inventory_subject(entity) or ""
+    match = re.fullmatch(r"semantic:(?:entries|items|records) tagged (.+)", entity)
+    return match[1] if match else ""
+
+
 def collection_role(entity):
     """Requested record type, independent of the broader catalogs to inspect."""
-    if not entity or literal_category(entity):
+    if not entity or literal_category(entity) or literal_tag(entity):
         return ""
     if entity in _KINDS:
         return entity
@@ -164,7 +208,7 @@ def collection_kinds(entity):
 def collection_topic(entity):
     if not entity or entity in _COLLECTIONS:
         return ""
-    if label := literal_category(entity):
+    if label := literal_category(entity) or literal_tag(entity):
         return label
     subject = entity.removeprefix("semantic:")
     return subject.rpartition(" ")[0] if collection_role(entity) else subject

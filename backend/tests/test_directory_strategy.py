@@ -26,6 +26,36 @@ def observation(rows, *, total=1, forward=0, filtered=False):
             "kind": "tools", "filtered": filtered, "truncated": False, "busy": False, "forward_enabled": forward}}
 
 
+@pytest.mark.parametrize(("first", "second"), [
+    ("?ref=10&color=blue", "?color=blue&ref=10"),
+    ("?q=dark%20blue", "?q=dark+blue"),
+    ("?utm_campaign=news&id=52", "?id=52"),
+    ("?utm_source=search", "?utm_source=mail"),
+])
+def test_aliases_are_one_record_and_the_observed_source_stays_intact(first, second):
+    base = "https://example.test/details"
+    state = {}
+    strategy = DirectoryCollection("tools", state)
+    _, reason = strategy.advance(observation([row("West", "", base + suffix)
+                                             for suffix in (first, second)], total=2), 1, Policy())
+    result = directory_result(state, reason)
+    assert result["partial"] and result["directory"]["unique_records"] == 1
+    assert result["evidence"][0]["source_url"] == base + first
+
+
+def test_record_keys_preserve_distinct_application_values_and_ambiguous_aliases_are_unresolved():
+    from app.agent.progress import canonical_url
+
+    base = "https://example.test/details?"
+    for first, second in [("item=1", "item=2"), ("a=1&a=2", "a=2&a=1"), ("ref=x", "ref=y")]:
+        assert canonical_url(base + first, record_identity=True) != canonical_url(base + second, record_identity=True)
+    state = {}
+    rows = [row("First", "", base + "id=a"), row("Second", "", base + "id=a&utm_content=preview")]
+    _, reason = DirectoryCollection("tools", state).advance(observation(rows), 1, Policy())
+    result = directory_result(state, reason)
+    assert result["partial"] and result["directory"]["unknown"] == 1 and not result["claims"]
+
+
 @pytest.mark.parametrize("rows,changes,fragment", [
     ([row("Bot", "AI chatbot")], {"total": 2}, "advertised total"),
     ([row("Other", "AI")], {}, "could not be classified"),
@@ -425,6 +455,65 @@ def test_semantic_checkpoint_requires_review_bound_to_record_and_source():
     directory.save_classification(record, decision)
     assert directory_result(state)["verification"]["complete"]
     record["source_url"] += "/different"
+    assert directory_result(state)["partial"] and not directory_result(state)["claims"]
+
+
+def test_restored_abstention_rechecks_unchanged_observation_after_policy_upgrade(monkeypatch):
+    from app.agent import classification, directory as module
+
+    text = "Aalto is a ceramic kiln. Accessory only: No"
+    sample = observation([{**row("Aalto", ""), "description": text, "quote": text}])
+    state = {"classification_calls": 2, "offline_semantics": {"pairs": 8}}
+    with monkeypatch.context() as legacy:
+        legacy.setattr(module, "direct_assessment", lambda entity, row: ("unknown", None))
+        legacy.setattr(classification, "REVIEW_POLICY", "legacy")
+        directory = DirectoryCollection("semantic:ceramic kilns", state)
+        directory.advance(sample, 1, Policy())
+    record, = state["records"].values()
+    assert record["classification"] == "unknown"
+    restored = DirectoryCollection(directory.entity, state)
+    assert record["classification"] == "match"
+    restored.advance(sample, 2, Policy())
+    assert not record.get("classification_conflict")
+    assert directory_result(state)["verification"]["complete"]
+    assert state["classification_calls"] == 2 and state["offline_semantics"] == {"pairs": 8}
+
+
+def test_changed_review_contract_invalidates_votes_without_losing_work_or_refunding_calls(monkeypatch):
+    from app.agent import classification
+
+    text = "Fires glazed clay vessels in a temperature-controlled chamber."
+    sample = observation([{**row("Kova", ""), "description": text, "quote": text}])
+    state = {"classification_calls": 2}
+    directory = DirectoryCollection("semantic:ceramic kilns", state)
+    directory.advance(sample, 1, Policy())
+    record, = state["records"].values()
+    payload = assessment_payload(directory.entity, [record])
+    result = AssessmentBatch(records=[{"id": 1, "classification": "match", "evidence": 1}])
+    decision = dict(record)
+    with monkeypatch.context() as legacy:
+        legacy.setattr(classification, "REVIEW_POLICY", "legacy")
+        assert apply_assessments([decision], payload, result, review=result.model_copy(deep=True)) == 1
+        directory.save_classification(record, decision)
+        assert directory_result(state)["verification"]["complete"]
+    assert directory_result(state)["partial"] and not directory_result(state)["claims"]
+    restored = DirectoryCollection(directory.entity, state)
+    assert state["classification_calls"] == 2 and len(state["records"]) == len(state["pages"]) == 1
+    assert record["classification"] == "unknown" and not record.get("review_digest")
+    assert restored.blocker()
+
+
+def test_digest_cannot_substitute_for_current_membership_evidence():
+    from app.agent.classification import verdict_digest
+
+    text = "A demonstration video for wheelbarrows in transit."
+    sample = observation([{**row("Sage", ""), "description": text, "quote": text}])
+    state = {}
+    directory = DirectoryCollection("semantic:wheelbarrows", state)
+    directory.advance(sample, 1, Policy())
+    record, = state["records"].values()
+    record.update(classification="match", method="semantic_directory", classification_quote=text)
+    record["review_digest"] = verdict_digest(state["classification_scope"], record)
     assert directory_result(state)["partial"] and not directory_result(state)["claims"]
 
 
