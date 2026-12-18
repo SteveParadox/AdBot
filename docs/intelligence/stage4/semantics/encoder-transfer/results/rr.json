@@ -1,0 +1,23 @@
+{
+  "model": "rr",
+  "projection_sha256": "1db1cafd6b7ee543da0295d880e672cfb1f7463585ba75d82294554d1de61b9e",
+  "results_sha256": "843f089773c33de552cf16374214aeae0de2423adf116e45482dba2c79ffb093",
+  "n": 828,
+  "input_limit": 160,
+  "totals": {
+    "pairs": 1537,
+    "tokens": 39904,
+    "skipped": 0
+  },
+  "versions": {
+    "ort": "1.22.1",
+    "numpy": "2.2.6",
+    "tokenizers": "0.22.2"
+  },
+  "setup_cpu_s": 2.0757967489999998,
+  "cpu_s": 52.703792762,
+  "wall_s": 90.54552024800068,
+  "rss_kib": 421416,
+  "median_us": 79520.0,
+  "p95_us": 279497
+}
