@@ -18,6 +18,7 @@ export type SkillVersion = {
   validation?: {
     suite: string; challenges: number; required: number; passed: number; baseline_passed: number; panel_digest: string;
   };
+  lookup?: {kind: string; pattern: string; precision: number; unit: string};
   mapping?: {
     strategy: string; identity_field: string; row_limit: number; proposal_limit: number;
     evaluation: {
@@ -71,6 +72,16 @@ export function SkillReport({ report }: { report?: SkillReportData }) {
 const label = {approve: "Approve", retire: "Retire", rollback: "Roll back to"};
 const readable = (value: string) => value.replaceAll("_", " ");
 
+function fieldFormat(value: SkillVersion["lookup"]) {
+  if (!value || !Number.isSafeInteger(value.precision) || value.precision < 0 || value.precision > 6) return "";
+  const {kind, pattern, precision, unit} = value;
+  if (kind === "date" && !pattern && !precision && !unit) return "Calendar date · YYYY-MM-DD";
+  if (kind === "identifier" && !unit && !precision && /^[LD.-]{3,16}$/.test(pattern)
+    && pattern.includes("L") && pattern.includes("D")) return pattern + " · L means letter and D means digit";
+  if (pattern || !(kind === "decimal" && !unit || kind === "measurement" && /^(?:[a-zA-Z]{1,4}|%)$/.test(unit))) return "";
+  return units(precision, "decimal place") + (unit ? " · " + unit : "");
+}
+
 export function VersionReview({ skill, site, disabled, review }: {
   skill: SkillVersion; site?: Website; disabled: boolean; review: (action: Action) => void;
 }) {
@@ -78,7 +89,13 @@ export function VersionReview({ skill, site, disabled, review }: {
   const mapping = skill.mapping;
   const score = mapping?.evaluation;
   const checks = skill.validation;
-  const mappingSafe = mapping ? skill.permission === "propose_read_only_mapping_and_project_verified_output" &&
+  const format = fieldFormat(skill.lookup);
+  const scopeSafe = skill.lookup ? !!format && !mapping && skill.permission === "propose_observed_field_for_verification" &&
+    skill.operations.length === 1 && skill.operations[0] === "propose_field_citation" && skill.capability === "rendered_field" &&
+    skill.engine === "literal-field-v1" && skill.fields.length === 1 && skill.budget.proposals === 1 &&
+    skill.budget.references === 1 && skill.budget.observations === 1 && checks?.suite === "field-transfer-v1" &&
+    checks.challenges === skill.fixture_count :
+    mapping ? skill.permission === "propose_read_only_mapping_and_project_verified_output" &&
     score && score.positive > 0 && score.negative > 0 &&
     score.candidate_correct === score.positive && score.candidate_correct > score.baseline_correct &&
     score.incorrect_proposals === 0 : skill.permission === "verified_output_only";
@@ -86,9 +103,9 @@ export function VersionReview({ skill, site, disabled, review }: {
   const transferPassed = checks ? Number.isSafeInteger(checks.challenges) && checks.challenges > 0 &&
     checks.required === checks.challenges && checks.passed === checks.required &&
     Number.isSafeInteger(checks.baseline_passed) && checks.baseline_passed >= 0 &&
-    (mapping ? checks.passed > checks.baseline_passed : checks.passed >= checks.baseline_passed) &&
+    (mapping || skill.lookup ? checks.passed > checks.baseline_passed : checks.passed >= checks.baseline_passed) &&
     /^[a-f0-9]{64}$/.test(checks.panel_digest) : !identityAudit;
-  const eligible = skill.compatible && skill.fixture_count > 0 && skill.failed_fixtures === 0 && mappingSafe && transferPassed;
+  const eligible = skill.compatible && skill.fixture_count > 0 && skill.failed_fixtures === 0 && scopeSafe && transferPassed;
   const activate = skill.state === "candidate" ? "approve" :
     skill.state === "superseded" && skill.reviewed_at ? "rollback" : null;
   return <details className="skill-version" onToggle={event => {if (!event.currentTarget.open) setAction(undefined);}}>
@@ -99,6 +116,11 @@ export function VersionReview({ skill, site, disabled, review }: {
     <dl>
       <dt>Operations</dt><dd>{skill.operations.map(readable).join(" → ")}</dd>
       <dt>Scope</dt><dd>{readable(skill.permission)} · {readable(skill.capability)} · {skill.engine}</dd>
+      {skill.lookup && <>
+        <dt>Field format</dt><dd>{format || "Unavailable"}</dd>
+        <dt>Read-only field selection</dt><dd>Proposes one source excerpt on this site for independent verification.
+          The named subject, field and observed value format must match. Changed or ambiguous fields follow normal review.</dd>
+      </>}
       {mapping && score && <>
         <dt>Identity field</dt><dd>{mapping.identity_field} · {mapping.strategy}</dd>
         <dt>Read-only mapping</dt><dd>Up to {mapping.proposal_limit} proposal per task on a single visible table
@@ -121,7 +143,8 @@ export function VersionReview({ skill, site, disabled, review }: {
       <dt>Version digest</dt><dd><code>{skill.digest}</code></dd>
     </dl>
     {action ? <div role="group" aria-label="Confirm review">
-      <p>{action === "retire" ? "Retirement permanently prevents reuse of this version." : mapping ?
+      <p>{action === "retire" ? "Retirement permanently prevents reuse of this version." : skill.lookup ?
+        "This version replaces the active version for this field on this site. It can select one observed excerpt before verification. It cannot authorize an action or verify an answer." : mapping ?
         "This version replaces the active version for these fields on this site. It can propose a read-only mapping before model selection. Each row still requires fresh classification and verification." :
         "This version will replace any active version for these fields on this site. It can only process verified captures."}</p>
       <div className="skill-actions">
@@ -166,12 +189,12 @@ export function SkillRegistry({ token, sites, namespace }: { token: string; site
   }
   return <details className="panel skill-registry" onToggle={event => setOpen(event.currentTarget.open)}>
     <summary>Review reusable skills</summary>
-    <p>Verified captures can suggest a report format or a read-only table mapping for the same site. Review each version before reuse.</p>
+    <p>Verified tasks can suggest a report format, table mapping or literal field selection for the same site. Review each version before reuse.</p>
     {namespace === "workspace" && <form className="skill-actions" onSubmit={event => {
       event.preventDefault();
       if (job.trim()) void change("/from-task", {job_id: job.trim()});
     }}>
-      <Field label="Verified capture task ID"><input value={job} maxLength={36} required disabled={busy}
+      <Field label="Verified capture or lookup task ID"><input value={job} maxLength={36} required disabled={busy}
         onChange={event => setJob(event.target.value)} /></Field>
       <Button type="submit" disabled={busy || !job.trim()}>Propose version</Button>
     </form>}
@@ -186,7 +209,8 @@ export function SkillRegistry({ token, sites, namespace }: { token: string; site
       <VersionReview key={`${skill.id}:${skill.revision}:${skill.digest}`} skill={skill}
         site={sites.find(site => site.id === skill.website_id)} disabled={busy || versions.isFetching || versions.isError}
         review={action => void change(`/${encodeURIComponent(skill.id)}/review`, {action, revision: skill.revision, digest: skill.digest,
-          ...(action !== "retire" && skill.mapping ? {acknowledge_mapping: true} : {})})} />
+          ...(action !== "retire" && skill.mapping ? {acknowledge_mapping: true} : {}),
+          ...(action !== "retire" && skill.lookup ? {acknowledge_lookup: true} : {})})} />
     )}
     {(page > 0 || (versions.data?.total || 0) > 25) && <Pager page={page} setPage={setPage} total={versions.data?.total || 0} />}
   </details>;
