@@ -146,3 +146,39 @@ def test_a_known_site_search_cannot_be_activated_by_url(kind):
     with pytest.raises(PermissionError, match="Explicit task prohibition"):
         guard(initial_plan(spec, 10), command(kind, url=URL + "tools?a=1&b=2#new"), {"elements": [target]})
     assert guard(initial_plan(spec, 10), command(kind, url=URL + "other"), {"elements": [target]})
+
+
+async def test_prohibited_form_and_opener_remain_nonavailable_after_restore():
+    import json
+    from app.agent.policy_memory import restrict_search_destinations, preflight
+    from app.security import PolicyError
+
+    spec = specification("Find public tide charts.", ["Never open the site search."], OPTIONS, [])
+    field = {**FIELD, "form": {"action": URL + "find", "method": "GET"}}
+    private = {**OPENER, "href": URL + "open?token=placeholder"}
+    memory = {}
+    restrict_search_destinations(memory, spec, {"elements": [OPENER, field, private]})
+    restored = json.loads(json.dumps(memory))
+    assert "placeholder" not in str(restored)
+
+    async def forbidden(url):
+        raise AssertionError("The owner's directive precludes the request")
+
+    for url in (OPENER["href"], field["form"]["action"], private["href"]):
+        with pytest.raises(PolicyError):
+            await preflight(restored, url, forbidden)
+    assert "placeholder" not in str(restored)
+
+
+def test_restrictions_never_replace_an_existing_policy_denial_or_grow_unbounded():
+    from app.agent.policy_memory import restrict_search_destinations, MAX_RESTRICTIONS
+    from app.security import PolicyError
+
+    spec = specification("Find public tide charts.", ["Do not use site search."], OPTIONS, [])
+    memory = {"policy_restrictions": {OPENER["href"]: "robots_restriction"}}
+    with pytest.raises(PolicyError, match="registry exhausted"):
+        restrict_search_destinations(memory, spec, {"elements": [
+            OPENER, *[{**OPENER, "href": URL + str(n)} for n in range(MAX_RESTRICTIONS)]
+        ]})
+    assert len(memory["policy_restrictions"]) == MAX_RESTRICTIONS
+    assert memory["policy_restrictions"][OPENER["href"]] == "robots_restriction"

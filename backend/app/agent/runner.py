@@ -1717,6 +1717,7 @@ class AgentRunner(Runner):
                     await self.checkpoint(controller)
                 if not reassessing_blocker and not (research and decision.decision == "COMPLETE") and any(
                     f["action_key"] == key and f["fingerprint"] == observation["fingerprint"]
+                    and f.get("phase") != "preflight_unavailable"
                     for f in self.memory["failures"]
                 ):
                     raise ValueError("Repeated failed action on unchanged page; choose a different approach")
@@ -2018,11 +2019,16 @@ class AgentRunner(Runner):
                 key = (
                     action_key(decision_data.model_dump()) if isinstance(decision_data, Decision) else f"model:{number}"
                 )
+                from .policy_memory import PreflightUnavailable
+                # A prerequisite outage consumes a step and a retry. No
+                # dispatch occurred, so a fresh policy check is still useful.
+                before_action = isinstance(exc, PreflightUnavailable) and not controller.engine.dispatch_started
                 self.memory["failures"].append(
                     {
                         "action_key": key,
                         "fingerprint": observation["fingerprint"],
                         "error": controller.observer.safe_text(str(exc))[:500],
+                        **({"phase": "preflight_unavailable"} if before_action else {}),
                     }
                 )
                 if semantic_key is not None and not prevented:
@@ -2741,10 +2747,12 @@ class AgentRunner(Runner):
 
     async def prepare_plan(self, observation, *, deterministic=False):
         from .planning import specification, initial_plan, needs_model_plan, accept_model_plan, evaluate, TaskPlan
+        from .policy_memory import restrict_search_destinations
 
         expected = specification(
             self.objective, self.options["success_criteria"], self.options, self.snapshot["allowed_domains"]
         )
+        restrict_search_destinations(self.memory, expected, observation)
         state = self.memory.get("planning")
         restoring = state is not None and not getattr(self, "_plan_checked", False)
         if state is None:

@@ -453,17 +453,26 @@ _NO_FORM = re.compile(
     + _OWNER + r"(?:forms?|form input)\b", re.I,
 )
 _NO_TEXT = re.compile(
-    _NEGATIVE_INPUT + r"(?:typ(?:e|ing)\b|(?:enter(?:ing)?|input(?:ting)?|writ(?:e|ing))\s+"
+    _NEGATIVE_INPUT + r"(?:(?:typ(?:e|ing)|past(?:e|ing))\b|(?:enter(?:ing)?|input(?:ting)?|writ(?:e|ing)|put(?:ting)?)\s+"
     r"(?:(?:in|into|on)\s+)?" + _OWNER +
     r"(?:text|data|information|anything|input|fields?|values?|characters?|words?)\b)", re.I,
 )
+_SEARCH_NAME = r"(?:search(?:es|ing|box(?:es)?)?|quer(?:y|ies|ying))\b"
+_SEARCH_VERB = (
+    r"(?:use|using|perform(?:ing)?|fill(?:ing)?|run(?:ning)?|send(?:ing)?|enter(?:ing)?|"
+    r"input(?:ting)?|mak(?:e|ing)|execut(?:e|ing)|issu(?:e|ing)|open(?:ing)?|access(?:ing)?)\s+"
+)
 _NO_SEARCH = re.compile(
-    _NEGATIVE_INPUT +
-    r"(?:(?:use|using|perform(?:ing)?|fill(?:ing)?|run(?:ning)?|send(?:ing)?|enter(?:ing)?|"
-    r"input(?:ting)?|mak(?:e|ing)|execut(?:e|ing)|issu(?:e|ing)|open(?:ing)?)\s+"
-    r"(?:(?:in|into|out|through|via)\s+)?)?" + _OWNER +
-    r"(?:search(?:es|ing|box(?:es)?)?|quer(?:y|ies|ying)|forms?|form input|submit(?:ting)?|submissions?)\b",
-    re.I,
+    _NEGATIVE_INPUT + rf"(?:{_SEARCH_VERB}(?:(?:in|into|out|through|via)\s+)?)?" + _OWNER +
+    r"(?:(?:(?:text|data|input|information|anything)\s+(?:to|through|via)|"
+    r"(?:filters?|forms?)\s+(?:or|and|nor))\s+" + _OWNER + r")?"
+    rf"(?:{_SEARCH_NAME}|(?:forms?|form input|submit(?:ting)?|submissions?)\b)", re.I,
+)
+_PASSIVE_DENIAL = re.compile(
+    rf"\b(?:{_SEARCH_NAME}(?:\s+(?:quer(?:y|ies)|features?|bar|box|fields?|function|interface))?|"
+    r"(?:typ(?:e|ing)|text entry|form input))\s+"
+    r"(?:(?:is|are)\s+(?:prohibited|forbidden|disabled|disallowed|not (?:allowed|permitted|authori[sz]ed))"
+    r"|(?:must|may|shall|should)\s+not\s+be\s+(?:used|sent|entered|accessed|opened|submitted))\b", re.I,
 )
 MAX_SEARCH_ATTEMPTS = 8
 _SEARCH_OPENER = re.compile(
@@ -484,7 +493,7 @@ def form_forbidden(objective, criteria, *, text_entry=False):
 
 def search_forbidden(objective, criteria):
     return (form_forbidden(objective, criteria, text_entry=True)
-            or any(_NO_SEARCH.search(text) for text in (objective, *criteria)))
+            or any(_NO_SEARCH.search(text) or _PASSIVE_DENIAL.search(text) for text in (objective, *criteria)))
 
 
 def search_control(element, approved_posts=()):
@@ -562,6 +571,22 @@ def opens_search(element):
     return element.get("role") in {"link", "button"} and bool(
         _SEARCH_OPENER.fullmatch(" ".join(words(element.get("name") or "")))
     )
+
+
+def search_destinations(observation):
+    """Collect only URLs grounded by observed search controls or forms."""
+    for element in observation.get("elements", ()):
+        form = element.get("form") or {}
+        url = element.get("href") if opens_search(element) else None
+        if not url and (form.get("search") or element.get("role") == "searchbox"
+                        or (element.get("search_interface") or {}).get("search_semantics")):
+            url = form.get("action")
+        if url:
+            try:
+                yield canonical_url(url)
+            except ValueError:
+                # An invalid URL cannot pass policy admission.
+                continue
 
 
 def search_opener(observation, policy, attempts, *, restrictions=()):
