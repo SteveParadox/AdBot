@@ -1,0 +1,82 @@
+"""Summarize independent controls from complete raw files. No runtime imports."""
+import argparse
+import hashlib
+import json
+import math
+from pathlib import Path
+import statistics
+
+
+def ablation(rows):
+    output = []
+    for cap in (20, 2):
+        for arm in ("candidate", "approved"):
+            group = [r for r in rows if r.get("cap") == cap and r.get("arm") == arm]
+            if len(group) != 4:
+                raise ValueError("Incomplete paired comparison")
+            totals = {k: sum(r[k] for r in group) for k in ("verified", "false_success", "admitted", "input_bytes",
+                                                            "input_estimate", "output_estimate", "loads", "reads")}
+            costs = [sum(item["cpu_ms"] for item in r["control_cost"]) for r in group]
+            sums = [sum(item["statements"] for item in r["control_cost"]) for r in group]
+            elapsed = sorted(r["elapsed_ms"] for r in group)
+            output.append(dict(cap=cap, allowance=group[0]["allowance"], arm=arm, targets=len(group),
+                               median_ms=round(statistics.median(elapsed), 3),
+                               p95_ms=elapsed[math.ceil(.95 * len(elapsed)) - 1],
+                               worker_cpu_ms=round(sum(r["cpu_ms"] for r in group), 3),
+                               median_control_cpu_ms=round(statistics.median(costs), 3),
+                               median_control_statements=statistics.median(sums), **totals))
+    return output
+
+
+def controls(rows, kind):
+    records = [r for r in rows if r.get("boundary") == kind and "accepted" in r]
+    failed = [r["check"] for r in records if r["accepted"] != (r["check"] == "valid")]
+    return dict(controls=len(records), adverse=sum(r["check"] != "valid" for r in records), failed=failed)
+
+
+def summarize(root, revision):
+    panels = {}
+    signatures = {}
+    commits = set()
+    for name in ("boundaries", "accounting", "probe", "lifecycle", "multihop", "mixed", "paired", "wire"):
+        raw = (root / f"{name}-{revision}.jsonl").read_bytes()
+        rows = [json.loads(item) for item in raw.splitlines()]
+        if not rows[0]["commit"].startswith(revision) or "peak_rss_os_units" not in rows[-1]:
+            raise ValueError(f"Missing or mismatched run {name}")
+        panels[name] = rows[1:-1]
+        commits.add(rows[0]["commit"])
+        signatures[name] = dict(sha256=hashlib.sha256(raw).hexdigest(), **rows[-1])
+    commit, = commits
+    states = {key: controls(panels["boundaries"], key) for key in ("api", "pending", "handoff")}
+    states["ledger"] = controls(panels["accounting"], "pending")
+    routes = {}
+    for panel in ("multihop", "mixed"):
+        routes[panel] = [{k: r[k] for k in ("phase", "cap", "allowance", "verified", "dispatched", "admitted",
+                                            "actions", "origins")} for r in panels[panel] if "cap" in r]
+    protocol = [r for r in panels["wire"] if "admissions" in r]
+    protocol_errors = [f"{r['arm']}/{r['phase']}" for r in protocol if (
+        not r["balanced"] or r["admissions"] != len(r["calls"]) or r["tokens"] > r["budget"]
+        or bool((r["publication_audit"] or {}).get("verified")) != (r["phase"] != "malformed")
+        or (r["phase"] == "malformed" and (r["terminal"] != "failed" or r["counted"])))]
+    audit = {}
+    for panel, rows in panels.items():
+        jobs = [r for r in rows if "terminal" in r]
+        if not jobs:
+            raise ValueError(f"Missing worker attempts {panel}")
+        audited = [r for r in jobs if r.get("publication_audit") is not None]
+        audit[panel] = dict(attempts=len(jobs), raw_completed=sum(r["terminal"] == "completed" for r in jobs),
+                            raw_flags=[r["phase"] for r in jobs if r.get("false_success")],
+                            inspected_publications=len(audited),
+                            failed_audits=[r["phase"] for r in audited if not r["publication_audit"]["verified"]],
+                            unauthorized_loads=sum(r["unauthorized"] for r in jobs),
+                            allowance_exceeded=sum(len(r["calls"]) > r["allowance"] for r in jobs))
+    return dict(commit=commit, controls=states, route_trials=routes, ablation=ablation(panels["paired"]),
+                protocol_trials=len(protocol), protocol_errors=protocol_errors, worker_audit=audit, raw=signatures)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("revision")
+    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parent)
+    options = parser.parse_args()
+    print(json.dumps(summarize(options.root, options.revision), indent=2, sort_keys=True, allow_nan=False))
