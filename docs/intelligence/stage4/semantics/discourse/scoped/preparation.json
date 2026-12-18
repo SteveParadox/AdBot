@@ -1,0 +1,90 @@
+{
+  "revision": "ea935f26d8305fb79a41953ed89af756f8b0af19",
+  "long": {
+    "total": 390,
+    "method": {
+      "conflict": {
+        "nonmatch": 40,
+        "unknown": 15,
+        "match": 42
+      },
+      "exclusion_review": {
+        "nonmatch": 2
+      },
+      "insufficient": {
+        "nonmatch": 7,
+        "unknown": 20,
+        "match": 9
+      },
+      "related_only": {
+        "nonmatch": 29,
+        "match": 14
+      },
+      "review": {
+        "match": 85,
+        "nonmatch": 110,
+        "unknown": 17
+      }
+    },
+    "conflict_on_decidable": 82,
+    "cooccurring_cues": {
+      "read_conflict": 82,
+      "repeated": 62,
+      "attributed": 39,
+      "secondary": 17,
+      "field": 3,
+      "retracted": 6,
+      "needs_detail": 2
+    },
+    "fixed_correct": 64,
+    "fixed_incorrect": 112,
+    "deferred": 214
+  },
+  "prior": {
+    "total": 1393,
+    "method": {
+      "conflict": {
+        "unknown": 44,
+        "nonmatch": 7,
+        "match": 3
+      },
+      "counterevidence": {
+        "nonmatch": 2
+      },
+      "direct": {
+        "match": 7
+      },
+      "exclusion_review": {
+        "nonmatch": 13
+      },
+      "insufficient": {
+        "unknown": 82,
+        "nonmatch": 11,
+        "match": 1
+      },
+      "record_type": {
+        "nonmatch": 10
+      },
+      "related_only": {
+        "nonmatch": 182,
+        "unknown": 1,
+        "match": 2
+      },
+      "review": {
+        "nonmatch": 472,
+        "match": 467,
+        "unknown": 89
+      }
+    },
+    "conflict_on_decidable": 10,
+    "cooccurring_cues": {
+      "attributed": 6,
+      "read_conflict": 9,
+      "repeated": 8,
+      "needs_detail": 1
+    },
+    "fixed_correct": 327,
+    "fixed_incorrect": 25,
+    "deferred": 1041
+  }
+}

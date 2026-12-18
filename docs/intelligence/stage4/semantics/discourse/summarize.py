@@ -8,7 +8,24 @@ from statistics import median
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from paired import digest  # noqa: E402
+from paired import digest, release  # noqa: E402
+
+
+def check_sources(root, source):
+    """Compare the manifest to the released inputs, never to worker claims."""
+    sealed = json.loads((root / "manifest.json").read_text())
+    selected = sealed["changed"].copy()
+    expected = []
+    for panel, item, truth in release(source):
+        name = panel + "/" + item["id"]
+        key = digest(name)[:32]
+        if key not in selected:
+            continue
+        if selected.pop(key) != {"key": name, "truth": truth}:
+            raise ValueError("Changed reference answer")
+        expected.append(dict(item, id=key))
+    if selected or digest(expected) != sealed["data"]:
+        raise ValueError("Mismatched released inputs")
 
 
 def inspect(root, role, seal, inputs):
@@ -82,5 +99,7 @@ def summarize(root):
 if __name__ == "__main__":
     parser = ArgumentParser()
     parser.add_argument("directory", type=Path)
+    parser.add_argument("--source", type=Path, default=Path(__file__).resolve().parent.parent)
     args = parser.parse_args()
+    check_sources(args.directory, args.source)
     print(json.dumps(summarize(args.directory), sort_keys=True, indent=2, allow_nan=False))

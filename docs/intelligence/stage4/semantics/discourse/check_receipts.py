@@ -7,7 +7,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from summarize import summarize  # noqa: E402
+from summarize import check_sources, summarize  # noqa: E402
 
 
 def faults(header, rows):
@@ -29,8 +29,9 @@ def faults(header, rows):
         yield [header, dict(rows[0], **change), *rows[1:]]
 
 
-def check(source):
+def check(source, panels):
     approved = summarize(source)
+    check_sources(source, panels)
     with TemporaryDirectory() as temporary:
         root = Path(temporary)
         for name in ("baseline.jsonl", "candidate.jsonl", "projection.json", "manifest.json"):
@@ -47,11 +48,23 @@ def check(source):
                 count += 1
                 continue
             raise RuntimeError("Malformed report passed")
-        print("Valid paired report reproduced and", count, "receipt mutations rejected.")
+        manifest = root / "manifest.json"
+        report = json.loads(manifest.read_text())
+        row = next(iter(report["changed"].values()))
+        row["truth"] = "nonmatch" if row["truth"] == "match" else "match"
+        manifest.write_text(json.dumps(report))
+        try:
+            check_sources(root, panels)
+        except ValueError:
+            count += 1
+        else:
+            raise RuntimeError("Altered reference passed")
+        print("Valid paired report reproduced and", count, "receipt and label mutations rejected.")
 
 
 if __name__ == "__main__":
     parser = ArgumentParser()
     parser.add_argument("pair", type=Path)
+    parser.add_argument("--source", type=Path, default=Path(__file__).resolve().parent.parent)
     args = parser.parse_args()
-    check(args.pair)
+    check(args.pair, args.source)

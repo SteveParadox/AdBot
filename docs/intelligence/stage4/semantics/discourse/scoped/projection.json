@@ -1,0 +1,976 @@
+[
+  {
+    "id": "3f5b9f38b31bc244c2b3196c45970fc6",
+    "operation": "semantic",
+    "subject": "private sauna",
+    "objective": "Show overnight cabins with a private sauna reserved for our party.",
+    "name": "Slate Gully Cabin",
+    "description": "There's a private sauna for your party in a little shed behind this two-bed cabin. Firewood for the first evening is stacked under the eaves. Follow the boardwalk from the car park with the luggage trolley, then take the short flight of steps down to the cabin door. The walk takes a little longer after dark. We have no hot tub, but the lake steps are lit until ten."
+  },
+  {
+    "id": "9c94746ee8ef928611fc7dea291a7937",
+    "operation": "semantic",
+    "subject": "kite building kits",
+    "objective": "Find kite building kits with the parts to construct a flying kite.",
+    "name": "Diamond in a Folder",
+    "description": "This kite building kit contains pre-cut spars, a paper sail, tabs, tail and flying line. Follow the drawings to join the frame and stick on the sail, then take it out in a light breeze. The two colours of paper help you tell which way it's turning when it's high above the trees. There's room on the white half to paint a design of your own. We don't sell a completed version of this diamond.",
+    "label": "Build kit",
+    "tags": [
+      "Paper",
+      "Starter"
+    ]
+  },
+  {
+    "id": "fbd2853da1e123a07cf03ee87acaad67",
+    "operation": "semantic",
+    "subject": "verbatim transcription",
+    "objective": "Which providers do verbatim transcription of spoken interviews for clients?",
+    "name": "Porch Light Conversations",
+    "description": "Our main service is verbatim transcription of spoken interviews for local archives. We also arrange transfers from older media to digital files. Which kinds of tape can be handled depends on the machines available that week."
+  },
+  {
+    "id": "2fc34667cfca8a56c485ba62773b62ae",
+    "operation": "semantic",
+    "subject": "GPS track recording",
+    "objective": "Which hiking apps have GPS track recording so I can save the path I actually walked?",
+    "name": "Switchback Sketcher",
+    "description": "In this hiking app you can trace a planned route by hand over a live trail map, then save the sketch for printing. Tiles are fetched from the server whenever you pan and never stored. The planner doesn't follow your position or record an actual walk. The print view has room for the bus timetable and a box where the walk leader can write down meeting arrangements before handing out copies."
+  },
+  {
+    "id": "bce8bf5d64f6de43bf5062a67b57e321",
+    "operation": "semantic",
+    "subject": "performances with audio description",
+    "objective": "Which are performances with audio description for blind patrons?",
+    "name": "The Last Glass Roof, matinee",
+    "description": "Pick up a receiver before taking your seat. This performance has live audio description of the action and sets for blind patrons. There are no captions tonight, although a large print synopsis is available in the lobby.",
+    "label": "Audio access",
+    "tags": [
+      "Matinee",
+      "Headsets"
+    ]
+  },
+  {
+    "id": "02ea73efb4fc8d0fe2d94ed83b0b8bf8",
+    "operation": "semantic",
+    "subject": "paid school librarian vacancies",
+    "objective": "List paid school librarian vacancies.",
+    "name": "Mere End School, librarian",
+    "description": "We need a school librarian for a paid position starting next term. Hours total twenty-eight per week and can be arranged with the head before the contract is signed. Our priority this year is to reopen the reference room and make the local history collection available to older pupils. The number of days on site hasn't been settled.",
+    "label": "Library post",
+    "tags": [
+      "Staff",
+      "Salaried"
+    ]
+  },
+  {
+    "id": "7e744fd85e20cd92c5ef9765ffa90551",
+    "operation": "semantic",
+    "subject": "mattress drop-off sites",
+    "objective": "Show mattress drop-off sites where residents can bring their own used mattresses.",
+    "name": "Mile End Reuse Shed",
+    "description": "This mattress drop-off site is open to residents with proof of address, including tenants. Bring your used mattress in through the blue gate and wait for help with unloading. We have no home collection service."
+  },
+  {
+    "id": "6f8712f88725d5988605fbc66fad2d7e",
+    "operation": "semantic",
+    "subject": "verbatim transcription",
+    "objective": "Which providers do verbatim transcription of spoken interviews for clients?",
+    "name": "Murmur House Records",
+    "description": "There is no charge for cleaning a dusty case when we're digitising your audio cassettes. Family interview clients can add verbatim transcription at a per-minute rate. Ask for two copies of the files if relatives are sharing the bill."
+  },
+  {
+    "id": "9f3986cf8a293a83c752484521707b83",
+    "operation": "semantic",
+    "subject": "in-person pasta making classes",
+    "objective": "Which listings are in-person pasta making classes for beginners?",
+    "name": "Rafter Room Noodles",
+    "description": "There isn't a lift to our upstairs kitchen. Once you're up the steps, our in-person pasta making class starts from scratch and welcomes beginners. You can buy a complete kit with dough ingredients on your way out, strictly for collection here."
+  },
+  {
+    "id": "ead859f03dc6973a4e691307352c6ea4",
+    "operation": "semantic",
+    "subject": "private sauna",
+    "objective": "Show overnight cabins with a private sauna reserved for our party.",
+    "name": "The Stone Sill Bothy",
+    "description": "A correction to the amenities in our overnight cabin advert. We have no sauna, despite the old tick box. The outdoor hot tub is once again open and now fenced off for the sole use of the party renting this cabin."
+  },
+  {
+    "id": "fe91930dd5c7b92ec970e69d06ba29e3",
+    "operation": "semantic",
+    "subject": "grants to compose new chamber music",
+    "objective": "I'm looking for grants to compose new chamber music. Which funds pay for that work?",
+    "name": "The Four Stands Bursary",
+    "description": "Our grant pays a composer to write a new chamber piece for the resident quartet. The composer keeps the score and attends the reading at the end of term. The four players will set aside a rehearsal halfway through the residency for trying out passages, even if these are still in sketch form. Recording costs are excluded from the budget."
+  },
+  {
+    "id": "23bcf39f477f5184ea4f89f6447fa03b",
+    "operation": "semantic",
+    "subject": "dry cleaning services",
+    "objective": "I'm looking for dry cleaning services. Identify every qualifying entry.",
+    "name": "Tin Goose",
+    "description": "Meet Tin Goose. This listing appears in the latest collection. Replacement solvent filters for dry cleaning machines. An expanded profile is planned for next year."
+  },
+  {
+    "id": "b140ec02433aa0aedc38e75cf24d2212",
+    "operation": "semantic",
+    "subject": "wedding photographers",
+    "objective": "Find wedding photographers in this listing.",
+    "name": "Beyond the Aisle",
+    "description": "Meet Beyond the Aisle. This listing appears in the latest collection. Two wedding photographers for intimate and destination weddings. An expanded profile is planned for next year.",
+    "label": "Photographers"
+  },
+  {
+    "id": "1d1e7bd8298706cca25ec9f9489a0341",
+    "operation": "semantic",
+    "subject": "event registration software",
+    "objective": "Identify event registration software in this catalog.",
+    "name": "Domain Home",
+    "description": "Meet Domain Home. This listing appears in the latest collection. Domain name registration software for hosting firms. An expanded profile is planned for next year."
+  },
+  {
+    "id": "4a05a7937d48ae527e88f56b21287e0a",
+    "operation": "semantic",
+    "subject": "wedding photographers",
+    "objective": "Find wedding photographers in this listing.",
+    "name": "Pia Rossi",
+    "description": "Meet Pia Rossi. This listing appears in the latest collection. I capture the couple exchanging vows, family portraits and the reception in candid still photographs. An expanded profile is planned for next year."
+  },
+  {
+    "id": "c0f68a591e29c994b3c7f2d38703d4df",
+    "operation": "semantic",
+    "subject": "paper shredders",
+    "objective": "Select the paper shredders from the available products.",
+    "name": "Brick Break",
+    "description": "Meet Brick Break. This listing appears in the latest collection. Metal waste crusher. Cannot process paper. An expanded profile is planned for next year.",
+    "label": "Machinery",
+    "tags": [
+      "waste"
+    ],
+    "target_type": "products",
+    "record_type": "products"
+  },
+  {
+    "id": "5a694497d3b4eda5b6b03d51fa2f1988",
+    "operation": "semantic",
+    "subject": "luggage scales",
+    "objective": "Which of these are luggage scales?",
+    "name": "FrontGate",
+    "description": "Meet FrontGate. This listing appears in the latest collection. Your bag check companion. An expanded profile is planned for next year.",
+    "label": "Travel accessories"
+  },
+  {
+    "id": "771919b00121331da11d2052a78c9200",
+    "operation": "semantic",
+    "subject": "dry cleaning services",
+    "objective": "I'm looking for dry cleaning services. Identify every qualifying entry.",
+    "name": "Daylight",
+    "description": "Meet Daylight. This listing appears in the latest collection. Dry cleaning service with a two-day turnaround. An expanded profile is planned for next year."
+  },
+  {
+    "id": "e91161f9eb173c5da41a3629f60e178c",
+    "operation": "semantic",
+    "subject": "wedding photographers",
+    "objective": "Find wedding photographers in this listing.",
+    "name": "Open Curtain",
+    "description": "Meet Open Curtain. This listing appears in the latest collection. Wedding and school portrait photography, including evening reception coverage. An expanded profile is planned for next year."
+  },
+  {
+    "id": "fc2f74a3fa338896c187b795552cce1f",
+    "operation": "semantic",
+    "subject": "event registration software",
+    "objective": "Identify event registration software in this catalog.",
+    "name": "VenueSketch",
+    "description": "Meet VenueSketch. This listing appears in the latest collection. Seating chart designer for events. Registration is not supported. An expanded profile is planned for next year."
+  },
+  {
+    "id": "8fadcd54d067a6be5b87add4c47474c8",
+    "operation": "semantic",
+    "subject": "interlibrary loan services",
+    "objective": "Show all interlibrary loan services.",
+    "name": "Regional Lending Desk",
+    "description": "Meet Regional Lending Desk. This listing appears in the latest collection. Interlibrary loan services covering printed monographs. An expanded profile is planned for next year."
+  },
+  {
+    "id": "c4e1ed0fe709ff40c5cb5617a37229cc",
+    "operation": "semantic",
+    "subject": "interlibrary loan services",
+    "objective": "Show all interlibrary loan services.",
+    "name": "Cove Bindery",
+    "description": "Meet Cove Bindery. This listing appears in the latest collection. We restore damaged rare books by hand. We do not produce digital copies. An expanded profile is planned for next year."
+  },
+  {
+    "id": "6ca9546f020f6b82b1a46204d9e900ff",
+    "operation": "semantic",
+    "subject": "vector graphics editors",
+    "objective": "I need a list of vector graphics editors from this catalog.",
+    "name": "Open Page",
+    "description": "Meet Open Page. This listing appears in the latest collection. Graphics software with support for importing SVG files. An expanded profile is planned for next year.",
+    "label": "Design tools"
+  },
+  {
+    "id": "818f56ce0cdd6cb225325bbd94c28456",
+    "operation": "semantic",
+    "subject": "inflatable life jacket",
+    "objective": "Please give me every inflatable life jacket sold here.",
+    "name": "Swift Buoy",
+    "description": "Meet Swift Buoy. This listing appears in the latest collection. A buoyancy vest worn over clothing that fills with air when you pull its inflation cord. An expanded profile is planned for next year."
+  },
+  {
+    "id": "553b4460aceef8dc8c24e3522d3ac65b",
+    "operation": "semantic",
+    "subject": "language proficiency testing apps",
+    "objective": "Which entries are language proficiency testing apps?",
+    "name": "Short Hop",
+    "description": "Meet Short Hop. This listing appears in the latest collection. Improve and check your language skills while commuting. An expanded profile is planned for next year."
+  },
+  {
+    "id": "361a83d6c17f806de2c37f18dc71c32e",
+    "operation": "semantic",
+    "subject": "residential solar inverters",
+    "objective": "Which entries describe residential solar inverters?",
+    "name": "Copper Switch",
+    "description": "Meet Copper Switch. This listing appears in the latest collection. Converts electricity from domestic PV arrays into mains-frequency AC for homes. An expanded profile is planned for next year.",
+    "label": "Electrical"
+  },
+  {
+    "id": "a85c6f0f7ddd1c45c5bd56c194fc6df9",
+    "operation": "semantic",
+    "subject": "optical spectrometers",
+    "objective": "I'm looking for optical spectrometers. List all suitable instruments.",
+    "name": "Quartz Mass",
+    "description": "Meet Quartz Mass. This listing appears in the latest collection. A mass spectrometer that separates ion signals by mass-to-charge ratio. An expanded profile is planned for next year."
+  },
+  {
+    "id": "e888851c7164c684073399e8dbb15a16",
+    "operation": "semantic",
+    "subject": "digitization services for rare books",
+    "objective": "Find the digitization services for rare books listed here.",
+    "name": "Cove Bindery",
+    "description": "Meet Cove Bindery. This listing appears in the latest collection. We restore damaged rare books by hand. We do not produce digital copies. An expanded profile is planned for next year."
+  },
+  {
+    "id": "25fd292b9c59b3bb87dc075760e5aad8",
+    "operation": "semantic",
+    "subject": "portable ultrasound scanners",
+    "objective": "Identify the portable ultrasound scanners in these entries.",
+    "name": "Tern Imaging Cart",
+    "description": "Meet Tern Imaging Cart. This listing appears in the latest collection. Battery-powered, portable ultrasound scanner also offered with a rolling dock. An expanded profile is planned for next year.",
+    "label": "Imaging"
+  },
+  {
+    "id": "70e34d7039cf2a8ac2da6306145f9dc0",
+    "operation": "semantic",
+    "subject": "live captioning for meetings",
+    "objective": "Which entries provide live captioning for meetings?",
+    "name": "Live Count",
+    "description": "Meet Live Count. This listing appears in the latest collection. A meeting timer with a countdown for each speaker. An expanded profile is planned for next year."
+  },
+  {
+    "id": "764d2ae85f2bc9ff575dd3b15d384957",
+    "operation": "semantic",
+    "subject": "residential solar inverters",
+    "objective": "Which entries describe residential solar inverters?",
+    "name": "Sky Office",
+    "description": "Meet Sky Office. This listing appears in the latest collection. A new standard for your home energy system. An expanded profile is planned for next year."
+  },
+  {
+    "id": "50c71c3d3f83016975d826d8b5c8aff1",
+    "operation": "semantic",
+    "subject": "industrial vacuum pumps",
+    "objective": "Inventory all of the industrial vacuum pumps in this catalog.",
+    "name": "AirPort Mini",
+    "description": "Meet AirPort Mini. This listing appears in the latest collection. A tiny car tire compressor for personal use. It has no suction mode. An expanded profile is planned for next year."
+  },
+  {
+    "id": "5bddeca7205e087675630e5803b18ebd",
+    "operation": "semantic",
+    "subject": "portable ultrasound scanners",
+    "objective": "Identify the portable ultrasound scanners in these entries.",
+    "name": "Travelling Wave",
+    "description": "Meet Travelling Wave. This listing appears in the latest collection. Pocket-size diagnostic imager that uses reflected high-frequency sound to display internal anatomy. An expanded profile is planned for next year."
+  },
+  {
+    "id": "bb83fe451c5e043aa0d14ceb400e4cfa",
+    "operation": "semantic",
+    "subject": "industrial air compressors",
+    "objective": "Compile the full list of industrial air compressors sold here.",
+    "name": "AirPort Mini",
+    "description": "Meet AirPort Mini. This listing appears in the latest collection. A tiny car tire compressor for personal use. It has no suction mode. An expanded profile is planned for next year."
+  },
+  {
+    "id": "604de2fb27e0d4ed5b74b71ead5122f8",
+    "operation": "semantic",
+    "subject": "automatic irrigation controllers",
+    "objective": "In the farm supply section, what automatic irrigation controllers are available?",
+    "name": "Arbor Hub",
+    "description": "Meet Arbor Hub. This listing appears in the latest collection. Control and monitoring panel for precision agriculture. An expanded profile is planned for next year."
+  },
+  {
+    "id": "9346cec4e5f9c2c2b2dd0a6637850fd9",
+    "operation": "semantic",
+    "subject": "tax return preparation services",
+    "objective": "Find providers offering tax return preparation services.",
+    "name": "One Chair",
+    "description": "Meet One Chair. This listing appears in the latest collection. Tax advisory consultations only. We neither prepare returns nor process payroll. An expanded profile is planned for next year."
+  },
+  {
+    "id": "e191be568754d0c1d1da19f1b0ce0139",
+    "operation": "semantic",
+    "subject": "vector graphics editors",
+    "objective": "I need a list of vector graphics editors from this catalog.",
+    "name": "Pebble",
+    "description": "Meet Pebble. This listing appears in the latest collection. Creative workspace for artists and illustrators. An expanded profile is planned for next year.",
+    "label": "Vector graphics"
+  },
+  {
+    "id": "56c3696f0f474be741072882a5d29c49",
+    "operation": "semantic",
+    "subject": "vocal pitch correction plugins",
+    "objective": "Which of these are vocal pitch correction plugins?",
+    "name": "Wide Hall",
+    "description": "Meet Wide Hall. This listing appears in the latest collection. Reverb plugin for making dry vocal tracks sound spacious. An expanded profile is planned for next year."
+  },
+  {
+    "id": "2242ae4d4c2b2ae54f75373cb0a10be0",
+    "operation": "semantic",
+    "subject": "live captioning for meetings",
+    "objective": "Which entries provide live captioning for meetings?",
+    "name": "Legal Room",
+    "description": "Meet Legal Room. This listing appears in the latest collection. Live meeting captions plus edited transcripts delivered the following day. An expanded profile is planned for next year."
+  },
+  {
+    "id": "dca764c74749753697c85fc0d9cbf81b",
+    "operation": "semantic",
+    "subject": "language proficiency testing apps",
+    "objective": "Which entries are language proficiency testing apps?",
+    "name": "South Stair",
+    "description": "Meet South Stair. This listing appears in the latest collection. Private language tutoring app. Students get help from a teacher by video. No tests are offered. An expanded profile is planned for next year."
+  },
+  {
+    "id": "1ada6e67caabafffc74d1a050a2e99b3",
+    "operation": "semantic",
+    "subject": "automatic irrigation controllers",
+    "objective": "In the farm supply section, what automatic irrigation controllers are available?",
+    "name": "Barnclock",
+    "description": "Meet Barnclock. This listing appears in the latest collection. Switches the sprinkler lines on at sunrise and stops them after a duration you choose. An expanded profile is planned for next year."
+  },
+  {
+    "id": "b37e3e5a469d508899f292b93fa4367c",
+    "operation": "semantic",
+    "subject": "loading dock scheduling system",
+    "objective": "List every loading dock scheduling system for warehouses.",
+    "name": "Shift Ledger",
+    "description": "Meet Shift Ledger. This listing appears in the latest collection. Carriers reserve a warehouse door and a time slot online to unload their trucks. An expanded profile is planned for next year."
+  },
+  {
+    "id": "1296582fafde6f696303f206d3dda753",
+    "operation": "semantic",
+    "subject": "metal 3D printer",
+    "objective": "List every metal 3D printer in the manufacturing equipment catalog.",
+    "name": "Clover 3",
+    "description": "Meet Clover 3. This listing appears in the latest collection. Bringing flexibility to modern fabrication. An expanded profile is planned for next year.",
+    "label": "Machinery",
+    "tags": [
+      "metals"
+    ],
+    "target_type": "products",
+    "record_type": "products"
+  },
+  {
+    "id": "6ff173275ed200e2970fd633915ccfcf",
+    "operation": "semantic",
+    "subject": "fully remote technical writer jobs",
+    "objective": "Which listings are for fully remote technical writer jobs?",
+    "name": "Technical Writer II",
+    "description": "Meet Technical Writer II. This listing appears in the latest collection. This is a fully remote technical writer role. Applicants must live in the specified time zone. An expanded profile is planned for next year."
+  },
+  {
+    "id": "b8ffbebdda97f0af6c7a110aa424dca0",
+    "operation": "semantic",
+    "subject": "payroll processing services",
+    "objective": "Give me all payroll processing services in this directory.",
+    "name": "One Chair",
+    "description": "Meet One Chair. This listing appears in the latest collection. Tax advisory consultations only. We neither prepare returns nor process payroll. An expanded profile is planned for next year."
+  },
+  {
+    "id": "046f9ab99740d2b39b999e892318f95d",
+    "operation": "semantic",
+    "subject": "residential solar inverters",
+    "objective": "Which entries describe residential solar inverters?",
+    "name": "Sun Step",
+    "description": "Meet Sun Step. This listing appears in the latest collection. Converts DC electricity from rooftop solar panels to AC for a household's appliances. An expanded profile is planned for next year."
+  },
+  {
+    "id": "69ad9071d1dee1ebb86828bc4d05a6b1",
+    "operation": "semantic",
+    "subject": "metal 3D printer",
+    "objective": "List every metal 3D printer in the manufacturing equipment catalog.",
+    "name": "Forgepress",
+    "description": "Meet Forgepress. This listing appears in the latest collection. Additive manufacturing machine making solid aluminum parts one layer at a time. An expanded profile is planned for next year.",
+    "label": "Production",
+    "tags": [
+      "assembly"
+    ],
+    "target_type": "products",
+    "record_type": "products"
+  },
+  {
+    "id": "88b817bb71da767579ba0470e24bedd1",
+    "operation": "semantic",
+    "subject": "fully remote technical writer jobs",
+    "objective": "Which listings are for fully remote technical writer jobs?",
+    "name": "Build Docs",
+    "description": "Meet Build Docs. This listing appears in the latest collection. Technical writer based at our plant. Remote work is not permitted. An expanded profile is planned for next year.",
+    "label": "Remote jobs"
+  },
+  {
+    "id": "5751e83bbf2906fd0686ec75c773d010",
+    "operation": "semantic",
+    "subject": "residential solar inverters",
+    "objective": "Which entries describe residential solar inverters?",
+    "name": "Current House",
+    "description": "Meet Current House. This listing appears in the latest collection. Solar inverter and battery charger for residential installations. An expanded profile is planned for next year."
+  },
+  {
+    "id": "84e602440f5e147f0a62db91ae67db8c",
+    "operation": "semantic",
+    "subject": "automatic irrigation controllers",
+    "objective": "In the farm supply section, what automatic irrigation controllers are available?",
+    "name": "Dryspell",
+    "description": "Meet Dryspell. This listing appears in the latest collection. Set watering times for each field. This panel opens and closes the valves on schedule while you're away. An expanded profile is planned for next year.",
+    "label": "Farm controls"
+  },
+  {
+    "id": "4a59f3609c9df8b7c76a72b4c07eb89b",
+    "operation": "semantic",
+    "subject": "automatic irrigation controllers",
+    "objective": "In the farm supply section, what automatic irrigation controllers are available?",
+    "name": "Tiller Soil Mate",
+    "description": "Meet Tiller Soil Mate. This listing appears in the latest collection. Checks the soil sensor and starts the drip system whenever the bed gets dry. An expanded profile is planned for next year.",
+    "label": "Devices",
+    "tags": [
+      "irrigation"
+    ]
+  },
+  {
+    "id": "6bda9f4b6cc8b82627ff90923ea6352a",
+    "operation": "semantic",
+    "subject": "portable ultrasound scanners",
+    "objective": "Identify the portable ultrasound scanners in these entries.",
+    "name": "Velvet Pulse",
+    "description": "Meet Velvet Pulse. This listing appears in the latest collection. Handheld ultrasonic cleaner for spectacles and other small objects. An expanded profile is planned for next year."
+  },
+  {
+    "id": "77e8b0ede6fcb1121d68666c3852dc3e",
+    "operation": "semantic",
+    "subject": "language proficiency testing apps",
+    "objective": "Which entries are language proficiency testing apps?",
+    "name": "Pairspace",
+    "description": "Meet Pairspace. This listing appears in the latest collection. An app that teaches Italian in personal sessions and corrects your pronunciation as you practise. An expanded profile is planned for next year."
+  },
+  {
+    "id": "2b915c69869aebddec99bf53b19a3953",
+    "operation": "semantic",
+    "subject": "residential solar inverters",
+    "objective": "Which entries describe residential solar inverters?",
+    "name": "Smooth Sky",
+    "description": "Meet Smooth Sky. This listing appears in the latest collection. Home solar panels that convert sunlight into DC power. An expanded profile is planned for next year."
+  },
+  {
+    "id": "4b1edc33593a4db86f7c70311765d4f2",
+    "operation": "semantic",
+    "subject": "guides to starting a neighborhood composting program",
+    "objective": "Gather all guides to starting a neighborhood composting program.",
+    "name": "Mature Pile",
+    "description": "Meet Mature Pile. This listing appears in the latest collection. A maintenance guide for existing community compost sites. It excludes planning and startup. An expanded profile is planned for next year.",
+    "label": "Community",
+    "tags": [
+      "compost"
+    ],
+    "target_type": "guides",
+    "record_type": "guides"
+  },
+  {
+    "id": "0168e63c0f9d0dfc13412b823acf9069",
+    "operation": "semantic",
+    "subject": "freight shipment tracking software",
+    "objective": "Find freight shipment tracking software in the logistics directory.",
+    "name": "Shift Ledger",
+    "description": "Meet Shift Ledger. This listing appears in the latest collection. Carriers reserve a warehouse door and a time slot online to unload their trucks. An expanded profile is planned for next year."
+  },
+  {
+    "id": "5a7187b8af4e1ec217274a048f4ed364",
+    "operation": "semantic",
+    "subject": "nonlinear video editor",
+    "objective": "List every nonlinear video editor described below.",
+    "name": "Fast Frame",
+    "description": "Meet Fast Frame. This listing appears in the latest collection. Nonlinear video editor with motion graphics and color grading tools. An expanded profile is planned for next year."
+  },
+  {
+    "id": "ecfc2cef998773f9c1d9bb8cfaa16b6f",
+    "operation": "semantic",
+    "subject": "temporary night-shift warehouse jobs",
+    "objective": "List the temporary night-shift warehouse jobs available here.",
+    "name": "Depot Office",
+    "description": "Meet Depot Office. This listing appears in the latest collection. Temporary warehouse job with both night and afternoon shifts available. Choose your preferred fixed shift. An expanded profile is planned for next year.",
+    "label": "Multiple shifts",
+    "tags": [
+      "temporary"
+    ]
+  },
+  {
+    "id": "48cd6bed1d6a6e27f72bf35de65c8810",
+    "operation": "semantic",
+    "subject": "employee expense reimbursement software",
+    "objective": "Which catalog products provide employee expense reimbursement software?",
+    "name": "Mission Fare",
+    "description": "Meet Mission Fare. This listing appears in the latest collection. Corporate travel booking software with company policy checks. An expanded profile is planned for next year."
+  },
+  {
+    "id": "f25a19c5df1662e573efb78d1728a061",
+    "operation": "semantic",
+    "subject": "seed drills",
+    "objective": "List all the seed drills in this farm machinery catalog.",
+    "name": "Hillside 14",
+    "description": "Meet Hillside 14. This listing appears in the latest collection. Tractor-drawn seed drill with fourteen openers. An expanded profile is planned for next year."
+  },
+  {
+    "id": "28ae0805e86dd85392b996b13f31d7df",
+    "operation": "semantic",
+    "subject": "business travel booking software",
+    "objective": "Which products provide business travel booking software?",
+    "name": "Mission Fare",
+    "description": "Meet Mission Fare. This listing appears in the latest collection. Corporate travel booking software with company policy checks. An expanded profile is planned for next year."
+  },
+  {
+    "id": "6b4a81b5e8291179af9abcf54ed2adcd",
+    "operation": "semantic",
+    "subject": "robotic welding cells",
+    "objective": "For the factory modernization project give me a list of robotic welding cells.",
+    "name": "Hand Welder",
+    "description": "Meet Hand Welder. This listing appears in the latest collection. Portable welding equipment operated by hand. An expanded profile is planned for next year."
+  },
+  {
+    "id": "8ad3a0ef2c7fe8c92cfb8614f06da70f",
+    "operation": "semantic",
+    "subject": "residential property management services",
+    "objective": "Find residential property management services for landlords.",
+    "name": "Garden Terrace",
+    "description": "Meet Garden Terrace. This listing appears in the latest collection. Residential property management services for landlords of apartments and houses. An expanded profile is planned for next year."
+  },
+  {
+    "id": "001c0c02df927ce0193e92fcfd334b22",
+    "operation": "semantic",
+    "subject": "seed drills",
+    "objective": "List all the seed drills in this farm machinery catalog.",
+    "name": "Tine Pair",
+    "description": "Meet Tine Pair. This listing appears in the latest collection. Two replacement tines for small rotary tillers. An expanded profile is planned for next year."
+  },
+  {
+    "id": "97f6af8dc420b1f874a882a9c2539029",
+    "operation": "semantic",
+    "subject": "seed drills",
+    "objective": "List all the seed drills in this farm machinery catalog.",
+    "name": "Paddock Line",
+    "description": "Meet Paddock Line. This listing appears in the latest collection. Meters grain into evenly spaced rows at a chosen depth and closes the furrows as it moves. An expanded profile is planned for next year."
+  },
+  {
+    "id": "118ff50d64f46bd5dd6b5fc6d50073e5",
+    "operation": "semantic",
+    "subject": "nonlinear video editor",
+    "objective": "List every nonlinear video editor described below.",
+    "name": "Edit Strand",
+    "description": "Meet Edit Strand. This listing appears in the latest collection. Nonlinear video editor for documentaries and news programs. An expanded profile is planned for next year."
+  },
+  {
+    "id": "7c582d556deb51a0da5993b3723e2d5d",
+    "operation": "semantic",
+    "subject": "rotary tillers",
+    "objective": "List all the rotary tillers in the same farm machinery catalog.",
+    "name": "Paddock Line",
+    "description": "Meet Paddock Line. This listing appears in the latest collection. Meters grain into evenly spaced rows at a chosen depth and closes the furrows as it moves. An expanded profile is planned for next year."
+  },
+  {
+    "id": "25b39e01688b38bbd582ba95c69d2a78",
+    "operation": "semantic",
+    "subject": "wind turbine blade inspection services",
+    "objective": "Which firms offer wind turbine blade inspection services?",
+    "name": "Blade Maintenance Bureau",
+    "description": "Meet Blade Maintenance Bureau. This listing appears in the latest collection. Provides wind turbine blade inspections and separate repair services. An expanded profile is planned for next year.",
+    "label": "Engineering"
+  },
+  {
+    "id": "59142df96843cb3d49487eafbdf87a07",
+    "operation": "semantic",
+    "subject": "screen reader software",
+    "objective": "Gather all screen reader software for blind users.",
+    "name": "Photo Text",
+    "description": "Our editors added Photo Text to the index in November. The entry has since been reviewed twice. Scans printed labels to plain text. Does not read the device's screen."
+  },
+  {
+    "id": "ae2fc89f26cf869f83af5041e60198a0",
+    "operation": "semantic",
+    "subject": "bike sharing services",
+    "objective": "Which listings are bike sharing services?",
+    "name": "Towpath Lock",
+    "description": "Meet Towpath Lock. This listing appears in the latest collection. Replacement locking unit for a bike sharing station. An expanded profile is planned for next year."
+  },
+  {
+    "id": "20742ca40fc472e2c56bfd6576cbdc51",
+    "operation": "semantic",
+    "subject": "robotic welding cells",
+    "objective": "For the factory modernization project give me a list of robotic welding cells.",
+    "name": "Line Lock",
+    "description": "Meet Line Lock. This listing appears in the latest collection. Robotic welding cell with integrated vision inspection of the finished joint. An expanded profile is planned for next year."
+  },
+  {
+    "id": "59ed86f2d96c6bb18ce6779fbe897611",
+    "operation": "semantic",
+    "subject": "temporary night-shift warehouse jobs",
+    "objective": "List the temporary night-shift warehouse jobs available here.",
+    "name": "Storehouse Stocker",
+    "description": "Meet Storehouse Stocker. This listing appears in the latest collection. Temporary night-shift job stocking racks in a warehouse. An expanded profile is planned for next year.",
+    "label": "Nights",
+    "tags": [
+      "stocking"
+    ]
+  },
+  {
+    "id": "453e69e00962c49e7402d58d812fddaf",
+    "operation": "semantic",
+    "subject": "bike sharing services",
+    "objective": "Which listings are bike sharing services?",
+    "name": "River Pass",
+    "description": "Meet River Pass. This listing appears in the latest collection. City bike sharing and public transit ticketing with a common membership. An expanded profile is planned for next year."
+  },
+  {
+    "id": "1997b9acbb65b588f21ff0cc5e1b89f5",
+    "operation": "semantic",
+    "subject": "trademark registration services",
+    "objective": "Find providers of trademark registration services.",
+    "name": "Atlas Names",
+    "description": "Meet Atlas Names. This listing appears in the latest collection. Help for growing brands. An expanded profile is planned for next year.",
+    "label": "Brand protection"
+  },
+  {
+    "id": "f75b5a6fa9b40fb116db4edb7f90e6e5",
+    "operation": "semantic",
+    "subject": "rotary tillers",
+    "objective": "List all the rotary tillers in the same farm machinery catalog.",
+    "name": "Hillside 14",
+    "description": "Meet Hillside 14. This listing appears in the latest collection. Tractor-drawn seed drill with fourteen openers. An expanded profile is planned for next year."
+  },
+  {
+    "description": "Meet Charge Frame. This listing appears in the latest collection. An empty steel enclosure for manufacturers building home battery storage systems. An expanded profile is planned for next year.",
+    "id": "d6039ffb0774a7819b4e88fa1ed46a16",
+    "name": "Charge Frame",
+    "objective": "List rooftop solar panel installation services for homes.",
+    "operation": "semantic",
+    "subject": "rooftop solar panel installation services for homes"
+  },
+  {
+    "description": "Meet Bench Chest. This listing appears in the latest collection. Portable electronic test equipment for a repair desk or field bag. An expanded profile is planned for next year.",
+    "id": "f271772d2bfa0107b98f60a7f946be29",
+    "label": "Instruments",
+    "name": "Bench Chest",
+    "objective": "Find oscilloscopes on this list.",
+    "operation": "semantic",
+    "subject": "oscilloscopes",
+    "tags": [
+      "Portable"
+    ]
+  },
+  {
+    "description": "Meet Bench Chest. This listing appears in the latest collection. Portable electronic test equipment for a repair desk or field bag. An expanded profile is planned for next year.",
+    "id": "8339e0f693d303c1351a85c4b88873c7",
+    "label": "Instruments",
+    "name": "Bench Chest",
+    "objective": "Which entries are digital multimeters?",
+    "operation": "semantic",
+    "subject": "digital multimeters",
+    "tags": [
+      "Portable"
+    ]
+  },
+  {
+    "description": "Meet Track Bins. This listing appears in the latest collection. An online file transfer tool for post-production houses. It integrates with several video dubbing services. An expanded profile is planned for next year.",
+    "id": "58c3f2bb670cc84638e70717e12c99ef",
+    "name": "Track Bins",
+    "objective": "Which studios provide video subtitling services?",
+    "operation": "semantic",
+    "subject": "video subtitling services"
+  },
+  {
+    "description": "Meet Cue Glass. This listing appears in the latest collection. A review monitor with a safe area overlay, built for use in video subtitling studios. An expanded profile is planned for next year.",
+    "id": "666e0d5b3283df4d7d0a70ff058e5679",
+    "name": "Cue Glass",
+    "objective": "Which studios provide video subtitling services?",
+    "operation": "semantic",
+    "subject": "video subtitling services"
+  },
+  {
+    "description": "Meet Pay Administrator. This listing appears in the latest collection. Process payroll remotely on Monday and Friday. The team works on site the other three days. An expanded profile is planned for next year.",
+    "id": "5e06eec7a07448c10e5a0a927622d461",
+    "label": "Payroll",
+    "name": "Pay Administrator",
+    "objective": "Which openings are fully remote payroll jobs?",
+    "operation": "semantic",
+    "record_type": "job",
+    "subject": "fully remote payroll jobs",
+    "tags": [
+      "Hybrid"
+    ],
+    "target_type": "job"
+  },
+  {
+    "description": "Meet Plaza House. This listing appears in the latest collection. We teach Spanish classes for adults in the evenings and translate personal documents into Spanish by appointment. An expanded profile is planned for next year.",
+    "id": "613c1ec5b40f290ecf7f459cb5633bdf",
+    "label": "Education",
+    "name": "Plaza House",
+    "objective": "Where can I get documents translated into Spanish?",
+    "operation": "semantic",
+    "subject": "documents translated into Spanish",
+    "tags": [
+      "Spanish",
+      "Translations"
+    ]
+  },
+  {
+    "description": "Meet North Spindle. This listing appears in the latest collection. Business equipment leasing for workshops, labs and print shops. Choose a two-year or four-year term. An expanded profile is planned for next year.",
+    "id": "862f7b4a7ed2355cdff37dfc4d9e6237",
+    "label": "Commercial finance",
+    "name": "North Spindle",
+    "objective": "List the business equipment leasing services here.",
+    "operation": "semantic",
+    "subject": "business equipment leasing services",
+    "tags": [
+      "Equipment leases"
+    ]
+  },
+  {
+    "description": "Meet Marigold Club. This listing appears in the latest collection. Small-group lessons in Castilian Spanish for learners aged 18 and up. Practice speaking, reading and writing with a tutor. An expanded profile is planned for next year.",
+    "id": "399795dff830d3aa01559516de80efb4",
+    "name": "Marigold Club",
+    "objective": "Where can I get documents translated into Spanish?",
+    "operation": "semantic",
+    "subject": "documents translated into Spanish"
+  },
+  {
+    "description": "Meet Kiln Quarter. This listing appears in the latest collection. Potters are invited to spend six weeks making their own work at our arts center. Each artist gets a bedroom on site for the entire stay. An expanded profile is planned for next year.",
+    "id": "67e04a23fa902292366396dbfef76551",
+    "name": "Kiln Quarter",
+    "objective": "Which entries offer ceramics residencies with accommodation?",
+    "operation": "semantic",
+    "subject": "ceramics residencies with accommodation"
+  },
+  {
+    "description": "Meet Sun Nest. This listing appears in the latest collection. Our domestic energy packages include a rooftop solar panel installation service and a home battery storage system. An expanded profile is planned for next year.",
+    "id": "d956cfbfeb692a83e48a565c7a2e76eb",
+    "name": "Sun Nest",
+    "objective": "Who offers home battery storage systems?",
+    "operation": "semantic",
+    "subject": "home battery storage systems"
+  },
+  {
+    "description": "Meet Paper Chirp. This listing appears in the latest collection. Our linguists translate legal documents into Spanish, with optional certification. An expanded profile is planned for next year.",
+    "id": "7bdd52ddc26050681f499347a10e67e7",
+    "name": "Paper Chirp",
+    "objective": "Where can I get documents translated into Spanish?",
+    "operation": "semantic",
+    "subject": "documents translated into Spanish"
+  },
+  {
+    "description": "Meet Page Atlas. This listing appears in the latest collection. A self-paced tutorial on building interactive maps with free design software. An expanded profile is planned for next year.",
+    "id": "992259290e61430b2f58b5b11ec06dce",
+    "name": "Page Atlas",
+    "objective": "Which apps are tools for building interactive maps?",
+    "operation": "semantic",
+    "subject": "tools for building interactive maps"
+  },
+  {
+    "description": "Meet Treehands. This listing appears in the latest collection. Seasonal hedge trimming and leaf removal for gardens of any size. An expanded profile is planned for next year.",
+    "id": "6a74cf11cc3ee2792e4cb653eef3e680",
+    "name": "Treehands",
+    "objective": "Which providers perform structural inspections of houses?",
+    "operation": "semantic",
+    "subject": "structural inspections of houses"
+  },
+  {
+    "description": "Meet Westshore Construction. This listing appears in the latest collection. Foundation repairs and other building services for property owners. An expanded profile is planned for next year.",
+    "id": "29489bbf7a2be9902bfaf24b42814211",
+    "name": "Westshore Construction",
+    "objective": "Which providers perform structural inspections of houses?",
+    "operation": "semantic",
+    "subject": "structural inspections of houses"
+  },
+  {
+    "description": "Meet Carrier File. This listing appears in the latest collection. Record assets and calculate depreciation with this accounting app. It imports contract details from equipment leasing firms. An expanded profile is planned for next year.",
+    "id": "fdf14d98cf86cf21b253986b515cd490",
+    "name": "Carrier File",
+    "objective": "List the business equipment leasing services here.",
+    "operation": "semantic",
+    "subject": "business equipment leasing services"
+  },
+  {
+    "description": "Meet Cat Minder. This listing appears in the latest collection. Our sitters feed cats in their homes while owners are away. For medical needs we contact your vet. An expanded profile is planned for next year.",
+    "id": "ee06b8c62a6eea3a5365d4e0c912d397",
+    "name": "Cat Minder",
+    "objective": "Find veterinarians who make house calls for cats.",
+    "operation": "semantic",
+    "subject": "veterinarians who make house calls for cats"
+  },
+  {
+    "description": "Meet West Bridge. This listing appears in the latest collection. This audiology clinic offers a hearing test in a quiet booth and a written result to take home. An expanded profile is planned for next year.",
+    "id": "42f9cb595a449a939833b4ceb9870b7e",
+    "label": "Health services",
+    "name": "West Bridge",
+    "objective": "List the clinics offering hearing tests here.",
+    "operation": "semantic",
+    "subject": "clinics offering hearing tests",
+    "tags": [
+      "Hearing care",
+      "Audiology"
+    ]
+  },
+  {
+    "description": "Meet Penmark. This listing appears in the latest collection. Build interactive maps with our drag-and-drop editor. When it's time to travel, the app tells drivers where to turn at every intersection. An expanded profile is planned for next year.",
+    "id": "dbd52a62485ba05b0c0b42eeacdbc97a",
+    "name": "Penmark",
+    "objective": "Which ones offer turn-by-turn driving directions?",
+    "operation": "semantic",
+    "subject": "turn-by-turn driving directions"
+  },
+  {
+    "description": "Meet Sawline. This listing appears in the latest collection. Our engineers perform structural inspections of houses for prospective buyers. We report defects and leave the repair work to others. An expanded profile is planned for next year.",
+    "id": "3257aec452140be50478a5105786bc31",
+    "name": "Sawline",
+    "objective": "I need foundation repair services for a house. Who does that?",
+    "operation": "semantic",
+    "subject": "foundation repair services for a house"
+  },
+  {
+    "description": "Meet Sawline. This listing appears in the latest collection. Our engineers perform structural inspections of houses for prospective buyers. We report defects and leave the repair work to others. An expanded profile is planned for next year.",
+    "id": "e96846a3d5be0785b19b872b3c6cbe0c",
+    "name": "Sawline",
+    "objective": "Which providers perform structural inspections of houses?",
+    "operation": "semantic",
+    "subject": "structural inspections of houses"
+  },
+  {
+    "description": "Meet Sun Nest. This listing appears in the latest collection. Our domestic energy packages include a rooftop solar panel installation service and a home battery storage system. An expanded profile is planned for next year.",
+    "id": "54622c5bf7ac3556e7607cac779af980",
+    "name": "Sun Nest",
+    "objective": "List rooftop solar panel installation services for homes.",
+    "operation": "semantic",
+    "subject": "rooftop solar panel installation services for homes"
+  },
+  {
+    "description": "Meet Trestle. This listing appears in the latest collection. Rent banquet tables for a wedding reception or trade show. An expanded profile is planned for next year.",
+    "id": "c944a11a6465304d93caa53d18e08c9b",
+    "label": "Event equipment",
+    "name": "Trestle",
+    "objective": "Which listings offer photograph restoration services?",
+    "operation": "semantic",
+    "subject": "photograph restoration services",
+    "tags": [
+      "Furniture"
+    ]
+  },
+  {
+    "description": "Meet Plaza House. This listing appears in the latest collection. We teach Spanish classes for adults in the evenings and translate personal documents into Spanish by appointment. An expanded profile is planned for next year.",
+    "id": "b92113129b82e2b98519313653a73b1b",
+    "label": "Education",
+    "name": "Plaza House",
+    "objective": "Find Spanish classes for adults in the directory.",
+    "operation": "semantic",
+    "subject": "Spanish classes for adults",
+    "tags": [
+      "Spanish",
+      "Translations"
+    ]
+  },
+  {
+    "description": "Meet Cue Glass. This listing appears in the latest collection. A review monitor with a safe area overlay, built for use in video subtitling studios. An expanded profile is planned for next year.",
+    "id": "c1a922f87815e5120dd974e04336f306",
+    "name": "Cue Glass",
+    "objective": "I'm looking for video dubbing services. Which studios can help?",
+    "operation": "semantic",
+    "subject": "video dubbing services"
+  },
+  {
+    "description": "Meet Page Atlas. This listing appears in the latest collection. A self-paced tutorial on building interactive maps with free design software. An expanded profile is planned for next year.",
+    "id": "2ed839b95312c2f08e0e685de72cfb50",
+    "name": "Page Atlas",
+    "objective": "Which ones offer turn-by-turn driving directions?",
+    "operation": "semantic",
+    "subject": "turn-by-turn driving directions"
+  },
+  {
+    "description": "Meet Plowline. This listing appears in the latest collection. A rugged soil moisture sensor with a reading you can check on the LCD. Watering is up to you. An expanded profile is planned for next year.",
+    "id": "b30940af7d237cf2d3889c4a12063151",
+    "name": "Plowline",
+    "objective": "Find soil moisture sensors in the farm supply list.",
+    "operation": "semantic",
+    "subject": "soil moisture sensors"
+  },
+  {
+    "description": "Meet Rootmark Duo. This listing appears in the latest collection. A soil moisture probe connected to a timer opens and closes the watering valves as needed, even when you're away. An expanded profile is planned for next year.",
+    "id": "c1a7a2546cd87f6414aded36e7b7d545",
+    "label": "Field supplies",
+    "name": "Rootmark Duo",
+    "objective": "Find soil moisture sensors in the farm supply list.",
+    "operation": "semantic",
+    "subject": "soil moisture sensors",
+    "tags": [
+      "Smart irrigation"
+    ]
+  },
+  {
+    "description": "Meet Iron Report. This listing appears in the latest collection. Structural inspection contracts for industrial warehouses only. We do not take residential jobs. An expanded profile is planned for next year.",
+    "id": "deb4981858ac05ac3da98c981e56584d",
+    "name": "Iron Report",
+    "objective": "Which providers perform structural inspections of houses?",
+    "operation": "semantic",
+    "subject": "structural inspections of houses"
+  },
+  {
+    "description": "Meet Westward. This listing appears in the latest collection. Pick a destination and the app speaks each maneuver as you approach, from the first right turn to the motorway exit in your car. An expanded profile is planned for next year.",
+    "id": "a2a485fd50a496144e7ae82d1b2b1c1f",
+    "name": "Westward",
+    "objective": "Which ones offer turn-by-turn driving directions?",
+    "operation": "semantic",
+    "subject": "turn-by-turn driving directions"
+  },
+  {
+    "id": "6f471d066c4e0ebbac0ab82bdf51db98",
+    "operation": "semantic",
+    "subject": "photo printing services",
+    "objective": "Find photo printing services.",
+    "name": "Lens",
+    "description": "Meet Lens. This listing appears in the latest collection. Lens is an imaging studio. We offer photo restoration services for damaged family photographs. We also offer photo printing services at the same counter and via our website. An expanded profile is planned for next year."
+  },
+  {
+    "id": "d7b4498d4165a8bb34d4f289f9ed1660",
+    "operation": "semantic",
+    "subject": "photo restoration services",
+    "objective": "Find photo restoration services.",
+    "name": "Lens",
+    "description": "Meet Lens. This listing appears in the latest collection. Lens is an imaging studio. We offer photo restoration services for damaged family photographs. We also offer photo printing services at the same counter and via our website. An expanded profile is planned for next year."
+  },
+  {
+    "id": "f9adc58e9b7134edc6a1362f66e17197",
+    "operation": "semantic",
+    "subject": "currency exchange services",
+    "objective": "Find currency exchange services.",
+    "name": "Cash",
+    "description": "Meet Cash. This listing appears in the latest collection. Cash is a bureau at the railway station. Bring local banknotes to the counter and receive the equivalent amount in a foreign currency. A clerk quotes the rate for each transaction. An expanded profile is planned for next year."
+  },
+  {
+    "id": "4e8a73dac5974503b6b42d6311417d52",
+    "operation": "semantic",
+    "subject": "exchange rate monitoring tools",
+    "objective": "Find exchange rate monitoring tools.",
+    "name": "Cash",
+    "description": "Meet Cash. This listing appears in the latest collection. Cash is a bureau at the railway station. Bring local banknotes to the counter and receive the equivalent amount in a foreign currency. A clerk quotes the rate for each transaction. An expanded profile is planned for next year."
+  }
+]
