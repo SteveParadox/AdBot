@@ -1,5 +1,7 @@
 # Public research completion and release
 
+The [second round](#round-two) addresses broader factual questions, ranked alternatives, disagreements and partial publication. The two rounds use separate measured revisions. Neither establishes release readiness.
+
 ## Round one
 
 The first candidate agreed with all 19 decisions in the [independently prepared Quick panel](../../reviews/architecture/objective_coverage.py). Broader development probes subsequently found unsupported answers to unparsed objectives. **The first candidate fails the wider completion gate.**
@@ -64,3 +66,105 @@ python -m pytest -q -m 'not browser' tests/test_research_publication.py tests/te
 ```
 
 The test fixture selects a temporary SQLite database by default. To repeat on PostgreSQL, supply only a disposable test database through the test environment's `ADBOT_TEST_DATABASE_URL`. The fixture drops test tables between cases. No provider credentials or public network access are needed.
+
+## Round two
+
+| Change | Revision |
+| --- | --- |
+| Integrated agent and first public research rules | `4c2d876e042bc857e5ed284b5f4765f07b28e64a` |
+| First broad-question repair | `07f5021e9a14626c755fa77f881e0fd6584f5dbc` |
+| Before the independent worker corrections | `87bfcea5fa79e889876c489e406d5e8b86c5c554` |
+| Field-specific correction and disagreement checks | `b335584e3a64b0fd2adf7a134c204ce81cfdd6b6` |
+| Rejection handling on partial responses | `0ca317f0f34b33d72d85bdf6b68c335b7d68508c` |
+| Adjacent field alerts and corrections | `d4397ab98340d9af4de5ec65a75da6b140670b84` |
+| Ordered options and duplicate statement handling | `6831005338fb62e5fe1a9d37510def36ce5248ab` |
+| Text-only dispute adapter compatibility | `4a8919cce266a028f87d4b5e44d6fa3ea4cc91c0` |
+| Round two research candidate | `cbad17990f4947283e9c73a0c08655dc4ee9eaa6` |
+
+### What changed
+
+The existing factual checks now run on more read-only routes. Descriptions, questions about a relationship, requests for reasons and named rankings retain their original obligations even when separate success criteria are present. Each side of a comparison needs an answer in the selected assertion as well as a cited observation. Rewordings of the same amount or benefit cannot automatically count twice.
+
+The verification code checks whether the selected observation states the requested count, price, time or predicate. A plan or schedule cannot prove the date of an actual past event. Source groups must agree on a measured answer. A year common to two different fares cannot corroborate either fare. Disputes include relevant uncited observations. Compact fields can inherit a visible subject heading, with checks for rival labels, same-subject conflicts and nearby corrections. The counterevidence review uses protocol version 5 and keeps earlier review costs charged when it invalidates a stale result.
+
+When an individual claim lacks approval, a blanket positive verdict cannot promote the same observation on a later partial retry. Verified quotations can survive a rejected paraphrase if separately supported. Context-only observations and unresolved conflicts stay unverified. The partial response logic records rejected observation IDs. A fresh, unambiguous claim-level approval can restore eligibility.
+
+### Development probes and regressions
+
+* The [16 broad requests before](breadth-before.json) improved from 6/16 to [16/16 after](breadth-after.json), with matching fresh and restored decisions in all 16 cases.
+* The frozen [52 lexical cases](language-before.json) improved from 28/52 at `07f5021` to 52/52 in the intermediate parser and [51/52 on the final candidate](language-after.json). One original lexical expectation remains unmet. The question asks whether a park is open on Mondays. The source says it is closed on Mondays. Explicit opposite states now answer this yes/no question. The original lexical rubric required abstention and remains unchanged.
+* The [existing publication panel](statement-regression-before.json) initially fell to 45/46 because the parser missed a registry that listed a named party as licensed. Recognizing explicit reporting verbs restored [46/46 over 230 trials](statement-regression-after.json). Separate rendered-field tests caught a false rejection of inspection dates. The label parser now preserves the requested time precision while checking for a rival subject.
+* The larger regression run exposed nine incompatible calls to the text-only dispute adapter. Its corrected version passed 9/9 measurement tests plus 23/23 field-context tests. The rerun launched at `4a8919c` passed 1,237 tests in 287.20 seconds with 39 browser tests deselected. The last status and date correction passed another focused selection of 92 tests. These selections overlap. The first round PostgreSQL counts apply only to that earlier tree.
+
+### Independent worker diagnostics
+
+The [independent review](../independent/facts2/README.md) initially found 17 false completions and two missed positives in its 63 public cases. That review used a different integrated revision. The following paired replay compares `87bfcea` with `cbad179` on the same five frozen panels. There were **34 distinct question texts and 279 attempts per revision**. Several controls deliberately reuse the same question with different evidence, contradictions or reviewer votes. Results measure agreement on the final decision. A correct rejection counts as agreement. These numbers cannot be used as a task completion rate.
+
+| Panel | Expected complete | Correct before → after | False complete before → after | False partial before → after | Simulated calls before → after |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Public research | 13/63 | 45 → 63 | 16 → 0 | 2 → 0 | 138 → 138 |
+| Website agent | 16/73 | 47 → 73 | 21 → 0 | 5 → 0 | 137 → 145 |
+| Route and heading variants | 9/39 | 16 → 38 | 21 → 1 | 2 → 0 | 107 → 139 |
+| Mirrored public and website checks | 24/80 | 47 → 80 | 31 → 0 | 2 → 0 | 189 → 219 |
+| Claim publication and memory | 2/24 | 22 → 24 | 2 → 0 | 0 → 0 | 48 → 48 |
+
+The [paired worker results](worker-matrix.json) contain per-attempt statuses, claim and observation counts, scripted call counts and nominal Wilson intervals for each panel. The intervals assume independent trials. Shared fixtures, repeated phrasings and access to failure examples make that assumption optimistic. All examples became visible during diagnosis. A fresh acceptance cohort is required.
+
+The 24 claim tests separately check whether the target statement appears as a fact, becomes active semantic memory, or receives a verified label on a partial answer. Each error count fell from four to zero. The experiment measures admission of these synthetic statements. It gives no estimate of memory retrieval usefulness.
+
+Across the five panels, 177 decisions matched the expected outcome before the changes and 278 matched afterward. False completion fell from 91 to 1. Missed supported controls fell from 11 to zero. Simulated calls increased from 619 to 689.
+
+One standalone route still completed on a partial HTTP 206 observation. This depends on the concurrent general extraction fix. A [separate three-case replay](http-integration.json) at integrated revision `aab75667be72b5fabcca4c4b9678dd9d6c4ebc27` withheld both partial and error HTTP responses while retaining the supported control. The standalone 38/39 result remains recorded.
+
+Each worker replay used a temporary SQLite database, in-process API, leased worker and readbacks. Search results, pages, model responses and browser observation boundaries were simulated. Fixture reservations of 128 input and 64 output tokens per request exercise accounting. Real provider requests, real tokens, inference cost and real browser actions were zero. The extra simulated calls reflect additional evidence reviews and rejected completion attempts.
+
+### Paired capture and recovery timing
+
+The [latest timing run](paired-latest.json) repeats the same 19 original decisions and ten runs per decision on each tree. The new candidate retained 19/19 correct and unchanged answers on restoration. The same 37 simulated calls per set were used on all three trees.
+
+| Measure | Main | Integrated before | Round two candidate |
+| --- | ---: | ---: | ---: |
+| Decision agreement | 7/19 | 8/19 | 19/19 |
+| Median / p95 elapsed per pair, ms | 20.6433 / 57.6730 | 15.2975 / 42.2911 | 20.1876 / 67.8952 |
+| Median / p95 process CPU per pair, ms | 6.8039 / 10.3314 | 7.0931 / 11.2969 | 10.2039 / 23.4418 |
+| Peak RSS including imports, KiB | 73,712 | 74,388 | 75,300 |
+
+Median CPU per capture and recovery pair increased by 3.11 ms over the integrated baseline. Concurrent local tests affected the timing distribution. No live throughput estimate is justified.
+
+### Replay the second round
+
+For timings use the round one commands with `CANDIDATE` pointing to `cbad179`. Keep `MAIN` and `BEFORE` unchanged. Set `PREWORKER` to a checkout of `87bfcea`. Run these additional commands from a merged documentation checkout. The worker replays intentionally exit with status 1 for differing judgments. A failure to execute or a missing result must stop comparison.
+
+```sh
+dir=docs/intelligence/stage4/research/objective-coverage
+archive=docs/intelligence/stage4/research/independent/facts2
+probe=docs/intelligence/stage4/reviews/architecture/objective_coverage.py
+work=$(mktemp -d)
+python -IB "$dir/breadth.py" "$probe" "$CANDIDATE" > "$work/breadth-after.json"
+python -IB "$dir/breadth.py" "$probe" "$CANDIDATE" --language > "$work/language-after.json"
+for panel in public website route pair claims
+do
+    python -B "$archive/replay.py" "$panel" "$PREWORKER/backend" "$work/before" || test "$?" = 1 || exit 2
+    python -B "$archive/replay.py" "$panel" "$CANDIDATE/backend" "$work/after" || test "$?" = 1 || exit 2
+done
+python -IB "$dir/worker_matrix.py" "$work/before" "$work/after" \
+    "$(git -C "$PREWORKER" rev-parse HEAD)" "$(git -C "$CANDIDATE" rev-parse HEAD)" > "$work/worker-matrix.json"
+cd "$CANDIDATE/backend"
+python -m pytest -q -m 'not browser' --tb=short \
+    tests/test_research*.py tests/test_memory_research_integration.py tests/test_review*.py \
+    tests/test_durable_review.py tests/test_adaptive_research*.py tests/test_factual_obligations.py \
+    tests/test_publication_authority.py tests/test_provider_consumers.py tests/test_agent_answer_obligations.py \
+    tests/test_agent_export_authority.py tests/test_answer_scope.py tests/test_cardinality.py \
+    tests/test_execution_intelligence.py tests/test_execution_orchestration.py tests/test_factual_lookup.py \
+    tests/test_objective_outcomes.py tests/test_planning.py tests/test_strategy_state.py \
+    tests/test_agent_robustness.py tests/test_audit_outcomes.py tests/test_category_enumeration.py \
+    tests/test_stage4_field_conflicts.py tests/test_provider_controls.py
+```
+
+The archived reviewer runner and the development copy used here share the same five expectation hashes. The archived runner formats imports differently, omits a tracing guard, changes the diagnostic for prohibited network access and checks strict boolean identity on the public completion flag. All measured public completion flags were booleans. The comparison script rejects missing cases, changed expectations, inconsistent persistence checks and non-boolean completion flags. It keeps no credentials, temporary task IDs or model prompts in the projected data.
+
+### Remaining limitations
+
+The English rules are conservative checks for specific kinds of evidence. They cannot prove arbitrary entailment, resolve implicit or multidocument relationships, establish complete source independence or recognize all equivalent facts. Explicitly named rankings support up to ten options. Unsupported modifier, quantity and time constructions can still abstain incorrectly or admit incomplete evidence. Real sites, live providers, multilingual tasks, long-horizon recovery, durable memory reuse and unseen-task accuracy remain unverified by these diagnostics.
+
+In a separate field-transfer review at `91c7edc58cdb19b57e0d0588ffc6a77174db708e`, six literal date controls recovered after the date-label correction. One document dates a previous inspection later than the reported current inspection. The published date matches the literal field. Chronological consistency in that case remains unresolved in the research candidate assessed here.
