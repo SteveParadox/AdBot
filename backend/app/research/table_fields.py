@@ -7,22 +7,20 @@ cited text. These checks never supply unobserved units or change that quote.
 from dataclasses import dataclass
 import re
 
-from .integrity import MONEY, NUMBER, quantities, rate_periods
+from .integrity import FIELD_RATE, MONEY, NUMBER, currency_label, quantities, rate_periods
 from .ranking import TOKEN
 from .requirements import normalized, terms
 
 
 _SIGNATURE = re.compile(r"[\w.]+\([^()]{0,80}\)")
 _BASIS = re.compile(
-    r" \((?:(?:daily|weekly|monthly|quarterly|annual(?:ly)?|hourly|yearly)|per (?:hour|day|week|month|quarter|year|unit)|"
+    rf" \((?:{FIELD_RATE}|"
     r"(?:incl(?:uding)?|excl(?:uding)?)\.? (?:tax(?:es)?|vat))\)$", re.I)
 _RESULT = re.compile(r"(?:return(?:s|ed)?(?: value)?|result|output|description|meaning)s?", re.I)
 _STATE = re.compile(r"(?:state|status|condition|availability|quantity|count)", re.I)
 _INSTANCE = terms("unit copy item piece")
 _TOTAL = re.compile(r"(.+?)\s+\((\d+)\s+(?:available|left|remaining|in total)\)")
 _MONEY = terms("cost price")
-_CURRENCY = re.compile(r" \(([A-Z]{3})\)$")
-_DOLLAR = {"USD", "CAD", "AUD"}
 _SHOWN = terms("listed displayed shown stated reported")
 
 
@@ -81,10 +79,7 @@ class TableField:
         requested = rate_periods(" ".join(sorted(facet.predicate)))
         if len(observed) > 1 or requested and requested != observed:
             return False
-        if currency := _CURRENCY.search(label):
-            if currency[1] != unit and not (unit == "$" and currency[1] in _DOLLAR):
-                return False
-            label = label[:currency.start()]
+        label = currency_label(label, unit)
         field = {k for k in terms(_BASIS.sub("", label)) if not rate_periods(k)}
         target = {k for k in facet.predicate - _SHOWN if not rate_periods(k)}
         return bool(field and field == target and field <= _MONEY)

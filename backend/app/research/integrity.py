@@ -45,6 +45,9 @@ CURRENCIES = {"₦": "NGN", "€": "EUR", "£": "GBP", "$": "$",
 MONEY = {"USD", "NGN", "EUR", "GBP", "CAD", "AUD", "JPY", "INR", "ZAR", "$"}
 _FREQUENCY = {"hourly": "hour", "daily": "day", "weekly": "week", "monthly": "month",
               "quarterly": "quarter", "annual": "year", "annually": "year", "yearly": "year"}
+FIELD_RATE = r"(?:" + "|".join(_FREQUENCY) + r"|per (?:hour|day|week|month|quarter|year|unit))"
+_FIELD_CURRENCY = re.compile(r" \(([A-Z]{3})\)$")
+_DOLLAR = {"USD", "CAD", "AUD"}
 _RATE = re.compile(r"\b(" + "|".join(_FREQUENCY) + r")\b|(?:/|\b(?:per|each|every|an?)\s+)"
                    r"(hour|day|week|month|quarter|year)\b|\bper\s+([^\W\d_]+)\b|"
                    r"\bevery\s+(\w+\s+(?:hour|day|week|month|quarter|year)s?)\b", re.I)
@@ -269,6 +272,15 @@ def _rate_bindings(text):
 def rate_periods(text):
     """Keep explicit intervals apart. No monthly/annual conversion is implicit."""
     return _rate_bindings(text)[0]
+
+
+def currency_label(label, unit):
+    """A currency suffix can confirm an observed unit, never supply a missing one."""
+    if currency := _FIELD_CURRENCY.search(label):
+        if currency[1] != unit and not (unit == "$" and currency[1] in _DOLLAR):
+            return ""
+        label = label[:currency.start()]
+    return label
 
 
 def same_measure_role(left, right, values):

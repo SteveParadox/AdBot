@@ -3,7 +3,7 @@ from decimal import Decimal
 import re
 from typing import NamedTuple
 
-from .integrity import MONEY, _FREQUENCY, _RATE
+from .integrity import FIELD_RATE, MONEY, _FREQUENCY, _RATE, currency_label
 
 
 class Frame(NamedTuple):
@@ -25,7 +25,7 @@ _DIMENSIONS = {"tall": "height", "high": "height", "long": "length", "wide": "wi
 _PHYSICAL = frozenset(_DIMENSIONS.values()) | {"weight", "mass", "altitude", "elevation"}
 _ALIASES = {"cost": "price", "costs": "price", "weighs": "weight", "weighed": "weight"}
 _NOUN = r"(?:price|cost|weight|mass|height|width|depth|length|elevation|altitude)"
-_FIELD = re.compile(rf"(?:(\w+) )?({_NOUN})(?: \((\w+)\))?")
+_FIELD = re.compile(rf"(?:(\w+) )?({_NOUN})(?: \(({FIELD_RATE})\))?")
 _NAME = r"[\w'-]+(?: [\w'-]+){0,11}"
 _OF = re.compile(rf"(?:(\w+) )?({_NOUN}) of ({_NAME}) (is|was)")
 _NAMED = re.compile(rf"({_NAME}?)(?:'s)? (?:({'|'.join(_FREQUENCY)}|current) )?({_NOUN}) (is|was)")
@@ -69,18 +69,20 @@ def field_measurement(owner, label, amount):
     """
     if not owner or len(owner) > 160 or not re.fullmatch(_NAME, name(owner)):
         return None
+    unit, value = canonical_quantity(*amount)
+    base, _, interval = unit.partition("/")
+    if base in MONEY:
+        label = currency_label(label.upper(), base)
     match = _FIELD.fullmatch(normalized(label))
     if not match or (match[1] and match[3]):
         return None
-    unit, value = canonical_quantity(*amount)
-    base, _, interval = unit.partition("/")
     modifier = match[1] or match[3]
-    if not interval and modifier in _FREQUENCY:
-        interval = _FREQUENCY[modifier]
-        unit = f"{unit}/{interval}"
-    attribute = _label(match[2], modifier, interval)
-    if not attribute:
-        return None
+    if modifier and modifier != "current":
+        stated = modifier[4:] if modifier.startswith("per ") else _FREQUENCY.get(modifier)
+        if not stated or (interval and stated != interval):
+            return None
+        unit = f"{base}/{stated}"
+    attribute = _ALIASES.get(match[2], match[2])
     compatible_units = MONEY if attribute == "price" else _MASS if attribute in {"mass", "weight"} else _LENGTH
     if base in compatible_units:
         return Frame(name(owner), attribute, False, ""), unit, value
