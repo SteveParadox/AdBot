@@ -13,7 +13,7 @@ from .routing import collection_role, collection_topic, literal_category, litera
 
 # Old votes need fresh independent review when the evidence contract changes.
 # Version only the verdict, preserving observations and spent resources.
-REVIEW_POLICY = "paired-v14"
+REVIEW_POLICY = "paired-v15"
 
 
 class RecordAssessment(Strict):
