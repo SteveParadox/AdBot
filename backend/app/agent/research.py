@@ -418,10 +418,19 @@ def ranked_chunks(chunks, objective, title, entities=(), criteria=(), *, prefer_
     return leaders + [item for item in ranked if item not in leaders]
 
 
-def evidence_scope(row):
-    """A repeated price or field value may describe a different observed record."""
-    if field_excerpt(row):
-        return "\0".join(row.get(k) or "" for k in ("item_name", "heading", "table_owner", "table_header"))
+def evidence_scope(row, title=""):
+    """Distinguish records without making syndicated text independent evidence."""
+    from ..research.integrity import NUMBER
+    from ..research.requirements import normalized
+
+    measured = (row.get("method", row.get("extraction_method", "rendered_dom")) == "rendered_dom"
+                and len(row["quote"]) <= 700 and NUMBER.search(row["quote"]))
+    if field_excerpt(row) or measured:
+        # Keep the same title fallback as the verifier across fragment
+        # changes and single-page applications replacing the current card.
+        heading = row.get("heading") or row.get("source_title") or title
+        return "\0".join(normalized(k or "") for k in
+                         (row.get("item_name"), heading, row.get("table_owner"), row.get("table_header")))
     return row.get("item_name", "")
 
 
@@ -447,7 +456,7 @@ def capture_evidence(observation, store, step_id, entities, criteria, *, max_rec
     batch_limit = max(8, sum(bool(chunk.get("ranked_item") or chunk.get("collection_item")) for chunk in observation.get("research_chunks", ())))
     for chunk in observation.get("research_chunks", ()):
         quote = chunk["quote"]
-        key = (url.split("#", 1)[0], quote, evidence_scope(chunk))
+        key = (url.split("#", 1)[0], quote, evidence_scope(chunk, observation.get("title", "")))
         context = " ".join((observation.get("title", ""), chunk.get("heading", ""), urlsplit(url).path))
         # Context can establish candidate relevance, never semantic verification.
         hints = [item for item in criteria if topical_match(item, quote) or (

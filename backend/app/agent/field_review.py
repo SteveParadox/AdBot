@@ -6,6 +6,7 @@ import re
 
 from ..research.integrity import NUMBER, adjacent_field_conflict, invalid_calendar_field, quantities
 from ..research.requirements import normalized
+from ..research.table_fields import TableField
 
 
 _LABEL = re.compile(r"^([^:]{1,60}):\s+(\S.*)$")
@@ -17,23 +18,39 @@ class Observation:
     heading: str
     step: int
     url: str
+    cells: tuple[str, str] | None = None
 
     @classmethod
     def snapshot(cls, row):
         if row.get("extraction_method") != "rendered_dom":
             return None
-        return cls(row["quote"], normalized(row.get("heading") or row.get("source_title") or ""),
-                   row.get("step_id"), row.get("url"))
+        owner = row.get("heading") or row.get("source_title") or ""
+        cells = None
+        if table := TableField.read(row):
+            # Compare a column across the same row subject or a property
+            # across snapshots of the same owner. An inherited section
+            # heading such as "Specifications" is shared by many owners.
+            if table.owner:
+                owner, cells = table.owner, (table.label, table.value)
+            elif table.header:
+                owner, cells = table.label, (table.header, table.value)
+        return cls(row["quote"], normalized(owner), row.get("step_id"), row.get("url"), cells)
 
     @cached_property
     def field(self):
-        if len(self.quote) <= 320 and (pair := _LABEL.fullmatch(self.quote)):
-            value = normalized(pair[2]).rstrip(".")
+        if self.cells:
+            label, raw = self.cells
+        elif len(self.quote) <= 320 and (pair := _LABEL.fullmatch(self.quote)):
+            label, raw = pair.groups()
+        else:
+            return None
+        value = normalized(raw).rstrip(".")
+        if value:
             # A suffix or model identifier is part of the literal value.
             # Normalize amounts only when the whole field is a measurement.
             if NUMBER.fullmatch(value) and (amount := quantities(value)):
                 value = frozenset(amount)
-            return normalized(pair[1]), value
+            return normalized(label), value
         return None
 
 
