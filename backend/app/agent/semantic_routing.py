@@ -27,7 +27,7 @@ _MUTATION = re.compile(
     r"\b(?:click|fill|submit|send|register|sign\s+up|log\s+in|login|purchase|buy|pay|"
     r"delete|remove|upload|download|install|execute|run|publish|post|edit|update|"
     r"modify|change|schedule|book|cancel|follow|like|share|impressions?|engagement|"
-    r"credentials?|passwords?|accounts?|traffic|advertis(?:e|ing|ements?)|ads?)\b", re.I
+    r"credentials?|passwords?|accounts?|traffic)\b", re.I
 )
 _COMPLEX = re.compile(r"\b(?:then|afterwards|finally|every|all|exhaustive|entire)\b", re.I)
 

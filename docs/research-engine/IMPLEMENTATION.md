@@ -95,10 +95,12 @@ remain opt-in, sandboxed, and capped. The existing browser process is reused
 within the task and each render gets a fresh isolated context.
 
 Navigation deliberately does not invoke the general-purpose agent action
-controller, click buttons, submit forms, enter text, use authenticated sessions
-or activate ads. Observed links must be same-origin; commercial-action and
-sponsored markers, credential-bearing and ambiguous paths, arbitrary query
-parameters and unsafe destinations are excluded. Only a single bounded
+controller, click buttons, submit forms, enter text or use authenticated sessions.
+Research may fetch same-origin sponsored links as ordinary GET requests.
+Sponsorship alone does not exclude a link. The site may count a request as
+a visit. Navigation still excludes commercial actions, nofollow links,
+credential-bearing and ambiguous paths, arbitrary query parameters and
+unsafe destinations. Only a single bounded
 numeric pagination parameter is accepted. Every redirect and cached
 destination is checked again, with existing robots, DNS, egress, content-type
 and request limits preserved. This is a conservative filter, not proof that

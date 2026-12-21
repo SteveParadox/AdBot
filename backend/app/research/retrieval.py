@@ -42,7 +42,7 @@ CHROMIUM_ENV = {
     "PATH", "HOME", "USERPROFILE", "LOCALAPPDATA", "APPDATA", "SYSTEMROOT", "WINDIR",
     "TEMP", "TMP", "TMPDIR", "LANG", "LC_ALL", "LD_LIBRARY_PATH", "XDG_RUNTIME_DIR",
 }
-BLOCKED_PATH = re.compile(r"/(log[io]n|log[io]ut|sign[io]n|signout|account|admin|cart|checkout|payment|track|pixel|ads?)(/|$)", re.I)
+BLOCKED_PATH = re.compile(r"/(log[io]n|log[io]ut|sign[io]n|signout|account|admin|cart|checkout|payment|track|pixel)(/|$)", re.I)
 
 
 def clean(value, limit):
@@ -676,7 +676,7 @@ class Fetcher:
                 "main a[href], article a[href], [role=main] a[href]"
             ).evaluate_all(
                 """(nodes) => nodes.slice(0, 150).flatMap(e => {
-                    if (e.closest('form,aside,[hidden],[aria-hidden=true],[inert],[data-ad]') ||
+                    if (e.closest('form,aside,[hidden],[aria-hidden=true],[inert]') ||
                         e.hasAttribute('download') || e.hasAttribute('onclick')) return [];
                     const data = (METADATA_FUNCTION)(e);
                     if (!data.actionable || data.role !== 'link' || data.blocked_by_modal) return [];

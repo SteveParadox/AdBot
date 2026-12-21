@@ -15,6 +15,8 @@ OPTIONS = {"mode": "autonomous", "max_tokens": 250000, "max_steps": 500,
 
 @pytest.mark.parametrize("objective", [
     "Help me choose a reference manager for academic research",
+    "Help me choose advertising tools",
+    "Can you explain how ads are priced",
     "Which note-taking application should I use",
     "I would like to know how a hash table works",
 ])
