@@ -312,11 +312,20 @@ def recover_expired():
                 if job.job_type == "research":
                     job.execution_state = {k: v for k, v in job.execution_state.items() if k != "research_checkpoint"}
                 job.completed_at = now
-                job.error_message = (
-                    "Worker lease expired; manual review required" if unsafe else "Worker recovery limit reached"
-                )
-                from .failures import diagnose
-                job.execution_state = {**job.execution_state, "failure": diagnose(session, job, job.error_message)}
+                # A cancellation supersedes stale retry advice, but it cannot
+                # resolve an uncertain side effect or erase its receipt.
+                if job.status == "cancelled" and not unsafe:
+                    job.error_message = None
+                    job.execution_state = {k: v for k, v in job.execution_state.items() if k != "failure"}
+                else:
+                    from .failures import diagnose
+                    job.error_message = (
+                        "Worker lease expired with an uncertain external outcome. Manual review required"
+                        if unsafe else "Worker recovery limit reached"
+                    )
+                    failure = diagnose(session, job, job.error_message,
+                                       lease_failure="uncertain_submission" if unsafe else "recovery_limit")
+                    job.execution_state = {**job.execution_state, "failure": failure}
                 if job.job_type == "agent":
                     from .agent.outcomes import receipt_for
                     result = receipt_for(task, job, task.result, publishable=False)
