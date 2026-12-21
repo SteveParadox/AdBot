@@ -42,7 +42,7 @@ _FIELD_LIST = re.compile(r"\b(?:(?:required |return |show |with |include )?(?:fi
                          r"(?:(?:the|their) )?(.+)")
 _COMMAND = r"(?:please )?(?:return|show|provide|give|output|report) (?:me )?(?:their |the )?"
 _RETURN = re.compile(r"(?:^|\band )" + _COMMAND + r"(.+)")
-_SCOPED_FIELDS = re.compile(_COMMAND + r"([^.!?;\n]+?) for ([^.!?;\n]+)\.?", re.I)
+_SCOPED_FIELDS = re.compile(_COMMAND + r"([^.!?;\n]+?) for ([^.!?;\n]+)[.!?]*", re.I)
 _FIELD_END = re.compile(r"(?:,? (?:and )?|\s+)(?:prepare|draft|generate|send|write|recheck|check again|"
                         r"verify|then|do not|never|for each|per (?:record|row)|from |across )\b")
 _INDEPENDENT = re.compile(r"\bindependent(?:ly)?\b.{0,50}\b(?:sources?|references?|corroborat\w+|citations?)\b")
@@ -230,6 +230,17 @@ def named_projection(instruction):
     if not 1 <= len(fields) <= 12 or not all(_LABEL.fullmatch(name) for name in fields):
         return None
     return fields, normalized(clause[2])
+
+
+def projection_clauses(instruction):
+    """Preserve independent clauses and the original criterion's citation scope."""
+    parts = re.split(r"(?<=[.!?])\s+|[;\n]+|,\s*(?=(?:please )?(?:return|show|report|output|provide|give) )",
+                     instruction, flags=re.I)
+    requests, remaining = [], []
+    for part in parts:
+        if part.strip():
+            (requests if named_projection(part) else remaining).append(part.strip())
+    return requests, "\n".join(remaining)
 
 
 def field_answer(instruction, observed, rows, memory):

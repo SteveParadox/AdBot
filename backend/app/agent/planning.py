@@ -619,7 +619,7 @@ def _select_ready(state, preferred=None):
 
 def interaction_options(spec, options):
     """Narrow execution options without mutating the submitted task or checkpoint."""
-    from .discovery import form_forbidden, search_forbidden
+    from .discovery import form_forbidden, search_forbidden, search_navigation_limit
 
     objective, criteria = spec["objective"], spec["success_criteria"]
     return {
@@ -628,6 +628,7 @@ def interaction_options(spec, options):
         "block_forms": form_forbidden(objective, criteria),
         "block_text": form_forbidden(objective, criteria, text_entry=True),
         "block_search": search_forbidden(objective, criteria),
+        "block_search_navigation": search_navigation_limit(objective, criteria),
     }
 
 
@@ -644,7 +645,8 @@ def check_input_restrictions(decision, target, options):
     text_role = role in {"textbox", "combobox", "searchbox", "spinbutton"}
     search = (role == "searchbox" or target.get("type") == "search" or form.get("search")
               or (target.get("search_interface") or {}).get("search_semantics"))
-    if options.get("block_search") and (action == "SEARCH" or search or opens_search(target)):
+    if ((options.get("block_search") and (action == "SEARCH" or search))
+            or (options.get("block_search_navigation", options.get("block_search")) and opens_search(target))):
         raise PermissionError("Explicit task prohibition blocks site search")
     if options.get("block_forms") and (form or value_edit or text_role or role in {
         "checkbox", "radio", "switch", "option", "slider", "listbox",
@@ -697,11 +699,11 @@ def guard(state, decision, observation):
         target = next((e for e in observation.get("elements", []) if e.get("focused")), {})
     effective = interaction_options(spec, {})
     check_input_restrictions(decision, target, effective)
-    if effective["block_search"] and decision.decision in {"NAVIGATE", "OPEN_TAB"} and decision.url:
+    if effective["block_search_navigation"] and decision.decision in {"NAVIGATE", "OPEN_TAB"} and decision.url:
         from .discovery import search_destinations
         from .progress import canonical_url
 
-        if canonical_url(decision.url) in search_destinations(observation):
+        if canonical_url(decision.url) in search_destinations(observation, effective["block_search_navigation"]):
             raise PermissionError("Explicit task prohibition blocks site search")
     ambiguities = state["specification"]["ambiguities"] + state["plan"]["intent"]["ambiguities"]
     if any(a["category"] == "clarify" for a in ambiguities):

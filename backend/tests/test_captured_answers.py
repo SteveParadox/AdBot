@@ -130,3 +130,30 @@ async def test_valid_columns_do_not_answer_a_different_collection(client, target
     agent, decision = await observe(client, target, goal=goal, heading="Overseas terminals")
     with pytest.raises(ValueError, match="Goal verification incomplete"):
         await agent.complete(decision)
+
+
+@pytest.mark.parametrize("verb", ["Output", "Report", "Provide", "Please show"])
+@pytest.mark.parametrize("tail", [
+    ". Do not send messages.", "; never submit forms.", "\nNever use site search.", "!", "? Do not send messages.",
+])
+@pytest.mark.parametrize("valid_heading", [False, True])
+async def test_compound_projection_keeps_scope(client, target, agent_config, verb, tail, valid_heading):  # noqa: F811
+    goal = f"{verb} Code and Region for {TITLE}{tail}"
+    heading = TITLE if valid_heading else "Unrelated warehouse"
+    agent, decision = await observe(client, target, goal=goal, heading=heading)
+    if valid_heading:
+        result = await agent.complete(decision)
+        assert result["verification"]["complete"] and publishable(result, agent.memory)
+    else:
+        with pytest.raises(ValueError, match="Goal verification incomplete"):
+            await agent.complete(decision)
+
+
+@pytest.mark.parametrize("tail", [
+    ". Where were the goods purchased?", "; identify the carrier.",
+    ". When did the terminal open?", ". Output Clerk and Code for the second warehouse.",
+])
+async def test_unproven_obligation_survives_verified_columns(client, target, agent_config, tail):  # noqa: F811
+    agent, decision = await observe(client, target, goal="Output Code and Region for " + TITLE + tail)
+    with pytest.raises(ValueError, match="Goal verification incomplete"):
+        await agent.complete(decision)
