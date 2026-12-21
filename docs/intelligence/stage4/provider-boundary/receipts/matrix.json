@@ -1,0 +1,585 @@
+[
+  {
+    "control": "test_refusal_terminates_a_native_request[400-{\"message\":{\"refusal\":\"declined\"}}]",
+    "before": {
+      "passed": false,
+      "seconds": 0.505
+    },
+    "after": {
+      "passed": true,
+      "seconds": 0.957
+    }
+  },
+  {
+    "control": "test_refusal_terminates_a_native_request[403-{\"error\":{\"message\":{\"refusal\":\"declined\"}}}]",
+    "before": {
+      "passed": false,
+      "seconds": 0.23
+    },
+    "after": {
+      "passed": true,
+      "seconds": 0.159
+    }
+  },
+  {
+    "control": "test_refusal_terminates_a_native_request[413-{\"done_reason\":\"content_filter\"}]",
+    "before": {
+      "passed": false,
+      "seconds": 0.217
+    },
+    "after": {
+      "passed": true,
+      "seconds": 0.106
+    }
+  },
+  {
+    "control": "test_refusal_terminates_a_native_request[429-{\"error\":{\"done_reason\":\"blocked\"}}]",
+    "before": {
+      "passed": false,
+      "seconds": 0.29
+    },
+    "after": {
+      "passed": true,
+      "seconds": 0.115
+    }
+  },
+  {
+    "control": "test_refusal_terminates_a_native_request[503-{\"done_reason\":\"safety\",\"eval_count\":NaN}]",
+    "before": {
+      "passed": false,
+      "seconds": 0.175
+    },
+    "after": {
+      "passed": true,
+      "seconds": 0.056
+    }
+  },
+  {
+    "control": "test_refusal_terminates_a_native_request[422-{\"done_reason\":\"refusal\",\"done_reason\":\"stop\"}]",
+    "before": {
+      "passed": false,
+      "seconds": 0.3
+    },
+    "after": {
+      "passed": true,
+      "seconds": 0.046
+    }
+  },
+  {
+    "control": "test_refusal_terminates_a_native_request[451-{\"choices\":[{\"finish_reason\":\"refused\"}]}]",
+    "before": {
+      "passed": true,
+      "seconds": 0.123
+    },
+    "after": {
+      "passed": true,
+      "seconds": 0.059
+    }
+  },
+  {
+    "control": "test_admission_tracks_generation_uncertainty[201-False-False]",
+    "before": {
+      "passed": false,
+      "seconds": 0.233
+    },
+    "after": {
+      "passed": true,
+      "seconds": 0.071
+    }
+  },
+  {
+    "control": "test_admission_tracks_generation_uncertainty[202-False-False]",
+    "before": {
+      "passed": false,
+      "seconds": 0.442
+    },
+    "after": {
+      "passed": true,
+      "seconds": 0.122
+    }
+  },
+  {
+    "control": "test_admission_tracks_generation_uncertainty[206-False-False]",
+    "before": {
+      "passed": false,
+      "seconds": 0.347
+    },
+    "after": {
+      "passed": true,
+      "seconds": 0.084
+    }
+  },
+  {
+    "control": "test_admission_tracks_generation_uncertainty[400-False-True]",
+    "before": {
+      "passed": true,
+      "seconds": 0.204
+    },
+    "after": {
+      "passed": true,
+      "seconds": 0.089
+    }
+  },
+  {
+    "control": "test_admission_tracks_generation_uncertainty[408-False-False]",
+    "before": {
+      "passed": true,
+      "seconds": 0.434
+    },
+    "after": {
+      "passed": true,
+      "seconds": 0.065
+    }
+  },
+  {
+    "control": "test_admission_tracks_generation_uncertainty[413-False-True]",
+    "before": {
+      "passed": true,
+      "seconds": 0.37
+    },
+    "after": {
+      "passed": true,
+      "seconds": 0.075
+    }
+  },
+  {
+    "control": "test_admission_tracks_generation_uncertainty[413-True-False]",
+    "before": {
+      "passed": false,
+      "seconds": 0.427
+    },
+    "after": {
+      "passed": true,
+      "seconds": 0.084
+    }
+  },
+  {
+    "control": "test_admission_tracks_generation_uncertainty[429-True-False]",
+    "before": {
+      "passed": true,
+      "seconds": 0.154
+    },
+    "after": {
+      "passed": true,
+      "seconds": 0.081
+    }
+  },
+  {
+    "control": "test_admission_tracks_generation_uncertainty[503-False-False]",
+    "before": {
+      "passed": true,
+      "seconds": 0.123
+    },
+    "after": {
+      "passed": true,
+      "seconds": 0.044
+    }
+  },
+  {
+    "control": "test_event_interruption_cannot_lose_or_duplicate_a_receipt[invalid-fields-CancelledError]",
+    "before": {
+      "passed": true,
+      "seconds": 0.195
+    },
+    "after": {
+      "passed": true,
+      "seconds": 0.063
+    }
+  },
+  {
+    "control": "test_event_interruption_cannot_lose_or_duplicate_a_receipt[invalid-fields-TimeoutError]",
+    "before": {
+      "passed": true,
+      "seconds": 0.114
+    },
+    "after": {
+      "passed": true,
+      "seconds": 0.041
+    }
+  },
+  {
+    "control": "test_event_interruption_cannot_lose_or_duplicate_a_receipt[missing-envelope-CancelledError]",
+    "before": {
+      "passed": false,
+      "seconds": 0.147
+    },
+    "after": {
+      "passed": true,
+      "seconds": 0.056
+    }
+  },
+  {
+    "control": "test_event_interruption_cannot_lose_or_duplicate_a_receipt[missing-envelope-TimeoutError]",
+    "before": {
+      "passed": false,
+      "seconds": 0.18
+    },
+    "after": {
+      "passed": true,
+      "seconds": 0.038
+    }
+  },
+  {
+    "control": "test_event_interruption_cannot_lose_or_duplicate_a_receipt[oversize-CancelledError]",
+    "before": {
+      "passed": false,
+      "seconds": 0.186
+    },
+    "after": {
+      "passed": true,
+      "seconds": 0.115
+    }
+  },
+  {
+    "control": "test_event_interruption_cannot_lose_or_duplicate_a_receipt[oversize-TimeoutError]",
+    "before": {
+      "passed": false,
+      "seconds": 0.18
+    },
+    "after": {
+      "passed": true,
+      "seconds": 0.068
+    }
+  },
+  {
+    "control": "test_event_interruption_cannot_lose_or_duplicate_a_receipt[transport-CancelledError]",
+    "before": {
+      "passed": false,
+      "seconds": 0.113
+    },
+    "after": {
+      "passed": true,
+      "seconds": 0.05
+    }
+  },
+  {
+    "control": "test_event_interruption_cannot_lose_or_duplicate_a_receipt[transport-TimeoutError]",
+    "before": {
+      "passed": false,
+      "seconds": 0.263
+    },
+    "after": {
+      "passed": true,
+      "seconds": 0.233
+    }
+  },
+  {
+    "control": "test_decoding_failure_cannot_validate_a_response_or_infer_an_outage[200]",
+    "before": {
+      "passed": false,
+      "seconds": 0.138
+    },
+    "after": {
+      "passed": true,
+      "seconds": 0.123
+    }
+  },
+  {
+    "control": "test_decoding_failure_cannot_validate_a_response_or_infer_an_outage[403]",
+    "before": {
+      "passed": false,
+      "seconds": 0.214
+    },
+    "after": {
+      "passed": true,
+      "seconds": 0.054
+    }
+  },
+  {
+    "control": "test_decoding_failure_cannot_validate_a_response_or_infer_an_outage[500]",
+    "before": {
+      "passed": false,
+      "seconds": 0.137
+    },
+    "after": {
+      "passed": true,
+      "seconds": 0.044
+    }
+  },
+  {
+    "control": "test_wire_deadline_cannot_interrupt_a_local_transaction[header]",
+    "before": {
+      "passed": false,
+      "seconds": 0.21
+    },
+    "after": {
+      "passed": true,
+      "seconds": 0.213
+    }
+  },
+  {
+    "control": "test_wire_deadline_cannot_interrupt_a_local_transaction[refund]",
+    "before": {
+      "passed": false,
+      "seconds": 0.137
+    },
+    "after": {
+      "passed": true,
+      "seconds": 0.08
+    }
+  },
+  {
+    "control": "test_wire_deadline_cannot_interrupt_a_local_transaction[retain]",
+    "before": {
+      "passed": false,
+      "seconds": 0.149
+    },
+    "after": {
+      "passed": true,
+      "seconds": 0.064
+    }
+  },
+  {
+    "control": "test_wire_deadline_cannot_interrupt_a_local_transaction[notice]",
+    "before": {
+      "passed": false,
+      "seconds": 0.242
+    },
+    "after": {
+      "passed": true,
+      "seconds": 0.07
+    }
+  },
+  {
+    "control": "test_wire_deadline_cannot_interrupt_a_local_transaction[receipt]",
+    "before": {
+      "passed": true,
+      "seconds": 0.094
+    },
+    "after": {
+      "passed": true,
+      "seconds": 0.068
+    }
+  },
+  {
+    "control": "test_failed_reset_update_retains_the_unread_attempt",
+    "before": {
+      "passed": false,
+      "seconds": 0.069
+    },
+    "after": {
+      "passed": true,
+      "seconds": 0.057
+    }
+  },
+  {
+    "control": "test_slice_spent_writing_quota_does_not_trigger_fallback",
+    "before": {
+      "passed": false,
+      "seconds": 0.098
+    },
+    "after": {
+      "passed": true,
+      "seconds": 0.048
+    }
+  },
+  {
+    "control": "test_interrupted_transport_preserves_uncertainty[200]",
+    "before": {
+      "passed": true,
+      "seconds": 0.122
+    },
+    "after": {
+      "passed": true,
+      "seconds": 0.065
+    }
+  },
+  {
+    "control": "test_interrupted_transport_preserves_uncertainty[400]",
+    "before": {
+      "passed": false,
+      "seconds": 0.109
+    },
+    "after": {
+      "passed": true,
+      "seconds": 0.031
+    }
+  },
+  {
+    "control": "test_interrupted_transport_preserves_uncertainty[403]",
+    "before": {
+      "passed": false,
+      "seconds": 0.17
+    },
+    "after": {
+      "passed": true,
+      "seconds": 0.051
+    }
+  },
+  {
+    "control": "test_interrupted_transport_preserves_uncertainty[503]",
+    "before": {
+      "passed": false,
+      "seconds": 0.241
+    },
+    "after": {
+      "passed": true,
+      "seconds": 0.034
+    }
+  },
+  {
+    "control": "test_unbounded_retry_after_cannot_outlive_the_provider_slice",
+    "before": {
+      "passed": false,
+      "seconds": 0.244
+    },
+    "after": {
+      "passed": true,
+      "seconds": 0.038
+    }
+  },
+  {
+    "control": "test_error_with_usage_or_output_cannot_refund_the_attempt[{\"usage\":{\"prompt_tokens\":30}}]",
+    "before": {
+      "passed": false,
+      "seconds": 0.132
+    },
+    "after": {
+      "passed": true,
+      "seconds": 0.071
+    }
+  },
+  {
+    "control": "test_error_with_usage_or_output_cannot_refund_the_attempt[{\"usage\":{\"completion_tokens\":2}}]",
+    "before": {
+      "passed": false,
+      "seconds": 0.144
+    },
+    "after": {
+      "passed": true,
+      "seconds": 0.095
+    }
+  },
+  {
+    "control": "test_error_with_usage_or_output_cannot_refund_the_attempt[{\"usage\":{\"total_tokens\":27}}]",
+    "before": {
+      "passed": false,
+      "seconds": 0.124
+    },
+    "after": {
+      "passed": true,
+      "seconds": 0.093
+    }
+  },
+  {
+    "control": "test_error_with_usage_or_output_cannot_refund_the_attempt[{\"usage\":{\"completion_tokens\":2,\"completion_tokens\":0}}]",
+    "before": {
+      "passed": false,
+      "seconds": 0.169
+    },
+    "after": {
+      "passed": true,
+      "seconds": 0.067
+    }
+  },
+  {
+    "control": "test_error_with_usage_or_output_cannot_refund_the_attempt[{\"error\":{\"usage\":{\"total_tokens\":1e999}}}]",
+    "before": {
+      "passed": false,
+      "seconds": 0.202
+    },
+    "after": {
+      "passed": true,
+      "seconds": 0.039
+    }
+  },
+  {
+    "control": "test_error_with_usage_or_output_cannot_refund_the_attempt[{\"eval_count\":3,\"prompt_eval_count\":7}]",
+    "before": {
+      "passed": false,
+      "seconds": 0.138
+    },
+    "after": {
+      "passed": true,
+      "seconds": 0.066
+    }
+  },
+  {
+    "control": "test_error_with_usage_or_output_cannot_refund_the_attempt[{\"choices\":[{\"message\":{\"content\":\"untrusted output\"}}]}]",
+    "before": {
+      "passed": false,
+      "seconds": 0.19
+    },
+    "after": {
+      "passed": true,
+      "seconds": 0.047
+    }
+  },
+  {
+    "control": "test_wire_outcome_determines_the_safe_diagnostic[200-response_contract]",
+    "before": {
+      "passed": false,
+      "seconds": 0.127
+    },
+    "after": {
+      "passed": true,
+      "seconds": 0.063
+    }
+  },
+  {
+    "control": "test_wire_outcome_determines_the_safe_diagnostic[202-response_contract]",
+    "before": {
+      "passed": false,
+      "seconds": 0.163
+    },
+    "after": {
+      "passed": true,
+      "seconds": 0.048
+    }
+  },
+  {
+    "control": "test_wire_outcome_determines_the_safe_diagnostic[401-credentials]",
+    "before": {
+      "passed": true,
+      "seconds": 0.235
+    },
+    "after": {
+      "passed": true,
+      "seconds": 0.068
+    }
+  },
+  {
+    "control": "test_wire_outcome_determines_the_safe_diagnostic[408-timeout]",
+    "before": {
+      "passed": false,
+      "seconds": 0.112
+    },
+    "after": {
+      "passed": true,
+      "seconds": 0.081
+    }
+  },
+  {
+    "control": "test_wire_outcome_determines_the_safe_diagnostic[413-response_contract]",
+    "before": {
+      "passed": false,
+      "seconds": 0.164
+    },
+    "after": {
+      "passed": true,
+      "seconds": 0.055
+    }
+  },
+  {
+    "control": "test_wire_outcome_determines_the_safe_diagnostic[429-rate_limit]",
+    "before": {
+      "passed": true,
+      "seconds": 0.123
+    },
+    "after": {
+      "passed": true,
+      "seconds": 0.135
+    }
+  },
+  {
+    "control": "test_wire_outcome_determines_the_safe_diagnostic[503-provider_outage]",
+    "before": {
+      "passed": true,
+      "seconds": 0.082
+    },
+    "after": {
+      "passed": true,
+      "seconds": 0.204
+    }
+  }
+]

@@ -1,0 +1,74 @@
+{
+ "protocol": "provider-executor-wait-v1",
+ "source_sha256": {
+  "probe.py": "9d943e517bc6084733d95370c2609d775632b58d2ee20d0a61d24382f1722cfe",
+  "compare.py": "54ad9c26d04eadc03c0fe2f31d44787b5994362c1d33ff9aaae11cf27d8a98ac",
+  "cleanup/check.py": "fe663dff737dc3931ea0d01b9f24c683f1e5e6327e89b7a8ffc71b1afa0d20a4"
+ },
+ "results": [
+  {
+   "revision": "1408258a7c9a25f7dfd62cc3f12309404302e003",
+   "app_tree": "7f2b18cb40f2c85673fdc3b3ff0da119ab838725",
+   "passed": 4,
+   "total": 4,
+   "samples": [
+    {
+     "executor": "standalone",
+     "delayed": false,
+     "calls": 1,
+     "cancelled": true,
+     "stopped_while_blocked": null,
+     "cleanup_seconds": 5.0,
+     "caller_wait_seconds": 0.0397,
+     "quota": [
+      0,
+      0
+     ],
+     "failed_checks": []
+    },
+    {
+     "executor": "standalone",
+     "delayed": true,
+     "calls": 1,
+     "cancelled": true,
+     "stopped_while_blocked": true,
+     "cleanup_seconds": 5.0,
+     "caller_wait_seconds": 5.0734,
+     "quota": [
+      1,
+      19
+     ],
+     "failed_checks": []
+    },
+    {
+     "executor": "managed",
+     "delayed": false,
+     "calls": 1,
+     "cancelled": true,
+     "stopped_while_blocked": null,
+     "cleanup_seconds": 5.0,
+     "caller_wait_seconds": 0.0428,
+     "quota": [
+      0,
+      0
+     ],
+     "failed_checks": []
+    },
+    {
+     "executor": "managed",
+     "delayed": true,
+     "calls": 1,
+     "cancelled": true,
+     "stopped_while_blocked": true,
+     "cleanup_seconds": 5.0,
+     "caller_wait_seconds": 5.0252,
+     "quota": [
+      1,
+      19
+     ],
+     "failed_checks": []
+    }
+   ]
+  }
+ ]
+}

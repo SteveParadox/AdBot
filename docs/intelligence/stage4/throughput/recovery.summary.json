@@ -1,0 +1,138 @@
+[
+  {
+    "revision": "3162cc1d17b794c1d19009965f5082fb39a24f67",
+    "profile": "abandoned",
+    "workers": 2,
+    "slots": 2,
+    "checks": [
+      {
+        "no_writes": true,
+        "released": true,
+        "visible_files": true,
+        "boundaries": true,
+        "worker_health": true,
+        "recovered_once": true,
+        "stale_silent": true,
+        "status": true,
+        "file_count": true,
+        "outcome": true,
+        "preserved": true
+      },
+      {
+        "no_writes": true,
+        "released": true,
+        "visible_files": true,
+        "boundaries": true,
+        "worker_health": true,
+        "recovered_once": true,
+        "stale_silent": true,
+        "status": true,
+        "file_count": true,
+        "outcome": true,
+        "preserved": true
+      }
+    ]
+  },
+  {
+    "revision": "3162cc1d17b794c1d19009965f5082fb39a24f67",
+    "profile": "persisted",
+    "workers": 2,
+    "slots": 2,
+    "checks": [
+      {
+        "no_writes": true,
+        "released": true,
+        "visible_files": true,
+        "boundaries": true,
+        "worker_health": true,
+        "recovered_once": true,
+        "stale_silent": true,
+        "status": true,
+        "file_count": true,
+        "outcome": true,
+        "preserved": true
+      },
+      {
+        "no_writes": true,
+        "released": true,
+        "visible_files": true,
+        "boundaries": true,
+        "worker_health": true,
+        "recovered_once": true,
+        "stale_silent": true,
+        "status": true,
+        "file_count": true,
+        "outcome": true,
+        "preserved": true
+      }
+    ]
+  },
+  {
+    "revision": "3162cc1d17b794c1d19009965f5082fb39a24f67",
+    "profile": "cancelled",
+    "workers": 2,
+    "slots": 2,
+    "checks": [
+      {
+        "no_writes": true,
+        "released": true,
+        "visible_files": true,
+        "boundaries": true,
+        "worker_health": true,
+        "recovered_once": true,
+        "stale_silent": true,
+        "status": true,
+        "file_count": true,
+        "outcome": true,
+        "preserved": true
+      },
+      {
+        "no_writes": true,
+        "released": true,
+        "visible_files": true,
+        "boundaries": true,
+        "worker_health": true,
+        "recovered_once": true,
+        "stale_silent": true,
+        "status": true,
+        "file_count": true,
+        "outcome": true,
+        "preserved": true
+      }
+    ]
+  },
+  {
+    "revision": "3162cc1d17b794c1d19009965f5082fb39a24f67",
+    "profile": "overdue",
+    "workers": 2,
+    "slots": 2,
+    "checks": [
+      {
+        "no_writes": true,
+        "released": true,
+        "visible_files": true,
+        "boundaries": true,
+        "worker_health": true,
+        "recovered_once": true,
+        "stale_silent": true,
+        "status": true,
+        "file_count": true,
+        "outcome": true,
+        "preserved": true
+      },
+      {
+        "no_writes": true,
+        "released": true,
+        "visible_files": true,
+        "boundaries": true,
+        "worker_health": true,
+        "recovered_once": true,
+        "stale_silent": true,
+        "status": true,
+        "file_count": true,
+        "outcome": true,
+        "preserved": true
+      }
+    ]
+  }
+]
