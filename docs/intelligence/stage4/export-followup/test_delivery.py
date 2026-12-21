@@ -433,3 +433,73 @@ def test_sql_and_order(size, revisions, order):
     assert records["candidate"]["total_calls"] <= records["before"]["total_calls"]
     assert records["candidate"]["calls"]["records"] == max(1, size if revisions else (size + 99) // 100)
     assert len(list(root().iterdir())) == 2
+
+
+async def test_replace_while_receipt_flushes_blocks_worker_delivery(monkeypatch):
+    pair = prepare(100, start=False)
+    flush = publication.commit_fence
+    replacements = {}
+
+    def flush_and_replace(db, *args, **kwargs):
+        flush(db, *args, **kwargs)
+        artifact = db.get(DatasetExport, pair[0])
+        job = db.get(Job, pair[0])
+        if artifact.filename and job.status == "running":
+            assert "export_receipt" in job.execution_state and not replacements
+            target = root() / artifact.filename
+            replacement = target.with_suffix(".part")
+            replacement.write_bytes(b"x" * artifact.bytes)
+            replacement.replace(target)
+            replacements[target] = target.read_bytes()
+
+    monkeypatch.setattr(publication, "commit_fence", flush_and_replace)
+    await worker.execute(*pair)
+    assert_final(pair, "failed")
+    assert len(replacements) == 1
+    assert {p: p.read_bytes() for p in root().iterdir()} == replacements
+    with pytest.raises(HTTPException) as blocked:
+        api.download(pair[0], OWNER)
+    assert blocked.value.status_code == 409
+    no_receipt(pair)
+    with transaction() as db:
+        assert db.get(DatasetExport, pair[0]).filename is None
+
+
+async def test_prior_name_cannot_lose_new_delivery_on_expiration(monkeypatch):
+    """A missing earlier file leaves a live database claim until its deadline."""
+    from types import SimpleNamespace
+
+    first = prepare(1, start=False)
+    with monkeypatch.context() as early:
+        early.setattr(settings(), "extraction_export_ttl_seconds", 30)
+        await worker.execute(*first)
+    assert_final(first, "completed")
+    old_path = verify(first, range(1))
+    with transaction() as db:
+        first_expiry = db.get(DatasetExport, first[0]).expires_at
+    old_path.unlink()
+    second_id = api.start_export("a", api.ExportInput(query={"limit": 1}), OWNER)["job_id"]
+    second = jobs.claim()
+    assert second and second[0] == second_id
+    with monkeypatch.context() as delivery:
+        names = iter([old_path.stem, "different"])
+        delivery.setattr(exporter, "uid", lambda: next(names))
+        delivery.setattr(settings(), "extraction_export_ttl_seconds", 600)
+        await worker.execute(*second)
+    with transaction() as db:
+        result = db.get(Job, second_id).status
+        assert result in {"completed", "failed"}
+        assert db.get(DatasetExport, first[0]).filename == old_path.name
+    assert_final(second, result)
+    if result == "failed":
+        no_receipt(second)
+        assert not old_path.exists()
+        return
+    new_path = verify(second, range(1))
+    with monkeypatch.context() as cleanup:
+        cleanup.setattr(exporter, "time", SimpleNamespace(time=lambda: first_expiry + 1))
+        with transaction() as db:
+            assert db.get(DatasetExport, second_id).expires_at > first_expiry + 1
+            exporter.cleanup(db)
+    assert new_path.is_file(), "prior expiry removed the newer committed delivery"
+    assert verify(second, range(1)) == new_path and new_path != old_path
