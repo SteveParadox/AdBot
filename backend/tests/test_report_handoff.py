@@ -65,6 +65,7 @@ async def _checkpoint(runner, enough):
     (True, "status"), (False, "status"), (True, "url"), (False, "url"),
     (True, "decision"), (False, "decision"), (True, "final"), (False, "partial"),
     (False, "removed"), (False, "field"), (False, "quote"), (False, "binding"),
+    (True, "progress"), (False, "progress"),
 ])
 async def test_final_transaction_rechecks_sources(client, site, monkeypatch, enough, mutation):
     changed = []
@@ -84,6 +85,11 @@ async def test_final_transaction_rechecks_sources(client, site, monkeypatch, eno
             if mutation == "final":
                 last = session.scalar(select(AgentStep).where(AgentStep.job_id == runner.id, AgentStep.number == 2))
                 last.outcome = {**last.outcome, "structured_records": []}
+            if mutation == "progress":
+                task = session.get(AgentTask, runner.id)
+                memory = deepcopy(task.memory)
+                memory["quantity_review"]["verified_count"] += 1
+                task.memory = memory
             if mutation in {"partial", "removed", "field", "quote", "binding"}:
                 task = session.get(AgentTask, runner.id)
                 memory = deepcopy(task.memory)

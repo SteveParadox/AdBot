@@ -419,6 +419,12 @@ async def _execute(job_id, token, *, retire=False):
                         task = session.get(AgentTask, job_id)
                         receipt = receipt_for(task, job, task.result, publishable=False)
                         job.execution_state = {**job.execution_state, "objective_outcome": receipt}
+                    if (kind == "agent" and job.status in {"completed", "failed"} and not withheld
+                            and isinstance(task.result, dict) and task.result.get("report")):
+                        from .agent.report_views import receipt_digest
+
+                        if binding := receipt_digest(job, task):
+                            job.execution_state = {**job.execution_state, "report_receipt_digest": binding}
                     if (kind == "agent" and job.status == "failed" and not withheld
                             and authority.memory_enabled and settings().memory_enabled):
                         from .cognition.memory.experience import record_failed

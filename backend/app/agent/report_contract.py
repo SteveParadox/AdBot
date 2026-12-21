@@ -102,7 +102,7 @@ def _different_label(actual, expected):
 
 def _location_column(headings):
     """Implicit 'in …' requires one geographic dimension, even in omitted columns."""
-    spatial = [name for name in headings if re.search(
+    spatial = [name for name in headings if not _PUBLIC_ADDRESS.fullmatch(name) and re.search(
         r"\b(?:region|city|country|county|district|province|location|state|zone|territory|address|"
         r"postcode|town|nation|latitude|longitude)\b", name, re.I)]
     if len(spatial) == 1 and normalized(spatial[0]) in {

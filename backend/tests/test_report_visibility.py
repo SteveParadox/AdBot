@@ -7,6 +7,7 @@ import pytest
 from sqlalchemy import event
 
 from app import realtime
+from app.agent.claim_review import completion_digest
 from app.agent.runner import AgentRunner
 from app.db import AgentTask, Job, engine, transaction
 from conftest import OTHER_AUTH
@@ -28,13 +29,15 @@ async def _publish(client, site, monkeypatch, enough):
     return task["id"]
 
 
+@pytest.mark.parametrize("historical", [False, True])
 @pytest.mark.parametrize("enough", [True, False])
-async def test_every_owner_view_requires_the_same_published_result(client, site, monkeypatch, enough):
+async def test_every_owner_view_requires_the_same_published_result(client, site, monkeypatch, enough, historical):
     identifier = await _publish(client, site, monkeypatch, enough)
     with transaction() as session:
         source = session.get(AgentTask, identifier)
         job = session.get(Job, identifier)
         clean = (source.result, source.memory, job.execution_state, job.status)
+        assert len(job.execution_state["report_receipt_digest"]) == 64
         owner = job.owner
     jobs, tasks = "/api/jobs/", "/api/agent/tasks/"
     for base in (jobs, tasks):
@@ -43,6 +46,8 @@ async def test_every_owner_view_requires_the_same_published_result(client, site,
 
     def compare(mutation):
         result, memory, state, status = deepcopy(clean)
+        if historical:
+            state.pop("report_receipt_digest", None)
         receipt = state["objective_outcome"]
         if mutation == "receipt":
             state.pop("objective_outcome")
@@ -71,6 +76,19 @@ async def test_every_owner_view_requires_the_same_published_result(client, site,
                 memory["research_partial"]["report"]["drafts"] = [{"body": "unpublished"}]
         elif mutation == "status":
             status = "cancelled"
+        elif mutation == "receipt_fields":
+            state["objective_outcome"] = {"outcome": receipt["outcome"], "verified_count": receipt["verified_count"]}
+        elif mutation == "capture_binding":
+            memory.pop("capture_receipts")
+        elif mutation == "paired":
+            if enough:
+                result["report"]["drafts"][0]["body"] = "Changed after publication"
+                memory["completion_digest"] = completion_digest(result)
+            else:
+                result["report"]["drafts"] = [{"body": "Added after publication"}]
+                memory["research_partial"] = deepcopy(result)
+        elif mutation == "checksum":
+            state["report_receipt_digest"] = ["damaged"]
         with transaction() as session:
             task = session.get(AgentTask, identifier)
             task.memory, task.result = memory, result
@@ -90,6 +108,7 @@ async def test_every_owner_view_requires_the_same_published_result(client, site,
         for item in [*summaries, *observations]:
             assert item["status"] == status
             assert item["execution_state"]["objective_outcome"] == current
+            assert "report_receipt_digest" not in item["execution_state"]
         if mutation:
             assert current["outcome"] in {"external_outcome_unknown", "unresolved"}
             assert current["verified_count"] == 0 and current["missing"]
@@ -110,8 +129,10 @@ async def test_every_owner_view_requires_the_same_published_result(client, site,
             if step["decision"].get("decision") == "COMPLETE":
                 assert ("report" in step["outcome"]) is (enough and not mutation)
 
+    if not historical:
+        compare("checksum")
     for mutation in ("receipt", "negative", "type", "required", "count", "missing", "effect", "result", "capture",
-                     "verification", "digest", "status", None):
+                     "verification", "digest", "status", "receipt_fields", "capture_binding", "paired", None):
         try:
             compare(mutation)
         except AssertionError as exc:

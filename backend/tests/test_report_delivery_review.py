@@ -242,3 +242,16 @@ def test_a_label_cannot_substitute_for_a_secondary_count_or_duration(modifier):
     assert not compile_report(goal, {})
     ordinary = compile_report("List 2 sites where Sector is District 3. Include Site and Sector.", {})
     assert ordinary and ordinary.filters[0].met("District 3")
+
+
+@pytest.mark.parametrize("label", ["Public email address", "Publicly available company email address"])
+def test_explicit_email_address_is_distinct_from_a_competing_physical_address(label):
+    goal = (f"Find 1 store in North. Include Store, Region, Craft and {label}. "
+            "Prepare personalized drafts about Craft. Do not send.")
+    runner, contract = setup(goal)
+    assert contract and contract.contact == label and contract.location_column == "Region"
+    assert not contract.supports_headings([*contract.columns, "Office address"])
+    rows = [("Pine", "North", "Woodwork", "info@pine.example.org")]
+    capture(runner, contract, table(rows, contract.columns, label="Store"))
+    result = build(contract, runner.memory, final=True)
+    assert result["report"]["drafts"][0]["contact"] == "info@pine.example.org"

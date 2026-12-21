@@ -12,7 +12,10 @@ from ..db import AgentTask, Job
 from ..jobs import TERMINAL
 from .effects import uncertain
 from .report_contract import compile_report
-from .report_review import digest, source
+from .report_review import digest, publishable, source
+
+
+_DAMAGED = (KeyError, AttributeError, IndexError, TypeError, ValueError, OverflowError, RecursionError)
 
 
 def _table_task(task):
@@ -26,7 +29,7 @@ def _matches(job, task, receipt):
     """Check both halves of the published checkpoint, including partial deliveries."""
     from .claim_review import completion_digest
     from .outcomes import backed_by_capture, receipt_for
-    from .reports import partial_matches
+    from .reports import completed_review, partial_matches
 
     result, memory = task.result, task.memory
     report, records = result["report"], result["structured_records"]
@@ -59,35 +62,66 @@ def _matches(job, task, receipt):
     expected = {"outcome": "verified_complete", "verified_count": required, "required_count": required, "missing": []}
     if (len(records) != required or memory.get("research_partial")
             or memory.get("completion_digest") != completion_digest(result)
-            or digest(checked) != digest({**expected, "ready": True})
-            or digest(receipt) != digest({**expected, "version": 1, "unit": "records"})):
+            or digest(checked) != digest(completed_review(required))
+            or digest(receipt) != digest({**expected, "version": 1, "unit": "records"})
+            or not publishable(result, memory)):
         return False
     proofs = {entry["step_id"]: entry for entry in result["evidence"]}
     return all(backed_by_capture(row, proofs[row["step_id"]], memory["capture_receipts"]) for row in records)
 
 
+def _fingerprint(job, task, receipt):
+    # A private checksum over both records, including the terminal receipt,
+    # original instructions, target policy, contrary rows and every output.
+    # It does not authorize a result or protect against a hostile DB writer.
+    # Serialize the two largest objects separately to limit transient memory.
+    return digest([1, job.id, job.owner, job.website_id, job.job_type, job.status, job.snapshot,
+                   task.job_id, task.mode, task.objective, task.options, digest(task.memory), digest(task.result), receipt])
+
+
+def receipt_digest(job, task):
+    """Worker only. Bind a checked delivery to the existing adjudication in the same transaction."""
+    try:
+        receipt = job.execution_state["objective_outcome"]
+        if _matches(job, task, receipt):
+            return _fingerprint(job, task, receipt)
+    except _DAMAGED:
+        pass
+    return None
+
+
+def _unresolved(pending_effect):
+    return {
+        "version": 1, "outcome": "external_outcome_unknown" if pending_effect else "unresolved",
+        "verified_count": 0, "required_count": None, "unit": "records",
+        "missing": ["receipt" if pending_effect else "publication"],
+    }
+
+
 def read(job, task):
     """Return visible result, progress and outcome. Treat a missing witness as unresolved."""
-    receipt = (job.execution_state or {}).get("objective_outcome")
+    state = job.execution_state or {}
+    receipt = state.get("objective_outcome")
+    bound = "report_receipt_digest" in state
     if not task:
-        return {}, {}, receipt
-    if not _table_task(task):
+        return {}, {}, _unresolved(uncertain(state)) if bound else receipt
+    if not bound and not _table_task(task):
         return task.result or {}, task.memory, receipt
-    pending_effect = uncertain(job.execution_state or {})
+    pending_effect = uncertain(state)
     try:
-        if not pending_effect and not (job.execution_state or {}).get("effect_ledger") and task.result and _matches(
-                job, task, receipt):
-            return task.result, task.memory, receipt
-    except (KeyError, AttributeError, IndexError, TypeError, ValueError, OverflowError, RecursionError):
+        if not pending_effect and not state.get("effect_ledger") and task.result and isinstance(receipt, dict):
+            # Never accept a mismatch via a weaker fallback. Older deliveries
+            # without a binding must pass the same reconstruction on each read.
+            matches = (state["report_receipt_digest"] == _fingerprint(job, task, receipt)
+                       if bound else _matches(job, task, receipt))
+            if matches:
+                return task.result, task.memory, receipt
+    except _DAMAGED:
         pass
-    if (task.result or job.status == "completed" or pending_effect
+    if (bound or task.result or job.status == "completed" or pending_effect
             or receipt is not None and (not isinstance(receipt, dict) or receipt.get("verified_count") != 0
                                          or receipt.get("outcome") in ("verified_complete", "verified_partial"))):
-        receipt = {
-            "version": 1, "outcome": "external_outcome_unknown" if pending_effect else "unresolved",
-            "verified_count": 0, "required_count": None, "unit": "records",
-            "missing": ["receipt" if pending_effect else "publication"],
-        }
+        receipt = _unresolved(pending_effect)
     progress = dict(task.memory)
     terminal = job.status in TERMINAL
     # Keep provisional progress and the durable audit trail separate. A
@@ -140,11 +174,13 @@ def job_output(job, receipt):
 
 def jobs_with_reports(query):
     """Preserve pagination and SQL count. Ordinary jobs load no additional task payload."""
-    table = or_(AgentTask.memory["execution_route"]["name"].as_string() == "report",
+    table = or_(Job.execution_state["report_receipt_digest"].as_string().is_not(None),
+                AgentTask.memory["execution_route"]["name"].as_string() == "report",
                 AgentTask.memory["planning"]["route"].as_string() == "report",
                 AgentTask.memory["report_capture"][0]["step_id"].as_string().is_not(None),
                 AgentTask.result["report"]["version"].as_string().is_not(None))
-    columns = load_only(AgentTask.job_id, AgentTask.memory, AgentTask.result, AgentTask.objective, AgentTask.options)
+    columns = load_only(AgentTask.job_id, AgentTask.memory, AgentTask.result, AgentTask.mode, AgentTask.objective,
+                        AgentTask.options)
     return query.add_columns(AgentTask).outerjoin(
         AgentTask, and_(Job.job_type == "agent", AgentTask.job_id == Job.id, table),
     ).options(columns).execution_options(yield_per=2)

@@ -69,7 +69,7 @@ def output(item):
     if isinstance(result.get("execution_state"), dict):
         result["execution_state"] = {
             key: value for key, value in result["execution_state"].items()
-            if key not in {"agent_record_scope", "agent_record_receipts", "research_checkpoint",
+            if key not in {"agent_record_scope", "agent_record_receipts", "research_checkpoint", "report_receipt_digest",
                            "review_ledger", "effect_ledger", "worker_started", "network_identity_bound",
                            "export_filename", "export_intent", "export_request", "export_receipt"}
         }
