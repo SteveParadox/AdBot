@@ -25,6 +25,7 @@ from .security import Policy
 from .api_support import Limit, Offset, Owner, collection, output, owned, workflow_for
 from .api_support import rate_windows as rate_windows
 from .agent.api import router as agent_router
+from .agent.report_views import jobs_with_reports, job_summary
 from .research.api import router as research_router
 from .cognition.memory.api import router as memory_router
 from .cognition.skills.api import router as skill_router
@@ -271,14 +272,19 @@ def jobs(owner: Owner, offset: Offset = 0, limit: Limit = 100, status: str | Non
         query = select(Job).where(Job.owner == owner, Job.job_type != "research").order_by(Job.created_at.desc())
         if status:
             query = query.where(Job.status == status)
-        return collection(session, query, offset, limit)
+        total = session.scalar(select(func.count()).select_from(query.order_by(None).subquery()))
+        records = session.execute(jobs_with_reports(query.offset(offset).limit(limit)))
+        return {"items": [job_summary(job, task) for job, task in records], "total": total}
 
 
 @app.get("/api/jobs/{identifier}")
 def job(identifier: str, owner: Owner):
     with Session() as session:
-        item = owned(session, Job, identifier, owner)
-        data = output(item)
+        query = select(Job).where(Job.id == identifier, Job.owner == owner)
+        found = session.execute(jobs_with_reports(query)).one_or_none()
+        if not found:
+            raise HTTPException(404, "Resource not found")
+        data = job_summary(*found)
         data["discovered_count"] = session.scalar(
             select(func.count()).select_from(Frontier).where(Frontier.job_id == identifier)
         )
@@ -298,6 +304,10 @@ def cancel_job(identifier: str, owner: Owner):
         ).rowcount
         if changed:
             emit(session, identifier, "cancellation_requested", "Cancellation requested")
+        elif item.job_type == "agent":
+            # A terminal cancellation request returns the current job summary.
+            query = select(Job).where(Job.id == identifier, Job.owner == owner).execution_options(populate_existing=True)
+            return job_summary(*session.execute(jobs_with_reports(query)).one())
         session.refresh(item)
         if item.job_type == "research" and item.status == "cancelled":
             item.execution_state = {k: v for k, v in item.execution_state.items() if k != "research_checkpoint"}

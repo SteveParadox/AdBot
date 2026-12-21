@@ -324,6 +324,17 @@ async def _execute(job_id, token, *, retire=False):
                     if error:
                         job.execution_state = {**job.execution_state, "failure": {**job.execution_state["failure"], "automatic_retry_scheduled": status == "queued" and not job.cancel_requested}}
                     job.status = "cancelled" if job.cancel_requested else status
+                    if kind == "agent" and job.status in {"completed", "failed"} and not withheld:
+                        from .agent.reports import confirm_delivery
+
+                        task = session.get(AgentTask, job_id)
+                        if not confirm_delivery(session, job, task, complete=job.status == "completed"):
+                            from .failures import diagnose
+
+                            withheld = True
+                            job.status = status = "failed"
+                            error = "The report no longer agrees with the recorded observations"
+                            job.execution_state = {**job.execution_state, "failure": diagnose(session, job, error)}
                     if kind == "agent" and job.status == "completed":
                         result = getattr(runner, "verified_result", None)
                         from .agent.claim_review import publishable
@@ -408,6 +419,12 @@ async def _execute(job_id, token, *, retire=False):
                         task = session.get(AgentTask, job_id)
                         receipt = receipt_for(task, job, task.result, publishable=False)
                         job.execution_state = {**job.execution_state, "objective_outcome": receipt}
+                    if (kind == "agent" and job.status in {"completed", "failed"} and not withheld
+                            and isinstance(task.result, dict) and task.result.get("report")):
+                        from .agent.report_views import receipt_digest
+
+                        if binding := receipt_digest(job, task):
+                            job.execution_state = {**job.execution_state, "report_receipt_digest": binding}
                     if (kind == "agent" and job.status == "failed" and not withheld
                             and authority.memory_enabled and settings().memory_enabled):
                         from .cognition.memory.experience import record_failed

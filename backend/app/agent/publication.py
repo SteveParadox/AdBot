@@ -53,7 +53,7 @@ def review_window(session, identifier, token):
 
     lock_controls(session)
     job = owned_job(session, identifier, token, write=True)
-    task = session.get(AgentTask, identifier, with_for_update=True)
+    task = session.get(AgentTask, identifier, with_for_update=True, populate_existing=True)
     lease = admission_deadline(session, job)
     policy = get_policy(session)
     # Pausing preserves the operator's ability to respond. Dispatch checks

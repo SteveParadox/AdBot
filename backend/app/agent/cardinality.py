@@ -7,6 +7,7 @@ from dataclasses import dataclass
 import re
 from unicodedata import normalize
 
+from ..research.integrity import UNITS
 from ..research.periods import calendar_adjunct
 
 
@@ -37,8 +38,9 @@ _REQUEST = re.compile(
 _RANGE = re.compile(rf"(?: (and|to|through) | *[-–—] *)(?P<value>{COUNT_PATTERN})")
 _SUFFIX = re.compile(r"(?: or (more|fewer|less)\b|\+)")
 _ALTERNATE = re.compile(rf" (?:or|and) {COUNT_PATTERN}")
+_ROW_ATTACHMENT = r"(?:with|having|including|containing)"
 _DISTRIBUTED = re.compile(
-    rf"\b(?:each (?:with|having|including)|per (?:\w+ )?|from|across) "
+    rf"\b(?:each {_ROW_ATTACHMENT}|per (?:\w+ )?|from|across) "
     rf"(?:(?:exactly|at least|at most) )?{COUNT_PATTERN} +{SOURCE_MODIFIERS}(\w+)"
 )
 _MEASURE = re.compile(
@@ -47,7 +49,39 @@ _MEASURE = re.compile(
 )
 _TERMINATOR = re.compile(
     r"\b(?:in|on|about|regarding|from|by|at|where|under|over|within|with|who|whose|that|which|and|but|or|plus|to|"
-    r"for|across|based|located|including|excluding|using|near|per|each)\b|[.!?,;:]"
+    r"for|across|based|located|including|excluding|using|near|per|each|every)\b|[.!?,;:]"
+)
+_GROUP_CUE = rf"(?:per|every|each(?! {_ROW_ATTACHMENT} ))"
+_GROUP_PREFIX = re.compile(
+    rf"(?:^|[.!?;] )(?:please )?(?:(?:for|in|from|within|at|on|across|by|near) )?{_GROUP_CUE} [^,.;!?:]{{1,100}}[,:]?$"
+)
+_GROUP_QUOTA = re.compile(rf"\b{_GROUP_CUE} (?=\w)")
+_OUTPUT_START = re.compile(
+    r"(?:, (?:and )?| and | then )(?=(?:include|show|return|provide|give|prepare|draft|compose|"
+    r"write|create|cite|report|verify|display|supply|generate|output|identify) )"
+)
+_PRICE_BASIS = re.compile(
+    r"(?:\b(?:priced|billed|charged|quoted|prices?|costs?|fees?|rates?)(?: (?:at|of|is))?(?: \d+(?:\.\d+)?)?"
+    r"|[$£€]\d+(?:\.\d+)?)$"
+)
+_DENOMINATOR = re.compile(r"(?:unit|item|person|user|seat|gram|kilogram|litre|liter)s?\b")
+# Keep countable nouns out of scalar predicates. Supplement the shared
+# measurement grammar with named SI derived units. Scale words alone do
+# not say what is being counted.
+_SCALAR_UNIT = (
+    rf"(?!(?:thousand|million|billion|trillion)\b)(?:{UNITS}|"
+    r"(?:radian|steradian|newton|pascal|joule|coulomb|volt|farad|ohm|weber|tesla|"
+    r"lumen|becquerel|gray|sievert|katal)s?|hertz|siemens|henr(?:y|ies)|lux)"
+)
+_AMOUNT_END = re.compile(rf"\d(?: *{_SCALAR_UNIT})?$")
+_NEXT_CLAUSE = re.compile(
+    r"(?:except|without|other than|not|avoid(?:ing)?|after|before|inclusive of|exclusive of|"
+    r"(?:\w+ed|sold) (?:by|from))\b"
+)
+_PROPERTY = re.compile(
+    r"(?:have|has|provides?|offers?) (?:at (?:least|most)|(?:less|more) than|exactly|under|above|"
+    r"below|over|up to|no (?:more|less) than) "
+    rf"(?:\d{{1,3}}(?:,\d{{3}}){{1,3}}|\d{{1,12}})(?:\.\d{{1,9}})? *{_SCALAR_UNIT} of \w"
 )
 _OUTPUT = re.compile(r"(?:(?:single|summary|final|combined|structured) )?(?:reports?|files?|tables?|"
                      r"summar(?:y|ies)|spreadsheets?|paragraphs?|drafts?|columns?|formats?|documents?)$")
@@ -78,12 +112,40 @@ class Bound:
     needs_review: bool
 
 
+def _distributed(prefix, fragment):
+    """Recognize group qualifiers on either side of the count, apart from outputs and pricing."""
+    if _GROUP_PREFIX.search(prefix.rstrip()) or fragment.startswith(("per ", "each ")):
+        return True
+    scope = _OUTPUT_START.split(fragment, maxsplit=1)[0]
+    # "Each day" imposes a quota even after another qualifier. "Each with
+    # a receipt" attaches an output. Numeric subgroups are checked separately.
+    for qualifier in _GROUP_QUOTA.finditer(scope):
+        before, after = scope[:qualifier.start()].rstrip(), scope[qualifier.end():]
+        if qualifier[0] == "each ":
+            # In "€20 each excluding tax", each ends the unit price.
+            # A following verb can instead bind a scalar to each row.
+            # Keep looking for a genuine group after either construction.
+            if ((_AMOUNT_END.search(before) and (_TERMINATOR.match(after) or _NEXT_CLAUSE.match(after)))
+                    or _PROPERTY.match(after)):
+                continue
+        if qualifier[0] == "per ":
+            if ((_PRICE_BASIS.search(before) or _MEASURE.fullmatch(before.rpartition(" ")[2]))
+                    and (_DENOMINATOR.match(after) or _MEASURE.match(after))):
+                # A second qualifier may still impose a quota on the same inventory.
+                continue
+        return True
+    return False
+
+
 def requested_bounds(instruction):
     """Yield each count and its original subject before combining obligations."""
     text = " ".join(normalize("NFKC", instruction).casefold().split())
     last = -1
     for hit in _REQUEST.finditer(text):
         if hit.start() < last or hit["also"] and last < 0:
+            continue
+        # A verb inside a measured row property is not a second command.
+        if last >= 0 and text[:hit.start()].endswith("each ") and _PROPERTY.match(text, hit.start()):
             continue
         if not hit["verb"] and calendar_adjunct(text[hit.start():].lstrip(",; ")):
             continue
@@ -124,9 +186,9 @@ def requested_bounds(instruction):
             continue
         if last >= 0 and _OUTPUT.fullmatch(subject):
             continue
-        if tail.startswith(("per ", "each ")):
+        fragment = re.split(r"\.(?!\d)|[;!?]", tail, maxsplit=1)[0]
+        if _distributed(text[:hit.start()], fragment):
             unresolved = True
-        fragment = re.split(r"[.;!?]", tail, maxsplit=1)[0]
         for count in _DISTRIBUTED.finditer(fragment):
             if calendar_adjunct(fragment[count.start():]):
                 continue
@@ -148,6 +210,15 @@ def _obligations(instructions):
     bounds = [item for text in instructions for item in requested_bounds(text)]
     if not bounds:
         return []
+    if len(bounds) > 1 or bounds[0].needs_review:
+        # A range endpoint or a second measured attribute can resemble an
+        # additional requested population. Remove only field predicates
+        # validated by the complete contract, preserving every other clause.
+        from .report_contract import compile_report
+
+        report = compile_report(instructions[0], {"success_criteria": instructions[1:]})
+        if report and report.inventory_clauses:
+            bounds = [item for text in report.inventory_clauses for item in requested_bounds(text)]
     units = {item.subject.split()[-1] for item in bounds if item.subject}
     if units & _ORIGIN and units <= (_ORIGIN | _CLAIM):
         # Supporting citations answer a different question than an inventory

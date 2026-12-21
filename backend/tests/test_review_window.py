@@ -85,3 +85,33 @@ def test_expiry_during_review_storage_rolls_back_the_response(client, start, mon
     assert calls and reply.status_code == 409
     with transaction() as session:
         assert session.get(AgentStep, step).approved is None
+
+
+@pytest.mark.parametrize("change", ["cancel", "deadline", "withdraw", "compete"])
+def test_preflight_read_is_not_authority_to_publish(client, start, monkeypatch, change):  # noqa: F811
+    """A competing worker can revoke a valid offer after owner lookup."""
+    from app.agent import api
+
+    key, step = pending(start)
+    original, retained = api.task_for, []
+
+    def preflight(session, identifier, owner):
+        job, task = original(session, identifier, owner)
+        retained.extend([job, task, session.get(AgentStep, step)])
+        with transaction() as other:
+            current = other.get(AgentTask, identifier)
+            if change == "cancel":
+                other.get(Job, key).cancel_requested = True
+            elif change == "deadline":
+                current.memory = {**current.memory, "adaptive_budget": {"deadline": time.time() - 1}}
+            elif change == "withdraw":
+                current.pending_step_id = None
+            else:
+                other.get(AgentStep, step).approved = False
+        return job, task
+
+    monkeypatch.setattr(api, "task_for", preflight)
+    reply = client.post(f"/api/agent/tasks/{key}/review", json={"approved": True, "step_id": step})
+    assert retained and reply.status_code == 409
+    with transaction() as session:
+        assert session.get(AgentStep, step).approved is (False if change == "compete" else None)

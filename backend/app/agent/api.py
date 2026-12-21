@@ -10,7 +10,8 @@ from sqlalchemy.exc import IntegrityError
 from ..config import settings
 from ..db import AgentMemory, AgentStep, AgentTask, Job, PageVisit, Session, Website, emit, transaction
 from ..jobs import TERMINAL, make_job
-from ..api_support import Limit, Offset, Owner, collection, output, owned
+from ..api_support import Limit, Offset, Owner, collection, owned
+from . import report_views
 from .contracts import ReviewInput, TaskInput
 from .search import validate_post_endpoints
 from ..security import Policy
@@ -62,8 +63,8 @@ def task_output(job, task):
     records = directory.get("records", {})
     route = task.memory.get("execution_route") or {}
     entity = route.get("entity") or directory.get("entity") or ""
-    result = task.result or {}
-    report = (result or task.memory.get("research_partial") or {}).get("report")
+    result, progress, receipt = report_views.read(job, task)
+    report = (result or progress.get("research_partial") or {}).get("report")
     if route.get("name") != "report" or not isinstance(report, dict) or report.get("version") != 1:
         report = None
     verification = result.get("verification") or {}
@@ -84,7 +85,7 @@ def task_output(job, task):
     supported.update(key for ids in verification.get("supported_criteria", {}).values() for key in ids)
     if verification.get("historical_unverified"):
         supported.clear()
-    available_ids = {row["id"] for row in result.get("evidence", task.memory.get("evidence", []))}
+    available_ids = {row["id"] for row in result.get("evidence", progress.get("evidence", []))}
     phase = ("partially_completed" if result.get("partial") else "completed" if job.status == "completed" else
              "failed" if job.status == "failed" else task.memory.get("current_stage", "inspecting_content"))
     provider_request = (task.memory.get("model_requests") or [{}])[-1]
@@ -102,7 +103,7 @@ def task_output(job, task):
         result = {**result, "planning": _plan_view(result["planning"], **lifecycle)}
     outcome = ("unverified_effect" if uncertain else "verified" if confirmed else "partial" if result.get("partial")
                else "failed" if job.status == "failed" else "cancelled" if job.status == "cancelled" else "unresolved")
-    return output(job) | {
+    return report_views.job_output(job, receipt) | {
         "traffic_kind": "automated",
         "automation_session_id": job.id,
         "objective": task.objective,
@@ -110,7 +111,7 @@ def task_output(job, task):
         "options": task.options,
         "result": result,
         "pending_step_id": task.pending_step_id,
-        "memory": {key: planning if key == "planning" else value for key, value in task.memory.items()
+        "memory": {key: planning if key == "planning" else value for key, value in progress.items()
                    if key not in {"capture_receipts", "report_capture", "report_recheck_step"}},
         "prompt_tokens": task.prompt_tokens,
         "completion_tokens": task.completion_tokens,
@@ -137,16 +138,16 @@ def task_output(job, task):
             "classification_calls": (structured.get("classification_calls", 0) if structured else
                                      directory.get("classification_calls", 0)),
             "prevented_repetitions": task.memory.get("prevented_repetitions", 0) + directory.get("repeated_pages", 0),
-            "evidence_count": (len(task.result.get("evidence", [])) if task.result else
-                               len(task.memory.get("evidence", [])) + sum(row.get("classification") == "match" for row in records.values())),
+            "evidence_count": (len(result.get("evidence", [])) if result else
+                               len(progress.get("evidence", [])) + sum(row.get("classification") == "match" for row in records.values())),
             "verified_evidence_count": len(supported & available_ids),
             "phase": phase,
             "requirement_coverage": {key: bool(ids) for key, ids in task.memory.get("research_coverage", {}).get("criteria", {}).items()},
             "coverage_verified": confirmed,
             "assessment": {
                 "outcome": outcome,
-                "objective_outcome": (job.execution_state or {}).get("objective_outcome"),
-                "record_review": task.memory.get("quantity_review"),
+                "objective_outcome": receipt,
+                "record_review": progress.get("quantity_review"),
                 "effects": effects,
                 "runtime": task.memory.get("runtime_kind", "unknown"),
                 "review": review,
@@ -369,12 +370,15 @@ def task(identifier: str, owner: Owner):
 def steps(identifier: str, owner: Owner, offset: Offset = 0, limit: Limit = 100, after_id: int = 0,
           newest_first: bool = False, through_number: Annotated[int | None, Query(ge=1)] = None):
     with Session() as session:
-        task_for(session, identifier, owner)
+        job, task = task_for(session, identifier, owner)
         order = AgentStep.number.desc() if newest_first else AgentStep.number.asc()
         query = select(AgentStep).where(AgentStep.job_id == identifier, AgentStep.id > after_id)
         if through_number is not None:
             query = query.where(AgentStep.number <= through_number)
-        return collection(session, query.order_by(order), offset, limit)
+        page = collection(session, query.order_by(order), offset, limit)
+        result, _, _ = report_views.read(job, task)
+        page["items"] = [report_views.step_output(job, task, row, result=result) for row in page["items"]]
+        return page
 
 
 @router.post("/tasks/{identifier}/review")
@@ -382,7 +386,9 @@ def review(identifier: str, data: ReviewInput, owner: Owner):
     from .publication import DeadlineExpired, commit_fence, review_window
 
     with transaction() as session:
-        token = owned(session, Job, identifier, owner).lease_token
+        # Missing and foreign tasks must have the same preflight response
+        # as GET. Re-read all review authority under lock before writing.
+        token = task_for(session, identifier, owner)[0].lease_token
         try:
             job, task, lease, deadline = review_window(session, identifier, token)
         except (InterruptedError, DeadlineExpired):
@@ -390,7 +396,8 @@ def review(identifier: str, data: ReviewInput, owner: Owner):
         if job.owner != owner:
             raise HTTPException(404, "Resource not found")
         step = session.scalar(select(AgentStep).where(AgentStep.job_id == identifier)
-                              .order_by(AgentStep.number.desc()).limit(1).with_for_update())
+                              .order_by(AgentStep.number.desc()).limit(1).with_for_update()
+                              .execution_options(populate_existing=True))
         if (
             job.status not in {"running", "paused", "waiting_user"}
             or not step

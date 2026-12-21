@@ -314,11 +314,16 @@ def _confirmed(result, memory, *, assisted_projection=False):
     observed = {row["id"] for row in evidence if row.get("id") and row.get("url") and row.get("quote")}
     if len(observed) != len(evidence):
         return False
+    questions = planning.get("specification", {})
     if ("report" in result or "report_capture" in memory or planning.get("route") == "report"):
+        from .report_language import after_verified_rows
         from .report_review import publishable as reviewed_report
 
         if not reviewed_report(result, memory):
             return False
+        # Reconstructed row conditions and requested links have their own
+        # proofs. Preserve separate questions and all other checks.
+        questions = after_verified_rows(questions)
     if "directory" in result:
         from .directory import directory_result
 
@@ -366,7 +371,7 @@ def _confirmed(result, memory, *, assisted_projection=False):
         if research_gaps(planning["specification"], checks, stored.values(), claims):
             return False
     elif planning.get("route") != "enumeration" and question_gaps(
-            planning.get("specification", {}), checks, stored.values(), claims,
+            questions, checks, stored.values(), claims,
             records=result.get("structured_records"), memory=memory):
         return False
     supported = {key for c in checks for key in c["evidence_ids"]}
