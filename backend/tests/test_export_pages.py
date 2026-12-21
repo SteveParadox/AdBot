@@ -172,6 +172,26 @@ def test_selected_record_remains_checked_on_following_page(records, monkeypatch)
     uncommitted(key)
 
 
+@pytest.mark.parametrize("revisions", [True, False])
+def test_scope_lookahead_is_read_again_after_progress(records, monkeypatch, revisions):
+    boundary = 1 if revisions else 100
+    key, token = records(boundary + 1, include_revisions=revisions)
+    last = f"k{boundary:04}"
+    with transaction() as db:
+        job, artifact = db.get(Job, key), db.get(DatasetExport, key)
+        artifact.options = {**artifact.options, "source_record_hashes": {"k0000": "0", last: str(boundary)}}
+        exporter.bind_intent(job, artifact)
+
+    def change(db, job, item):
+        db.get(ExtractedRecord, last).content_hash = "different"
+
+    seen = after_progress(monkeypatch, key, change)
+    with pytest.raises(ValueError, match="Task records changed"):
+        exporter.export(key, token)
+    assert seen == [1]
+    uncommitted(key)
+
+
 def after_close(monkeypatch, change):
     opening = Path.open
 
