@@ -5,7 +5,7 @@ from playwright.async_api import Error as BrowserError
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 
-from ..agent.model_accounting import check_model_admission
+from ..agent.model_accounting import check_model_admission, local_ledger
 from ..agent.publication import commit_fence, lock_controls
 from ..concurrency import database_call
 from ..db import Dataset, ExtractionSchema, ExtractionRun, transaction
@@ -93,6 +93,7 @@ async def enrich(runner, definition, raw, text, options):
         job = owned_job(session, runner.id, runner.token)
         remaining = runner.cfg["max_duration_seconds"] - (time.time() - job.started_at)
 
+    @local_ledger
     async def account_async(*args):
         return await database_call(account, *args)
 

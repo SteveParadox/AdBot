@@ -440,21 +440,39 @@ def task_token_allowance(maximum, spent, *, fallback_reserve, primary, purpose=N
     return max(0, available - fallback), fallback, final
 
 
-_NEGATIVE_INPUT = r"\b(?:do\s+not|must\s+not|mustn['’]t|never|without|no|don['’]t|avoid)\s+"
+_NEGATIVE_INPUT = r"\b(?:do\s+not|must\s+not|mustn['’]t|never|without|no|don['’]t|avoid|refrain\s+from)\s+"
+# Only follow the denied operation through its own object. A separate
+# prohibition on sending mail or visiting a place must not suppress lookup.
+_OWNER = (
+    r"(?:(?:the|this|that|a|an|any|your|its|our|their|new|own|on-site|"
+    r"(?:web)?site(?:['’]s)?|page(?:['’]s)?|read[- ]only)\s+){0,6}"
+)
 _NO_FORM = re.compile(
     _NEGATIVE_INPUT
     + r"(?:(?:use|using|fill(?:ing)?(?:\s+out)?|complete|completing)\s+)?"
-    r"(?:(?:the|a|any|site|website)\s+)*(?:forms?|form input)\b", re.I,
+    + _OWNER + r"(?:forms?|form input)\b", re.I,
 )
 _NO_TEXT = re.compile(
-    _NEGATIVE_INPUT + r"(?:typ(?:e|ing)|enter(?:ing)?|input(?:ting)?|writ(?:e|ing))\s+"
-    r"(?:(?:any|the|new)\s+)*(?:text|data|information|anything|input)\b", re.I,
+    _NEGATIVE_INPUT + r"(?:(?:typ(?:e|ing)|past(?:e|ing))\b|(?:enter(?:ing)?|input(?:ting)?|writ(?:e|ing)|put(?:ting)?)\s+"
+    r"(?:(?:in|into|on)\s+)?" + _OWNER +
+    r"(?:text|data|information|anything|input|fields?|values?|characters?|words?)\b)", re.I,
+)
+_SEARCH_NAME = r"(?:search(?:es|ing|box(?:es)?)?|quer(?:y|ies|ying))\b"
+_SEARCH_VERB = (
+    r"(?:use|using|perform(?:ing)?|fill(?:ing)?|run(?:ning)?|send(?:ing)?|enter(?:ing)?|"
+    r"input(?:ting)?|submit(?:ting)?|mak(?:e|ing)|execut(?:e|ing)|issu(?:e|ing)|open(?:ing)?|access(?:ing)?)\s+"
 )
 _NO_SEARCH = re.compile(
-    _NEGATIVE_INPUT +
-    r"(?:(?:use|using|perform|performing|fill|filling)\s+)?(?:(?:the|a|any|site|website|read.only)\s+)*"
-    r"(?:search(?:es|ing|\s+bars?)?|forms?|form input|enter(?:ing)?\s+(?:text|data)|submit(?:ting)?|submissions?)\b",
-    re.I,
+    _NEGATIVE_INPUT + rf"(?:(?P<operation>{_SEARCH_VERB})(?:(?:in|into|out|through|via)\s+)?)?" + _OWNER +
+    r"(?:(?:(?:text|data|input|information|anything)\s+(?:to|through|via)|"
+    r"(?:filters?|forms?)\s+(?:or|and|nor))\s+" + _OWNER + r")?"
+    rf"(?:(?P<search>{_SEARCH_NAME})|(?:forms?|form input|submit(?:ting)?|submissions?)\b)", re.I,
+)
+_PASSIVE_DENIAL = re.compile(
+    rf"\b(?:(?P<search>{_SEARCH_NAME})(?:\s+(?:quer(?:y|ies)|features?|bar|box|fields?|function|interface))?|"
+    r"(?:typ(?:e|ing)|text entry|form input))\s+"
+    r"(?:(?:is|are)\s+(?:prohibited|forbidden|disabled|disallowed|not (?:allowed|permitted|authori[sz]ed))"
+    r"|(?:must|may|shall|should)\s+not\s+be\s+(?:used|sent|entered|accessed|opened|submitted))\b", re.I,
 )
 MAX_SEARCH_ATTEMPTS = 8
 _SEARCH_OPENER = re.compile(
@@ -470,12 +488,36 @@ def read_search_permission(objective, options, intent=None, criteria=()):
 
 
 def form_forbidden(objective, criteria, *, text_entry=False):
-    return any(_NO_FORM.search(text) or (text_entry and _NO_TEXT.search(text)) for text in (objective, *criteria))
+    for text in (objective, *criteria):
+        if _NO_FORM.search(text) or (text_entry and _NO_TEXT.search(text)):
+            return True
+        for match in _PASSIVE_DENIAL.finditer(text):
+            if not match["search"] and (text_entry or match[0].lower().startswith("form")):
+                return True
+    return False
+
+
+def search_navigation_limit(objective, criteria):
+    """A ban on input cannot prohibit ordinary navigation to a shared endpoint."""
+    limit = None
+    for text in (objective, *criteria):
+        for match in _NO_SEARCH.finditer(text):
+            if match["search"]:
+                verb = (match["operation"] or "").casefold()
+                if not verb.startswith(("enter", "input", "send", "submit", "fill")):
+                    return "access"
+                limit = "submission"
+        for match in _PASSIVE_DENIAL.finditer(text):
+            if match["search"]:
+                if not re.search(r"\b(?:quer(?:y|ies)|sent|entered|submitted)\b", match[0], re.I):
+                    return "access"
+                limit = "submission"
+    return limit
 
 
 def search_forbidden(objective, criteria):
     return (form_forbidden(objective, criteria, text_entry=True)
-            or any(_NO_SEARCH.search(text) for text in (objective, *criteria)))
+            or any(_NO_SEARCH.search(text) or _PASSIVE_DENIAL.search(text) for text in (objective, *criteria)))
 
 
 def search_control(element, approved_posts=()):
@@ -521,7 +563,7 @@ def search_attempt_key(element, query, page_url=""):
     return action._replace(query="", fragment="").geturl() + identity + "\n" + " ".join(words(query))
 
 
-def search_candidate(observation, objective, policy, attempts, approved_posts=(), *, short_title=False):
+def search_candidate(observation, objective, policy, attempts, approved_posts=(), *, short_title=False, restrictions=()):
     query = objective_query(objective)
     if len(attempts) >= MAX_SEARCH_ATTEMPTS or not search_query_allowed(objective, query):
         return None
@@ -533,7 +575,10 @@ def search_candidate(observation, objective, policy, attempts, approved_posts=()
         if not search_control(element, approved_posts):
             continue
         try:
-            policy.check((element.get("form") or {}).get("action") or observation["url"])
+            action = (element.get("form") or {}).get("action") or observation["url"]
+            if canonical_url(action) in restrictions:
+                continue
+            policy.check(action)
             untried = [text for text in queries if search_attempt_key(element, text, observation["url"]) not in attempts]
         except ValueError:
             continue
@@ -545,19 +590,47 @@ def search_candidate(observation, objective, policy, attempts, approved_posts=()
     return None
 
 
-def search_opener(observation, policy, attempts):
+def opens_search(element):
+    """A narrowly named affordance, not a link that merely mentions search."""
+    return element.get("role") in {"link", "button"} and bool(
+        _SEARCH_OPENER.fullmatch(" ".join(words(element.get("name") or "")))
+    )
+
+
+def search_destinations(observation, limit="access"):
+    """Collect only URLs grounded by observed search controls or forms."""
+    for element in observation.get("elements", ()):
+        form = element.get("form") or {}
+        url = element.get("href") if opens_search(element) else None
+        if not url and (form.get("search") or element.get("role") == "searchbox"
+                        or (element.get("search_interface") or {}).get("search_semantics")):
+            url = form.get("action")
+            # A bare form target can also be an ordinary collection. Keep
+            # explicit openers blocked and prohibit query-bearing targets.
+            if limit == "submission" and url and "?" not in url:
+                continue
+        if url:
+            try:
+                yield canonical_url(url)
+            except ValueError:
+                # An invalid URL cannot pass policy admission.
+                continue
+
+
+def search_opener(observation, policy, attempts, *, restrictions=()):
     """Return a visible search affordance and a stable key for bounded discovery."""
     for element in observation.get("elements", []):
-        name = " ".join(words(element.get("name") or ""))
-        if (element.get("role") not in {"link", "button"} or not element.get("actionable")
+        if (not opens_search(element) or not element.get("actionable")
                 or element.get("visible") is False or element.get("form") or element.get("expanded")
-                or any(element.get(key) for key in ("disabled", "blocked_by_modal", "ambiguous", "sensitive"))
-                or not _SEARCH_OPENER.fullmatch(name)):
+                or any(element.get(key) for key in ("disabled", "blocked_by_modal", "ambiguous", "sensitive"))):
             continue
         href = element.get("href")
         try:
+            if canonical_url(href or observation["url"]) in restrictions:
+                continue
             if href:
                 policy.check(href)
+            name = " ".join(words(element.get("name") or ""))
             key = [destination_key(observation["url"]), element["role"], name, href]
         except ValueError:
             continue

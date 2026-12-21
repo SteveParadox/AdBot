@@ -5,7 +5,7 @@ import time
 
 from sqlalchemy import select
 
-from ..agent.model_accounting import AdmissionScopeChanged, check_model_admission
+from ..agent.model_accounting import AdmissionScopeChanged, check_model_admission, local_ledger
 from ..agent.publication import ProjectionChanged, commit_fence, lock_controls
 from ..agent.review_protocol import digest
 from ..concurrency import database_call
@@ -110,6 +110,7 @@ class ResearchRunner:
             if delta.get("model_calls"):
                 commit_fence(session, lease_until, self.deadline)
 
+    @local_ledger
     async def charge(self, *, hint_binding=None, **delta):
         async with self.usage_lock:
             await database_call(self.record_usage, delta, hint_binding)

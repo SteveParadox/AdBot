@@ -14,7 +14,7 @@ from ..research.requirements import Limit, source_limit
 from ..security import Policy, normalize
 from .cardinality import COUNT_PATTERN, quantity_request
 from .report_contract import _SENSITIVE, label_key, normalized
-from .report_review import _ADDRESS, _UNKNOWN
+from .report_review import _ADDRESS, absent_cell
 from .routing import exhaustive_request, requested_operation
 
 
@@ -40,12 +40,13 @@ _COMPLETE = re.compile(r"\b(?:(?:full|whole|entire|complete|exhaustive|untruncat
                        r"no (?:omissions|truncation)|without (?:omissions|truncation)|nothing omitted)\b")
 _FIELD_LIST = re.compile(r"\b(?:(?:required |return |show |with |include )?(?:fields|columns)\s*:?|includ(?:e|ing)) "
                          r"(?:(?:the|their) )?(.+)")
-_RETURN = re.compile(r"(?:^|\band )(?:return|show|provide|give|output|report) (?:me )?(?:their |the )?(.+)")
+_COMMAND = r"(?:please )?(?:return|show|provide|give|output|report) (?:me )?(?:their |the )?"
+_RETURN = re.compile(r"(?:^|\band )" + _COMMAND + r"(.+)")
+_SCOPED_FIELDS = re.compile(_COMMAND + r"([^.!?;\n]+?) for ([^.!?;\n]+)[.!?]*", re.I)
 _FIELD_END = re.compile(r"(?:,? (?:and )?|\s+)(?:prepare|draft|generate|send|write|recheck|check again|"
                         r"verify|then|do not|never|for each|per (?:record|row)|from |across )\b")
 _INDEPENDENT = re.compile(r"\bindependent(?:ly)?\b.{0,50}\b(?:sources?|references?|corroborat\w+|citations?)\b")
 _LABEL = re.compile(r"[\w][\w '’/%°()-]{0,79}")
-_MISSING = re.compile(r"(?:none|unconfirmed|unavailable|undetermined|unverified|not applicable|redacted|nan)")
 
 
 def _positive(text, pattern):
@@ -84,8 +85,11 @@ def _requested_names(text):
         else:
             continue
         selected = _FIELD_END.split(clause[start:].casefold(), 1)[0]
-        if clause.casefold().startswith("report ") and " for " in selected:
-            selected = selected.split(" for ", 1)[0]
+        # Use the same boundary as the independent answer verifier. The
+        # collection heading is a proof obligation of its own, not a column.
+        scoped = _SCOPED_FIELDS.fullmatch(clause)
+        if scoped and start < scoped.end(1):
+            selected = selected[:scoped.end(1) - start]
         for token in re.split(r", *(?:and )?| and | & ", clause[start:start+len(selected)], flags=re.I):
             token = re.sub(r"^(?:the|their|its|each|both) ", "", token.strip(), flags=re.I)
             if (not _LABEL.fullmatch(token) or re.match(COUNT_PATTERN, token.casefold()) or _COMPLETE.search(token.casefold())
@@ -192,8 +196,7 @@ def additional_columns(example, required, selected):
 
 def _suitable(key, value):
     if isinstance(value, str):
-        text = normalized(value)
-        if not text or _UNKNOWN.search(text) or _MISSING.fullmatch(text) or "redacted" in text:
+        if absent_cell(normalized(value)):
             return False
         if key in {"email", "public email", "public contact"}:
             return bool(_ADDRESS.fullmatch(value) and ".." not in value and ".@" not in value)
@@ -216,6 +219,30 @@ def field_gaps(request, fields, columns):
     return not request.fields <= available
 
 
+def named_projection(instruction):
+    """Read a scoped column request separately from free-form inquiry verbs."""
+    clause = _SCOPED_FIELDS.fullmatch(instruction.strip())
+    if not clause or re.match(COUNT_PATTERN, clause[1].casefold()) or re.match(
+        r"(?:each|every)\b", clause[2], re.I
+    ):
+        return None
+    fields = re.split(r",\s*(?:and )?| and | & ", clause[1], flags=re.I)
+    if not 1 <= len(fields) <= 12 or not all(_LABEL.fullmatch(name) for name in fields):
+        return None
+    return fields, normalized(clause[2])
+
+
+def projection_clauses(instruction):
+    """Preserve independent clauses and the original criterion's citation scope."""
+    parts = re.split(r"(?<=[.!?])\s+|[;\n]+|,\s*(?=(?:please )?(?:return|show|report|output|provide|give) )",
+                     instruction, flags=re.I)
+    requests, remaining = [], []
+    for part in parts:
+        if part.strip():
+            (requests if named_projection(part) else remaining).append(part.strip())
+    return requests, "\n".join(remaining)
+
+
 def field_answer(instruction, observed, rows, memory):
     """Verify a named field request against the records actually being delivered.
 
@@ -228,13 +255,10 @@ def field_answer(instruction, observed, rows, memory):
 
     if not rows or not memory:
         return False
-    clause = re.fullmatch(r"(?:please )?(?:report|return|show|provide|give|output) "
-                          r"([^.!?;\n]+?) for ([^.!?;\n]+)\.?", instruction.strip(), re.I)
-    if not clause:
+    request = named_projection(instruction)
+    if not request:
         return False
-    fields = re.split(r",\s*(?:and )?| and | & ", clause[1], flags=re.I)
-    if not 1 <= len(fields) <= 12 or not all(_LABEL.fullmatch(name) for name in fields):
-        return False
+    fields, subject = request
     required = {field_key(name) for name in fields}
     if len(required) != len(fields):
         return False
@@ -242,7 +266,7 @@ def field_answer(instruction, observed, rows, memory):
     scope = capture.get("scope") or []
     if len(scope) != 4 or not scope[2]:
         return False
-    heading, subject = normalized(scope[2]), normalized(clause[2])
+    heading = normalized(scope[2])
     if not heading or subject != heading:
         # A qualified subset requires a separate classification of the
         # original request, with evidence from every selected record.

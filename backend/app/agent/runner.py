@@ -28,14 +28,15 @@ from .memory import action_key, decrypt_session, encrypt_session, relevant_memor
 from .model import (ModelAccountingError, ModelDeadlineExceeded, ModelBudgetExceeded, ModelCallBudgetExceeded,
                     ModelClient, ModelContextExceeded, ModelError, ModelProvidersUnavailable,
                     ModelRefusal, ModelUnclearRejection)
-from .model_accounting import AdmissionScopeChanged, HintsRevoked, check_model_admission
+from .model_accounting import AdmissionScopeChanged, HintsRevoked, check_model_admission, local_ledger
 from .publication import commit_fence, lock_controls
+from .read_proposals import ReadProposals, enumeration_destination
 from .budgeting import adaptive_budget, model_call_available
 from .structure import add_capture, classification_request
 from .discovery import (
     MAX_SEARCH_ATTEMPTS, automatic_capture, compact_page, concepts, frontier_candidate, navigation_candidate, relevant_group_signatures,
-    requested_link, search_attempt_key, search_candidate, search_control, search_opener, search_query_allowed, task_token_allowance,
-    title_navigation_candidate, unchanged_scrolls, update_frontier,
+    requested_link, search_attempt_key, search_control, search_query_allowed, task_token_allowance,
+    title_navigation_candidate, update_frontier,
 )
 from .research import (
     capture_evidence, comparison_coverage, comparison_dimensions, comparison_entities, coverage, destination_key, guard_navigation, ranked_chunks,
@@ -298,6 +299,8 @@ class AgentRunner(Runner):
             else None
         )
         inference_admissions = 0
+
+        @local_ledger
         async def account_async(*args):
             nonlocal inference_admissions
             if len(args) >= 5 and args[3] and isinstance(args[4], dict):
@@ -1399,6 +1402,13 @@ class AgentRunner(Runner):
             len_before = len(self.memory["evidence"])
             try:
                 with controller.engine.phase("decision"):
+                    reads = ReadProposals(
+                        objective=self.objective, policy=self.policy, title_lookup=self.title_lookup_mode,
+                        read_search=read_search, auto_search=auto_search, approved_posts=approved_posts,
+                        attempts=self.memory.get("search_attempts", ()), openers=self.memory.get("search_openers", ()),
+                        restrictions=frozenset(self.memory.get("policy_restrictions", ())),
+                        alternative=self.discovery_alternative,
+                    )
                     terminal = None
                     if report:
                         decision = reports.propose(self, report, observation, report_groups)
@@ -1418,11 +1428,10 @@ class AgentRunner(Runner):
                                                               self.discovery_exclusions())
                     if requested_read:
                         decision = requested_read
-                    if decision is None and read_search and general_discovery and not self.memory["evidence"]:
-                        decision, opener_key = self.discover_search(observation, approved_posts)
                     if general_discovery and decision is None and not self.memory["evidence"]:
-                        decision = frontier_candidate(self.memory.get("discovery_frontier", {}), observation,
-                                                      self.policy, self.discovery_exclusions(), minimum=15)
+                        decision, opener_key = reads.general(
+                            observation, self.memory.get("discovery_frontier", {}), self.discovery_exclusions,
+                        )
                     if research and decision is None:
                         decision_origin = "evidence_acquisition"
                         retry_navigation = self.memory.pop("recover_with_navigation", False)
@@ -1443,18 +1452,11 @@ class AgentRunner(Runner):
                             decision = await self.informational_decision(observation, final=final)
                         if self.reviewed_field:
                             decision_origin = "reviewed_field_skill"
-                        if (final and decision is None and not self.memory["planning"].get("complex_plan")
-                                and not observation.get("dialogs")):
-                            # No further observation can enter verification in
-                            # this step. Keep any independently supported subset.
-                            decision = Decision(
-                                decision="FAIL", text="Insufficient evidence to complete the requested answer",
-                                observation="No supported answer from the final evidence set",
-                                reason="Insufficient evidence to complete the requested answer",
-                                expected_result="Retain verified partial work", confidence=1,
+                        if decision is None:
+                            decision, opener_key = reads.after_research(
+                                observation, final=final, complex_plan=self.memory["planning"].get("complex_plan"),
+                                has_evidence=bool(self.memory["evidence"]),
                             )
-                        if decision is None and auto_search and not self.memory["evidence"]:
-                            decision, opener_key = self.discover_search(observation, approved_posts)
                     if enumeration:
                         decision = self.enumeration_decision(observation, controller.observer.structural_groups)
                         needs_discovery = (self.memory.pop("enumeration_recovery_pending", False)
@@ -1482,12 +1484,12 @@ class AgentRunner(Runner):
                                     session.get(AgentStep, step_id).observation = observation
                             await database_call(update_observation)
                         if not self.options["allow_form_input"]:
-                            groups = self.available_groups(observation) if enumeration else []
-                            if not groups and auto_search and not (research and self.memory["evidence"]):
-                                decision = search_candidate(observation, self.objective, self.policy,
-                                                            self.memory.get("search_attempts", []), approved_posts)
-                            if (research or enumeration or use_directory) and decision is None and not groups and unchanged_scrolls(observation, self.memory["recent_actions"]) >= 2:
-                                decision = self.discovery_alternative(observation)
+                            decision = reads.after_structure(
+                                observation, groups=self.available_groups(observation) if enumeration else (),
+                                research_has_evidence=research and bool(self.memory["evidence"]),
+                                track_scroll=research or enumeration or use_directory,
+                                recent_actions=self.memory["recent_actions"],
+                            )
                         plan = self.planning_context()
                         if (decision is None and enumeration and self.mode == "autonomous"
                                 and self.options.get("memory_enabled") and cfg.memory_enabled
@@ -1571,10 +1573,7 @@ class AgentRunner(Runner):
                     blocker = " ".join(controller.observer.safe_text(decision.reason).split())[:360]
                     alternative = None
                     if self.mode == "autonomous" and not self.options["allow_form_input"]:
-                        if auto_search:
-                            alternative, opener_key = self.discover_search(observation, approved_posts)
-                        if alternative is None:
-                            alternative = self.discovery_alternative(observation)
+                        alternative, opener_key = reads.blocked(observation)
                     if number < self.options["max_steps"] and len(self.memory["planning"]["replans"]) < 20:
                         if alternative is None and not self.memory.get("terminal_reassessment"):
                             self.memory["terminal_reassessment"] = True
@@ -1600,18 +1599,8 @@ class AgentRunner(Runner):
                         raise ValueError(
                             "OBSERVE already returned unchanged content; navigate an observed link, interact with a relevant control, or report the blockage"
                         )
-                if enumeration and self.mode == "autonomous" and not self.options["allow_form_input"] and (
-                    decision.decision == "NAVIGATE" or (
-                        decision.decision == "CLICK" and decision.input_method == "auto" and not decision.expected_text
-                        and decision.target and any(
-                            e["element_id"] == decision.target.element_id and e.get("href") and not e.get("form")
-                            and e.get("role") == "link" for e in observation.get("elements", [])
-                        )
-                    )
-                ):
-                    target_url = decision.url if decision.decision == "NAVIGATE" else next(
-                        (e.get("href") for e in observation["elements"]
-                         if decision.target and e["element_id"] == decision.target.element_id), None)
+                if enumeration and self.mode == "autonomous" and not self.options["allow_form_input"]:
+                    target_url = enumeration_destination(decision, observation)
                     if target_url:
                         # A policy-denied action is not silently substituted.
                         from .policy_memory import preflight
@@ -1620,21 +1609,12 @@ class AgentRunner(Runner):
                         checked_destination = target_url
                         target_key = destination_key(allowed_url)
                         history = self.memory.get("research_destinations", {})
-                        if (target_key == destination_key(observation["url"])
-                                or target_key in self.memory.get("rejected_collection_sources", [])
-                                or history.get(target_key) == len(self.memory["evidence"])):
-                            alternative = (search_candidate(observation, self.objective, self.policy,
-                                                           self.memory.get("search_attempts", []), approved_posts) if read_search else None)
-                            alternative = alternative or self.discovery_alternative(observation)
-                            if alternative:
-                                decision = alternative
-                            else:
-                                raise ValueError("No unexplored relevant destination is available; inspect another observed record group or search")
-                        elif read_search and not self.memory.get("structured_capture") and not self.options["allow_form_input"]:
-                            # The page has been assessed and a navigation action was
-                            # selected; a search is a more direct discovery path.
-                            decision = search_candidate(observation, self.objective, self.policy,
-                                                        self.memory.get("search_attempts", []), approved_posts) or decision
+                        repeated = (target_key == destination_key(observation["url"])
+                                    or target_key in self.memory.get("rejected_collection_sources", [])
+                                    or history.get(target_key) == len(self.memory["evidence"]))
+                        decision = reads.after_preflight(
+                            observation, decision, repeated=repeated, captured=bool(self.memory.get("structured_capture")),
+                        )
                 # Keep task permissions and live search revalidation on the same path.
                 if read_search and not self.options["allow_form_input"] and decision.decision == "TYPE":
                     target = next((e for e in observation["elements"] if e["element_id"] == decision.target.element_id), {})
@@ -1739,6 +1719,7 @@ class AgentRunner(Runner):
                     await self.checkpoint(controller)
                 if not reassessing_blocker and not (research and decision.decision == "COMPLETE") and any(
                     f["action_key"] == key and f["fingerprint"] == observation["fingerprint"]
+                    and f.get("phase") != "preflight_unavailable"
                     for f in self.memory["failures"]
                 ):
                     raise ValueError("Repeated failed action on unchanged page; choose a different approach")
@@ -2040,11 +2021,16 @@ class AgentRunner(Runner):
                 key = (
                     action_key(decision_data.model_dump()) if isinstance(decision_data, Decision) else f"model:{number}"
                 )
+                from .policy_memory import PreflightUnavailable
+                # A prerequisite outage consumes a step and a retry. No
+                # dispatch occurred, so a fresh policy check is still useful.
+                before_action = isinstance(exc, PreflightUnavailable) and not controller.engine.dispatch_started
                 self.memory["failures"].append(
                     {
                         "action_key": key,
                         "fingerprint": observation["fingerprint"],
                         "error": controller.observer.safe_text(str(exc))[:500],
+                        **({"phase": "preflight_unavailable"} if before_action else {}),
                     }
                 )
                 if semantic_key is not None and not prevented:
@@ -2191,17 +2177,6 @@ class AgentRunner(Runner):
             return None
         return frontier_candidate(observed_frontier(self.memory), observation, self.policy,
                                   self.discovery_exclusions())
-
-    def discover_search(self, observation, approved_posts):
-        attempts = self.memory.get("search_attempts", [])
-        if len(attempts) >= MAX_SEARCH_ATTEMPTS:
-            return None, None
-        decision = search_candidate(observation, self.objective, self.policy, attempts, approved_posts,
-                                    short_title=self.title_lookup_mode)
-        openers = self.memory.get("search_openers", [])
-        if decision is not None or len(openers) >= MAX_SEARCH_ATTEMPTS:
-            return decision, None
-        return search_opener(observation, self.policy, openers)
 
     def discovery_context(self, observation):
         return {
@@ -2774,10 +2749,12 @@ class AgentRunner(Runner):
 
     async def prepare_plan(self, observation, *, deterministic=False):
         from .planning import specification, initial_plan, needs_model_plan, accept_model_plan, evaluate, TaskPlan
+        from .policy_memory import restrict_search_destinations
 
         expected = specification(
             self.objective, self.options["success_criteria"], self.options, self.snapshot["allowed_domains"]
         )
+        restrict_search_destinations(self.memory, expected, observation)
         state = self.memory.get("planning")
         restoring = state is not None and not getattr(self, "_plan_checked", False)
         if state is None:
