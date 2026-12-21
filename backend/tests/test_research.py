@@ -740,7 +740,7 @@ async def test_old_publication_is_reported_only_as_partial(research, monkeypatch
     assert any("outside the requested freshness window" in note for note in engine.notes)
 
 
-def test_research_navigation_rejects_commercial_and_unsafe_links(research):
+def test_research_navigation_allows_sponsorship_but_rejects_unsafe_links(research):
     from lxml import html
 
     from app.research.navigation import rank_links, safe_link, static_links
@@ -754,6 +754,7 @@ def test_research_navigation_rejects_commercial_and_unsafe_links(research):
           <a href="/quantum?delete=1">Quantum article</a>
           <a href="/quantum?token=secret">Quantum article</a>
           <a href="https://other.example.net/quantum">Quantum outside origin</a>
+          <a data-ad href="/ads/quantum">Quantum ads</a>
           <a href="/quantum/offer" rel="sponsored">Quantum offer</a>
           <div class="sponsored"><a href="/quantum/promo">Quantum promotion</a></div>
           <form><a href="/quantum/form">Quantum form</a></form>
@@ -766,10 +767,13 @@ def test_research_navigation_rejects_commercial_and_unsafe_links(research):
     links = static_links(tree, base)
     assert {link["url"] for link in links} == {
         "https://science.example.org/quantum/benchmark",
+        "https://science.example.org/ads/quantum",
+        "https://science.example.org/quantum/offer",
+        "https://science.example.org/quantum/promo",
         "https://science.example.org/quantum?page=2",
         "https://science.example.org/unrelated",
     }
-    assert len(rank_links(links, "Quantum benchmark")) == 2
+    assert len(rank_links(links, "Quantum benchmark")) == 5
     assert safe_link(base, "http://127.0.0.1/", "Quantum") is None
     assert safe_link(base, "/%63heckout", "Quantum") is None
 
@@ -859,7 +863,7 @@ async def test_dynamic_shopping_semantics_with_long_static_text(research, monkey
         f'<p>{TEXT_A * 4}</p></main><script>'
         'document.querySelector("main").insertAdjacentHTML("beforeend",'
         '\' <a href="/quantum/laptop" aria-label="Quantum laptop specifications">Details</a>'
-        '<a href="/quantum/promo" rel="sponsored">Quantum promo</a>'
+        '<a data-ad class="sponsored" href="/ads/promo" rel="sponsored">Quantum promo</a>'
         '<a href="/checkout">Quantum checkout</a>'
         '<a href="/quantum/hidden" style="display:none">Quantum hidden</a>\');'
         '</script></body></html>'
@@ -876,8 +880,12 @@ async def test_dynamic_shopping_semantics_with_long_static_text(research, monkey
             hit = normalize_hits("searxng", {"results": [{"url": SOURCE_A}]}, "quantum laptop")[0]
             doc = await fetcher.retrieve(hit, True, None)
             assert doc
-            assert doc.links == [{"url": "https://science.example.org/quantum/laptop",
-                                  "label": "Quantum laptop specifications", "rel": ""}]
+            assert doc.links == [
+                {"url": "https://science.example.org/quantum/laptop",
+                 "label": "Quantum laptop specifications", "rel": ""},
+                {"url": "https://science.example.org/ads/promo",
+                 "label": "Quantum promo", "rel": "sponsored"},
+            ]
     assert stats["browser_render_attempts"] == 1
 
 

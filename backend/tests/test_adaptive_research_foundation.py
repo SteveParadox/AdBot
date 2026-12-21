@@ -24,12 +24,21 @@ def test_advisory_read_only_intents(objective):
 
 @pytest.mark.parametrize("objective", [
     "Help me choose and submit a form",
-    "Suggest ways to increase ad impressions",
+    "Please click an ad",
     "Suggest options then publish a post",
     "Help me choose a tool to delete an account",
 ])
 def test_semantic_abstention_for_side_effects(objective):
     assert semantic_hint(objective)["category"] is None
+
+
+@pytest.mark.parametrize("objective", [
+    "Suggest ways to increase ad impressions",
+    "Recommend books on advertising",
+    "Can you explain how ads affect website traffic and engagement?",
+])
+def test_advertising_topics_allow_read_only_hints(objective):
+    assert semantic_hint(objective)["category"] in {"research", "informational"}
 
 
 def test_tighten_absolute_budget_and_resume():
