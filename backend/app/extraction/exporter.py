@@ -213,23 +213,13 @@ def _admit(session, job):
     return lease, deadline
 
 
-def _page_complete(session, dataset_id, version, batch, batch_size, selected_ids, offset):
-    """Check the version on every read, including an empty or paused page."""
-    query = select(Dataset.version).where(Dataset.id == dataset_id)
-    # A full cursor page alone cannot prove exhaustion. Ask about the next
-    # key alongside the existing version check, without loading another row.
-    full = selected_ids is None and bool(batch) and len(batch) == batch_size
-    if full:
-        tail = select(ExtractedRecord.id).where(
-            ExtractedRecord.dataset_id == dataset_id, ExtractedRecord.id > batch[-1].id,
-        )
-        query = query.add_columns(tail.exists())
-    current = session.execute(query).one_or_none()
-    if current is None or current[0] != version:
-        raise ValueError("Dataset changed during export; retry to obtain a consistent version")
-    if selected_ids is not None:
-        return offset + len(batch or []) == len(selected_ids)
-    return not full or not current[1]
+def _export_rows(dataset_id):
+    """Project only the output and scope checks, omitting the raw source copy."""
+    return select(
+        ExtractedRecord.id, ExtractedRecord.data, ExtractedRecord.provenance,
+        ExtractedRecord.status, ExtractedRecord.validation_status, ExtractedRecord.first_seen,
+        ExtractedRecord.last_seen, ExtractedRecord.content_hash,
+    ).where(ExtractedRecord.dataset_id == dataset_id)
 
 
 def _wait_for_resume(stop):
@@ -362,24 +352,25 @@ def export(job_id, token, stop=None):
                     paused = job.pause_requested or get_policy(session).paused
                     if paused:
                         batch = None
+                    elif selected_ids is not None:
+                        ids = selected_ids[selected_offset:selected_offset + batch_size]
+                        query = _export_rows(dataset_id).where(ExtractedRecord.id.in_(ids))
+                        found = {r.id: r for r in session.execute(query)} if ids else {}
+                        if len(found) != len(ids) or any(found[i].content_hash != selected_hashes[i] for i in ids):
+                            raise ValueError("Query records changed during export")
+                        batch = [found[i] for i in ids]
+                        complete = selected_offset + len(batch) == len(selected_ids)
                     else:
-                        if selected_ids is not None:
-                            ids = selected_ids[selected_offset:selected_offset + batch_size]
-                            found = {r.id: r for r in session.scalars(select(ExtractedRecord).where(
-                                ExtractedRecord.dataset_id == dataset_id, ExtractedRecord.id.in_(ids),
-                            ))} if ids else {}
-                            if len(found) != len(ids) or any(found[i].content_hash != selected_hashes[i] for i in ids):
-                                raise ValueError("Query records changed during export")
-                            batch = [found[i] for i in ids]
-                        else:
-                            query = select(ExtractedRecord).where(
-                                ExtractedRecord.dataset_id == dataset_id, ExtractedRecord.id > cursor
-                            )
-                            batch = session.scalars(query.order_by(ExtractedRecord.id).limit(batch_size)).all()
-
-                    # Exhaustion depends on the scanned keys, never on how
-                    # many rows survive task-specific scope validation.
-                    complete = _page_complete(session, dataset_id, version, batch, batch_size, selected_ids, selected_offset)
+                        # Test exhaustion on scanned keys, before scope filtering.
+                        # Discard the lookahead in this transaction. The next page
+                        # must admit the job and read it again before use.
+                        query = _export_rows(dataset_id).where(ExtractedRecord.id > cursor)
+                        batch = list(session.execute(query.order_by(ExtractedRecord.id).limit(batch_size + 1)))
+                        complete = len(batch) <= batch_size
+                        if not complete:
+                            batch.pop()
+                    if session.scalar(select(Dataset.version).where(Dataset.id == dataset_id)) != version:
+                        raise ValueError("Dataset changed during export; retry to obtain a consistent version")
                     values = []
                     for row in batch or []:
                         if scope is not None:
@@ -446,7 +437,7 @@ def export(job_id, token, stop=None):
             file.flush()
             finished = os.fstat(file.fileno())
         with _publication_window(job_id, token, filename, stop) as (session, job, lease, deadline):
-            from ..agent.publication import commit_fence
+            from ..agent.publication import DeadlineExpired, commit_fence
             artifact = session.get(DatasetExport, job_id, with_for_update=True)
             # A missing row or an existing file without a matched receipt
             # must be reconciled, never replaced by the current writer.
@@ -468,10 +459,15 @@ def export(job_id, token, stop=None):
             artifact.expires_at = time.time() + settings().extraction_export_ttl_seconds
             job.execution_state = {**job.execution_state, "export_receipt": _receipt(request, artifact)}
             commit_fence(session, lease, deadline)
-            # SQL locks hold the operator state, but a worker stop can be
-            # delivered independently while the receipt is being flushed.
-            if stop is not None and stop.is_set():
+            # SQL locks cannot fence the filesystem or an independent worker
+            # stop. Check both after flushing and before handing off to commit.
+            if not _same_stage(path, created, finished):
+                raise InterruptedError("Export file changed during publication")
+            now = time.time()
+            if now >= lease or (stop is not None and stop.is_set()):
                 raise InterruptedError("Export cancelled during publication")
+            if now >= deadline:
+                raise DeadlineExpired
             pending = job.execution_state["export_receipt"]
     except BaseException as exc:
         if pending and _committed(job_id, filename, pending):
