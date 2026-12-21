@@ -189,6 +189,21 @@ def _terms(text):
     return {_stem(w) for w in words(text) if w not in _CONNECTIVE}
 
 
+def _length(count):
+    return math.log1p(min(12, count))
+
+
+def detail(text, seen=None):
+    """The calibrated length feature, capped even for long descriptions."""
+    terms = _terms(text) if seen is None else seen
+    return _length((len(terms) + len(words(text))) / 2)
+
+
+def detail_bound(text):
+    """Upper bound when every observed word could add information."""
+    return _length(len(words(text)))
+
+
 def _noun(subject):
     """Accept a grammatical singular/plural change, never a substring."""
     head, preposition, audience = subject.partition(" for ")
@@ -529,11 +544,27 @@ def _opposed_clauses(text, subject, audiences):
     return bool(positive & negative & topic)
 
 
+def _exclusive_role(clause, subject):
+    """Only a part is offered, or the part is offered only in some places?"""
+    for marker in _EXCLUSIVE.finditer(clause):
+        before = clause[:marker.start()].rstrip()
+        after = clause[marker.end():].strip(" .!?;")
+        if secondary_role(after, subject):
+            return True
+        if (not after or re.search(r"\b(?:the|our|its)$", before)) and secondary_role(before, subject):
+            return True
+    return False
+
+
 def _conflicting(text, denied, mention, *, direct, secondary, subject="", audiences=()):
     parts = _CLAUSES.split(text, maxsplit=1)
     if len(parts) < 2:
         return False
     first, second = parts
+    # A restriction to an accessory or a reference can rebut an otherwise
+    # independent offer. A separate accessory included as well cannot.
+    if mention and any(_exclusive_role(clause, subject) for clause in _CLAUSES.split(text)):
+        return True
     if _REVERSAL.search(second):
         return True
     incompatible = _INCOMPATIBLE.search(second)
@@ -762,11 +793,20 @@ def read(item, subject):
     joint = lead.endswith(" and") and _COMBINATION.match(tail) and not role
     direct = bool(mention and not external and (joint or (has_boundary and (len(words(lead)) <= 2 or offer_end))))
     denied = bool(has_denial(text) or _CONTRARY.search(text))
+    if denied and direct:
+        from .qualifiers import agreement_only
+        denied = any((has_denial(part) or _CONTRARY.search(part)) and not agreement_only(part)
+                     for part in re.split(r"(?<=[.!?;])\s+", text))
     excluded = bool(mention and (_NEGATED_OBJECT.search(lead) or _WITHDRAWAL.match(tail)))
     if denied and not mention and not has_denial(subject):
         excluded = bool(_noun("non-" + subject).search(text))
     conditional = "if" in text and _conditional_identity(text, subject)
-    incomplete = bool(conditional or _PREREQUISITE.search(text) or "?" in text or status_only(text) or _needs_detail(text)
+    status = status_only(text)
+    if direct and status:
+        from .qualifiers import independent_status
+        status = any(status_only(part) and not independent_status(part, subject, item.get("name"))
+                     for part in re.split(r"(?<=[.!?;])\s+", text))
+    incomplete = bool(conditional or _PREREQUISITE.search(text) or "?" in text or status or _needs_detail(text)
                       or len(missing) > 1 or any(_topic_only(text, value) for value in audiences))
     # A capability of the generated object or an operation on existing
     # content can resemble an offer. If no separate assertion attributes
@@ -833,7 +873,7 @@ def read(item, subject):
         "scope_gap": float(missing_scope or pending),
         "denial": float(denial_signal),
         "limited_claim": float(limitation),
-        "detail": math.log1p(min(12, (len(seen) + len(words(text))) / 2)),
+        "detail": detail(text, seen),
         "promotional": float(weak),
     }
     excluded_audience = any(_excludes_audience(text, value) for value in audiences)

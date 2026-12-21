@@ -59,7 +59,7 @@ def coverage(subject, description):
     return len(requested & _trigrams(description)) / len(requested) if requested else 1.
 
 
-def corroborates(probes, review, features, scores, audience, category_support):
+def corroborates(probes, review, features, scores, audience, category_support, *, name=None):
     if (not probes.remaining or audience != "match" or scores[1] >= UNCERTAIN or features.get("missing_recipient")
             or features["denial"] or features["limited_claim"] or "detail_offering" in features
             or not supported(features)):
@@ -73,6 +73,24 @@ def corroborates(probes, review, features, scores, audience, category_support):
         raise Unavailable("Invalid relevance measurement")
     limit = log_odds(.998)
     score = min(limit, max(-limit, raw))
+    if not _passes(features, overlap, score, audience, category_support):
+        return False
+    # A separate speaker can inflate both length and trigram overlap. Keep
+    # every model opinion fixed. Removing unrelated metadata may veto a
+    # provisional match but can never promote it or spend another probe.
+    if not features["assertion"]:
+        from .discourse import attributable_claims
+        from .membership_signals import detail
+        attributable = attributable_claims(name, review.evidence, review.subject)
+        if attributable:
+            statement = " ".join(attributable)
+            reduced = dict(features, detail=min(features["detail"], detail(statement)))
+            overlap = coverage(review.subject, statement)
+            return overlap < .5 and _passes(reduced, overlap, score, audience, category_support)
+    return True
+
+
+def _passes(features, overlap, score, audience, category_support):
     # Compare with the expected relevance of each class at this amount of
     # shared wording. A high relevance score by itself is insufficient.
     member = _MEMBER[0] + _MEMBER[1] * overlap

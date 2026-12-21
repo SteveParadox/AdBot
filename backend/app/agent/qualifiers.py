@@ -9,11 +9,13 @@ import re
 from unicodedata import normalize
 
 from .evidence_roles import ADVERSE_ASSERTION, assertion_reference, context_veto, retracted, secondary_role
+from .routing import words
 
 
 _ASSERTION = re.compile(
     r"(?:(?:item|product|service|listing|offer|primary|principal|main) )?"
-    r"(?:claim|assertion|statement|description|entry|listing|information|offer(?:ing)?|product|item|service|units?|it|they)"
+    r"(?:claim|assertion|statement|description|entry|listing|information|offer(?:ing)?|"
+    r"product|item|service|units?|it|they|this|that|these|those)"
 )
 # Use the same predicates as headings and values. A Boolean answer only
 # changes polarity when the predicate itself has negative polarity.
@@ -49,6 +51,76 @@ _CLAUSE = re.compile(r"\b(?:it|that|which|who|what|is|are|was|were|has|have|not|
 _RESTRICTS = re.compile(r"\b(?:only|solely|exclusively|neither|nor|except|unless|without|whether)\b")
 _EXCLUSIVE = re.compile(r"\b(?:only|solely|exclusively)\b")
 _DENIES_OBJECT = re.compile(r"not (?:included|supplied|provided|bundled)|excluded|omitted")
+
+# Require an explicit reference to incompatible accounts of the offer.
+# A discussion of reconciliation or a dispute over a separate topic is
+# insufficient. These references can withhold a decision, never prove one.
+_REPORTS = r"(?:statements|accounts|descriptions|claims|assertions|versions|reports)"
+_ACCOUNT = rf"(?:the|both|these|those|our|its) (?:two |current )?{_REPORTS}"
+_DISPUTE_PREP = r"(?:about|on|over|as to|regarding|concerning|of)"
+_DISPUTE_PREDICATE = (
+    r"(?:contradict (?:each other|one another)|disagree|do not agree|(?:are|remain) (?:still )?"
+    r"(?:inconsistent|in conflict|contradictory|unreconciled|incompatible)|(?:have yet to be|have not been) reconciled)"
+)
+_OPEN_DISPUTE = re.compile(
+    rf"\b(?:{_ACCOUNT} (?:{_DISPUTE_PREP} (?P<owner>[^.!?;|]{{1,160}}?) )?{_DISPUTE_PREDICATE}|"
+    rf"(?:has|have) (?:yet to reconcile|not reconciled) (?:the|these|our|those|both|its) (?:two )?{_REPORTS}|"
+    r"(?:the|this|that) (?:discrepancy|contradiction|disagreement) (?:remains|is still) unresolved|"
+    r"(?:neither \w+ has|no one has|nobody has|has not|have not) resolved (?:the|this|that) "
+    r"(?:discrepancy|contradiction|disagreement))\b"
+)
+_TOPIC = re.compile(rf" {_DISPUTE_PREP} ([^.!?;|]+)")
+_FRONTED = re.compile(rf"(?:^|[.!?;|] )(?:{_DISPUTE_PREP}) ([^,.!?;|]{{1,160}}), $")
+_REFERS_BACK = re.compile(
+    r"\b(?:(?:this|that|the|our|its) (?:very |actual |advertised |same )?"
+    r"(?:assertion|statement|claim|offer(?:ing)?|item|product|service|listing)|"
+    r"them|it|do(?:es|ing)? so|(?:this|that|these|those|they) (?:is|are|was|were|can|will|remain|still)|"
+    r"(?:whether|if) (?:they|we|you|i|he|she) (?:[\w'-]+ ){0,3}(?:do|does|can|will|any|one|some)$)\b"
+)
+_NO_DISPUTE = re.compile(
+    rf"{_ACCOUNT} do not (?:contradict (?:each other|one another)|disagree)[.!;]?"
+)
+
+
+def _disputes(text):
+    for match in _OPEN_DISPUTE.finditer(text):
+        prior = _FRONTED.search(text, max(0, match.start() - 180), match.start())
+        post = _TOPIC.match(text, match.end())
+        topic = " ".join(filter(None, (prior and prior[1], match["owner"], post and post[1])))
+        yield topic, prior.start() if prior else match.start(), post.end() if post else match.end()
+
+
+def _relevant(topic, subject, name):
+    """A shortened reference can veto a decision. It cannot establish one."""
+    if not topic or _REFERS_BACK.search(topic):
+        return True
+    from .membership_signals import _stem, _terms
+
+    shared = _terms(topic) & _terms(subject)
+    if shared:
+        # Prefer the head of the requested phrase to a lone modifier of
+        # another noun. A shortened object or several shared roots retain
+        # the adverse evidence even without the complete phrase.
+        nouns = re.split(r"\b(?:for|near|with|without|in|that|which)\b", subject, 1, flags=re.I)[0]
+        head = words(nouns)
+        if len(shared) > 1 or not head or _stem(head[-1]) in shared or _stem(words(topic)[-1]) in shared:
+            return True
+    named = " ".join((name or "").casefold().split())
+    return bool(named and re.search(rf"(?<!\w){re.escape(named)}(?!\w)", topic))
+
+
+def independent_status(clause, subject, name):
+    """Accept only a separate account of a short, unrelated nominal topic."""
+    text = clause.strip(" .!;")
+    return any(start == 0 and end == len(text) and not _relevant(topic, subject, name)
+               and re.fullmatch(r"[\w'’-]+(?: [\w'’-]+){0,5}", topic)
+               and not _CLAUSE.search(topic) and not _RESTRICTS.search(topic)
+               for topic, start, end in _disputes(text))
+
+
+def agreement_only(clause):
+    """A complete negation of a dispute is not a denial of the product."""
+    return bool(_NO_DISPUTE.fullmatch(clause.strip()))
 
 
 def _normalized(value):
@@ -156,6 +228,8 @@ def qualified_text(text, subject, *, header="", name=""):
     Table headings are separately observed. A card can print the same pair
     inline. Check every bounded field, even after a full-length claim.
     """
+    if any(_relevant(topic, subject, name) for topic, _, _ in _disputes(" ".join(text.casefold().split()))):
+        return None
     if header:
         effect = _field(header, text, subject, name)
         if effect is not None:
