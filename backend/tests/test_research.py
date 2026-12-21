@@ -756,6 +756,7 @@ def test_research_navigation_allows_sponsorship_but_rejects_unsafe_links(researc
           <a href="https://other.example.net/quantum">Quantum outside origin</a>
           <a href="/quantum/offer" rel="sponsored">Quantum offer</a>
           <div data-ad class="sponsored"><a href="/quantum/promo">Quantum promotion</a></div>
+          <a data-ad href="/ads/quantum">Quantum ads</a>
           <a href="/ads/guide">Advertising guide</a>
           <a href="/ads/skip" rel="sponsored nofollow">Ads</a>
           <form><a href="/quantum/form">Quantum form</a></form>
@@ -771,10 +772,11 @@ def test_research_navigation_allows_sponsorship_but_rejects_unsafe_links(researc
         "https://science.example.org/quantum?page=2",
         "https://science.example.org/quantum/offer",
         "https://science.example.org/quantum/promo",
+        "https://science.example.org/ads/quantum",
         "https://science.example.org/ads/guide",
         "https://science.example.org/unrelated",
     }
-    assert len(rank_links(links, "Quantum benchmark")) == 4
+    assert len(rank_links(links, "Quantum benchmark")) == 5
     assert safe_link(base, "http://127.0.0.1/", "Quantum") is None
     assert safe_link(base, "/%63heckout", "Quantum") is None
 
@@ -828,13 +830,14 @@ async def test_observed_navigation_uses_existing_page_budget_and_source_provenan
     assert visited == [parent, child]
 
 
-async def test_observed_navigation_redirect_cannot_leave_origin(research):
+@pytest.mark.parametrize("path", ["/quantum", "/ad/quantum", "/ads/quantum"])
+async def test_observed_navigation_redirect_cannot_leave_origin(research, path):
     from dataclasses import replace
 
     from app.research.service import new_metrics
 
     parent = "https://science.example.org/catalog"
-    child = "https://science.example.org/quantum"
+    child = "https://science.example.org" + path
     seen = []
 
     def handle(request):
@@ -864,8 +867,9 @@ async def test_dynamic_shopping_semantics_with_long_static_text(research, monkey
         f'<p>{TEXT_A * 4}</p></main><script>'
         'document.querySelector("main").insertAdjacentHTML("beforeend",'
         '\' <a href="/quantum/laptop" aria-label="Quantum laptop specifications">Details</a>'
-        '<a data-ad href="/ads/promo" rel="sponsored">Quantum promo</a>'
+        '<a data-ad class="sponsored" href="/ads/promo" rel="sponsored">Quantum promo</a>'
         '<a href="/checkout">Quantum checkout</a>'
+        '<a href="/ads/skip" rel="sponsored nofollow">Quantum skip</a>'
         '<a href="/quantum/hidden" style="display:none">Quantum hidden</a>\');'
         '</script></body></html>'
     )
