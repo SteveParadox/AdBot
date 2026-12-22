@@ -136,7 +136,7 @@ def source_names(destination):
     return full, full
 
 
-def _source_suffix(full, part):
+def source_suffix(full, part):
     if not part:
         return False
     if len(part) == 2 and re.search(r"\d", full[-1]):
@@ -154,7 +154,7 @@ def source_identity(destination, label, url):
     name = source_names(label)[0]
     leaf = unquote(urlsplit(url).path.rstrip("/").rsplit("/", 1)[-1])
     path = source_names(re.sub(r"\.html?$", "", leaf, flags=re.I))[0]
-    if any(value == full and _source_suffix(full, other)
+    if any(value == full and source_suffix(full, other)
            for value, other in ((name, path), (path, name))):
         return "full"
     # A bare edition or version can disagree with the full name without

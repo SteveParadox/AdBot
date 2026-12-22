@@ -1859,7 +1859,11 @@ class AgentRunner(Runner):
                 if research and not no_browser_action:
                     self.rank_research(after)
                     if decision is requested_read:
-                        source_scope.bind_link(self.memory, observation, after, step_id, decision.url)
+                        redirect = (controller.source_redirect(decision.url, after)
+                                    if after["url"] != decision.url else None)
+                        if source_scope.bind_link(self.memory, observation, after, step_id, decision.url,
+                                                  name=self.factual_destination, redirect=redirect):
+                            outcome["source_redirect"] = redirect
                     await self.save_research_observation(after, step_id, controller, persist=False)
                     if self.factual_lookup and decision.decision == "NAVIGATE":
                         record_read(self.memory, number, decision.url, after, required=decision is requested_read)

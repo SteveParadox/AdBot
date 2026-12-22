@@ -8,6 +8,10 @@ from .ranking import TOKEN
 from .requirements import normalized, ordered_subject, terms
 
 
+PLACE_PHRASE = re.compile(r"(?i:\b(?:at|in|near|from|on|inside|within|outside|across)\s+(?:the\s+)?)"
+                          r"([A-Z][^\W\d_]+(?:[- ][A-Z][^\W\d_]+){0,4}|"
+                          r"(?i:(?:north|south|east|west)(?:east|west)?(?:ern)?\s+[^\W\d_]+))")
+
 # Only grammatical links may separate a named owner and its predicate.
 # A location, department, possessive object or extra actor changes the binding.
 _LINK = re.compile(
@@ -61,6 +65,20 @@ def _attached(value, kind="detail", *, location=False):
     return event_precision(calendar_value(tail, start), kind)
 
 
+def standalone_calendar(value, kind):
+    """Only a complete bare calendar expression can inherit a record owner."""
+    # A single displayed field can answer both when and where. Separate
+    # only a recognized terminal place phrase, retaining the original
+    # statement for the independent location and ownership checks.
+    value = value.strip(" .")
+    for match in PLACE_PHRASE.finditer(value):
+        if match.end() == len(value) and not time_marker(match[1]):
+            value = value[:match.start()]
+            break
+    value = normalized(value).strip(" .")
+    return bool(value and calendar_value(value, 0) == value and _attached(value, kind))
+
+
 def _asserted(text, facet):
     if _UNCERTAIN.search(text):
         return False
@@ -74,7 +92,7 @@ def _field(owner, label, value, facet):
     # sentence inside the value could assert an event about someone else.
     if not _owner(owner, facet) or terms(_ATTRIBUTE.sub("", label)) - terms(facet.kind) != facet.predicate:
         return False
-    return _attached(value, facet.kind) and _asserted(value, facet)
+    return standalone_calendar(value, facet.kind) and _asserted(value, facet)
 
 
 # Preterites are relevant only to the event verb in a past question.
@@ -156,11 +174,11 @@ def event_bound(part, facet):
     if part.field:
         field = part.field
         return _field(field.owner or field.label, normalized(field.label if field.owner else field.header),
-                      normalized(field.value), facet)
+                      field.value, facet)
     text = normalized(part.text).replace("’", "'").strip(" .!;")
     if part.field_owner and part.field_label and not facet.subject <= part.field_label:
-        label, _, value = text.partition(":")
-        return _field(" ".join(part.field_owner), label, value.strip(), facet)
+        label, _, value = part.text.partition(":")
+        return _field(" ".join(part.field_owner), normalized(label), value.strip(), facet)
 
     # A shared event must start directly with its verb. A later clause
     # naming another actor cannot inherit the first owner's time or name.

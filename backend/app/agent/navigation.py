@@ -246,6 +246,7 @@ class Documents:
         self.active = {}
         self.assets = asyncio.Semaphore(4)
         self.guards = {}
+        self._single_hop = None
 
     async def resource(self, route):
         """Serve one checked GET/HEAD. Reject redirects without a tab guard."""
@@ -342,7 +343,14 @@ class Documents:
                 owner.follow.cancel()
                 await asyncio.gather(owner.follow, return_exceptions=True)
 
+    def source_hop(self, response, source, target):
+        """Consume a controlled redirect for the exact committed document."""
+        hop, self._single_hop = self._single_hop, None
+        if hop and hop[0] is response and hop[1:3] == (source, target):
+            return hop[3]
+
     async def goto(self, page, url, *, wait_until="load", timeout=None):
+        self._single_hop = None
         if page.main_frame in self.active:
             raise PolicyError("An active navigation already owns this tab")
         timeout = timeout or self.runner.cfg["navigation_timeout_ms"]
@@ -360,6 +368,7 @@ class Documents:
         frame = page.main_frame
         if frame in self.pending:
             raise PolicyError("An active navigation already owns this tab")
+        hop = None
         try:
             while len(seen) < 6:
                 current = normalize(url)
@@ -379,7 +388,15 @@ class Documents:
                         if len(seen) > 1 and (not response or response.status in {204, 205}
                                               or normalize(page.url) != current or normalize(response.url) != current):
                             raise PolicyError("Redirect did not commit the permitted document")
+                        # Controlled Location reads issue a fresh GET per hop.
+                        # Never infer a redirect from two similar URLs or a
+                        # change made by client-side history.
+                        if (hop and len(seen) == 2 and pending.get("read") and response.status == 200
+                                and response.url == current and page.url == current):
+                            self._single_hop = (response, *hop)
                         return response
+                if len(seen) == 1 and pending.get("read"):
+                    hop = (current, pending["target"], pending.get("redirect_status"))
                 url = pending["target"]
             raise PolicyError("Document redirect limit exceeded")
         finally:
@@ -395,6 +412,7 @@ class Documents:
             if chain["source"] != normalize(request.url) or chain.get("claimed"):
                 raise PolicyError("Unexpected request during a controlled navigation")
             chain["claimed"] = True
+            chain["read"] = request.method == "GET"
             deadline = chain["deadline"]
         elif owner and not owner.claim(request):
             owner = None
@@ -423,6 +441,8 @@ class Documents:
                     if self.pending.get(frame) is not chain:
                         raise PolicyError("Expired document redirect")
                     chain["target"] = target
+                    if not any(c in response.headers["location"] for c in "?#"):
+                        chain["redirect_status"] = response.status
                 # A 204 keeps the current document. Aborting would start an
                 # error document navigation racing the authorized next hop.
                 await route.fulfill(status=204, headers={"cache-control": "no-store"}, body=b"")
