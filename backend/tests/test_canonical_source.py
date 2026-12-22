@@ -243,6 +243,10 @@ def test_pronoun_question_requires_consistent_actor_even_under_matching_title_an
 
 
 @pytest.mark.parametrize("quote,heading,expected", [
+    ("Clear Grove's annex opened in 1975.", "Clear Grove", False),
+    ("It replaced North Meadow, which opened in 1975.", "Clear Grove", False),
+    ("Clear Grove downstream branch opened in 1975.", "Clear Grove", False),
+    ("It opened in 1975.", "Clear Grove", True),
     ("Norwich opens in 1975.", "Clear Grove", False),
     ("north meadow opens in 1975.", "Clear Grove", False),
     ("Opening Year: 1975", "Clear Grove", True),

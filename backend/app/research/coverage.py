@@ -5,7 +5,7 @@ Only selected statements may discharge the immutable objective. A covered
 topic is necessary for completion, never sufficient evidence of entailment.
 """
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import cached_property
 import re
 
@@ -270,6 +270,19 @@ class Part:
             elif not word.endswith("ly"):
                 return word == "can" or (word.endswith("s") and word not in {"is", "was", "has", "s"})
         return False
+
+
+def attributed_event(text, events, destination, owners):
+    """Resolve an omitted pronoun subject without rewriting the quoted text."""
+    for facet in events:
+        if not facet.predicate or not facet.predicate <= terms(text):
+            continue
+        for part in _parts(text):
+            if not any(event_bound(part, replace(facet, subject=terms(destination),
+                                                  subject_order=ordered_subject(owner)))
+                       for owner in owners):
+                return False
+    return True
 
 
 def _parts(text, field=None, record_subject="", field_owner=()):
