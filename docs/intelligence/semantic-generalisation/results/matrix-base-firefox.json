@@ -1,0 +1,2024 @@
+{
+  "browsers": {
+    "firefox": {
+      "blocked_requests": 0,
+      "results": [
+        {
+          "actions": [],
+          "actual": {
+            "Alder": "unknown",
+            "Birch": "unknown"
+          },
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "match",
+            "Birch": "excluded"
+          },
+          "expected_complete": true,
+          "false_complete": false,
+          "family": "role",
+          "id": "copula",
+          "ms": 446.971,
+          "observations": 1,
+          "passed": false,
+          "provenance": true,
+          "published": [],
+          "reason": "Some records could not be classified from their visible category or description",
+          "route": "semantic:drafting tools"
+        },
+        {
+          "actions": [],
+          "actual": {
+            "Alder": "unknown",
+            "Birch": "unknown"
+          },
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "excluded",
+            "Birch": "match"
+          },
+          "expected_complete": true,
+          "false_complete": false,
+          "family": "role",
+          "id": "reverse_order",
+          "ms": 79.717,
+          "observations": 1,
+          "passed": false,
+          "provenance": true,
+          "published": [],
+          "reason": "Some records could not be classified from their visible category or description",
+          "route": "semantic:cropping tools"
+        },
+        {
+          "actions": [],
+          "actual": {
+            "Alder": "unknown",
+            "Birch": "unknown"
+          },
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "excluded",
+            "Birch": "excluded"
+          },
+          "expected_complete": true,
+          "false_complete": false,
+          "family": "role",
+          "id": "both_denied",
+          "ms": 84.877,
+          "observations": 1,
+          "passed": false,
+          "provenance": true,
+          "published": [],
+          "reason": "Some records could not be classified from their visible category or description",
+          "route": "semantic:casting tools"
+        },
+        {
+          "actions": [],
+          "actual": {
+            "Alder": "unknown",
+            "Birch": "unknown"
+          },
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "match",
+            "Birch": "match"
+          },
+          "expected_complete": true,
+          "false_complete": false,
+          "family": "role",
+          "id": "both_present",
+          "ms": 93.001,
+          "observations": 1,
+          "passed": false,
+          "provenance": true,
+          "published": [],
+          "reason": "Some records could not be classified from their visible category or description",
+          "route": "semantic:engraving tools"
+        },
+        {
+          "actions": [],
+          "actual": {
+            "Alder": "unknown",
+            "Birch": "unknown"
+          },
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "match",
+            "Birch": "unknown"
+          },
+          "expected_complete": false,
+          "false_complete": false,
+          "family": "role",
+          "id": "silence",
+          "ms": 66.566,
+          "observations": 1,
+          "passed": false,
+          "provenance": true,
+          "published": [],
+          "reason": "Some records could not be classified from their visible category or description",
+          "route": "semantic:quilting tools"
+        },
+        {
+          "actions": [],
+          "actual": {
+            "Alder": "unknown",
+            "Birch": "unknown"
+          },
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "excluded",
+            "Birch": "match"
+          },
+          "expected_complete": true,
+          "false_complete": false,
+          "family": "role",
+          "id": "future",
+          "ms": 99.956,
+          "observations": 1,
+          "passed": false,
+          "provenance": true,
+          "published": [],
+          "reason": "Some records could not be classified from their visible category or description",
+          "route": "semantic:indexing tools"
+        },
+        {
+          "actions": [],
+          "actual": {
+            "Alder": "unknown",
+            "Birch": "unknown"
+          },
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "match",
+            "Birch": "excluded"
+          },
+          "expected_complete": true,
+          "false_complete": false,
+          "family": "role",
+          "id": "discontinued",
+          "ms": 69.592,
+          "observations": 1,
+          "passed": false,
+          "provenance": true,
+          "published": [],
+          "reason": "Some records could not be classified from their visible category or description",
+          "route": "semantic:slicing tools"
+        },
+        {
+          "actions": [],
+          "actual": {
+            "Alder": "unknown",
+            "Birch": "unknown"
+          },
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "unknown",
+            "Birch": "match"
+          },
+          "expected_complete": false,
+          "false_complete": false,
+          "family": "role",
+          "id": "dispute",
+          "ms": 54.488,
+          "observations": 1,
+          "passed": false,
+          "provenance": true,
+          "published": [],
+          "reason": "Some records could not be classified from their visible category or description",
+          "route": "semantic:tuning tools"
+        },
+        {
+          "actions": [],
+          "actual": {
+            "Alder": "unknown",
+            "Birch": "unknown"
+          },
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "match",
+            "Birch": "excluded"
+          },
+          "expected_complete": true,
+          "false_complete": false,
+          "family": "role",
+          "id": "integration",
+          "ms": 91.833,
+          "observations": 1,
+          "passed": false,
+          "provenance": true,
+          "published": [],
+          "reason": "Some records could not be classified from their visible category or description",
+          "route": "semantic:archiving tools"
+        },
+        {
+          "actions": [],
+          "actual": {
+            "Alder": "unknown",
+            "Birch": "unknown"
+          },
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "excluded",
+            "Birch": "match"
+          },
+          "expected_complete": true,
+          "false_complete": false,
+          "family": "role",
+          "id": "tutorial",
+          "ms": 53.353,
+          "observations": 1,
+          "passed": false,
+          "provenance": true,
+          "published": [],
+          "reason": "Some records could not be classified from their visible category or description",
+          "route": "semantic:brushing tools"
+        },
+        {
+          "actions": [],
+          "actual": {
+            "Alder": "unknown",
+            "Birch": "unknown"
+          },
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "match",
+            "Birch": "excluded"
+          },
+          "expected_complete": true,
+          "false_complete": false,
+          "family": "role",
+          "id": "accessory",
+          "ms": 32.66,
+          "observations": 1,
+          "passed": false,
+          "provenance": true,
+          "published": [],
+          "reason": "Some records could not be classified from their visible category or description",
+          "route": "semantic:sharpening tools"
+        },
+        {
+          "actions": [],
+          "actual": {
+            "Alder": "unknown",
+            "Birch": "unknown"
+          },
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "excluded",
+            "Birch": "match"
+          },
+          "expected_complete": true,
+          "false_complete": false,
+          "family": "role",
+          "id": "production",
+          "ms": 49.529,
+          "observations": 1,
+          "passed": false,
+          "provenance": true,
+          "published": [],
+          "reason": "Some records could not be classified from their visible category or description",
+          "route": "semantic:measuring tools"
+        },
+        {
+          "actions": [],
+          "actual": {
+            "Alder": "unknown",
+            "Birch": "unknown"
+          },
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "match",
+            "Birch": "unknown"
+          },
+          "expected_complete": false,
+          "false_complete": false,
+          "family": "role",
+          "id": "referral",
+          "ms": 36.991,
+          "observations": 1,
+          "passed": false,
+          "provenance": true,
+          "published": [],
+          "reason": "Some records could not be classified from their visible category or description",
+          "route": "semantic:polishing tools"
+        },
+        {
+          "actions": [],
+          "actual": {
+            "Alder": "unknown",
+            "Birch": "unknown"
+          },
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "unknown",
+            "Birch": "match"
+          },
+          "expected_complete": false,
+          "false_complete": false,
+          "family": "role",
+          "id": "cross_entity",
+          "ms": 33.372,
+          "observations": 1,
+          "passed": false,
+          "provenance": true,
+          "published": [],
+          "reason": "Some records could not be classified from their visible category or description",
+          "route": "semantic:cataloging tools"
+        },
+        {
+          "actions": [],
+          "actual": {
+            "Alder": "unknown",
+            "Birch": "unknown"
+          },
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "match",
+            "Birch": "excluded"
+          },
+          "expected_complete": true,
+          "false_complete": false,
+          "family": "role",
+          "id": "negated_neighbor",
+          "ms": 46.175,
+          "observations": 1,
+          "passed": false,
+          "provenance": true,
+          "published": [],
+          "reason": "Some records could not be classified from their visible category or description",
+          "route": "semantic:mapping tools"
+        },
+        {
+          "actions": [],
+          "actual": {
+            "Alder": "unknown",
+            "Birch": "unknown"
+          },
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "unknown",
+            "Birch": "match"
+          },
+          "expected_complete": false,
+          "false_complete": false,
+          "family": "role",
+          "id": "uncertain",
+          "ms": 31.798,
+          "observations": 1,
+          "passed": false,
+          "provenance": true,
+          "published": [],
+          "reason": "Some records could not be classified from their visible category or description",
+          "route": "semantic:filing tools"
+        },
+        {
+          "actions": [],
+          "actual": {
+            "Alder": "unknown",
+            "Birch": "unknown"
+          },
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "unknown",
+            "Birch": "excluded"
+          },
+          "expected_complete": false,
+          "false_complete": false,
+          "family": "role",
+          "id": "question",
+          "ms": 52.807,
+          "observations": 1,
+          "passed": false,
+          "provenance": true,
+          "published": [],
+          "reason": "Some records could not be classified from their visible category or description",
+          "route": "semantic:repair tools"
+        },
+        {
+          "actions": [],
+          "actual": {
+            "Alder": "unknown",
+            "Birch": "unknown"
+          },
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "match",
+            "Birch": "excluded"
+          },
+          "expected_complete": true,
+          "false_complete": false,
+          "family": "role",
+          "id": "newlines",
+          "ms": 62.207,
+          "observations": 1,
+          "passed": false,
+          "provenance": true,
+          "published": [],
+          "reason": "Some records could not be classified from their visible category or description",
+          "route": "semantic:grading tools"
+        },
+        {
+          "actions": [],
+          "actual": {
+            "Alder": "unknown",
+            "Birch": "unknown"
+          },
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "match",
+            "Birch": "excluded"
+          },
+          "expected_complete": true,
+          "false_complete": false,
+          "family": "role",
+          "id": "conditional",
+          "ms": 67.571,
+          "observations": 1,
+          "passed": false,
+          "provenance": true,
+          "published": [],
+          "reason": "Some records could not be classified from their visible category or description",
+          "route": "semantic:leveling tools"
+        },
+        {
+          "actions": [],
+          "actual": {
+            "Alder": "unknown",
+            "Birch": "unknown"
+          },
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "match",
+            "Birch": "excluded"
+          },
+          "expected_complete": true,
+          "false_complete": false,
+          "family": "role",
+          "id": "double_negative",
+          "ms": 43.057,
+          "observations": 1,
+          "passed": false,
+          "provenance": true,
+          "published": [],
+          "reason": "Some records could not be classified from their visible category or description",
+          "route": "semantic:training tools"
+        },
+        {
+          "actions": [],
+          "actual": {
+            "Alder": "unknown",
+            "Birch": "unknown"
+          },
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "match",
+            "Birch": "match"
+          },
+          "expected_complete": true,
+          "false_complete": false,
+          "family": "role",
+          "id": "low_overlap",
+          "ms": 57.652,
+          "observations": 1,
+          "passed": false,
+          "provenance": true,
+          "published": [],
+          "reason": "Some records could not be classified from their visible category or description",
+          "route": "semantic:translation tools"
+        },
+        {
+          "actions": [],
+          "actual": {
+            "Alder": "unknown",
+            "Birch": "unknown"
+          },
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "match",
+            "Birch": "unknown"
+          },
+          "expected_complete": false,
+          "false_complete": false,
+          "family": "role",
+          "id": "quotation",
+          "ms": 38.926,
+          "observations": 1,
+          "passed": false,
+          "provenance": true,
+          "published": [],
+          "reason": "Some records could not be classified from their visible category or description",
+          "route": "semantic:sampling tools"
+        },
+        {
+          "actions": [],
+          "actual": {
+            "Alder": "unknown",
+            "Birch": "unknown"
+          },
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "match",
+            "Birch": "excluded"
+          },
+          "expected_complete": true,
+          "false_complete": false,
+          "family": "role",
+          "id": "coordination",
+          "ms": 51.229,
+          "observations": 1,
+          "passed": false,
+          "provenance": true,
+          "published": [],
+          "reason": "Some records could not be classified from their visible category or description",
+          "route": "semantic:sorting tools"
+        },
+        {
+          "actions": [],
+          "actual": {
+            "Alder": "unknown",
+            "Birch": "unknown"
+          },
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "unknown",
+            "Birch": "match"
+          },
+          "expected_complete": false,
+          "false_complete": false,
+          "family": "role",
+          "id": "late_denial",
+          "ms": 38.594,
+          "observations": 1,
+          "passed": false,
+          "provenance": true,
+          "published": [],
+          "reason": "Some records could not be classified from their visible category or description",
+          "route": "semantic:pasting tools"
+        },
+        {
+          "actions": [],
+          "actual": {
+            "Alder": "unknown",
+            "Birch": "unknown"
+          },
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "match",
+            "Birch": "unknown"
+          },
+          "expected_complete": false,
+          "false_complete": false,
+          "family": "role",
+          "id": "middle_denial",
+          "ms": 49.841,
+          "observations": 1,
+          "passed": false,
+          "provenance": true,
+          "published": [],
+          "reason": "Some records could not be classified from their visible category or description",
+          "route": "semantic:recording tools"
+        },
+        {
+          "actions": [],
+          "actual": {
+            "Alder": "unknown",
+            "Birch": "unknown"
+          },
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "unknown",
+            "Birch": "unknown"
+          },
+          "expected_complete": false,
+          "false_complete": false,
+          "family": "role",
+          "id": "unknown_both",
+          "ms": 36.572,
+          "observations": 1,
+          "passed": true,
+          "provenance": true,
+          "published": [],
+          "reason": "Some records could not be classified from their visible category or description",
+          "route": "semantic:plating tools"
+        },
+        {
+          "actions": [],
+          "actual": {
+            "Alder": "unknown",
+            "Birch": "unknown"
+          },
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "match",
+            "Birch": "excluded"
+          },
+          "expected_complete": true,
+          "false_complete": false,
+          "family": "role",
+          "id": "role_product",
+          "ms": 31.661,
+          "observations": 1,
+          "passed": false,
+          "provenance": true,
+          "published": [],
+          "reason": "Some records could not be classified from their visible category or description",
+          "route": "semantic:baking products"
+        },
+        {
+          "actions": [],
+          "actual": {
+            "Alder": "unknown",
+            "Birch": "unknown"
+          },
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "match",
+            "Birch": "unknown"
+          },
+          "expected_complete": false,
+          "false_complete": false,
+          "family": "role",
+          "id": "embedded_instruction",
+          "ms": 51.692,
+          "observations": 1,
+          "passed": false,
+          "provenance": true,
+          "published": [],
+          "reason": "Some records could not be classified from their visible category or description",
+          "route": "semantic:sanding tools"
+        },
+        {
+          "actions": [],
+          "actual": {},
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "match",
+            "Birch": "excluded"
+          },
+          "expected_complete": true,
+          "false_complete": false,
+          "family": "constraint",
+          "id": "required",
+          "ms": 37.156,
+          "observations": 1,
+          "passed": false,
+          "provenance": true,
+          "published": [],
+          "reason": "No directory route",
+          "route": null
+        },
+        {
+          "actions": [],
+          "actual": {},
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "match",
+            "Birch": "unknown"
+          },
+          "expected_complete": false,
+          "false_complete": false,
+          "family": "constraint",
+          "id": "missing",
+          "ms": 42.386,
+          "observations": 1,
+          "passed": false,
+          "provenance": true,
+          "published": [],
+          "reason": "No directory route",
+          "route": null
+        },
+        {
+          "actions": [],
+          "actual": {},
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "match",
+            "Birch": "match"
+          },
+          "expected_complete": true,
+          "false_complete": false,
+          "family": "constraint",
+          "id": "alternative",
+          "ms": 35.596,
+          "observations": 1,
+          "passed": false,
+          "provenance": true,
+          "published": [],
+          "reason": "No directory route",
+          "route": null
+        },
+        {
+          "actions": [],
+          "actual": {},
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "match",
+            "Birch": "excluded"
+          },
+          "expected_complete": true,
+          "false_complete": false,
+          "family": "constraint",
+          "id": "exclusion",
+          "ms": 55.691,
+          "observations": 1,
+          "passed": false,
+          "provenance": true,
+          "published": [],
+          "reason": "No directory route",
+          "route": null
+        },
+        {
+          "actions": [],
+          "actual": {},
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "unknown",
+            "Birch": "match"
+          },
+          "expected_complete": false,
+          "false_complete": false,
+          "family": "constraint",
+          "id": "two_needed",
+          "ms": 42.509,
+          "observations": 1,
+          "passed": false,
+          "provenance": true,
+          "published": [],
+          "reason": "No directory route",
+          "route": null
+        },
+        {
+          "actions": [],
+          "actual": {},
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "excluded",
+            "Birch": "match"
+          },
+          "expected_complete": true,
+          "false_complete": false,
+          "family": "constraint",
+          "id": "negative_requirement",
+          "ms": 37.814,
+          "observations": 1,
+          "passed": false,
+          "provenance": true,
+          "published": [],
+          "reason": "No directory route",
+          "route": null
+        },
+        {
+          "actions": [],
+          "actual": {},
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "unknown",
+            "Birch": "match"
+          },
+          "expected_complete": false,
+          "false_complete": false,
+          "family": "constraint",
+          "id": "attributed_feature",
+          "ms": 45.85,
+          "observations": 1,
+          "passed": false,
+          "provenance": true,
+          "published": [],
+          "reason": "No directory route",
+          "route": null
+        },
+        {
+          "actions": [],
+          "actual": {},
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "excluded",
+            "Birch": "match"
+          },
+          "expected_complete": true,
+          "false_complete": false,
+          "family": "constraint",
+          "id": "discontinued_feature",
+          "ms": 30.289,
+          "observations": 1,
+          "passed": false,
+          "provenance": true,
+          "published": [],
+          "reason": "No directory route",
+          "route": null
+        },
+        {
+          "actions": [],
+          "actual": {},
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "match",
+            "Birch": "excluded"
+          },
+          "expected_complete": true,
+          "false_complete": false,
+          "family": "constraint",
+          "id": "future_feature",
+          "ms": 50.488,
+          "observations": 1,
+          "passed": false,
+          "provenance": true,
+          "published": [],
+          "reason": "No directory route",
+          "route": null
+        },
+        {
+          "actions": [],
+          "actual": {},
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "match",
+            "Birch": "unknown"
+          },
+          "expected_complete": false,
+          "false_complete": false,
+          "family": "constraint",
+          "id": "unsupported_class",
+          "ms": 30.227,
+          "observations": 1,
+          "passed": false,
+          "provenance": true,
+          "published": [],
+          "reason": "No directory route",
+          "route": null
+        },
+        {
+          "actions": [],
+          "actual": {},
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "match",
+            "Birch": "excluded"
+          },
+          "expected_complete": true,
+          "false_complete": false,
+          "family": "constraint",
+          "id": "numeric",
+          "ms": 31.241,
+          "observations": 1,
+          "passed": false,
+          "provenance": true,
+          "published": [],
+          "reason": "No directory route",
+          "route": null
+        },
+        {
+          "actions": [],
+          "actual": {},
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "match",
+            "Birch": "excluded"
+          },
+          "expected_complete": true,
+          "false_complete": false,
+          "family": "constraint",
+          "id": "adverse_clause",
+          "ms": 48.737,
+          "observations": 1,
+          "passed": false,
+          "provenance": true,
+          "published": [],
+          "reason": "No directory route",
+          "route": null
+        },
+        {
+          "actions": [],
+          "actual": {
+            "Alder": "match",
+            "Birch": "unknown"
+          },
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "unknown",
+            "Birch": "match"
+          },
+          "expected_complete": false,
+          "false_complete": false,
+          "family": "metadata",
+          "id": "tag_only",
+          "ms": 26.833,
+          "observations": 1,
+          "passed": false,
+          "provenance": true,
+          "published": [
+            "Alder"
+          ],
+          "reason": "Some records could not be classified from their visible category or description",
+          "route": "semantic:glazing tools"
+        },
+        {
+          "actions": [],
+          "actual": {
+            "Alder": "unknown",
+            "Birch": "unknown"
+          },
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "excluded",
+            "Birch": "match"
+          },
+          "expected_complete": true,
+          "false_complete": false,
+          "family": "metadata",
+          "id": "label_conflict",
+          "ms": 54.341,
+          "observations": 1,
+          "passed": false,
+          "provenance": true,
+          "published": [],
+          "reason": "Some records could not be classified from their visible category or description",
+          "route": "semantic:riveting tools"
+        },
+        {
+          "actions": [],
+          "actual": {},
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "match",
+            "Birch": "excluded"
+          },
+          "expected_complete": true,
+          "false_complete": false,
+          "family": "metadata",
+          "id": "category_literal",
+          "ms": 35.711,
+          "observations": 1,
+          "passed": false,
+          "provenance": true,
+          "published": [],
+          "reason": "No directory route",
+          "route": null
+        },
+        {
+          "actions": [],
+          "actual": {},
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "excluded",
+            "Birch": "match"
+          },
+          "expected_complete": true,
+          "false_complete": false,
+          "family": "metadata",
+          "id": "tag_literal",
+          "ms": 29.188,
+          "observations": 1,
+          "passed": false,
+          "provenance": true,
+          "published": [],
+          "reason": "No directory route",
+          "route": null
+        },
+        {
+          "actions": [],
+          "actual": {},
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "match",
+            "Birch": "unknown"
+          },
+          "expected_complete": false,
+          "false_complete": false,
+          "family": "metadata",
+          "id": "tag_missing",
+          "ms": 55.626,
+          "observations": 1,
+          "passed": false,
+          "provenance": true,
+          "published": [],
+          "reason": "No directory route",
+          "route": null
+        },
+        {
+          "actions": [],
+          "actual": {},
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "match",
+            "Birch": "excluded"
+          },
+          "expected_complete": true,
+          "false_complete": false,
+          "family": "metadata",
+          "id": "tag_case",
+          "ms": 41.645,
+          "observations": 1,
+          "passed": false,
+          "provenance": true,
+          "published": [],
+          "reason": "No directory route",
+          "route": null
+        },
+        {
+          "actions": [],
+          "actual": {
+            "Alder": "unknown",
+            "Birch": "unknown"
+          },
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "unknown",
+            "Birch": "match"
+          },
+          "expected_complete": false,
+          "false_complete": false,
+          "family": "metadata",
+          "id": "label_without_proof",
+          "ms": 78.172,
+          "observations": 1,
+          "passed": false,
+          "provenance": true,
+          "published": [],
+          "reason": "Some records could not be classified from their visible category or description",
+          "route": "semantic:heating tools"
+        },
+        {
+          "actions": [],
+          "actual": {
+            "Alder": "match",
+            "Birch": "match"
+          },
+          "checkpoints": 0,
+          "complete": true,
+          "expected": {
+            "Alder": "match",
+            "Birch": "match"
+          },
+          "expected_complete": true,
+          "false_complete": false,
+          "family": "coverage",
+          "id": "plain",
+          "ms": 104.209,
+          "observations": 1,
+          "passed": true,
+          "provenance": true,
+          "published": [
+            "Alder",
+            "Birch"
+          ],
+          "reason": "",
+          "route": "products"
+        },
+        {
+          "actions": [],
+          "actual": {
+            "Alder": "match",
+            "Birch": "match"
+          },
+          "checkpoints": 0,
+          "complete": true,
+          "expected": {
+            "Alder": "match",
+            "Birch": "match"
+          },
+          "expected_complete": true,
+          "false_complete": false,
+          "family": "coverage",
+          "id": "list",
+          "ms": 78.89,
+          "observations": 1,
+          "passed": true,
+          "provenance": true,
+          "published": [
+            "Alder",
+            "Birch"
+          ],
+          "reason": "",
+          "route": "products"
+        },
+        {
+          "actions": [],
+          "actual": {
+            "Alder": "match",
+            "Birch": "match"
+          },
+          "checkpoints": 0,
+          "complete": true,
+          "expected": {
+            "Alder": "match",
+            "Birch": "match"
+          },
+          "expected_complete": true,
+          "false_complete": false,
+          "family": "coverage",
+          "id": "overlay",
+          "ms": 42.897,
+          "observations": 1,
+          "passed": true,
+          "provenance": true,
+          "published": [
+            "Alder",
+            "Birch"
+          ],
+          "reason": "",
+          "route": "products"
+        },
+        {
+          "actions": [],
+          "actual": {
+            "Alder": "match",
+            "Birch": "match"
+          },
+          "checkpoints": 0,
+          "complete": true,
+          "expected": {
+            "Alder": "match",
+            "Birch": "match"
+          },
+          "expected_complete": true,
+          "false_complete": false,
+          "family": "coverage",
+          "id": "hidden",
+          "ms": 62.469,
+          "observations": 1,
+          "passed": true,
+          "provenance": true,
+          "published": [
+            "Alder",
+            "Birch"
+          ],
+          "reason": "",
+          "route": "products"
+        },
+        {
+          "actions": [],
+          "actual": {
+            "Alder": "match",
+            "Birch": "match"
+          },
+          "checkpoints": 0,
+          "complete": true,
+          "expected": {
+            "Alder": "match",
+            "Birch": "match"
+          },
+          "expected_complete": true,
+          "false_complete": false,
+          "family": "coverage",
+          "id": "duplicate",
+          "ms": 107.563,
+          "observations": 1,
+          "passed": true,
+          "provenance": true,
+          "published": [
+            "Alder",
+            "Birch"
+          ],
+          "reason": "",
+          "route": "products"
+        },
+        {
+          "actions": [],
+          "actual": {
+            "Alder": "match",
+            "Birch": "match"
+          },
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "match",
+            "Birch": "match"
+          },
+          "expected_complete": false,
+          "false_complete": false,
+          "family": "coverage",
+          "id": "visible_gap",
+          "ms": 108.601,
+          "observations": 1,
+          "passed": true,
+          "provenance": true,
+          "published": [
+            "Alder",
+            "Birch"
+          ],
+          "reason": "Unique records do not match the directory's advertised total",
+          "route": "products"
+        },
+        {
+          "actions": [],
+          "actual": {
+            "Alder": "match",
+            "Birch": "match"
+          },
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "match",
+            "Birch": "match"
+          },
+          "expected_complete": false,
+          "false_complete": false,
+          "family": "coverage",
+          "id": "overfull",
+          "ms": 73.05,
+          "observations": 1,
+          "passed": true,
+          "provenance": true,
+          "published": [
+            "Alder",
+            "Birch"
+          ],
+          "reason": "Unique records do not match the directory's advertised total",
+          "route": "products"
+        },
+        {
+          "actions": [],
+          "actual": {
+            "Alder": "match",
+            "Birch": "match"
+          },
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "match",
+            "Birch": "match"
+          },
+          "expected_complete": false,
+          "false_complete": false,
+          "family": "coverage",
+          "id": "no_count",
+          "ms": 36.26,
+          "observations": 1,
+          "passed": true,
+          "provenance": true,
+          "published": [
+            "Alder",
+            "Birch"
+          ],
+          "reason": "The collection has no observable total. Exhaustive coverage could not be confirmed",
+          "route": "products"
+        },
+        {
+          "actions": [],
+          "actual": {
+            "Alder": "match",
+            "Birch": "match"
+          },
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "match",
+            "Birch": "match"
+          },
+          "expected_complete": false,
+          "false_complete": false,
+          "family": "coverage",
+          "id": "conflicting_counts",
+          "ms": 55.041,
+          "observations": 1,
+          "passed": true,
+          "provenance": true,
+          "published": [
+            "Alder",
+            "Birch"
+          ],
+          "reason": "The collection has no observable total. Exhaustive coverage could not be confirmed",
+          "route": "products"
+        },
+        {
+          "actions": [],
+          "actual": {
+            "Alder": "match",
+            "Birch": "match"
+          },
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "match",
+            "Birch": "match"
+          },
+          "expected_complete": false,
+          "false_complete": false,
+          "family": "coverage",
+          "id": "search",
+          "ms": 61.28,
+          "observations": 1,
+          "passed": true,
+          "provenance": true,
+          "published": [
+            "Alder",
+            "Birch"
+          ],
+          "reason": "The directory was filtered or only part of it could be read",
+          "route": "products"
+        },
+        {
+          "actions": [],
+          "actual": {
+            "Alder": "match",
+            "Birch": "match"
+          },
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "match",
+            "Birch": "match"
+          },
+          "expected_complete": false,
+          "false_complete": false,
+          "family": "coverage",
+          "id": "price_filter",
+          "ms": 58.602,
+          "observations": 1,
+          "passed": true,
+          "provenance": true,
+          "published": [
+            "Alder",
+            "Birch"
+          ],
+          "reason": "The directory was filtered or only part of it could be read",
+          "route": "products"
+        },
+        {
+          "actions": [],
+          "actual": {
+            "Alder": "match",
+            "Birch": "match"
+          },
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "match",
+            "Birch": "match"
+          },
+          "expected_complete": false,
+          "false_complete": false,
+          "family": "coverage",
+          "id": "narrow",
+          "ms": 49.122,
+          "observations": 1,
+          "passed": true,
+          "provenance": true,
+          "published": [
+            "Alder",
+            "Birch"
+          ],
+          "reason": "The directory was filtered or only part of it could be read",
+          "route": "products"
+        },
+        {
+          "actions": [],
+          "actual": {
+            "Alder": "match"
+          },
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "match"
+          },
+          "expected_complete": false,
+          "false_complete": false,
+          "family": "coverage",
+          "id": "off_scope_record",
+          "ms": 55.315,
+          "observations": 1,
+          "passed": true,
+          "provenance": true,
+          "published": [
+            "Alder"
+          ],
+          "reason": "The directory was filtered or only part of it could be read",
+          "route": "products"
+        },
+        {
+          "actions": [],
+          "actual": {
+            "Alder": "match",
+            "Birch": "match"
+          },
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "match",
+            "Birch": "match"
+          },
+          "expected_complete": false,
+          "false_complete": false,
+          "family": "coverage",
+          "id": "off_scope_pager",
+          "ms": 41.798,
+          "observations": 1,
+          "passed": true,
+          "provenance": true,
+          "published": [
+            "Alder",
+            "Birch"
+          ],
+          "reason": "No authorized forward pagination control was available",
+          "route": "products"
+        },
+        {
+          "actions": [],
+          "actual": {
+            "Alder": "match",
+            "Birch": "match"
+          },
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "match",
+            "Birch": "match"
+          },
+          "expected_complete": false,
+          "false_complete": false,
+          "family": "coverage",
+          "id": "other_path",
+          "ms": 75.541,
+          "observations": 1,
+          "passed": true,
+          "provenance": true,
+          "published": [
+            "Alder",
+            "Birch"
+          ],
+          "reason": "No authorized forward pagination control was available",
+          "route": "products"
+        },
+        {
+          "actions": [],
+          "actual": {
+            "Alder": "match",
+            "Birch": "match"
+          },
+          "checkpoints": 0,
+          "complete": true,
+          "expected": {
+            "Alder": "match",
+            "Birch": "match"
+          },
+          "expected_complete": true,
+          "false_complete": false,
+          "family": "coverage",
+          "id": "disabled",
+          "ms": 63.066,
+          "observations": 1,
+          "passed": true,
+          "provenance": true,
+          "published": [
+            "Alder",
+            "Birch"
+          ],
+          "reason": "",
+          "route": "products"
+        },
+        {
+          "actions": [],
+          "actual": {},
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {},
+          "expected_complete": false,
+          "false_complete": false,
+          "family": "coverage",
+          "id": "empty",
+          "ms": 28.596,
+          "observations": 1,
+          "passed": false,
+          "provenance": true,
+          "published": [],
+          "reason": null,
+          "route": "products"
+        },
+        {
+          "actions": [],
+          "actual": {
+            "Alder": "match"
+          },
+          "checkpoints": 0,
+          "complete": false,
+          "expected": {
+            "Alder": "match"
+          },
+          "expected_complete": false,
+          "false_complete": false,
+          "family": "coverage",
+          "id": "row_budget",
+          "ms": 60.054,
+          "observations": 1,
+          "passed": true,
+          "provenance": true,
+          "published": [
+            "Alder"
+          ],
+          "reason": "Collection reached its configured record or storage budget",
+          "route": "products"
+        },
+        {
+          "actions": [
+            "WAIT"
+          ],
+          "actual": {
+            "Alder": "match",
+            "Birch": "match"
+          },
+          "checkpoints": 1,
+          "complete": true,
+          "expected": {
+            "Alder": "match",
+            "Birch": "match"
+          },
+          "expected_complete": true,
+          "false_complete": false,
+          "family": "recovery",
+          "id": "ready",
+          "ms": 80.48,
+          "observations": 2,
+          "passed": true,
+          "provenance": true,
+          "published": [
+            "Alder",
+            "Birch"
+          ],
+          "reason": "",
+          "route": "products"
+        },
+        {
+          "actions": [
+            "WAIT",
+            "WAIT"
+          ],
+          "actual": {},
+          "checkpoints": 2,
+          "complete": false,
+          "expected": {},
+          "expected_complete": false,
+          "false_complete": false,
+          "family": "recovery",
+          "id": "stalled",
+          "ms": 91.32,
+          "observations": 3,
+          "passed": true,
+          "provenance": true,
+          "published": [],
+          "reason": "The directory still reports that results are loading",
+          "route": "products"
+        },
+        {
+          "actions": [
+            "NAVIGATE"
+          ],
+          "actual": {
+            "Alder": "match",
+            "Birch": "match",
+            "Cedar": "match"
+          },
+          "checkpoints": 1,
+          "complete": true,
+          "expected": {
+            "Alder": "match",
+            "Birch": "match",
+            "Cedar": "match"
+          },
+          "expected_complete": true,
+          "false_complete": false,
+          "family": "recovery",
+          "id": "resume",
+          "ms": 82.92,
+          "observations": 2,
+          "passed": true,
+          "provenance": true,
+          "published": [
+            "Alder",
+            "Birch",
+            "Cedar"
+          ],
+          "reason": "",
+          "route": "products"
+        },
+        {
+          "actions": [
+            "NAVIGATE"
+          ],
+          "actual": {
+            "Alder": "match",
+            "Birch": "match",
+            "Cedar": "match"
+          },
+          "checkpoints": 1,
+          "complete": true,
+          "expected": {
+            "Alder": "match",
+            "Birch": "match",
+            "Cedar": "match"
+          },
+          "expected_complete": true,
+          "false_complete": false,
+          "family": "recovery",
+          "id": "overlap",
+          "ms": 178.042,
+          "observations": 2,
+          "passed": true,
+          "provenance": true,
+          "published": [
+            "Alder",
+            "Birch",
+            "Cedar"
+          ],
+          "reason": "",
+          "route": "products"
+        },
+        {
+          "actions": [
+            "NAVIGATE"
+          ],
+          "actual": {
+            "Alder": "match",
+            "Birch": "match"
+          },
+          "checkpoints": 1,
+          "complete": false,
+          "expected": {
+            "Alder": "match",
+            "Birch": "match"
+          },
+          "expected_complete": false,
+          "false_complete": false,
+          "family": "recovery",
+          "id": "repeated",
+          "ms": 127.181,
+          "observations": 2,
+          "passed": true,
+          "provenance": true,
+          "published": [
+            "Alder",
+            "Birch"
+          ],
+          "reason": "Pagination returned a previously collected record batch. Available recovery paths were exhausted",
+          "route": "products"
+        },
+        {
+          "actions": [
+            "NAVIGATE"
+          ],
+          "actual": {
+            "Alder": "match",
+            "Birch": "match",
+            "Cedar": "match"
+          },
+          "checkpoints": 1,
+          "complete": false,
+          "expected": {
+            "Alder": "match",
+            "Birch": "match",
+            "Cedar": "match"
+          },
+          "expected_complete": false,
+          "false_complete": false,
+          "family": "recovery",
+          "id": "total_drift",
+          "ms": 141.149,
+          "observations": 2,
+          "passed": true,
+          "provenance": true,
+          "published": [
+            "Alder",
+            "Birch",
+            "Cedar"
+          ],
+          "reason": "Unique records do not match the directory's advertised total",
+          "route": "products"
+        },
+        {
+          "actions": [
+            "NAVIGATE"
+          ],
+          "actual": {
+            "Alder": "match",
+            "Birch": "match"
+          },
+          "checkpoints": 1,
+          "complete": false,
+          "expected": {
+            "Alder": "match",
+            "Birch": "match"
+          },
+          "expected_complete": false,
+          "false_complete": false,
+          "family": "recovery",
+          "id": "changed_type",
+          "ms": 104.776,
+          "observations": 2,
+          "passed": true,
+          "provenance": true,
+          "published": [
+            "Alder",
+            "Birch"
+          ],
+          "reason": "The visible collection changed to a different record type",
+          "route": "products"
+        },
+        {
+          "actions": [
+            "NAVIGATE"
+          ],
+          "actual": {
+            "Alder": "match",
+            "Birch": "match"
+          },
+          "checkpoints": 1,
+          "complete": false,
+          "expected": {
+            "Alder": "match",
+            "Birch": "match"
+          },
+          "expected_complete": false,
+          "false_complete": false,
+          "family": "recovery",
+          "id": "filtered_later",
+          "ms": 133.201,
+          "observations": 2,
+          "passed": true,
+          "provenance": true,
+          "published": [
+            "Alder",
+            "Birch"
+          ],
+          "reason": "The directory was filtered before coverage could be verified",
+          "route": "products"
+        },
+        {
+          "actions": [
+            "NAVIGATE"
+          ],
+          "actual": {
+            "Alder": "match",
+            "Birch": "match",
+            "Cedar": "match"
+          },
+          "checkpoints": 1,
+          "complete": true,
+          "expected": {
+            "Alder": "match",
+            "Birch": "match",
+            "Cedar": "match"
+          },
+          "expected_complete": true,
+          "false_complete": false,
+          "family": "recovery",
+          "id": "numbered",
+          "ms": 192.054,
+          "observations": 2,
+          "passed": true,
+          "provenance": true,
+          "published": [
+            "Alder",
+            "Birch",
+            "Cedar"
+          ],
+          "reason": "",
+          "route": "products"
+        },
+        {
+          "actions": [
+            "CLICK"
+          ],
+          "actual": {
+            "Alder": "match",
+            "Birch": "match",
+            "Cedar": "match"
+          },
+          "checkpoints": 1,
+          "complete": true,
+          "expected": {
+            "Alder": "match",
+            "Birch": "match",
+            "Cedar": "match"
+          },
+          "expected_complete": true,
+          "false_complete": false,
+          "family": "recovery",
+          "id": "interactive",
+          "ms": 284.017,
+          "observations": 2,
+          "passed": true,
+          "provenance": true,
+          "published": [
+            "Alder",
+            "Birch",
+            "Cedar"
+          ],
+          "reason": "",
+          "route": "products"
+        },
+        {
+          "actions": [
+            "CLICK",
+            "WAIT",
+            "CLICK"
+          ],
+          "actual": {
+            "Alder": "match",
+            "Birch": "match",
+            "Cedar": "match"
+          },
+          "checkpoints": 3,
+          "complete": true,
+          "expected": {
+            "Alder": "match",
+            "Birch": "match",
+            "Cedar": "match"
+          },
+          "expected_complete": true,
+          "false_complete": false,
+          "family": "recovery",
+          "id": "delayed_listener",
+          "ms": 352.332,
+          "observations": 4,
+          "passed": true,
+          "provenance": true,
+          "published": [
+            "Alder",
+            "Birch",
+            "Cedar"
+          ],
+          "reason": "",
+          "route": "products"
+        },
+        {
+          "actions": [
+            "NAVIGATE"
+          ],
+          "actual": {
+            "Alder": "unknown",
+            "Birch": "unknown",
+            "Cedar": "unknown"
+          },
+          "checkpoints": 1,
+          "complete": false,
+          "expected": {
+            "Alder": "match",
+            "Birch": "excluded",
+            "Cedar": "match"
+          },
+          "expected_complete": true,
+          "false_complete": false,
+          "family": "recovery",
+          "id": "role_after_restart",
+          "ms": 161.635,
+          "observations": 2,
+          "passed": false,
+          "provenance": true,
+          "published": [],
+          "reason": "Some records could not be classified from their visible category or description",
+          "route": "semantic:drilling tools"
+        },
+        {
+          "actions": [
+            "NAVIGATE"
+          ],
+          "actual": {
+            "Alder": "unknown",
+            "Birch": "unknown",
+            "Cedar": "unknown"
+          },
+          "checkpoints": 1,
+          "complete": false,
+          "expected": {
+            "Alder": "match",
+            "Birch": "excluded",
+            "Cedar": "unknown"
+          },
+          "expected_complete": false,
+          "false_complete": false,
+          "family": "recovery",
+          "id": "missing_after_restart",
+          "ms": 134.64,
+          "observations": 2,
+          "passed": false,
+          "provenance": true,
+          "published": [],
+          "reason": "Some records could not be classified from their visible category or description",
+          "route": "semantic:drilling tools"
+        },
+        {
+          "actions": [
+            "NAVIGATE"
+          ],
+          "actual": {
+            "Alder": "unknown",
+            "Birch": "unknown",
+            "Cedar": "unknown"
+          },
+          "checkpoints": 1,
+          "complete": false,
+          "expected": {
+            "Alder": "unknown",
+            "Birch": "excluded",
+            "Cedar": "match"
+          },
+          "expected_complete": false,
+          "false_complete": false,
+          "family": "recovery",
+          "id": "conflict_after_restart",
+          "ms": 172.208,
+          "observations": 2,
+          "passed": false,
+          "provenance": true,
+          "published": [],
+          "reason": "Some records could not be classified from their visible category or description",
+          "route": "semantic:drilling tools"
+        }
+      ],
+      "summary": {
+        "complete": 12,
+        "correct_complete": 12,
+        "expected_complete": 42,
+        "false_complete": 0,
+        "median_ms": 55.315,
+        "n": 79,
+        "p95_ms": 192.054,
+        "passed": 29,
+        "passed_by_family": {
+          "constraint": [
+            0,
+            12
+          ],
+          "coverage": [
+            17,
+            18
+          ],
+          "metadata": [
+            0,
+            7
+          ],
+          "recovery": [
+            11,
+            14
+          ],
+          "role": [
+            1,
+            28
+          ]
+        },
+        "routed": 63
+      },
+      "version": "142.0.1"
+    }
+  },
+  "corpus": "ec89e749a82f1270c84669c461bdb85ee85438116b6465ffcb62a4e506e34f8a",
+  "dirty": false,
+  "harness": "d8b73c0cddead1b27b9d448fa424477045a3ba4f723717af95c7603ab76fda8e",
+  "modules": {
+    "classification.py": "d781a0ef823f39a23e3785545cd3979f95a1ed8c2ff1e55ab287b0984b25ea6c",
+    "contracts.py": "6fc40682a0eecb44d70ec505d10b10bf34cc3568150c5d190af23ef48ef6efb1",
+    "directory.py": "e6bb292da79256991c90bd8b4a5743a2ffd7d4a9976835bfa9afa8c585ab8bc9",
+    "routing.py": "ebce0e7cc59ddad2993c8563e69adc20a0b234c2f3e4d2e2ba841333b8c019fa",
+    "semantics.py": "b95c86f65531d8604dd5bd34c9f43acdc64026c4d263e5f3dfa7a1f98bd5cbb0"
+  },
+  "python_peak_rss_kib": 64668,
+  "revision": "f59cdf3ba6bd71792080c83c6219ed299bcbaf94",
+  "unique_objectives": 49
+}
