@@ -75,9 +75,27 @@ The earlier checked projection reconstructs partials at every read. The final pr
 
 At the reviewed runtime, all 10 existing qualification and output browser tests passed. All 929 tests in the wider local command passed, including the 43 deterministic cases from the registered panel. These totals overlap and must not be added. Static checks passed on the changed modules. The isolated worker and owner-view suite accounts for 26 tests within the wider run. It includes original controls, 15 storage mutations each for both full and partial results with and without a binding, a malformed binding and an all-disputed inventory.
 
-The independent reviewer froze a separate 55-check panel and 14 supplemental checks. The first reviewed-runtime attempt passed **54/55**, **14/14** supplements and **178/178** prior controls. One clean interrupted-work recovery failed to publish at 101.27 seconds against a 100-second limit during contention. It released no rows or drafts. This is an availability failure even though the publication gate held. Earlier repetitions of that recovery completed in 9.24–20.58 seconds. Keep the first result separate from later timing repeats.
+The [independent review](../reviews/report-projection/README.md) froze a separate 55-check panel and 14 supplemental checks. The reference passed 24/55 and 5/14. The [first reviewed-runtime attempt](../reviews/report-projection/results/delivery.json) passed **54/55**, **14/14** supplements and **178/178** prior controls. Seven of eight eligible reports completed, with 22/24 expected rows, 16/16 required direct citations and 10/12 required unsent drafts. The reviewer observed no false completions in 24 admitted browser requests. One clean interrupted-work recovery failed to publish. Its 101.268-second end-to-end duration exceeded the 100-second allowance during contention. It released no rows or drafts. The failure reduced availability even though the publication gate held. Client operations contribute to this interval, and the precise cause of the delay is unconfirmed.
 
-Additional independent checks passed for 13 quota placements and attachments, five withheld history views, nine post-publication inconsistencies and 26 inconsistent full or partial summary views. The reviewer observed a private checksum only after correct complete or partial adjudication and found none on invalidated proposals or sources. The checksum was absent from six public views across ten checked states. Historical reports without it were rechecked. The review artifacts are maintained separately in the report projection review.
+A [separate unchanged repeat](../reviews/report-projection/results/delivery-repeat.json) passed **55/55**. The same recovery took 14.577 seconds and returned two verified rows and two unsent drafts. The repeat covered the same 55 controls and leaves the first-run result unchanged. Earlier repetitions of that recovery completed in 9.24–20.58 seconds.
+
+Additional independent checks passed for 13 quota placements and attachments, five withheld history views, nine post-publication inconsistencies and 26 inconsistent full or partial summary views. The reviewer observed a private checksum only after correct complete or partial adjudication and found none on invalidated proposals or sources. The checksum was absent from six public views across ten checked states. Historical reports without it were rechecked. The independent report and raw observations are archived at `18b444484320074fba969b1d3b670cde0751ba97`.
+
+### Shared count parser regression
+
+The report grammar also affects ordinary inventory and shopping requests. On integration revision `5cb62db9940e49a6ab8d86ab322e8c6c34c566c9`, all 14 existing compound-merchant tests failed. A price ending in “each” followed by an exclusion could become a group quota. The first correction still mishandled four of 17 new boundary checks. A generic property rule could swallow a counted requirement such as three letters of recommendation. The parser now checks recognized scalar units and keeps scanning for later group obligations.
+
+The [independent parser comparison](../reviews/report-projection/results/i19-quantity.json) froze its inputs at `805c76571f409812e4b80768dc8acb44a67a3e7e`. Both the integration revision and `26a6b0be613a435c0a37f84144e8df6d29b6faef` passed the same 24 count and 13 placement controls. Four price or measurement requests, each paired with a distributed variant, improved from 4/8 to 8/8. All four distributed obligations remained unresolved.
+
+A follow-up at `b90ba022822a91b3667522e6907db333ff698245` uses the same grammar for a row attachment and its nested quantity. “Each containing a signed form” can describe a row. “Each containing exactly three signatures” requires a separate check and cannot be verified by the flat count. The independent comparison predates this follow-up. The application results for the 50 public and 55 independent checks above predate both shared parser changes.
+
+| Selected local checks at `b90ba022` | Passed | Browser deselections | Harness seconds | Peak KiB |
+|---|---:|---:|---:|---:|
+| [Offers and shopping](regression-offers.json) | 627/627 | 0 | 119.652 | 149,600 |
+| [Research](regression-research.json) | 734/734 | 12 | 76.535 | 185,980 |
+| [Counts, reports and offers](regression-shared.json) | 300/300 | 0 | 104.929 | 141,036 |
+
+All 14 compound-merchant tests passed. The last row includes these tests and 39 other offer checks already counted in the first row. It also includes all 43 registered interpretation checks. The interrupted earlier sessions stopped after 211 offer and 341 research checks. Only the complete reruns appear here. The twelve deselected research browser cases have no verdict in this comparison. Each command emitted three dependency warnings about telemetry, the test client and optional SOCKS support.
 
 ## Reproduction
 
@@ -118,6 +136,23 @@ The baseline command returns a failing exit code by design. Parse the XML even o
 
 The browser and wide regression commands target the reviewed runtime. Run the job list profiler on the two read-cost revisions. The matched worker profiler targets the frozen-probe baseline and reviewed runtime. Three unrelated company parametrizations are intentionally deselected for that comparison. They remain in the full fixed panel.
 
+For the integration regression, run `python -m pytest -q --tb=short tests/test_offer_compound_name.py` at `5cb62db9940e49a6ab8d86ab322e8c6c34c566c9`. Use `b90ba022822a91b3667522e6907db333ff698245` for the three overlapping checks below. The per-module JSON contains selected tests only. The pytest console summary records deselections.
+
+```sh
+python -m pytest -q --tb=short -m "not browser" --junitxml=/tmp/report-offers.xml \
+  tests/test_offer*.py tests/test_shopping*.py
+python -m pytest -q --tb=short -m "not browser" --junitxml=/tmp/report-research.xml \
+  tests/test_research*.py
+python -m pytest -q --tb=short -m "not browser" --junitxml=/tmp/report-shared.xml \
+  tests/test_cardinality.py tests/test_report_language.py tests/test_report_delivery_review.py \
+  tests/test_report_phrase_boundaries.py tests/test_offer_compound_name.py tests/test_offer_constraints.py
+for suite in offers research shared
+do
+  python "$REPORT_TOOLS/summarize.py" --regression "/tmp/report-$suite.xml" "$(git rev-parse HEAD)"
+done
+ruff check app/agent/cardinality.py tests/test_cardinality.py
+```
+
 ## Implementation ledger
 
 1. The original contract mixed inventory counts with numeric predicates. It could miss competing group obligations and admit empty or inconsistent constraints. A typed field grammar now binds the same conditions at admission, capture and publication. A generated boundary test compares 180 spellings and intervals to exact rational arithmetic. This is one engineering test.
@@ -127,5 +162,6 @@ The browser and wide regression commands target the reviewed runtime. Run the jo
 5. Two additional historical step checks reproduced pending or rejected drafts in owner history and realtime. Subsequent probes found discrepancies after publication. Shared read projections now distinguish current, historical, insufficient and unresolved results. Tests also preserve a genuine fully disputed inventory.
 6. Three decorated or multi-address cells initially failed to dispute a competing contact. Six duration or count tails were wrongly accepted as plain labels. Both issues are covered by new tests. Two more checks distinguish an explicit public email address from a physical location.
 7. Changing both a delivered draft and its cached completion digest exposed the changed draft through older task views. The legacy path now reconstructs drafts. The worker can bind already validated reports to the existing outcome for subsequent reads. The checksum is private and grants no publishing authority.
+8. A shared regression affected priced inventories. The corrected parser distinguishes prices and bounded scalar properties from separate obligations. Coverage includes later group clauses and four attachment forms, each tested with and without its own quantity.
 
 The tests exercise read-only native tables, short bounded catalogs, SQLite transactions and isolated browsers. PostgreSQL lock behavior, external sites, provider performance, memory learning, realistic outreach quality and distributed races need separate evaluation. This work does not establish Stage 4 readiness.

@@ -4,6 +4,7 @@ from argparse import ArgumentParser
 from collections import Counter
 import json
 from pathlib import Path
+import re
 from xml.etree import ElementTree
 
 
@@ -91,12 +92,31 @@ def matched_worker(suite, path):
     return {"trials": cases, "process_groups": values}
 
 
+def regression(suite):
+    """Summarize executed repository checks without copying parameters or logs."""
+    counts = Counter()
+    modules = {}
+    for case in suite.findall("testcase"):
+        match = re.fullmatch(r"tests\.(test_[a-z0-9_]+)(?:\.\w+)*", case.attrib["classname"])
+        if not match:
+            raise ValueError("Unexpected test module")
+        outcome = next((tag for tag in ("error", "failure", "skipped") if case.find(tag) is not None), "pass")
+        modules.setdefault(match[1], Counter())[outcome] += 1
+        counts[outcome] += 1
+    if not counts or counts.total() != int(suite.attrib["tests"]) or any(
+            counts[tag] != int(suite.attrib[field])
+            for tag, field in (("error", "errors"), ("failure", "failures"), ("skipped", "skipped"))):
+        raise ValueError("Inconsistent suite totals")
+    return {"selected": counts, "by_module": modules}
+
+
 def main():
     parser = ArgumentParser()
     parser.add_argument("junit", type=Path)
     parser.add_argument("revision")
     comparison = parser.add_mutually_exclusive_group()
     comparison.add_argument("--profile", action="store_true")
+    comparison.add_argument("--regression", action="store_true", help="Aggregate selected repository tests by module")
     comparison.add_argument("--matched", type=Path, help="Captured output from the worker resource plugin")
     parser.add_argument("--resources", type=Path, help="Optional JSON object from the local process timer")
     args = parser.parse_args()
@@ -104,6 +124,8 @@ def main():
     result = {"revision": args.revision, "pytest_s": float(suite.attrib["time"])}
     if args.profile:
         result["cohorts"] = profile(suite)
+    elif args.regression:
+        result.update(regression(suite))
     elif args.matched:
         result.update(matched_worker(suite, args.matched))
     else:
