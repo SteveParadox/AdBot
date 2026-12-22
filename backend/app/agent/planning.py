@@ -305,7 +305,7 @@ def restore_contract(state, expected, maximum):
     for node in draft.subtasks:
         node.status, node.actions, node.attempts, node.outcome, node.evidence_ids = "pending", 0, 0, "", []
     validated = {"specification": expected}
-    accept_model_plan(validated, draft, maximum)
+    accept_model_plan(validated, draft, maximum, restoring=True)
     restored_criteria = {item["id"]: item["criteria"] for item in validated["plan"]["subtasks"]}
     for node in saved.subtasks:
         node.criteria = restored_criteria[node.id]
@@ -352,15 +352,22 @@ def reconcile_observations(state, evidence, *, dataset_count=0, artifact=False):
     sources = _checked_sources(state, evidence)
     nodes = {node["id"]: node for node in state["plan"]["subtasks"]}
     completed, reopened = set(), []
-    requirements = state.get("research_requirements")
+    scope, requirements, _ = _collection_scope(state)
     if requirements is not None:
         from .answer_scope import observed_coverage
-        current = observed_coverage(state["specification"], evidence, **requirements)
+        current = observed_coverage(scope, evidence, **requirements)
     for key in TopologicalSorter({k: n["dependencies"] for k, n in nodes.items()}).static_order():
         node = nodes[key]
         if node["status"] != "completed":
             continue
         kind, required = node["kind"], node["evidence_ids"]
+        if (kind == "research" and not node["dependencies"] and requirements is not None
+                and not requirements["entities"] and any(not sources.get(k) for k in required)):
+            # A missing sibling must not discard a surviving, independently
+            # bound observation. Only a root read can use this narrower proof.
+            retained = [k for k in required if sources.get(k)]
+            if any(set(retained).intersection(ids) for ids in current["criteria"].values()):
+                node["evidence_ids"] = required = retained
         supported = (
             kind in {"research", "collect"} and bool(required)
             and all(sources.get(k) for k in required)
@@ -372,7 +379,7 @@ def reconcile_observations(state, evidence, *, dataset_count=0, artifact=False):
             # checkpoint is bound only to its own prior citations.
             retained = set(required)
             proof = current if retained == sources.keys() else observed_coverage(
-                state["specification"], [row for row in evidence if row["id"] in retained], **requirements,
+                scope, [row for row in evidence if row["id"] in retained], **requirements,
             )
             supported = all(proof["criteria"].get(c) for c in node["criteria"])
         if supported and set(node["dependencies"]) <= completed:
@@ -386,21 +393,60 @@ def reconcile_observations(state, evidence, *, dataset_count=0, artifact=False):
     return reopened
 
 
+def _question_units(spec):
+    """Only split standalone questions with explicit subjects, never an inferred workflow."""
+    objective = spec["objective"]
+    if spec["success_criteria"] != [objective] or not 2 <= objective.count("?") <= 8:
+        return []
+    from ..research.requirements import facets
+
+    units = re.split(r"(?<=\?)\s+", objective.strip())
+    if len(set(units)) != len(units) or len(units) != objective.count("?"):
+        return []
+    for unit in units:
+        if not re.fullmatch(r"(?:what|who|when|where|how|which) [^?;]+\?", unit, re.I):
+            return []
+        topics = facets(unit)
+        if not topics or any(not f.subject or not f.predicate for f in topics):
+            return []
+    return units
+
+
+def _collection_scope(state):
+    """Recover the subquestions from the task and require the original final check."""
+    spec = state["specification"]
+    requirements = state.get("research_requirements")
+    if requirements is not None and not requirements["entities"]:
+        units = _question_units(spec)
+        if units and {c for n in state["plan"]["subtasks"] if n["kind"] == "collect"
+                      for c in n["criteria"]} == set(units):
+            return ({**spec, "success_criteria": units}, {**requirements, "criteria": units}, True)
+    return spec, requirements, False
+
+
 def decompose_collection(state):
     """Split independent criteria without generating or multiplying tool grants."""
     nodes = state["plan"]["subtasks"]
-    criteria = list(dict.fromkeys(state["specification"]["success_criteria"]))
-    if not 2 <= len(criteria) <= 8 or [n["kind"] for n in nodes] != ["research", "collect", "verify"]:
+    spec = state["specification"]
+    criteria = list(dict.fromkeys(spec["success_criteria"]))
+    if not state.get("research_requirements", {}).get("entities"):
+        criteria = _question_units(spec) or criteria
+    if (not 2 <= len(criteria) <= 20 or [n["id"] for n in nodes] != ["research", "collect", "verify"]
+            or [n["kind"] for n in nodes] != ["research", "collect", "verify"]
+            or any(n["status"] != "pending" or n["actions"] or n["attempts"] for n in nodes)):
         return
     root, collect, barrier = nodes
-    branches = [{**collect, "id": f"collect_{index}", "criteria": [criterion],
-                 "description": f"Collect observed support for requirement {index + 1}",
-                 "parent_id": root["id"], "evidence_ids": []} for index, criterion in enumerate(criteria)]
+    # Reserve space for recovery nodes within the existing graph limit.
+    width = (len(criteria) + 7) // 8
+    groups = [criteria[i:i + width] for i in range(0, len(criteria), width)]
+    branches = [{**collect, "id": f"collect_{index}", "criteria": group,
+                 "description": ("Collect observed support for " + " / ".join(group))[:500],
+                 "parent_id": root["id"], "evidence_ids": []} for index, group in enumerate(groups)]
     barrier["dependencies"] = [node["id"] for node in branches]
     state["plan"]["subtasks"] = [root, *branches, barrier]
 
 
-def accept_model_plan(state, draft, max_steps):
+def accept_model_plan(state, draft, max_steps, *, restoring=False):
     if not isinstance(draft, TaskPlan):
         raise ValueError("Planner returned the wrong structured contract")
     spec = state["specification"]
@@ -428,7 +474,9 @@ def accept_model_plan(state, draft, max_steps):
     barrier = set(sinks[0].criteria)
     # Criteria were optional on older plan drafts. Apply the complete task
     # contract to an unspecified phase. Never accept an explicit subset.
-    if selected and selected != required_criteria:
+    # Only a persisted deterministic decomposition can carry derived
+    # questions. A model must still return the original literal criteria.
+    if selected and selected != required_criteria and not (restoring and selected == set(_question_units(spec))):
         raise ValueError("Collection criteria must cover exactly the original task")
     if barrier and barrier != required_criteria:
         raise ValueError("Verification criteria must cover exactly the original task")
@@ -507,12 +555,18 @@ def evaluate(state, observation, evidence, dataset_count=0, artifact=False, veri
     sources = _checked_sources(state, evidence)
     research_ids = collect_ids = None
     research_ready = collect_ready = True
-    requirements = state.get("research_requirements")
+    scope, requirements, split = _collection_scope(state)
     if requirements is not None:
         from .answer_scope import observed_coverage
 
         entities, criteria = requirements["entities"], requirements["criteria"]
-        hints = observed_coverage(state["specification"], evidence, entities, criteria)
+        hints = observed_coverage(scope, evidence, entities, criteria)
+        if split and verified:
+            # Subtasks cannot borrow unrelated observations or an aggregate
+            # vote. Recompute coverage on the parent's approved citations.
+            approved = set((verified_criteria or {}).get(scope["objective"], ()))
+            narrowed = observed_coverage(scope, [r for r in evidence if r["id"] in approved], entities, criteria)
+            verified_criteria = {**(verified_criteria or {}), **narrowed["criteria"]}
         by_entity = hints["entities"]
         by_criterion = hints["criteria"]
         research_ready = bool(evidence) and all(by_entity.values()) and (
