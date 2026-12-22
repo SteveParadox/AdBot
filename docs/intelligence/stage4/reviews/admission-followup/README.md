@@ -39,3 +39,29 @@ for rev in 037d7f37781b2b7fd56c224950f774dfc787840e b3e829be6bc2e21ee52f800abd71
   cmp "$d/worker-receipts.jsonl" "$t/worker.jsonl"
 done
 ```
+
+## Candidate replay
+
+The same [controls](candidate.json) passed 44 of 44 at `a419df159390d475d8fef7d55d0a114155319ec6`. Earlier there were 38 correct outcomes. All three authorization receipts returned the original blocker and the three inconsistent effect envelopes returned unresolved. The [two worker receipts](worker-candidate.jsonl) both preserved the refusal after checkpointing and SQL publication. All three worker warnings were dependency notices.
+
+The candidate separately checks the envelope type, keys, flags, status and whether the requested operation is consistent with the envelope. For a known refusal with no recorded action, the terminal summary now preserves the refusal. For any recorded activity the worker first checks database evidence for completion. The summary still checks distinct IDs and full operation coverage, and uncertainty takes priority. A summary by itself does not establish confirmation. The durable check binds the job, original decision, grant and successful step result.
+
+The [SQL consistency probe](precedence.py) starts with one synthetic confirmed registration through the existing test fixture. It derives 13 related conditions including distinct operations referring to the same step, a duplicate confirmation, a missing operation, unsettled activity, a prior confirmation plus uncertainty and a malformed step. Both [control confirmations and all 11 adverse checks](precedence.json) passed. The probe uses an actual SQLite job and fixture transitions. The response is simulated and no HTTP request is issued. A second execution produced identical evidence. This is a focused test over one positive fixture, not 13 independent real-world tasks.
+
+Use the same backend environment as above. The candidate revision is on a separate dependent branch and must be present in the local repository.
+
+```bash
+d="$PWD/docs/intelligence/stage4/reviews/admission-followup"
+t=$(mktemp -d)
+git archive a419df159390d475d8fef7d55d0a114155319ec6 backend | tar -xf - -C "$t"
+env -i PATH="$PATH" HOME=/nonexistent LANG=C.UTF-8 python -IB "$d/controls.py" "$t" > "$t/component.json"
+cmp "$d/candidate.json" "$t/component.json"
+for script in worker precedence; do
+  name="test_admission_$script.py"
+  cp "$d/$script.py" "$t/backend/tests/$name"
+  (cd "$t/backend" && env -i PATH="$PATH" HOME=/nonexistent LANG=C.UTF-8 OUT="$t/$script.json" \
+    python -B -m pytest -q --tb=short --show-capture=no "tests/$name")
+done
+cmp "$d/worker-candidate.jsonl" "$t/worker.json"
+cmp "$d/precedence.json" "$t/precedence.json"
+```
