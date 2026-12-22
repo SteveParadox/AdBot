@@ -391,7 +391,7 @@ class AgentRunner(Runner):
         task.memory = saved_memory
         return task
 
-    async def checkpoint(self, controller):
+    async def _checkpoint_data(self, controller):
         from ..public_urls import sensitive_url
 
         # Never persist a bearer URL, or restore a modified version of one.
@@ -407,12 +407,19 @@ class AgentRunner(Runner):
         self.memory["failures"] = self.memory["failures"][-30:]
         self.memory["answers"] = self.memory["answers"][-10:]
         state = await controller.context.storage_state() if self.options["session_persistence"] else None
-        saved_memory = json.loads(json.dumps(self.memory))
+        return json.loads(json.dumps(self.memory)), state
+
+    def _write_checkpoint(self, session, saved_memory, state):
+        task = self._persist_memory(session, saved_memory)
+        if state is not None:
+            task.encrypted_session = encrypt_session(state)
+
+    async def checkpoint(self, controller):
+        snapshot = await self._checkpoint_data(controller)
+
         def save_checkpoint():
             with transaction() as session:
-                task = self._persist_memory(session, saved_memory)
-                if state is not None:
-                    task.encrypted_session = encrypt_session(state)
+                self._write_checkpoint(session, *snapshot)
 
         await database_call(save_checkpoint)
 
@@ -1195,6 +1202,10 @@ class AgentRunner(Runner):
             # including partial-result verification, is safe in this attempt.
             raise
         except (RuntimeError, ValueError) as exc:
+            # Never publish a partial answer from a tentative observation or
+            # overwrite an action whose commit was not acknowledged.
+            if getattr(self, "_pending_observation", False):
+                raise
             recent = self.memory.get("recent_actions", [])
             if (getattr(self, "research_mode", False) and self.memory["evidence"]
                     and not self.memory.get("research_partial") and not isinstance(exc, BrowserCrashed)
@@ -1408,6 +1419,7 @@ class AgentRunner(Runner):
             semantic_key = None
             prevented = False
             rejected_source = False
+            before_observation = None
             len_before = len(self.memory["evidence"])
             try:
                 with controller.engine.phase("decision"):
@@ -1857,6 +1869,10 @@ class AgentRunner(Runner):
                     outcome["interaction"]["confirmation_digest"] = proof
                     outcome["interaction"]["confirmed_operation"] = controller.effect_operation
                 if research and not no_browser_action:
+                    # A new excerpt is only auditable together with the
+                    # post-action observation in this step's receipt.
+                    before_observation = json.dumps(self.memory)
+                    self._pending_observation = True
                     self.rank_research(after)
                     if decision is requested_read:
                         redirect = (controller.source_redirect(decision.url, after)
@@ -1975,10 +1991,17 @@ class AgentRunner(Runner):
                     self.memory.pop("semantic_attempts", None)
                 elif semantic_key is not None:
                     self.record_semantic_attempt(semantic_key)
-                await self.checkpoint(controller)
+                snapshot = None
+                if before_observation is not None:
+                    snapshot = await self._checkpoint_data(controller)
+                else:
+                    await self.checkpoint(controller)
+
                 def record_success():
                     with transaction() as session:
                         job = owned_job(session, self.id, self.token, write=True)
+                        if snapshot is not None:
+                            self._write_checkpoint(session, *snapshot)
                         step = session.get(AgentStep, step_id)
                         from .effects import reconcile
                         reconcile(job, step, controller.effect_key, outcome.get("interaction") or {})
@@ -2000,41 +2023,7 @@ class AgentRunner(Runner):
                         )
 
                 await database_call(record_success)
-                consecutive_failures = 0
-                if decision.decision == "COMPLETE":
-                    self.verified_result = outcome
-                    return
-                if research:
-                    # Browser movement alone is not research progress. Keep the
-                    # counter in checkpointed task state, including deterministic
-                    # actions, so scrolling and navigation cannot reset it.
-                    from .progress import record_evidence_progress
-
-                    stagnant_actions = record_evidence_progress(self.memory, len_before, len(self.memory["evidence"]))
-                    if stagnant_actions == 6:
-                        self.memory["recover_with_navigation"] = True
-                    await self.checkpoint(controller)
-                    if stagnant_actions >= 10:
-                        raise RuntimeError("Research stopped after repeated actions without new evidence")
-                    # Research has its own durable counter. The generic local
-                    # five-action counter otherwise terminates before recovery.
-                    continue
-                if deterministic and not general_discovery:
-                    continue
-                from .planning import track_progress
-
-                if not research:
-                    track_progress(self.memory["planning"], decision, after, len(self.memory["evidence"]))
-                progress = (
-                    None if research else after["fingerprint"],
-                    len(self.memory["evidence"]),
-                    0 if research else len(self.memory.get("summary", [])),
-                    len(self.memory["answers"]),
-                )
-                stagnant = stagnant + 1 if progress == last_fingerprint else 0
-                last_fingerprint = progress
-                if stagnant >= 5:
-                    raise RuntimeError("Agent stopped after repeated actions without observable progress")
+                self._pending_observation = False
             except (ModelContextExceeded, ModelDeadlineExceeded, ModelProvidersUnavailable,
                     ModelRefusal, ModelUnclearRejection):
                 raise
@@ -2043,6 +2032,13 @@ class AgentRunner(Runner):
                     # Leave the in-flight read visible to the worker. A saved
                     # capture will be rechecked against the interrupted step.
                     raise
+                if before_observation is not None:
+                    # Keep the same dictionary shared with the controller.
+                    # A fresh inspection can capture the destination again
+                    # under a new step if recovery is still permitted.
+                    self.memory.clear()
+                    self.memory.update(json.loads(before_observation))
+                    next_observation = None
                 decision_data = locals().get("decision")
                 key = (
                     action_key(decision_data.model_dump()) if isinstance(decision_data, Decision) else f"model:{number}"
@@ -2112,11 +2108,16 @@ class AgentRunner(Runner):
                 def record_failure():
                     with transaction() as session:
                         job = owned_job(session, self.id, self.token, write=True)
+                        step = session.get(AgentStep, step_id)
+                        # The commit may have succeeded even when its
+                        # acknowledgement did not reach the runner.
+                        if (not step or step.job_id != self.id
+                                or step.status not in {"observed", "waiting_user", "executing"}):
+                            return False
                         if ambiguous_write:
                             job.execution_state = {**job.execution_state, "uncertain_effect": True}
                         task = session.get(AgentTask, self.id)
                         task.pending_step_id = None
-                        step = session.get(AgentStep, step_id)
                         if isinstance(decision_data, Decision) and not step.decision:
                             step.decision = controller.observer.sanitize(decision_data.model_dump())
                         step.status, step.outcome = (
@@ -2135,8 +2136,11 @@ class AgentRunner(Runner):
                         )
                         emit(session, self.id, "agent_action_failed" if ambiguous_write else "agent_replanning",
                              safe_error[:500], step_id=step_id)
+                        return True
 
-                await database_call(record_failure)
+                if not await database_call(record_failure):
+                    raise
+                self._pending_observation = False
                 if ambiguous_write:
                     raise RuntimeError(str(exc)) from exc
                 try:
@@ -2163,6 +2167,45 @@ class AgentRunner(Runner):
                     if enumeration:
                         raise RuntimeError("Insufficient qualifying source evidence after bounded discovery; inspect mapping diagnostics and failed actions") from exc
                     raise RuntimeError("Agent recovery budget exhausted; inspect failed steps") from exc
+            else:
+                # The action receipt and completion event have committed.
+                # Errors updating progress now belong to the worker. They
+                # cannot justify another dispatch or a failed action.
+                consecutive_failures = 0
+                if decision.decision == "COMPLETE":
+                    self.verified_result = outcome
+                    return
+                if research:
+                    # Browser movement alone is not research progress. Keep the
+                    # counter in checkpointed task state, including deterministic
+                    # actions, so scrolling and navigation cannot reset it.
+                    from .progress import record_evidence_progress
+
+                    stagnant_actions = record_evidence_progress(self.memory, len_before, len(self.memory["evidence"]))
+                    if stagnant_actions == 6:
+                        self.memory["recover_with_navigation"] = True
+                    await self.checkpoint(controller)
+                    if stagnant_actions >= 10:
+                        raise RuntimeError("Research stopped after repeated actions without new evidence")
+                    # Research has its own durable counter. The generic local
+                    # five-action counter otherwise terminates before recovery.
+                    continue
+                if deterministic and not general_discovery:
+                    continue
+                from .planning import track_progress
+
+                if not research:
+                    track_progress(self.memory["planning"], decision, after, len(self.memory["evidence"]))
+                progress = (
+                    None if research else after["fingerprint"],
+                    len(self.memory["evidence"]),
+                    0 if research else len(self.memory.get("summary", [])),
+                    len(self.memory["answers"]),
+                )
+                stagnant = stagnant + 1 if progress == last_fingerprint else 0
+                last_fingerprint = progress
+                if stagnant >= 5:
+                    raise RuntimeError("Agent stopped after repeated actions without observable progress")
         raise RuntimeError("Agent step budget exhausted before verified completion")
 
     def rank_research(self, observation):
