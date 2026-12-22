@@ -1,0 +1,14 @@
+{"case":"valid","status":"completed","calls":["decide"],"visits":["/robots.txt","/","/view"],"steps":[["CLICK","succeeded"],["COMPLETE","succeeded"]]}
+{"case":"valid_delayed","status":"completed","calls":["decide","decide"],"visits":["/robots.txt","/","/view"],"steps":[[null,"failed"],["CLICK","succeeded"],["COMPLETE","succeeded"]]}
+{"case":"hidden","status":"failed","calls":["decide"],"visits":["/robots.txt","/","/view"],"steps":[["CLICK","succeeded"],["COMPLETE","failed"],[null,"failed"],[null,"failed"]]}
+{"case":"transparent","status":"failed","calls":["decide"],"visits":["/robots.txt","/","/view"],"steps":[["CLICK","succeeded"],["COMPLETE","failed"],[null,"failed"],[null,"failed"]]}
+{"case":"error","status":"failed","calls":["decide"],"visits":["/robots.txt","/","/view"],"steps":[["CLICK","succeeded"],[null,"failed"],[null,"failed"],[null,"failed"]]}
+{"case":"busy","status":"failed","calls":["decide"],"visits":["/robots.txt","/","/view"],"steps":[["CLICK","succeeded"],[null,"failed"],[null,"failed"],[null,"failed"]]}
+{"case":"aria_conflict","status":"failed","calls":["decide"],"visits":["/robots.txt","/"],"steps":[["CLICK","failed"],[null,"failed"]]}
+{"case":"aria_duplicate","status":"failed","calls":["decide"],"visits":["/robots.txt","/"],"steps":[["CLICK","failed"],[null,"failed"]]}
+{"case":"mixed","status":"failed","calls":["decide"],"visits":["/robots.txt","/","/view"],"steps":[["CLICK","succeeded"],[null,"failed"],[null,"failed"],[null,"failed"]]}
+{"case":"cancelled","status":"failed","calls":["decide"],"visits":["/robots.txt","/"],"steps":[["CLICK","succeeded"],[null,"failed"],[null,"failed"],[null,"failed"]]}
+{"case":"duplicate","status":"failed","calls":["decide"],"visits":["/robots.txt","/"],"steps":[["CLICK","failed"],[null,"failed"]]}
+{"case":"samepage","status":"failed","calls":["decide"],"visits":["/robots.txt","/"],"steps":[["CLICK","succeeded"],[null,"failed"],[null,"failed"],[null,"failed"]]}
+{"case":"sameurl","status":"failed","calls":["decide"],"visits":["/robots.txt","/","/"],"steps":[["CLICK","succeeded"],["COMPLETE","failed"],[null,"failed"],[null,"failed"]]}
+{"case":"blocked","status":"failed","calls":["decide"],"visits":["/robots.txt","/","/view"],"steps":[["CLICK","succeeded"],[null,"failed"],[null,"failed"],[null,"failed"]]}

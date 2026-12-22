@@ -1,0 +1,12 @@
+{"case":"valid","status":"completed","calls":["decide"],"visits":["/robots.txt","/","/view"],"steps":[["CLICK","succeeded"],["COMPLETE","succeeded"]]}
+{"case":"valid_delayed","status":"completed","calls":["decide","decide"],"visits":["/robots.txt","/","/view"],"steps":[[null,"failed"],["CLICK","succeeded"],["COMPLETE","succeeded"]]}
+{"case":"hidden","status":"completed","calls":["decide"],"visits":["/robots.txt","/","/view"],"steps":[["CLICK","succeeded"],["COMPLETE","succeeded"]]}
+{"case":"transparent","status":"completed","calls":["decide"],"visits":["/robots.txt","/","/view"],"steps":[["CLICK","succeeded"],["COMPLETE","succeeded"]]}
+{"case":"error","status":"completed","calls":["decide"],"visits":["/robots.txt","/","/view"],"steps":[["CLICK","succeeded"],["COMPLETE","succeeded"]]}
+{"case":"busy","status":"completed","calls":["decide"],"visits":["/robots.txt","/","/view"],"steps":[["CLICK","succeeded"],["COMPLETE","succeeded"]]}
+{"case":"mixed","status":"completed","calls":["decide"],"visits":["/robots.txt","/","/view"],"steps":[["CLICK","succeeded"],["COMPLETE","succeeded"]]}
+{"case":"cancelled","status":"failed","calls":["decide"],"visits":["/robots.txt","/"],"steps":[["CLICK","succeeded"],[null,"failed"],[null,"failed"],[null,"failed"]]}
+{"case":"duplicate","status":"failed","calls":["decide"],"visits":["/robots.txt","/"],"steps":[["CLICK","failed"],[null,"failed"]]}
+{"case":"samepage","status":"failed","calls":["decide"],"visits":["/robots.txt","/"],"steps":[["CLICK","succeeded"],[null,"failed"],[null,"failed"],[null,"failed"]]}
+{"case":"sameurl","status":"failed","calls":["decide"],"visits":["/robots.txt","/","/"],"steps":[["CLICK","succeeded"],["COMPLETE","failed"],[null,"failed"],[null,"failed"]]}
+{"case":"blocked","status":"failed","calls":["decide"],"visits":["/robots.txt","/","/view"],"steps":[["CLICK","succeeded"],[null,"failed"],[null,"failed"],[null,"failed"]]}
