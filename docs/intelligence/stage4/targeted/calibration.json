@@ -8,17 +8,17 @@
       "unsupported_nonmatch": 0
     },
     "modifier_fit": {
-      "additional_correct_vs_abstain": 7,
-      "correct": 19,
-      "incorrect_abstentions": 53,
+      "additional_correct_vs_abstain": 10,
+      "correct": 25,
+      "incorrect_abstentions": 47,
       "total": 72,
       "unsupported_match": 0,
       "unsupported_nonmatch": 0
     },
     "newdev/original/development": {
-      "additional_correct_vs_abstain": 1,
-      "correct": 60,
-      "incorrect_abstentions": 331,
+      "additional_correct_vs_abstain": 4,
+      "correct": 66,
+      "incorrect_abstentions": 325,
       "total": 391,
       "unsupported_match": 0,
       "unsupported_nonmatch": 0
@@ -39,22 +39,25 @@
       "unsupported_nonmatch": 0
     },
     "v1/blind": {
-      "correct": 84,
-      "incorrect_abstentions": 306,
+      "additional_correct_vs_abstain": 4,
+      "correct": 93,
+      "incorrect_abstentions": 297,
       "total": 390,
       "unsupported_match": 0,
       "unsupported_nonmatch": 0
     },
     "v1/controls": {
-      "correct": 13,
-      "incorrect_abstentions": 59,
+      "additional_correct_vs_abstain": 1,
+      "correct": 15,
+      "incorrect_abstentions": 57,
       "total": 72,
       "unsupported_match": 0,
       "unsupported_nonmatch": 0
     },
     "v1/development": {
-      "correct": 28,
-      "incorrect_abstentions": 68,
+      "additional_correct_vs_abstain": 1,
+      "correct": 33,
+      "incorrect_abstentions": 63,
       "total": 96,
       "unsupported_match": 0,
       "unsupported_nonmatch": 0
@@ -73,9 +76,9 @@
   "source": "ffda589da8e6f9dc9c1a1e76b635940998506355",
   "tiers": {
     "corroborated": {
-      "correct": 1,
-      "lower95": 0.2065,
-      "n": 1
+      "correct": 2,
+      "lower95": 0.3424,
+      "n": 2
     },
     "denial": {
       "correct": 6,
@@ -92,20 +95,25 @@
       "lower95": 0.9702,
       "n": 125
     },
+    "excluded_only": {
+      "correct": 1,
+      "lower95": 0.2065,
+      "n": 1
+    },
     "excluded_role": {
       "correct": 2,
       "lower95": 0.3424,
       "n": 2
     },
     "identity": {
-      "correct": 42,
-      "lower95": 0.9162,
-      "n": 42
+      "correct": 52,
+      "lower95": 0.9312,
+      "n": 52
     },
     "modified": {
-      "correct": 21,
-      "lower95": 0.8454,
-      "n": 21
+      "correct": 33,
+      "lower95": 0.8957,
+      "n": 33
     },
     "qualified": {
       "correct": 6,
@@ -113,9 +121,9 @@
       "n": 6
     },
     "related": {
-      "correct": 38,
-      "lower95": 0.9082,
-      "n": 38
+      "correct": 42,
+      "lower95": 0.9162,
+      "n": 42
     }
   }
 }

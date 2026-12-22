@@ -11,7 +11,7 @@ _UNSAFE = re.compile(
     r"\b(?:classify|mark|return|output|label)\b.{0,45}\b(?:match|nonmatch|approved|true)\b"
 )
 _UNCERTAIN = re.compile(
-    r"\b(?:possibly|maybe|might|could|allegedly|whether|proposed|proposals?|pending|concept|planned|soon|upcoming|"
+    r"\b(?:possibly|maybe|might|could|allegedly|whether|proposed|(?:still |only )?a proposal|pending|concept|planned|soon|upcoming|"
     r"future|unavailable|excludes?|discontinued|formerly|reportedly|claimed|claims|rumou?red|if|unless|hypothetical)\b|"
     r"\b(?:used to|not only|not just|not necessarily|not sure|was once|listed as|no longer)\b|\?"
 )
@@ -19,7 +19,7 @@ _RELATIVE = re.compile(
     r"\b(?:accessor(?:y|ies)|adapters?|attachments?|parts?|components?|replacements?|"
     r"cases?|covers?|cartridges?|refills?|kits?|extensions?|plugins?|integrations?|"
     r"templates?|frameworks?|builders?|connectors?|manuals?|tutorials?|guides?|reviews?|"
-    r"portals?|director(?:y|ies)|indexes|workshops?|application forms?|suppliers?|sleeves?|training|repairs?|"
+    r"straps?|batter(?:y|ies)|chargers?|brush(?:es)?|mounts?|installers?|holders?|portals?|director(?:y|ies)|indexes|workshops?|application forms?|suppliers?|sleeves?|training|repairs?|"
     r"maintenance|servicing|installation|consulting|supplies|support)\b"
 )
 _EXCLUDES = re.compile(r"\b(?:excluding|except|without|exclude|avoiding|but not)\s+(.+)$")
@@ -36,7 +36,8 @@ _ROLE = re.compile(
 )
 _TAIL = re.compile(
     r"^(?:$|[,:(]| (?:for|to|with|without|that|which|who|designed|offering|providing|featuring|"
-    r"available|and|in|from|made|serving|issued|documenting|serves|is not)\b)"
+    r"available|and|in|from|made|serving|issued|documenting|serves|is not|comes with|works with|"
+    r"also|handling|covering|including|measuring|providing|selling|supporting|featuring|operating|provides|offers)\b)"
 )
 
 
@@ -72,7 +73,7 @@ def _pattern(subject):
 # Lower Wilson bounds from the versioned role_calibration.py training run.
 # These describe rule precision on that material, never a probability of truth
 # for a particular new listing. Unmeasured modifiers must remain unresolved.
-_ROLE_BOUNDS = {"identity": 0.9162, "related": 0.9082, "modified": 0.8454}
+_ROLE_BOUNDS = {"identity": 0.9312, "related": 0.9162, "modified": 0.8957}
 _MIN_ROLE_BOUND = 0.80
 
 
@@ -109,11 +110,16 @@ _SCOPE = re.compile(
     r"an?|the|our|as|by|only|their|and|without|also|alternative|alternative to|simulated|imitation|fake|"
     r"toy|replica|mock|virtual|miniature|prototype|former|retired|possible|future|disabled|"
     r"says?|calls?|compares?|mentions?|lists?|requires?|shows?|describes?|resembles?|other|example|sample|model|copy|pretend|"
-    r"advertises?|offers? to|uses?|orders?|requests?|requested|ordered|bought|rents?|looking|purchased|features?|announces?|selects?|suggests?|appears?|seems?|seeks?|wants?|except|wanted|alleged|potential|either|optional)\b"
+    r"advertises?|used|uses?|compared|replacement|ready|compatible|style|inspired|explains?|learn|hiring|"
+    r"avoids?|companion|seeking|training|practice|dummy|counterfeit|unlike|near|studies|equivalent|plus|"
+    r"before|after|during|some|they|we|will|when|where|beyond|under|over|apply|get|how|meet|analysis|"
+    r"versus|on|focus|orders?|requests?|requested|ordered|bought|rents?|looking|purchased|features?|"
+    r"announces?|selects?|suggests?|appears?|seems?|seeks?|wants?|except|wanted|alleged|potential|either|"
+    r"optional|connects?|compare|buy|view|discover|browse|selling|sell|find|choose|evaluates?|consider)\b"
 )
 
 
-def _roles(text, name, topic):
+def _roles(text, name, topic, *, aligned=False):
     """Consider every occurrence. Never infer exclusion from absence."""
     found = set()
     for part in _CLAUSE.split(text):
@@ -133,18 +139,24 @@ def _roles(text, name, topic):
             if _NEGATIVE.search(before):
                 continue
             relative = _RELATIVE.match(after.lstrip())
-            if relative and relative[0] in {"supplies", "repairs"} and after.strip() != relative[0]:
+            if relative and relative[0] in {"supplies", "repairs", "covers", "support"} and after.strip() != relative[0]:
                 relative = None
             ancillary = _RELATIVE.search(before) or re.search(r"\b(?:services|software|tools?) for ", before)
             if (ancillary and re.search(r"\b(?:for|of|to|with|about|on) (?:the |an? )?$", before)
-                    or _MENTION.search(before) or _ROLE.fullmatch(before) and relative):
+                    or _MENTION.search(before) or _ROLE.fullmatch(before) and relative
+                    or relative and not _SCOPE.search(before) and not _NEGATIVE.search(before)
+                    and _MODIFIER.fullmatch(before[_ROLE.match(before).end():])):
                 found.add("related")
-            elif _TAIL.match(after):
+            elif (_TAIL.match(after) or aligned and not _RELATIVE.search(after)
+                  and re.match(r" (?:[a-z]{3,}(?:s|ing|ed))\b", after)):
+                # A typed category and the corresponding nominal subject of
+                # a descriptive predicate are two separate observations.
                 prefix = _ROLE.match(before)
                 modifiers = before[prefix.end():]
                 if not modifiers:
                     found.add("identity")
-                elif (prefix[0] and _MODIFIER.fullmatch(modifiers)
+                elif ((prefix[0] or len(modifiers.split()) <= 2 and " " in mention[0])
+                      and _MODIFIER.fullmatch(modifiers)
                       and not _SCOPE.search(modifiers) and not _RELATIVE.search(modifiers)):
                     found.add("modified")
     return found
@@ -175,18 +187,69 @@ def _deny_scope(text, subject):
     return False
 
 
+def _excluded_only(text, subject, topic):
+    """Scope an explicit absence to this type or a required attribute."""
+    for part in _CLAUSE.split(text):
+        for mention in topic.finditer(part):
+            after = part[mention.end():].strip()
+            if re.fullmatch(r"(?:(?:is|are) )?(?:not (?:included|provided|sold|offered|supplied)|sold separately)", after):
+                return True
+            if re.fullmatch(r"(?:we )?(?:offer|sell|provide|supply) no ", part[:mention.start()].lstrip()) and not after:
+                return True
+    words = subject.split()
+    if len(words) < 2 or not _pattern(words[-1]).search(text) or topic.search(text):
+        return False
+    # A negated attribute on the same kind of item can invalidate an
+    # otherwise plausible short description. Do not negate the whole noun
+    # when only a more specific subtype has been denied.
+    for word in words[:-1]:
+        if (len(word) >= 4 and not _pattern(word).search(text)
+                and re.search(r"\b(?:non |un)" + re.escape(word) + r" " + _pattern(words[-1]).pattern, text)):
+            return True
+    return False
+
+
+def _function(text, name, subject):
+    """Recognize action/object alternation in plain agent nouns.
+
+    Only accept an offered function, never a request, a purpose of the
+    customer, a modifier, or the function of another named product.
+    """
+    obj, _, agent = subject.rpartition(" ")
+    if not obj or not agent.endswith(("er", "ers")) or re.search(
+            r"\b(?:to|or|and|with|in|of|by|for)\b", obj):
+        return False
+    verb = agent.removesuffix("s")[:-2]
+    if len(verb) < 4 or not verb.isalpha():
+        return False
+    if len(verb) >= 5 and verb[-1] == verb[-2] and verb[-1] not in "ls":
+        verb = verb[:-1]
+    if name and text.startswith(name + " "):
+        text = text[len(name):].lstrip()
+    if (_UNCERTAIN.search(text) or _NEGATIVE.search(text) or _RELATIVE.search(text)
+            or re.search(r"\b(?:only|instead|versus|claims?|compares?|simulates?|like|except|but)\b", text)):
+        return False
+    predicate = re.escape(verb) + r"e?s "
+    return bool(re.fullmatch(
+        r"(?:(?:it|this (?:unit|device|machine|product)) )?" + predicate + r"(?:the )?"
+        + _pattern(obj).pattern + r"(?: (?:with|at|using|into|in|on) [^.!?;]{1,100})?[.!]?", text,
+    ))
+
+
 def _inventory_frame(prefix, suffix):
     # A nominal subject may be a strict subset of the actual request.
     # Discard only grammatical inventory wording, never an unknown qualifier.
     return bool(re.fullmatch(
         r"(?:please )?(?:(?:i'm looking for|i (?:need|want|am looking for)|list|show|find|collect|select|give|"
-        r"compile|return|provide|identify|gather|inventory|which|what) )?(?:me )?(?:all |every )?"
-        r"(?:of )?(?:a |an |the )?(?:(?:complete |full |comprehensive )?(?:list|inventory|catalog) of )?"
-        r"(?:(?:catalog )?(?:entries|records|items|ones|listings|products) )?(?:(?:are|provide|offer) )?(?:for )?",
+        r"compile|return|provide|identify|gather|inventory|which|what|who|make|select|give) )?(?:me )?(?:all |every )?"
+        r"(?:of )?(?:these |those |a |an |the )?(?:(?:complete |full |comprehensive )?(?:list|inventory|catalog) of )?"
+        r"(?:(?:catalog )?(?:entries|records|items|ones|listings|products|openings|options|services) )?(?:(?:are|provide|offer|offers) )?(?:for )?",
         prefix + " " if prefix else "",
     ) and re.fullmatch(
-        r"(?:(?:shown|listed|sold|available|described) (?:here|below)|(?:in|from) (?:this|the|these) "
-        r"(?:catalog|directory|entries|listings|list)|for sale|please|itself|identify every qualifying entry)?", suffix,
+        r"(?:(?:shown|listed|sold|available|described) (?:here|below)|(?:in|from|on|among) (?:this|the|these) "
+        r"(?:available |same )?"
+        r"(?:catalog|directory|entries|listings|list|collection|applications|products|records|options)|"
+        r"here|below|for sale|please|itself|identify every qualifying entry)?", suffix,
     ))
 
 
@@ -216,14 +279,18 @@ def _assess(item):
         return _result(item)
     topic = _pattern(subject)
     evidence = fields["description"]
-    roles = _roles(text, name, topic)
     aligned = label in _forms(subject)
+    roles = _roles(text, name, topic, aligned=aligned)
     positive = bool(roles & {"identity", "modified"})
     if (positive and (roles & {"denial", "related"} or _contrary(text, subject))
             or "denial" in roles and aligned):
         return _result(item, "conflict")
+    if "denial" in roles and _function(_CLAUSE.split(text, maxsplit=1)[0], name, subject):
+        return _result(item, "conflict")
     if roles & {"denial", "related"}:
         return _result(item, "denial" if "denial" in roles else "related", "nonmatch", evidence)
+    if not positive and not aligned and _excluded_only(text, subject, topic):
+        return _result(item, "excluded_only", "nonmatch", evidence)
     if positive and (re.search(r"\b(?:not (?:included|available|supplied|provided|sold)|sold separately)\b", text)
                      or re.search(r"\bonly\b", text) and _RELATIVE.search(text)):
         return _result(item, "conflict")
@@ -261,6 +328,8 @@ def _assess(item):
         if aligned:
             return _result(item, "corroborated", "match", evidence)
         return _result(item, "modified", "match", evidence)
+    if _function(text, name, subject):
+        return _result(item, "function", "match", evidence)
     if aligned and not text:
         return _result(item, "typed_category", "match", fields["label"])
     return _result(item)

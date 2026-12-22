@@ -143,3 +143,19 @@ def test_retraction_outweighs_role(suffix):
 def test_modified_nominal_role(text, expected):
     record = dict(row("Rill", ""), description=text, quote="Rill " + text)
     assert _classify("semantic:hydraulic compressors", record)[0] == expected
+
+
+@pytest.mark.parametrize("description,expected", [
+    ("It shreds paper.", "match"),
+    ("This machine shreds paper into narrow strips.", "match"),
+    ("A case for a device that shreds paper.", "unknown"),
+    ("The printer shreds paper.", "unknown"),
+    ("It shreds paper. Not for sale.", "unknown"),
+    ("It shreds paper only in the simulation.", "unknown"),
+    ("Compare paper shredders.", "unknown"),
+    ("Connect existing paper shredders to the network.", "unknown"),
+    ("It shreds paper. Not a paper shredder.", "unknown"),
+])
+def test_roles_require_the_offered_function(description, expected):
+    record = dict(row("Rill", ""), description=description, quote="Rill " + description)
+    assert _classify("semantic:paper shredders", record)[0] == expected
