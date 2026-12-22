@@ -4,6 +4,7 @@
 
 | Comparison | Main or reference | Candidate | Meaning |
 | --- | ---: | ---: | --- |
+| Original Gym, deterministic and loopback | 48/48 and 26/26 | 48/48 and 26/26 | Unchanged tests and paired report verifier |
 | Local Chromium worker, exact outcomes | 26/75 | 61/75 | Includes correctly reported partials and counts admission failures |
 | Correctly verified full tasks | 11/41 | 27/41 | 13 cautious partials and one admission failure remain |
 | Public Gym4 | 222/252 | 233/252 | Mixed component, browser, simulated and membership tasks |
