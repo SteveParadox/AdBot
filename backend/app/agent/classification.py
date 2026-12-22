@@ -206,11 +206,11 @@ def attributed_membership(subject, row, quote):
         return False
     entity, group = re.escape(name), re.escape(role)
     text = membership.language(quote)
-    if re.search(r"\b(?:recommends?|compares?|discusses?|refers?|reviews?)\b", text):
-        return False
-    return bool(re.match(
-        rf"^(?:{entity} (?:is|ranks) (?:one of|among) (?:the )?{group}\b|"
-        rf"(?:among|of) (?:the )?{group}, {entity}\b)", text,
+    # A word boundary alone accepts possessives and prefixes of longer
+    # company names. Require an entire role or an attributed specialization.
+    return bool(re.fullmatch(
+        rf"(?:{entity} (?:is|ranks) (?:one of|among) (?:the )?{group}(?: (?:in|from) [\w ]+)?|"
+        rf"(?:among|of) (?:the )?{group}, {entity} (?:focuses on|speciali[sz]es in) [\w ]+)[.!]?", text,
     ))
 
 
