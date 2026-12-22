@@ -28,6 +28,7 @@ The [collection code](collect.py) was frozen at `51a6b5efe5dae0833ff9eab15155da3
 ```bash
 export ADBOT_AI_PROVIDER=disabled ADBOT_AI_FALLBACK_PROVIDER=disabled
 export ADBOT_OFFLINE_SEMANTICS=installed OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+export STUDY_BACKEND=/path/to/runtime/backend
 python -IB collect.py /path/to/runtime/backend /tmp/long-probes.jsonl
 python -B compare.py probes.jsonl | cmp - summary.json
 python -B compare.py /tmp/long-probes.jsonl > /tmp/long-grades.json

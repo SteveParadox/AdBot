@@ -1,0 +1,309 @@
+{
+  "long": {
+    "baseline": {
+      "asserted_matches": 0,
+      "assessments": 11,
+      "confusion": {
+        "match_to_unknown": 9,
+        "nonmatch_to_unknown": 2
+      },
+      "correct": 0,
+      "cost": {
+        "cache_hits": 0,
+        "cpu_us": 25935,
+        "elapsed_us": 54109,
+        "pairs": 0,
+        "tokens": 0
+      },
+      "median_ms": 2.432,
+      "methods": {
+        "conflict": 10,
+        "insufficient": 1
+      },
+      "p95_ms": 20.924,
+      "unsupported_matches": 0
+    },
+    "candidate": {
+      "asserted_matches": 8,
+      "assessments": 11,
+      "confusion": {
+        "match_to_match": 8,
+        "match_to_unknown": 1,
+        "nonmatch_to_nonmatch": 2
+      },
+      "correct": 10,
+      "cost": {
+        "cache_hits": 0,
+        "cpu_us": 20736212,
+        "elapsed_us": 57568820,
+        "pairs": 88,
+        "tokens": 5380
+      },
+      "median_ms": 3588.233,
+      "methods": {
+        "different_offering": 2,
+        "entailment": 8,
+        "insufficient": 1
+      },
+      "p95_ms": 21014.319,
+      "unsupported_matches": 0
+    },
+    "changed_predictions": 10,
+    "gained": [
+      "long/051de8c28471ecf30507030f298df203",
+      "long/2693c4ada3b5709d26e19831f1b8cd91",
+      "long/54ed353540c4f19675703d16ad9471cb",
+      "long/5a75e032cd1653d7e79eb1091aa081fe",
+      "long/5f32e62fe345c503f8ccef1157c6fd04",
+      "long/5ffbe305d9a9d5e1c9a3d078f64ab018",
+      "long/71dbdc788cb8c8ebcd1e97b146bbfd8f",
+      "long/87587339a918ad6042a98db250fd2242",
+      "long/9c00b599f1ed282a604da60c4f4ad835",
+      "long/d1896db41d9676f52bfd57b1fe938f86"
+    ],
+    "lost": [],
+    "wrong_both": []
+  },
+  "neutral": {
+    "baseline": {
+      "asserted_matches": 0,
+      "assessments": 105,
+      "confusion": {
+        "match_to_unknown": 47,
+        "nonmatch_to_nonmatch": 1,
+        "nonmatch_to_unknown": 46,
+        "unknown_to_unknown": 11
+      },
+      "correct": 12,
+      "cost": {
+        "cache_hits": 0,
+        "cpu_us": 22286717,
+        "elapsed_us": 52260653,
+        "pairs": 78,
+        "tokens": 4004
+      },
+      "median_ms": 1.92,
+      "methods": {
+        "conflict": 1,
+        "different_offering": 1,
+        "insufficient": 103
+      },
+      "p95_ms": 2615.148,
+      "unsupported_matches": 0
+    },
+    "candidate": {
+      "asserted_matches": 11,
+      "assessments": 105,
+      "confusion": {
+        "match_to_match": 11,
+        "match_to_nonmatch": 5,
+        "match_to_unknown": 31,
+        "nonmatch_to_nonmatch": 15,
+        "nonmatch_to_unknown": 32,
+        "unknown_to_unknown": 11
+      },
+      "correct": 37,
+      "cost": {
+        "cache_hits": 0,
+        "cpu_us": 113773487,
+        "elapsed_us": 270674780,
+        "pairs": 840,
+        "tokens": 39009
+      },
+      "median_ms": 2257.379,
+      "methods": {
+        "different_offering": 20,
+        "entailment": 11,
+        "insufficient": 74
+      },
+      "p95_ms": 4967.483,
+      "unsupported_matches": 0
+    },
+    "changed_predictions": 30,
+    "gained": [
+      "neutral/fc9d1f2df06d2836a1aa",
+      "neutral/a14a03d74ec663fb1ca5",
+      "neutral/8e296d931d6cc67b6e7a",
+      "neutral/5dc33fe588ddc7e29c94",
+      "neutral/a79adf15e7f4b330d372",
+      "neutral/33144f87f85907c15ac7",
+      "neutral/85d571f20ca79c6a4da0",
+      "neutral/edbf68b99567710cc4f4",
+      "neutral/866efe6f94973bd598bf",
+      "neutral/d48bfc337b6063da8d86",
+      "neutral/ff5c22834bd6798d4657",
+      "neutral/6cab047325eded861fd3",
+      "neutral/d03346319019ddb0c728",
+      "neutral/311936d30d409048bf7a",
+      "neutral/0080c22f6782b557f663",
+      "neutral/8e9190038eb56c0c31ce",
+      "neutral/1781a7b0c282beacca61",
+      "neutral/472a6c2783493fb529ab",
+      "neutral/1fb81d7aef87d2dd259e27e5",
+      "neutral/8e2573020f1fcbbeeeac9bae",
+      "neutral/a8575701055b6fef0cd37e14",
+      "neutral/b6443c7e02f0f2dfc08a5141",
+      "neutral/c8360b685b0e6249311c1ff6",
+      "neutral/f3511773bbdf528d16c9ddf3",
+      "neutral/f63ef3a8084dc056e8fe8e"
+    ],
+    "lost": [],
+    "wrong_both": [
+      "neutral/2373ed28d9470820687c",
+      "neutral/011af898f842ecbf4874",
+      "neutral/7f9999471c664a0a9ada363c",
+      "neutral/b780798b175cb39af4c56fd2",
+      "neutral/c0557485ee95edcb4df2d0b9"
+    ]
+  },
+  "newdev": {
+    "baseline": {
+      "asserted_matches": 0,
+      "assessments": 1,
+      "confusion": {
+        "nonmatch_to_nonmatch": 1
+      },
+      "correct": 1,
+      "cost": {
+        "cache_hits": 0,
+        "cpu_us": 520002,
+        "elapsed_us": 765849,
+        "pairs": 6,
+        "tokens": 182
+      },
+      "median_ms": 765.849,
+      "methods": {
+        "different_offering": 1
+      },
+      "p95_ms": 765.849,
+      "unsupported_matches": 0
+    },
+    "candidate": {
+      "asserted_matches": 0,
+      "assessments": 1,
+      "confusion": {
+        "nonmatch_to_nonmatch": 1
+      },
+      "correct": 1,
+      "cost": {
+        "cache_hits": 0,
+        "cpu_us": 779014,
+        "elapsed_us": 2019568,
+        "pairs": 8,
+        "tokens": 226
+      },
+      "median_ms": 2019.568,
+      "methods": {
+        "different_offering": 1
+      },
+      "p95_ms": 2019.568,
+      "unsupported_matches": 0
+    },
+    "changed_predictions": 0,
+    "gained": [],
+    "lost": [],
+    "wrong_both": []
+  },
+  "pooled": {
+    "baseline": {
+      "asserted_matches": 0,
+      "assessments": 117,
+      "confusion": {
+        "match_to_unknown": 56,
+        "nonmatch_to_nonmatch": 2,
+        "nonmatch_to_unknown": 48,
+        "unknown_to_unknown": 11
+      },
+      "correct": 13,
+      "cost": {
+        "cache_hits": 0,
+        "cpu_us": 22832654,
+        "elapsed_us": 53080611,
+        "pairs": 84,
+        "tokens": 4186
+      },
+      "median_ms": 1.981,
+      "methods": {
+        "conflict": 11,
+        "different_offering": 2,
+        "insufficient": 104
+      },
+      "p95_ms": 2615.148,
+      "unsupported_matches": 0
+    },
+    "candidate": {
+      "asserted_matches": 19,
+      "assessments": 117,
+      "confusion": {
+        "match_to_match": 19,
+        "match_to_nonmatch": 5,
+        "match_to_unknown": 32,
+        "nonmatch_to_nonmatch": 18,
+        "nonmatch_to_unknown": 32,
+        "unknown_to_unknown": 11
+      },
+      "correct": 48,
+      "cost": {
+        "cache_hits": 0,
+        "cpu_us": 135288713,
+        "elapsed_us": 330263168,
+        "pairs": 936,
+        "tokens": 44615
+      },
+      "median_ms": 2374.937,
+      "methods": {
+        "different_offering": 23,
+        "entailment": 19,
+        "insufficient": 75
+      },
+      "p95_ms": 5654.756,
+      "unsupported_matches": 0
+    },
+    "changed_predictions": 40,
+    "gained": [
+      "long/051de8c28471ecf30507030f298df203",
+      "long/2693c4ada3b5709d26e19831f1b8cd91",
+      "long/54ed353540c4f19675703d16ad9471cb",
+      "long/5a75e032cd1653d7e79eb1091aa081fe",
+      "long/5f32e62fe345c503f8ccef1157c6fd04",
+      "long/5ffbe305d9a9d5e1c9a3d078f64ab018",
+      "long/71dbdc788cb8c8ebcd1e97b146bbfd8f",
+      "long/87587339a918ad6042a98db250fd2242",
+      "long/9c00b599f1ed282a604da60c4f4ad835",
+      "long/d1896db41d9676f52bfd57b1fe938f86",
+      "neutral/fc9d1f2df06d2836a1aa",
+      "neutral/a14a03d74ec663fb1ca5",
+      "neutral/8e296d931d6cc67b6e7a",
+      "neutral/5dc33fe588ddc7e29c94",
+      "neutral/a79adf15e7f4b330d372",
+      "neutral/33144f87f85907c15ac7",
+      "neutral/85d571f20ca79c6a4da0",
+      "neutral/edbf68b99567710cc4f4",
+      "neutral/866efe6f94973bd598bf",
+      "neutral/d48bfc337b6063da8d86",
+      "neutral/ff5c22834bd6798d4657",
+      "neutral/6cab047325eded861fd3",
+      "neutral/d03346319019ddb0c728",
+      "neutral/311936d30d409048bf7a",
+      "neutral/0080c22f6782b557f663",
+      "neutral/8e9190038eb56c0c31ce",
+      "neutral/1781a7b0c282beacca61",
+      "neutral/472a6c2783493fb529ab",
+      "neutral/1fb81d7aef87d2dd259e27e5",
+      "neutral/8e2573020f1fcbbeeeac9bae",
+      "neutral/a8575701055b6fef0cd37e14",
+      "neutral/b6443c7e02f0f2dfc08a5141",
+      "neutral/c8360b685b0e6249311c1ff6",
+      "neutral/f3511773bbdf528d16c9ddf3",
+      "neutral/f63ef3a8084dc056e8fe8e"
+    ],
+    "lost": [],
+    "wrong_both": [
+      "neutral/2373ed28d9470820687c",
+      "neutral/011af898f842ecbf4874",
+      "neutral/7f9999471c664a0a9ada363c",
+      "neutral/b780798b175cb39af4c56fd2",
+      "neutral/c0557485ee95edcb4df2d0b9"
+    ]
+  }
+}

@@ -3,6 +3,7 @@ import argparse
 from collections import Counter
 import json
 import math
+import os
 from pathlib import Path
 from statistics import median
 import sys
@@ -10,9 +11,13 @@ import sys
 import numpy as np
 from collect import HERE, PANEL, load
 
-sys.path[:0] = [str(HERE.parents[4] / "backend"), str(HERE.parent / "calibration-v3")]
-from report import LABELS, fit, summarize  # noqa: E402
+backend = Path(os.environ.get("STUDY_BACKEND", HERE.parents[4] / "backend")).resolve()
+sys.path[:0] = [str(backend), str(HERE.parent / "calibration-v3")]
 from app.agent import membership as m, membership_calibration as policy, membership_rerank as rr  # noqa: E402
+from report import LABELS, fit, summarize  # noqa: E402
+
+if Path(m.__file__).resolve().parents[2] != backend or m.POLICY_VERSION != "membership-v11":
+    raise ValueError("Set STUDY_BACKEND to the pinned 45b2806 backend directory")
 
 
 def data(raw, panel=PANEL):

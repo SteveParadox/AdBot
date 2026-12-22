@@ -1,0 +1,10 @@
+{"revision": "056c54b1e841933bca975fdac4192aeac0cd959e", "asset": "membership-v1-f7a8bc7dd0922b01", "data": "5a236b5e0a866c1079ea64d2d91985d45333783054ec2beac118e4c6177a4b46"}
+{"id":"62f6877886ba2be5975c7c246bd512bb","prediction":"unknown","method":"insufficient","excerpt":null,"usage":{"tokens":252,"pairs":6,"cache_hits":0,"unavailable":0,"elapsed_us":28338663,"cpu_us":8082828}}
+{"id":"eb201be5c7ec90b6fd89c7490726a2da","prediction":"match","method":"entailment","excerpt":"7e04247d3bc23466f151d9030609ae488cc2050525e2fc856140014dc0d6e7dc","usage":{"tokens":318,"pairs":6,"cache_hits":0,"unavailable":0,"elapsed_us":2305750,"cpu_us":1198176}}
+{"id":"ca6503c3326ab5a0b06fbab9db22a41c","prediction":"unknown","method":"insufficient","excerpt":null,"usage":{"tokens":292,"pairs":6,"cache_hits":0,"unavailable":0,"elapsed_us":1152778,"cpu_us":695580}}
+{"id":"4f5e1fac10be5978ebf797e8394b066e","prediction":"unknown","method":"insufficient","excerpt":null,"usage":{"tokens":302,"pairs":8,"cache_hits":0,"unavailable":0,"elapsed_us":1671157,"cpu_us":790228}}
+{"id":"5b2097eb55bb1dbbbe16b0a7b3d9726d","prediction":"match","method":"entailment","excerpt":"a8b17d8d5d2855198fa4150937cd57bb9d89629c5cd00783d0391b60f4fd7361","usage":{"tokens":263,"pairs":6,"cache_hits":0,"unavailable":0,"elapsed_us":5073518,"cpu_us":841923}}
+{"id":"776848c9c444fa709fcb188746b2f914","prediction":"unknown","method":"insufficient","excerpt":null,"usage":{"tokens":220,"pairs":6,"cache_hits":0,"unavailable":0,"elapsed_us":897656,"cpu_us":560010}}
+{"id":"23472ddf6c0d6335711346fa8d9c3c1e","prediction":"unknown","method":"insufficient","excerpt":null,"usage":{"tokens":320,"pairs":6,"cache_hits":0,"unavailable":0,"elapsed_us":2609209,"cpu_us":1145873}}
+{"id":"1203aa233044febe14de0c8e14100a53","prediction":"unknown","method":"insufficient","excerpt":null,"usage":{"tokens":248,"pairs":6,"cache_hits":0,"unavailable":0,"elapsed_us":1601528,"cpu_us":1001434}}
+{"id":"92df6222dc5c67acddc6e5f446fee5ea","prediction":"unknown","method":"insufficient","excerpt":null,"usage":{"tokens":307,"pairs":6,"cache_hits":0,"unavailable":0,"elapsed_us":1105755,"cpu_us":548322}}

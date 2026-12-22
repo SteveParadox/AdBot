@@ -1,0 +1,79 @@
+[
+  {
+    "id": "62f6877886ba2be5975c7c246bd512bb",
+    "operation": "semantic",
+    "subject": "dry cleaning services",
+    "objective": "I'm looking for dry cleaning services. Identify every qualifying entry.",
+    "name": "Wardrobe Works",
+    "description": "An entry from the spring edition of the directory. We clean your coats, shirts and suits. The editors will update the profile of Wardrobe Works next month."
+  },
+  {
+    "id": "eb201be5c7ec90b6fd89c7490726a2da",
+    "operation": "semantic",
+    "subject": "fully remote technical writer jobs",
+    "objective": "Which listings are for fully remote technical writer jobs?",
+    "name": "Field Manual Author",
+    "description": "An entry from the spring edition of the directory. Work from anywhere writing and maintaining equipment manuals for a pump manufacturer. No office attendance. The editors will update the profile of Field Manual Author next month."
+  },
+  {
+    "id": "ca6503c3326ab5a0b06fbab9db22a41c",
+    "operation": "semantic",
+    "subject": "simultaneous interpreting services",
+    "objective": "Provide the list of simultaneous interpreting services for conferences.",
+    "name": "Wait Your Turn",
+    "description": "Consecutive interpreting service for conferences. The speaker pauses after each paragraph for our interpreter. Our editorial team updates these pages every week. The entry for Wait Your Turn was last reviewed on Monday."
+  },
+  {
+    "id": "4f5e1fac10be5978ebf797e8394b066e",
+    "operation": "semantic",
+    "subject": "refrigerated warehousing services",
+    "objective": "I need refrigerated warehousing services for food products.",
+    "name": "Four Walls",
+    "description": "Installs cooling equipment in food warehouses. The editors first featured Four Walls in the summer. This page belongs to their annual review."
+  },
+  {
+    "id": "5b2097eb55bb1dbbbe16b0a7b3d9726d",
+    "operation": "semantic",
+    "subject": "industrial floor scrubbers",
+    "objective": "Does the equipment list contain any industrial floor scrubbers? Give me the full list.",
+    "name": "Fresh Deck",
+    "description": "Walk-behind floor washing machine for warehouses with two rotating scrub brushes. The editors first featured Fresh Deck in the summer. This page belongs to their annual review.",
+    "label": "Janitorial"
+  },
+  {
+    "id": "776848c9c444fa709fcb188746b2f914",
+    "operation": "semantic",
+    "subject": "bike sharing services",
+    "objective": "Which listings are bike sharing services?",
+    "name": "Wheel Network",
+    "description": "Our editors added Wheel Network to the index in November. The entry has since been reviewed twice. Travel more easily across the city."
+  },
+  {
+    "description": "Our readers suggested Tallow Shield for this edition. Protective glass for robotic welders. Fabricators also buy these panes when building their own laser metal cutters. We publish updates on the first day of each month.",
+    "id": "23472ddf6c0d6335711346fa8d9c3c1e",
+    "label": "Consumables",
+    "name": "Tallow Shield",
+    "objective": "Which robotic welding machines does this supplier offer?",
+    "operation": "semantic",
+    "subject": "robotic welding machines",
+    "tags": [
+      "replacement parts"
+    ]
+  },
+  {
+    "id": "1203aa233044febe14de0c8e14100a53",
+    "operation": "semantic",
+    "subject": "predictive AI platform",
+    "objective": "Identify every predictive AI platform in this inventory.",
+    "name": "Frame Lake",
+    "description": "An entry from the spring edition of the directory. AI platform for automatic video color grading. The editors will update the profile of Frame Lake next month."
+  },
+  {
+    "id": "92df6222dc5c67acddc6e5f446fee5ea",
+    "operation": "semantic",
+    "objective": "Find private meeting spaces with a projector.",
+    "subject": "private meeting spaces with a projector",
+    "name": "Perch",
+    "description": "Exclusive hire of our boardroom includes presentation equipment. The room is reserved for groups, never individual study. The editors first featured Perch in the summer. This page belongs to their annual review."
+  }
+]
