@@ -93,7 +93,20 @@ def expect_link(memory, destination):
     return memory.setdefault("source_anchor", {"location": location})["location"] == location
 
 
-def _matches(name, page, anchor):
+def _asks_about_destination(memory, short):
+    """A report can contain named records other than the report itself."""
+    objective = memory.get("planning", {}).get("specification", {}).get("objective", "")
+    text = " ".join(objective.split())
+    directive = re.match(QUESTION_PREFIX, text, re.I)
+    if not directive["destination"]:
+        return False
+    question = text[directive.end():]
+    tokens = source_names(question)[0]
+    return bool(re.search(r"\b(?:it|he|she|they|his|her|their|its)\b", question, re.I)
+                or (short and any(tokens[i:i + len(short)] == short for i in range(len(tokens)))))
+
+
+def _matches(name, page, anchor, memory):
     if not usable_document(page.get("http_status")):
         return False
     if anchor and _location(page) != anchor["location"]:
@@ -107,7 +120,7 @@ def _matches(name, page, anchor):
     # A matching title does not override a different named record
     # governing every available excerpt. Check before candidate capture.
     headings = {chunk.get("heading") or "" for chunk in chunks}
-    if len(headings) == 1:
+    if len(headings) == 1 and _asks_about_destination(memory, short):
         heading = next(iter(headings))
         words = heading.split()
         if (len(words) >= 2 and all(word[0].isupper() for word in words)
@@ -150,7 +163,7 @@ def _canonical_read(name, before, after, destination, redirect, memory):
     shorter, longer = sorted((destination, final), key=len)
     return (not shorter.endswith("/") and not any(c in shorter for c in "?#")
             and longer == shorter + "/" and _location(before) != _location(after)
-            and not destination_restricted(memory, final) and _matches(name, after, None))
+            and not destination_restricted(memory, final) and _matches(name, after, None, memory))
 
 
 def bind_link(memory, before, after, step_id, destination, *, name=None, redirect=None):
@@ -203,7 +216,7 @@ def selection_context(memory, name, page, quote):
     """Manual extraction has the same source and field constraints as automatic capture."""
     anchor = memory.get("source_anchor")
     chunks = [chunk for chunk in page.get("research_chunks", ()) if chunk["quote"] == quote]
-    if not anchor or not _matches(name, page, anchor) or len(chunks) != 1:
+    if not anchor or not _matches(name, page, anchor, memory) or len(chunks) != 1:
         raise ValueError("Choose one observed excerpt on the requested source")
     return rendered_context(chunks[0], page.get("title", ""))
 
@@ -213,7 +226,7 @@ def observe(memory, name, page):
     if not name:
         return True
     anchor = memory.get("source_anchor")
-    accepted = _matches(name, page, anchor)
+    accepted = _matches(name, page, anchor, memory)
     if accepted and not anchor:
         anchor = memory["source_anchor"] = {"location": _location(page)}
     if anchor:
@@ -332,7 +345,7 @@ def confirmed(session, task, runner):
     if _LIVE.search(" ".join((task.objective, *spec["success_criteria"]))):
         latest = session.scalar(select(AgentStep.observation).where(
             AgentStep.job_id == task.job_id).order_by(AgentStep.number.desc()).limit(1))
-        if (not latest or not _matches(name, latest, anchor)
+        if (not latest or not _matches(name, latest, anchor, memory)
                 or not set().union(*pending.values()) <= _observed(latest)):
             return False
     # The source of an excerpt may be the read performed by its step rather
@@ -342,6 +355,6 @@ def confirmed(session, task, runner):
     ).where(AgentStep.job_id == task.job_id, AgentStep.id.in_(pending.keys())).execution_options(yield_per=8))
     for key, before, after in observations:
         for page in (before, after):
-            if page and _matches(name, page, anchor):
+            if page and _matches(name, page, anchor, memory):
                 pending[key].difference_update(_observed(page))
     return not any(pending.values())
