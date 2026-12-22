@@ -667,12 +667,21 @@ class AgentRunner(Runner):
                     **structured, "records": qualified,
                 } if enumeration else structured} if structured else {}),
         }
+        interrupted_review = None
         if confirm_navigation:
             verification = await database_call(landing.confirm, self, decision)
             if not await landing.rendered(self.controller.page, self.memory["evidence"][0]):
                 raise ValueError("The named landing heading is hidden or has changed")
         elif research and not structured:
-            verification = await self.verify_research(verification_payload, claim_checks)
+            from .isolated_review import InterruptedReview
+
+            try:
+                verification = await self.verify_research(verification_payload, claim_checks)
+            except InterruptedReview as exc:
+                # Review surviving approvals and checkpoint withheld IDs before
+                # restoring the original failure to the provider recovery path.
+                verification = exc.verification
+                interrupted_review = exc.error
         else:
             verification = await self.ask_model("verify", verification_payload, Verification)
         if enumeration:
@@ -803,6 +812,8 @@ class AgentRunner(Runner):
                                    "Do not repeat an unchanged completion or weaken the objective.",
                 }
                 await self.checkpoint(self.controller)
+                if interrupted_review is not None:
+                    raise interrupted_review
             if enumeration:
                 if (retainable and capture_check and capture_check.met and capture_check.evidence_ids
                         and set(capture_check.evidence_ids) <= verification_ids):

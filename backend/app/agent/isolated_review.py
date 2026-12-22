@@ -1,11 +1,21 @@
 """Recheck malformed group citations without accepting or clipping the group vote."""
 from .budgeting import model_call_available
 from .contracts import Verification
-from .model import ModelBudgetExceeded, ModelContextExceeded
+from .model import (ModelBudgetExceeded, ModelContextExceeded, ModelDeadlineExceeded, ModelError,
+                    ModelRefusal, ModelUnclearRejection)
 from .research import verification_failures
 
 
 MAX_RECHECKS = 2
+
+
+class InterruptedReview(Exception):
+    """Carry a failed vote through normal critique before surfacing the provider error."""
+
+    def __init__(self, error: ModelError, verification: Verification):
+        super().__init__("Isolated claim review interrupted")
+        self.error = error
+        self.verification = verification
 
 
 def _candidates(payload, claims, verdict):
@@ -51,6 +61,7 @@ async def recheck_grouped(runner, payload, claims, verdict):
     if not pending or type(used) is not int or not 0 <= used < MAX_RECHECKS:
         return verdict
     replacements = {}
+    interrupted = None
     for label, claim, row in pending[:MAX_RECHECKS - used]:
         if not model_call_available(memory.get("adaptive_budget"), len(memory.get("model_requests", ())), "verify"):
             break
@@ -66,14 +77,22 @@ async def recheck_grouped(runner, payload, claims, verdict):
             vote = await runner.ask_model("verify", isolated, Verification, wait_for_provider=False, isolated_review=True)
         except (ModelBudgetExceeded, ModelContextExceeded):
             break
+        except (ModelDeadlineExceeded, ModelRefusal, ModelUnclearRejection):
+            raise
+        except ModelError as exc:
+            interrupted = exc
+            break
         if (verification_failures(vote, [label], claims[label], claims)
                 or vote.checks[0].evidence_ids != claim["evidence_ids"]):
             break
         replacements[label] = vote.checks[0]
-    if not replacements:
+    if not replacements and interrupted is None:
         return verdict
-    return Verification(
-        complete=len(replacements) == len(pending),
+    result = Verification(
+        complete=interrupted is None and len(replacements) == len(pending),
         checks=[replacements.get(row.criterion, row) for row in verdict.checks],
         explanation="Objective checks retained. Grouped citations require separate claim approval.",
     )
+    if interrupted is not None:
+        raise InterruptedReview(interrupted, result) from interrupted
+    return result

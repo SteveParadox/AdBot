@@ -160,3 +160,63 @@ async def test_missing_observation_fails_before_verification():
     with pytest.raises(ValueError, match="unobserved"):
         await runner.complete(decision)
     assert not calls
+
+
+@pytest.mark.parametrize(("fault", "dispatch", "retained"), [
+    ("first_valid", 2, ["a"]),
+    (None, 2, []),
+    (None, 3, ["a"]),
+    ("contradiction", 3, []),
+])
+async def test_interrupted_review_checkpoints_only_prior_approved_excerpts(fault, dispatch, retained):
+    from app.agent.model import ModelProvidersUnavailable
+
+    runner, decision, calls = case(fault=fault)
+    original = runner.ask_model
+    outage = ModelProvidersUnavailable([{"provider": "fixture", "reason": "timeout"}])
+    checkpoints = []
+
+    async def ask(*args, **kwargs):
+        if len(calls) + 1 == dispatch:
+            raise outage
+        return await original(*args, **kwargs)
+
+    async def checkpoint(controller):
+        checkpoints.append(runner.memory.get("research_partial", {}))
+
+    runner.ask_model = ask
+    runner.checkpoint = checkpoint
+    with pytest.raises(ModelProvidersUnavailable) as caught:
+        await runner.complete(decision)
+    assert caught.value is outage
+    assert len(checkpoints) == 1
+    partial = checkpoints[0]
+    assert not partial.get("verification", {}).get("complete")
+    assert [key for claim in partial.get("claims", ()) for key in claim["evidence_ids"]] == retained
+    if fault == "contradiction":
+        assert runner.memory["claim_review"]["disputed"]
+    else:
+        assert set(runner.memory["withheld_research_evidence"]) == {"a", "b"} - set(retained)
+
+
+@pytest.mark.parametrize("failure", ["ModelRefusal", "ModelUnclearRejection", "ModelDeadlineExceeded",
+                                     "ModelAccountingError"])
+async def test_terminal_failure_during_isolated_review_stops_immediately(failure):
+    from app.agent import model
+
+    runner, decision, calls = case()
+    original = runner.ask_model
+    error = getattr(model, failure)("stop")
+
+    async def ask(*args, **kwargs):
+        if kwargs.get("isolated_review"):
+            raise error
+        return await original(*args, **kwargs)
+
+    runner.ask_model = ask
+    with pytest.raises(type(error)) as caught:
+        await runner.complete(decision)
+    assert caught.value is error
+    assert len(calls) == 1
+    assert not runner.memory.get("research_partial")
+    assert "claim_review" not in runner.memory
