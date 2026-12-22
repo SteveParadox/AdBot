@@ -391,7 +391,7 @@ class AgentRunner(Runner):
         task.memory = saved_memory
         return task
 
-    async def checkpoint(self, controller):
+    async def _checkpoint_data(self, controller):
         from ..public_urls import sensitive_url
 
         # Never persist a bearer URL, or restore a modified version of one.
@@ -407,12 +407,19 @@ class AgentRunner(Runner):
         self.memory["failures"] = self.memory["failures"][-30:]
         self.memory["answers"] = self.memory["answers"][-10:]
         state = await controller.context.storage_state() if self.options["session_persistence"] else None
-        saved_memory = json.loads(json.dumps(self.memory))
+        return json.loads(json.dumps(self.memory)), state
+
+    def _write_checkpoint(self, session, saved_memory, state):
+        task = self._persist_memory(session, saved_memory)
+        if state is not None:
+            task.encrypted_session = encrypt_session(state)
+
+    async def checkpoint(self, controller):
+        snapshot = await self._checkpoint_data(controller)
+
         def save_checkpoint():
             with transaction() as session:
-                task = self._persist_memory(session, saved_memory)
-                if state is not None:
-                    task.encrypted_session = encrypt_session(state)
+                self._write_checkpoint(session, *snapshot)
 
         await database_call(save_checkpoint)
 
@@ -1195,6 +1202,10 @@ class AgentRunner(Runner):
             # including partial-result verification, is safe in this attempt.
             raise
         except (RuntimeError, ValueError) as exc:
+            # Never publish a partial answer from a tentative observation or
+            # overwrite an action whose commit was not acknowledged.
+            if getattr(self, "_pending_observation", False):
+                raise
             recent = self.memory.get("recent_actions", [])
             if (getattr(self, "research_mode", False) and self.memory["evidence"]
                     and not self.memory.get("research_partial") and not isinstance(exc, BrowserCrashed)
@@ -1408,6 +1419,7 @@ class AgentRunner(Runner):
             semantic_key = None
             prevented = False
             rejected_source = False
+            before_observation = None
             len_before = len(self.memory["evidence"])
             try:
                 with controller.engine.phase("decision"):
@@ -1857,6 +1869,10 @@ class AgentRunner(Runner):
                     outcome["interaction"]["confirmation_digest"] = proof
                     outcome["interaction"]["confirmed_operation"] = controller.effect_operation
                 if research and not no_browser_action:
+                    # A new excerpt is only auditable together with the
+                    # post-action observation in this step's receipt.
+                    before_observation = json.dumps(self.memory)
+                    self._pending_observation = True
                     self.rank_research(after)
                     if decision is requested_read:
                         source_scope.bind_link(self.memory, observation, after, step_id, decision.url)
@@ -1971,10 +1987,17 @@ class AgentRunner(Runner):
                     self.memory.pop("semantic_attempts", None)
                 elif semantic_key is not None:
                     self.record_semantic_attempt(semantic_key)
-                await self.checkpoint(controller)
+                snapshot = None
+                if before_observation is not None:
+                    snapshot = await self._checkpoint_data(controller)
+                else:
+                    await self.checkpoint(controller)
+
                 def record_success():
                     with transaction() as session:
                         job = owned_job(session, self.id, self.token, write=True)
+                        if snapshot is not None:
+                            self._write_checkpoint(session, *snapshot)
                         step = session.get(AgentStep, step_id)
                         from .effects import reconcile
                         reconcile(job, step, controller.effect_key, outcome.get("interaction") or {})
@@ -1996,6 +2019,7 @@ class AgentRunner(Runner):
                         )
 
                 await database_call(record_success)
+                self._pending_observation = False
             except (ModelContextExceeded, ModelDeadlineExceeded, ModelProvidersUnavailable,
                     ModelRefusal, ModelUnclearRejection):
                 raise
@@ -2004,6 +2028,13 @@ class AgentRunner(Runner):
                     # Leave the in-flight read visible to the worker. A saved
                     # capture will be rechecked against the interrupted step.
                     raise
+                if before_observation is not None:
+                    # Keep the same dictionary shared with the controller.
+                    # A fresh inspection can capture the destination again
+                    # under a new step if recovery is still permitted.
+                    self.memory.clear()
+                    self.memory.update(json.loads(before_observation))
+                    next_observation = None
                 decision_data = locals().get("decision")
                 key = (
                     action_key(decision_data.model_dump()) if isinstance(decision_data, Decision) else f"model:{number}"
@@ -2105,6 +2136,7 @@ class AgentRunner(Runner):
 
                 if not await database_call(record_failure):
                     raise
+                self._pending_observation = False
                 if ambiguous_write:
                     raise RuntimeError(str(exc)) from exc
                 try:

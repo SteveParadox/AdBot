@@ -59,7 +59,7 @@ class Guide:
         return {}
 
 
-@pytest.mark.parametrize("failure", ["browser", "cancel", "lost_lease", "invalid", "lost_ack", "rollback"])
+@pytest.mark.parametrize("failure", ["browser", "cancel", "lost_lease", "invalid", "lost_ack", "rollback", "transaction_abort"])
 async def test_committed_read_survives_failed_progress_checkpoint(client, target, agent_config, monkeypatch, failure):  # noqa: F811
     task = new_task(client, target, "Visit Birch Basin. What is the area?", mode="autonomous",
                     memory_enabled=False, max_steps=4)
@@ -80,12 +80,15 @@ async def test_committed_read_survives_failed_progress_checkpoint(client, target
 
     def rollback(session, job_id, kind, *args, **kwargs):
         if kind == "agent_action_completed":
+            session.flush()
+            if failure == "transaction_abort":
+                raise RuntimeError("Write cancelled before commit")
             raise ValueError("Rollback before commit")
         emit(session, job_id, kind, *args, **kwargs)
 
     if failure == "lost_ack":
         monkeypatch.setattr(runner_module, "database_call", lost_ack)
-    if failure == "rollback":
+    if failure in {"rollback", "transaction_abort"}:
         monkeypatch.setattr(agent_config, "agent_max_retries", 1)
         monkeypatch.setattr(runner_module, "emit", rollback)
 
@@ -108,7 +111,9 @@ async def test_committed_read_survives_failed_progress_checkpoint(client, target
                 raise asyncio.CancelledError
         await checkpoint(self, controller)
 
-    async def run(self):
+    async def execute_steps(self, page, context):
+        self.controller = guide
+
         async def permitted(url):
             return self.policy.check(url)
 
@@ -117,6 +122,10 @@ async def test_committed_read_survives_failed_progress_checkpoint(client, target
         route = select_route(self.objective, self.options)
         await self.execute_routed_steps(guide, route, True)
 
+    async def run(self):
+        await self.execute_page(None, None)
+
+    monkeypatch.setattr(AgentRunner, "execute_steps", execute_steps)
     monkeypatch.setattr(AgentRunner, "run", run)
     monkeypatch.setattr(AgentRunner, "checkpoint", interrupt)
     await execute(*claim())
@@ -125,8 +134,18 @@ async def test_committed_read_survives_failed_progress_checkpoint(client, target
         assert guide.dispatched == [TARGET]
         step, = session.scalars(select(AgentStep).where(AgentStep.job_id == job.id))
         events = list(session.scalars(select(AutomationEvent.event_type).where(AutomationEvent.job_id == job.id)))
+        if failure == "transaction_abort":
+            assert not receipts and job.status == "failed"
+            memory = session.get(AgentTask, task["id"]).memory
+            assert not memory["evidence"] and not memory["recent_actions"]
+            assert not memory.get("research_partial")
+            assert "agent_action_completed" not in events
+            assert "Write cancelled before commit" in job.error_message
+            return
         if failure == "rollback":
             assert not receipts and job.status == step.status == "failed"
+            memory = session.get(AgentTask, task["id"]).memory
+            assert not memory["evidence"] and not memory["recent_actions"]
             assert "agent_action_completed" not in events
             assert "agent_replanning" in events
             assert step.outcome["cause"] == "Rollback before commit"
