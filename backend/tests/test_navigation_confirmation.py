@@ -11,7 +11,10 @@ GOAL = "Click the new exhibit for Harbor Glass once and verify that the Harbor G
 
 
 @pytest.mark.browser
-@pytest.mark.parametrize("case", ["plain", "event", "retry", "wrong", "modal", "redirect", "stale", "unavailable", "concealed", "switch"])
+@pytest.mark.parametrize("case", [
+    "plain", "event", "retry", "wrong", "modal", "redirect", "stale", "unavailable", "concealed", "switch",
+    "blocked", "ready", "busy", "subheading",
+])
 async def test_after_click_provider_failure(client, agent_config, monkeypatch, case):  # noqa: F811
     visits = []
     calls = []
@@ -25,6 +28,14 @@ async def test_after_click_provider_failure(client, agent_config, monkeypatch, c
         <a href="/exhibit" onclick="if(event.isTrusted) document.cookie='clicked=yes; SameSite=Strict'">
         River Books — Mock Ad</a></aside>"""
         landing = "<title>River Books</title><h1>River Books landing page</h1><p>Welcome to River Books.</p>"
+    elif case == "blocked":
+        landing += "<p>404 Page not found</p>"
+    elif case == "subheading":
+        landing += "<h4>403 Forbidden</h4>"
+    elif case == "busy":
+        landing = '<main aria-busy="true">' + landing + "</main>"
+    elif case == "ready":
+        landing += "<p>Our talk explains how to fix 403 Forbidden errors.</p>"
     elif case == "wrong":
         landing = "<title>Harbor Glass</title><h1>Glass Harbor</h1>"
     elif case == "modal":
@@ -92,7 +103,7 @@ async def test_after_click_provider_failure(client, agent_config, monkeypatch, c
     assert visits.count("/exhibit") == 1, (visits, calls, state.get("error_message"))
     if case == "event":
         assert visits.count("trusted_click") == 1
-    if case not in {"plain", "event", "retry"}:
+    if case not in {"plain", "event", "retry", "ready"}:
         assert state["status"] == "failed" and not state.get("result")
         assert calls == ["decide"]
         return
@@ -143,7 +154,7 @@ def test_permissions_and_output_contracts_remain_binding(override):
 
 
 @pytest.mark.parametrize("fault", [
-    "control", "status", "stale_heading", "title", "hidden", "redirect", "same_tab", "modal",
+    "uncertain", "post_error", "control", "status", "stale_heading", "title", "hidden", "redirect", "same_tab", "modal",
     "blocked", "incomplete_scan", "second_click", "direct", "fallback", "no_dispatch", "edited",
     "rebound", "changed_source", "missing_step", "denied", "claim", "unverified", "side_effect",
 ])
@@ -171,7 +182,7 @@ def test_worker_revalidates_the_original_action_and_next_document(fault):
     first = SimpleNamespace(id=31, number=1, approved=None, status="succeeded", decision=click,
                             observation=before, outcome=outcome)
     _, proposed = intent.propose(after, 32)
-    last = SimpleNamespace(id=32, number=2, status="succeeded", decision=proposed.model_dump(), observation=after)
+    last = SimpleNamespace(id=32, number=2, status="succeeded", outcome={}, decision=proposed.model_dump(), observation=after)
     rows = [first, last]
     session = SimpleNamespace(scalars=lambda stmt: rows)
     source, checks = intent.verify(first, last, GOAL)
@@ -179,6 +190,8 @@ def test_worker_revalidates_the_original_action_and_next_document(fault):
                   evidence=[dict(source, verification_status="verified")])
     assert landing.current(session, task, result)
     mutations = {
+        "uncertain": lambda: outcome.update(uncertain_submission=True),
+        "post_error": lambda: rows.append(SimpleNamespace(number=3, status="failed", decision={}, outcome={})),
         "control": lambda: link.update(element_id="other"),
         "status": lambda: after.update(http_status=206),
         "stale_heading": lambda: after["headings"].append("Gone"),
@@ -204,3 +217,31 @@ def test_worker_revalidates_the_original_action_and_next_document(fault):
     }
     mutations[fault]()
     assert not landing.current(session, task, result)
+
+
+@pytest.mark.parametrize(("body", "blocked"), [
+    ("404 Page not found", True),
+    ("Service temporarily unavailable", True),
+    ("403 Forbidden", True),
+    ("Access denied", True),
+    ("Sign in to continue", True),
+    ("Error 502: Bad gateway", True),
+    ("Loading…", True),
+    ("This page is unavailable.", True),
+    ("Welcome to Harbor Glass.", False),
+    ("Our workshop explains 404 Page not found messages.", False),
+    ("403 Forbidden is one of the errors in this guide.", False),
+    ("Loading docks open at 9.", False),
+])
+def test_page_readiness_requires_more_than_http_success(body, blocked):
+    from app.agent.landing import request
+
+    intent = request(GOAL, {"mode": "autonomous", "success_criteria": [GOAL]})
+    after = dict(url="https://demo.test/exhibit", tab_id="1", title="Harbor Glass", http_status=200,
+                 headings=["Harbor Glass landing page"], text=f"Harbor Glass landing page\n{body}",
+                 observation_metrics=dict(blocking_modal=False))
+    if blocked:
+        with pytest.raises(ValueError):
+            intent.propose(after, 2)
+    else:
+        assert intent.propose(after, 2)[0]["quote"] == after["headings"][0]
