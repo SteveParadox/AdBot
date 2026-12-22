@@ -131,10 +131,19 @@ def retain_progress(memory, verification, criteria, offered, claim_checks, suppo
 
 
 def _partial(evidence, ids, supported, criteria):
+    from .research import evidence_scope
+
     selected = [row for key, row in evidence.items() if key in ids]
+    groups = defaultdict(list)
+    for row in selected:
+        # Group literal repeats only after each observation passed review.
+        # Preserve provenance and distinguish otherwise identical field values.
+        key = (row["quote"], evidence_scope(row), row.get("heading"), row.get("record_subject"))
+        groups[key].append(row["id"])
     return {
         "partial": True,
-        "claims": [{"text": row["quote"], "evidence_ids": [row["id"]]} for row in selected],
+        "claims": [{"text": key[0], "evidence_ids": refs[start:start + 20]}
+                   for key, refs in groups.items() for start in range(0, len(refs), 20)],
         "evidence": selected,
         "verification": {"complete": False, "explanation": "The retained excerpts do not establish full completion.",
                          "supported_criteria": supported,

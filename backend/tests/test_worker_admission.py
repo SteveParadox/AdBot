@@ -142,3 +142,21 @@ def test_shared_model_reservation_does_not_escape_a_rollback(live):
     assert runner.memory.get("model_requests", []) == history
     dispatch()
     assert runner.memory["model_requests"] == history + [{"purpose": "decide"}]
+
+
+def test_isolated_verification_debit_survives_worker_restore_and_stale_state(live):
+    from app.agent.model import ModelCallBudgetExceeded
+
+    runner, _ = launch(live, "model")
+    key, token, _ = live
+    reservation = {"purpose": "verify", "isolated_review": True}
+    runner.account(9, 4, 0, True, reservation)
+    restored = AgentRunner(key, token)
+    assert restored.isolated_reviews == 1
+    restored.account(9, 4, 0, True, reservation)
+    before = snapshot(key)
+    assert before[0]["isolated_reviews"] == 2
+    assert before[1:4] == (2, 18, 8)
+    with pytest.raises(ModelCallBudgetExceeded):
+        runner.account(9, 4, 0, True, reservation)
+    assert snapshot(key) == before
