@@ -73,6 +73,7 @@ class AgentRunner(Runner):
             self.deadline = job.started_at + self.cfg["max_duration_seconds"]
             self.objective, self.mode = task.objective, task.mode
             self.memory_owner, self.memory_namespace = job.owner, job.website_id
+            self.isolated_reviews = job.execution_state.get("isolated_reviews", 0)
             self.memory = {
                 "visited_urls": [],
                 "evidence": [],
@@ -220,6 +221,14 @@ class AgentRunner(Runner):
                     provider=provider,
                     model=settings().model_providers()[provider_index][2],
                 )
+            if (reservation or {}).get("isolated_review"):
+                from .isolated_review import MAX_RECHECKS
+
+                # Debit with dispatch, independently of the last browser checkpoint.
+                used = job.execution_state.get("isolated_reviews", 0)
+                if reservation["purpose"] != "verify" or type(used) is not int or not 0 <= used < MAX_RECHECKS:
+                    raise ModelCallBudgetExceeded("Isolated claim review budget exhausted")
+                job.execution_state = {**job.execution_state, "isolated_reviews": used + 1}
             task.model_calls += 1
             metrics = list(task.memory.get("model_requests", self.memory.get("model_requests", ())))
             metrics.append({k: v for k, v in (reservation or {}).items() if k in {
@@ -288,7 +297,8 @@ class AgentRunner(Runner):
             if not model_call_available(task.memory.get("adaptive_budget"), task.model_calls, purpose):
                 raise ModelCallBudgetExceeded("No task calls remain for provider recovery")
 
-    async def ask_model(self, kind, payload, schema, observation=None, *, wait_for_provider=True, client=None):
+    async def ask_model(self, kind, payload, schema, observation=None, *, wait_for_provider=True, client=None,
+                        isolated_review=False):
         research = getattr(self, "research_mode", False)
         image = (
             settings().artifact_dir / observation["screenshot_path"]
@@ -305,6 +315,8 @@ class AgentRunner(Runner):
             nonlocal inference_admissions
             if len(args) >= 5 and args[3] and isinstance(args[4], dict):
                 args = (*args[:4], {**args[4], "purpose": kind})
+                if isolated_review:
+                    args[4]["isolated_review"] = True
             # All model purposes share one serialized admission/accounting path.
             async with self.classification_account_lock:
                 if not args[3] and hasattr(selected_client, "usage_totals"):
@@ -337,7 +349,7 @@ class AgentRunner(Runner):
                                 and self.memory.get("evidence") else 0)
                 selected_client = client or self.model
                 tier = self.memory.get("adaptive_budget", {}).get("tier")
-                attempt_limit = 4 if tier == "configured" else 3
+                attempt_limit = 1 if isolated_review else (4 if tier == "configured" else 3)
                 selected_client.provider_attempt_limit = max(0, attempt_limit - inference_admissions)
                 try:
                     return await selected_client.request(
@@ -662,12 +674,21 @@ class AgentRunner(Runner):
                     **structured, "records": qualified,
                 } if enumeration else structured} if structured else {}),
         }
+        interrupted_review = None
         if confirm_navigation:
             verification = await database_call(landing.confirm, self, decision)
             if not await landing.rendered(self.controller.page, self.memory["evidence"][0]):
                 raise ValueError("The named landing heading is hidden or has changed")
         elif research and not structured:
-            verification = await self.verify_research(verification_payload, claim_checks)
+            from .isolated_review import InterruptedReview
+
+            try:
+                verification = await self.verify_research(verification_payload, claim_checks)
+            except InterruptedReview as exc:
+                # Review surviving approvals and checkpoint withheld IDs before
+                # restoring the original failure to the provider recovery path.
+                verification = exc.verification
+                interrupted_review = exc.error
         else:
             verification = await self.ask_model("verify", verification_payload, Verification)
         if enumeration:
@@ -798,6 +819,8 @@ class AgentRunner(Runner):
                                    "Do not repeat an unchanged completion or weaken the objective.",
                 }
                 await self.checkpoint(self.controller)
+                if interrupted_review is not None:
+                    raise interrupted_review
             if enumeration:
                 if (retainable and capture_check and capture_check.met and capture_check.evidence_ids
                         and set(capture_check.evidence_ids) <= verification_ids):
@@ -2593,9 +2616,10 @@ class AgentRunner(Runner):
                 selected.append(evidence[identifier])
         return selected
 
-    async def verify_research(self, payload, claim_checks, *, split=False):
+    async def verify_research(self, payload, claim_checks, *, proposals=None):
         """Split oversized requests by criterion without dropping claim citations."""
         criteria = payload["success_criteria"]
+        split = proposals is not None
         if not split and getattr(self, "factual_lookup", False):
             # The verifier needs the actual passages, including alternatives
             # and their provenance. Keep our ranking guesses and ledger local.
@@ -2621,20 +2645,27 @@ class AgentRunner(Runner):
                 if not set(check.evidence_ids) <= offered:
                     check.met = False
                     verification.complete = False
+            if not split and verification.complete and len(claim_checks) > 1:
+                from .isolated_review import recheck_grouped
+
+                return await recheck_grouped(self, payload, claim_checks, verification)
             return verification
         if len(criteria) == 1:
             return Verification(complete=False, explanation="This verification check exceeds provider context.",
                                 checks=[{"criterion": criteria[0], "met": False}])
+        # Preserve the original labels through recursive splits. A reduced
+        # batch no longer has the indices of the complete proposal list.
+        if proposals is None:
+            proposals = {f"Claim {i}: {claim['text']}": claim for i, claim in enumerate(payload["claims"], 1)}
         midpoint = len(criteria) // 2
         results = []
         for batch in (criteria[:midpoint], criteria[midpoint:]):
             batch_payload = {**payload, "success_criteria": batch}
             if all(check in claim_checks for check in batch):
                 ids = set().union(*(claim_checks[check] for check in batch))
-                batch_payload["claims"] = [payload["claims"][int(check.split(":", 1)[0].split()[1]) - 1]
-                                           for check in batch]
+                batch_payload["claims"] = [proposals[check] for check in batch]
                 batch_payload["evidence"] = [row for row in payload["evidence"] if row["id"] in ids]
-            results.append(await self.verify_research(batch_payload, claim_checks, split=True))
+            results.append(await self.verify_research(batch_payload, claim_checks, proposals=proposals))
         return Verification(complete=all(result.complete for result in results),
                             explanation="Verification combined across bounded criterion batches.",
                             checks=[check for result in results for check in result.checks])

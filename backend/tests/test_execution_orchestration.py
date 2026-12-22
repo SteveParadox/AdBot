@@ -379,3 +379,30 @@ async def test_final_research_step_does_not_consume_an_unusable_navigation(suppo
         assert proposed is None
     assert await runner.research_decision(view, final=True) is None
     assert calls == ["synthesize"]
+
+
+async def test_nested_verification_batches_preserve_original_claim_identities():
+    runner = object.__new__(AgentRunner)
+    claims = [{"text": f"Reading {index}", "evidence_ids": [str(index)]} for index in range(1, 5)]
+    labels = {f"Claim {i}: {claim['text']}": {str(i)} for i, claim in enumerate(claims, 1)}
+
+    async def ask(_kind, payload, _schema):
+        criteria = payload["success_criteria"]
+        if len(criteria) > 1:
+            raise ModelContextExceeded("Single vote limit")
+        label, = criteria
+        if label in labels:
+            claim, = payload["claims"]
+            assert claim == claims[list(labels).index(label)]
+            assert {row["id"] for row in payload["evidence"]} == labels[label]
+        else:
+            assert payload["claims"] == claims
+        return Verification(complete=True, explanation="Fixture verifier",
+                            checks=[{"criterion": label, "met": True, "evidence_ids": sorted(labels.get(label, {"1"}))}])
+
+    runner.ask_model = ask
+    result = await runner.verify_research({
+        "success_criteria": ["Full coverage", *labels], "claims": claims,
+        "evidence": [{"id": str(i)} for i in range(1, 5)],
+    }, labels)
+    assert result.complete and [check.criterion for check in result.checks] == ["Full coverage", *labels]
