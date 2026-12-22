@@ -36,7 +36,12 @@ The focused run used `tests/test_worker_refill.py` before the final policy-shrin
 Run the following from the backend of `56f5dd4`. The preliminary red run used only `tests/test_queue_contention.py` staged on `3162cc1` without the final two parametrized tests. The focused 11-case run preceded return-value normalization for a missing external hold. The broad run included all 15 queue tests on the final patch.
 
 ~~~sh
-python -m pytest -q --tb=short -m 'not browser'   tests/test_queue_contention.py tests/test_concurrency.py tests/test_concurrency_audit.py   tests/test_stage4_lease_coordination.py tests/test_stage4_assignment_recovery.py   tests/test_stage4_redelivery.py tests/test_stage4_release_batch.py   tests/test_stage4_release_order.py tests/test_worker*.py tests/test_export_recovery.py   tests/test_automation.py
+python -m pytest -q --tb=short -m 'not browser' \
+  tests/test_queue_contention.py tests/test_concurrency.py tests/test_concurrency_audit.py \
+  tests/test_stage4_lease_coordination.py tests/test_stage4_assignment_recovery.py \
+  tests/test_stage4_redelivery.py tests/test_stage4_release_batch.py \
+  tests/test_stage4_release_order.py tests/test_worker*.py tests/test_export_recovery.py \
+  tests/test_automation.py
 ~~~
 
 ## First two comparisons
@@ -44,3 +49,61 @@ python -m pytest -q --tb=short -m 'not browser'   tests/test_queue_contention.py
 * 06:28 UTC, `45d81736c191feebb7c3d47708adea9b67b30771` retains the full 48 SQL-only measurements including 560 normal deliveries and 16 controlled interruptions. Both revisions had one extra file on each persisted-loss repeat. The overdue condition failed once on main and passed both timed trials on the initial integration. Its earlier pilot failure remains separately recorded.
 * 06:28–06:30 UTC, Redis server version 7.4.12 on `sha256:bb8953020f6597e47d5d699a9910a25d77a69608dbd58e0f722940598ed85fc0`. The 64 file jobs succeeded and the initial combined-connection expectation failed on each of four trials. Separate queue and heartbeat clients were observed in all four. Chromium storage isolation and the two-client Redis atomic counter check on `56f5dd4` passed in 6.29 seconds after metering. The server was removed.
 * 06:30 UTC, scheduler-only ablation began on `1b994f5` and `8aec5bf` with the same burst and mixed queues. A supervisor reconnect left the original launcher active. Its data and process were retained without relaunch.
+
+## Follow-up controls
+
+* [Actual process loss](PROCESS.md) was registered at `72f49ce0c2df28d675abb3c2d4da3aac38c3ea36`. The launcher at `c60154c21bfa305cca731ce74e2e65af68c722cc` and archive guard at `baa4d1f86f75508bb276030b5486c06f58913d9b` were committed before running it. Only the isolated child exits abruptly.
+* 06:37–06:40 UTC, a controlled Redis timeout and a failed read followed by reconnection backoff both caused the original scheduler correction to scan SQL again immediately after the ordinary idle poll. Each of the two new tests observed three scans instead of two. The listener correction `fed13905aad86af724b766c45c503aeb55840771` only wakes the scheduler on a real notification. It throttles immediate empty replies and keeps the bounded SQL fallback independent. The focused run passed 25/25. The same broad command above under Test reproduction passed 166 with one service skip and one browser exclusion in 70.68 seconds. Neither suite ran a throughput profile. They did share a host with the later scheduler trials.
+
+To reproduce the two failures, copy `tests/test_worker_refill.py` from `fed13905` into a separate backend at `8aec5bf` and run the following command. Repeating it directly at `fed13905` exercises the correction.
+
+~~~sh
+python -m pytest -q --tb=short -m 'not browser' \
+  tests/test_worker_refill.py::test_empty_redis_reply_just_after_sql_fallback_does_not_repoll
+~~~
+
+## Recorded follow-up measurements
+
+* 06:30–06:45 UTC, one uninterrupted 32-trial [scheduler comparison](refill.jsonl) finished after the reconnect. All 560 normal deliveries passed. The unchanged primary grader and supplemental replay rejected all 22 mutated observations and both malformed records. Median one-slot gaps fell in each load and run order. Mixed results were uneven at higher concurrency. The [report](README.md) lists every setting.
+* 06:44 UTC, `da8bd6d5e27b8c44d423b8024f4cd86b8a2f9578` added an archive check for missing profiles, missing repetitions, reordered revisions, mismatched application trees and summary differences. The primary grader and load fixture remained unchanged.
+* 06:45–06:47 UTC, all eight [matched recovery controls](recovery.jsonl) passed on `3162cc1`. This followed 5/8 on main and 6/8 on the first integration. The pilot is excluded as planned.
+* 06:47 UTC, `0d1ca179792f7d5dad7e0e7e48e65ed5beabfc6b` registered a single extra [intermediate file experiment](SCRATCH.md) for the combined candidate, separate from both receipt and lost-claim profiles.
+* 06:47–06:50 UTC, all four [process-loss controls](restart.jsonl) reached their specified commit and waited for real lease expiry. One of two passed on `1b994f5` and both passed on `3162cc1`. The old receipt-loss case reproduced the duplicate internal file. The deadline case failed safely on both as required.
+* 06:51–06:52 UTC, [Redis comparison with the idle-listener correction](redis-after.jsonl) recorded 64 correct file deliveries and four failures of the original one-connection assumption. The observer confirmed a single queue reader plus the separate egress heartbeat in every case. The service and browser controls both passed in 3.61 seconds on `fed13905`. Server removal verified.
+* 06:52 UTC, the combined evaluation started on `6a1165556c9dbbd5d5c7d657c803e6ec2157e358` using the original harness hashes and two complete rounds, without an overlapping throughput or service fixture.
+* 06:52–07:04 UTC, all 24 candidate recordings were preserved. On `6a116555` 280/280 ordinary deliveries and 8/8 interrupted attempts passed. All 22 altered observations and both malformed inputs were rejected. Mixed and burst performance varied by setting, including lower throughput in three settings than measured earlier on main. SQL volume increased. Additional local unit tests ran on the host during parts of this study, including the lease diagnosis suite. No second throughput trial ran concurrently.
+* 07:03 UTC, `a353433ecf52675b34679f969b3730c37870241a` defined [statement attribution](STATEMENTS.md). The direct-export instrumentation was committed at `5d2ff2b44a6c18ee45661988f50cddd1e3b21d37`.
+* 07:04–07:05 UTC, the [intermediate-loss observation](scratch.jsonl) on `6a116555` passed all eight checks. One unreferenced partial file remained after recovery and was removed when cleanup ran just after the test lifetime elapsed.
+* 07:05–07:06 UTC, [direct export measurements](statements.jsonl) recorded 59, 71, 98 and 98 statements respectively on the four frozen snapshots. All direct delivery checks passed. The main total included one incidental configuration-watcher query. The last two revisions each recorded three repeated reads under the same SQLAlchemy transaction.
+
+## Correcting the separate lease-loss diagnosis
+
+The branch `study-recovery-reason` starts at the joint candidate `6a1165556c9dbbd5d5c7d657c803e6ec2157e358`. The only runtime commit here is `dff419792a101472e1704063a869b6ec333e3da1`. The [replay guide](REPLAY.md) documents the matched test setup.
+
+* 06:55–06:56 UTC, initial local tests reported 14 failures and two passes. Two initial test defects were corrected. The research fixture must omit its website and the repeated-recovery assertion must account for prior deliveries. After fixing both fixture issues, the initial 16 cases still had 14 genuine diagnosis failures. Eight clean cancellations reported a retry-limit error.
+* 06:56–06:58 UTC, recovery now supplies the reason for stopping to the existing diagnostic function. The first 16 cases passed, then 19/19 including damaged receipts and unexecuted approvals. The final deadline control then replaced a direct diagnostic call with an actual worker redelivery.
+* 06:58–07:02 UTC, the broad local command below passed 259 tests in 192.20 seconds. Nine browser-marked tests were deselected. Ruff passed on all three changed files. These tests used SQLite without a live provider or service.
+* 07:06 UTC, the final identical cases were replayed in fresh Git archives, preserving the original candidate. The [results](diagnosis.json) show 2/19 before and 19/19 after. Only the assertion status and case identifier are retained per case. The pre-change nonzero exit was expected.
+
+~~~sh
+python -m pytest -q --tb=short -m 'not browser' \
+  tests/test_lease_outcomes.py tests/test_queue_contention.py tests/test_stage4_lease_coordination.py \
+  tests/test_stage4_assignment_recovery.py tests/test_stage4_release_batch.py \
+  tests/test_stage4_release_order.py tests/test_stage4_redelivery.py tests/test_worker_cancellation.py \
+  tests/test_export_recovery.py tests/test_reliability_features.py tests/test_effect_receipts.py \
+  tests/test_agent_robustness.py tests/test_automation.py
+ruff check app/jobs.py app/failures.py tests/test_lease_outcomes.py
+~~~
+
+## Interleaved burst recheck
+
+* 07:07 UTC, registered `d392152380527f8f5fde07b0bb5d4d23d883f793` before starting the [repeat burst profile](burst.jsonl) against the exact main and combined snapshots. An environment reconnect left the original process active. It was observed and retained without relaunch.
+* 07:11 UTC, all 16 bursts finished on that same launcher. Both revisions verified 128/128 outputs. The four-slot single-worker slowdown did not recur. Two-worker results changed direction between rounds. Both CPU and SQL usage were higher in aggregate on the candidate. The [report](README.md) preserves both rounds and the original observations. All temporary workers and service fixtures had exited.
+
+## Resource ledger and final replay
+
+[resources.json](resources.json) records the outer Linux subreaper measurements for the principal studies, test iterations and final replay. Times are UTC. The launcher captured each start, return code, elapsed seconds, child user and system CPU seconds and the maximum single-child resident set in KiB. These measures include setup and measurement overhead. They do not sum simultaneous worker or browser memory. Use the in-trial counters for throughput comparisons. Docker daemon resource usage and other processes on the host are excluded.
+
+The launcher SHA identifies the checkout when each command **started**. Direct development tests ran with local edits before committing on their respective branches. The runtime hashes in the tables above identify the resulting code. For frozen worker, Redis, pressure and interruption experiments, each raw record contains the actual application SHA independently of the launcher. In particular, `perf-reason-pair` successfully recorded both runs even though the original runtime failed targeted assertions as shown in [diagnosis.json](diagnosis.json). Deliberately failing pre-fix suite runs retain their nonzero return codes.
+
+At 07:12 UTC, `perf-verify-final` passed Ruff on all study Python files and whitespace checks against the original integration. `validate.py` confirmed the exact schedules, Git trees for the SQL worker panels and replay of the recorded decisions. All five SQL panel and two Redis summaries regenerated byte for byte. The main comparison, scheduler ablation and combined follow-up each rejected 22 modified receipts and two malformed inputs. No service or browser was used for this replay.

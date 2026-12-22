@@ -1,0 +1,12 @@
+{
+  "job": "failed",
+  "step": "failed",
+  "dispatches": 1,
+  "completed": 0,
+  "goal": 0,
+  "bound_in_working_memory": 1,
+  "bound_in_durable_observation": false,
+  "recent": [
+    "NAVIGATE"
+  ]
+}

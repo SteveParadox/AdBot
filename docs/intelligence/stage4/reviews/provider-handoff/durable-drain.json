@@ -1,0 +1,130 @@
+{
+ "protocol": "provider-durable-v1",
+ "source_sha256": {
+  "probe.py": "9d943e517bc6084733d95370c2609d775632b58d2ee20d0a61d24382f1722cfe",
+  "compare.py": "54ad9c26d04eadc03c0fe2f31d44787b5994362c1d33ff9aaae11cf27d8a98ac",
+  "durable.py": "8b6884a1529117ef709ae715fc095b2d86a11e5cc4722987160c724c55188381"
+ },
+ "results": [
+  {
+   "revision": "1408258a7c9a25f7dfd62cc3f12309404302e003",
+   "app_tree": "7f2b18cb40f2c85673fdc3b3ff0da119ab838725",
+   "passed": 6,
+   "total": 6,
+   "samples": [
+    {
+     "name": "completed",
+     "trigger": [],
+     "outcome": "ok",
+     "task": [
+      1,
+      17,
+      6
+     ],
+     "quota": [
+      1,
+      23
+     ],
+     "wire_count": 1,
+     "elapsed_ms": 4483.426,
+     "failed_checks": []
+    },
+    {
+     "name": "during_shared_admission",
+     "trigger": [
+      "reserve"
+     ],
+     "outcome": "CancelledError",
+     "task": [
+      0,
+      0,
+      0
+     ],
+     "quota": [
+      0,
+      0
+     ],
+     "wire_count": 0,
+     "elapsed_ms": 32.439,
+     "failed_checks": []
+    },
+    {
+     "name": "during_task_admission",
+     "trigger": [
+      "task_reserve"
+     ],
+     "outcome": "CancelledError",
+     "task": [
+      1,
+      0,
+      0
+     ],
+     "quota": [
+      0,
+      0
+     ],
+     "wire_count": 0,
+     "elapsed_ms": 70.063,
+     "failed_checks": []
+    },
+    {
+     "name": "during_shared_settlement",
+     "trigger": [
+      "settle"
+     ],
+     "outcome": "CancelledError",
+     "task": [
+      1,
+      17,
+      6
+     ],
+     "quota": [
+      1,
+      23
+     ],
+     "wire_count": 1,
+     "elapsed_ms": 326.949,
+     "failed_checks": []
+    },
+    {
+     "name": "during_shared_refund",
+     "trigger": [
+      "settle"
+     ],
+     "outcome": "CancelledError",
+     "task": [
+      1,
+      0,
+      0
+     ],
+     "quota": [
+      1,
+      0
+     ],
+     "wire_count": 1,
+     "elapsed_ms": 391.749,
+     "failed_checks": []
+    },
+    {
+     "name": "during_task_settlement",
+     "trigger": [
+      "task_settle"
+     ],
+     "outcome": "CancelledError",
+     "task": [
+      1,
+      17,
+      6
+     ],
+     "quota": [
+      1,
+      23
+     ],
+     "wire_count": 1,
+     "elapsed_ms": 463.507,
+     "failed_checks": []
+    }
+   ]
+  }
+ ]
+}

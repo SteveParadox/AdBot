@@ -36,3 +36,22 @@ The first measurement command validates the code lock, commits the ordered trial
 - Count stored queue claims, successful browser interaction steps, website HTTP requests, simulated model transports, stored model charges, synthetic token estimates, actual accounting values and operator reviews separately. Browser interactions exclude passive observations, extraction, planning and waiting. Simulator usage approximates one token per four bytes rounded up. It does not estimate what a real model would bill.
 - Job latency starts before task creation and includes the worker, reclaims and receipt reads. Container time also includes Docker startup. Worker time includes the local environment, application initialization, prerequisite and any simulated review. CPU time counts the application child processes only. All arms are serial. Do not infer concurrent capacity.
 - Matched contrasts use the same task and intervention identity. Positive resource deltas mean more spent on the right-hand side. The only two operator changes under test are approval of a bounded field-citation proposal and enabling parallel review. A dormant switch gives no evidence of savings or quality improvement.
+
+## Regenerating the numerical release
+
+The historical and candidate arms use the same scorer from evaluator commit `1306a9924b77156a04edcd62a86bff0bc00f29a8`. The publication tool is separate from the locked scorer. It replays retained receipts and publishes numerical measurements, environment identifiers and checksums. It has no code path to start a new trial. The private materials and raw job records stay outside the application repository.
+
+An authorized evaluator with both sealed directories and the frozen materials can run the following from the checkout containing this report. Use the two seal digests in the measurement ledger in historical, candidate order. The output path must be new.
+
+```bash
+python -m scripts.adbot_gym4.horizon_publication \
+  --materials "$DATA" --historical "$BASE" --candidate "$CANDIDATE" \
+  --seals "$HISTORICAL_SEAL" "$CANDIDATE_SEAL" --out "$OUTPUT"
+python -m pytest -q scripts/adbot_gym4/tests/test_horizon{,_publication}.py
+```
+
+The public JSON has one object per application revision. Each includes the primary measurements, controls, prerequisites, individual family totals, provider conditions, intervention receipts and resource summaries. The separate `matched` object preserves the original denominator and also shows the subset for which both applications admitted a job. This latter comparison is descriptive and may overstate performance on difficult requests. No failed admission is removed from the primary result.
+
+In the resource entries, `charges` counts model calls debited by the application. `transport` counts actual HTTP requests to the local simulator. `input` and `output` are recorded token units. The independent estimates also cover requests that received no usage report. The worker-time distribution includes any training job for that attempt. The job-time distribution for the primary cohort excludes training and starts at task creation. No duration is assigned to an unadmitted job.
+
+An application-level refusal is separate from a transport or evaluator error. Intervention counts include both adequate and adverse conditions. A proposed or approved capability is counted as reused only with evidence of runtime selection and a recorded use. Recovery event counts include adverse injections. The success fraction for scheduled recovery uses only the supported cases.

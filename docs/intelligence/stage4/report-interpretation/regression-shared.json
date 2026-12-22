@@ -1,0 +1,35 @@
+{
+  "revision": "b90ba022822a91b3667522e6907db333ff698245",
+  "pytest_s": 89.49,
+  "selected": {
+    "pass": 300
+  },
+  "by_module": {
+    "test_cardinality": {
+      "pass": 58
+    },
+    "test_report_language": {
+      "pass": 43
+    },
+    "test_report_delivery_review": {
+      "pass": 74
+    },
+    "test_report_phrase_boundaries": {
+      "pass": 72
+    },
+    "test_offer_compound_name": {
+      "pass": 14
+    },
+    "test_offer_constraints": {
+      "pass": 39
+    }
+  },
+  "process": {
+    "at": "2026-12-22T00:01:33+00:00",
+    "elapsed_s": 104.929,
+    "max_rss_kib": 141036,
+    "user_s": 31.028,
+    "system_s": 3.186,
+    "rc": 0
+  }
+}

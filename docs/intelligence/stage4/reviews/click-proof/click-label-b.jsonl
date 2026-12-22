@@ -1,0 +1,2 @@
+{"case":"aria_conflict","status":"completed","calls":["decide"],"visits":["/robots.txt","/","/view"],"steps":[["CLICK","succeeded"],["COMPLETE","succeeded"]]}
+{"case":"aria_duplicate","status":"completed","calls":["decide"],"visits":["/robots.txt","/","/view"],"steps":[["CLICK","succeeded"],["COMPLETE","succeeded"]]}

@@ -1,0 +1,1 @@
+{"case": "explicit_heading_conflict", "status": "failed", "visits": ["/robots.txt", "/", "/stations/snow-hill", "/stations/snow-hill/"], "calls": ["synthesize", "verify"], "cited": [["/stations/snow-hill/", "Opened: 1976", "candidate"]], "steps": [["NAVIGATE", "succeeded"], ["COMPLETE", "failed"], ["FAIL", "failed"]]}

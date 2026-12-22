@@ -1,0 +1,37 @@
+{
+  "goal": "Click the mock ad for Alpine Coffee once and verify that the Alpine Coffee landing page opens.",
+  "admission": 201,
+  "events": [
+    "/robots.txt",
+    "/news",
+    "trusted_click",
+    "/coffee"
+  ],
+  "calls": [
+    [
+      200,
+      "openai/gpt-oss-20b",
+      null
+    ]
+  ],
+  "tokens": [
+    3263,
+    125
+  ],
+  "status": "completed",
+  "error": null,
+  "steps": [
+    [
+      "CLICK",
+      "succeeded",
+      null
+    ],
+    [
+      "COMPLETE",
+      "succeeded",
+      null
+    ]
+  ],
+  "verified": true,
+  "seconds": 8.14
+}

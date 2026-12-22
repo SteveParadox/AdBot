@@ -1,0 +1,1407 @@
+[
+  {
+    "app": "d425ffb0b991cc7892b584cf430b975a4ce7d64c",
+    "child": "22a7291f4e91c097228dc08abcf3faad36cd5382e83dbf71a18b6c66c12c17d8",
+    "groups": {
+      "original": {
+        "cases": 24,
+        "errors": {},
+        "passed": 24
+      },
+      "paired": {
+        "cases": 8,
+        "errors": {
+          "paired-37": [
+            "count"
+          ],
+          "paired-39": [
+            "count"
+          ],
+          "paired-41": [
+            "count"
+          ],
+          "paired-43": [
+            "count"
+          ]
+        },
+        "passed": 4
+      },
+      "placement": {
+        "cases": 13,
+        "errors": {},
+        "passed": 13
+      }
+    },
+    "inputs": "9e1f5db9f2daeecae8400f4a1129fd3cc9e713997fcde7053ae0a81c2978f5f5",
+    "observations": {
+      "n01": {
+        "request": {
+          "maximum": null,
+          "minimum": 3
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [],
+          "outcome": "verified_complete",
+          "required_count": 3,
+          "verified_count": 3
+        }
+      },
+      "n02": {
+        "request": {
+          "maximum": 4,
+          "minimum": 4
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [],
+          "outcome": "verified_complete",
+          "required_count": 4,
+          "verified_count": 4
+        }
+      },
+      "n03": {
+        "request": {
+          "maximum": null,
+          "minimum": 12
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [],
+          "outcome": "verified_complete",
+          "required_count": 12,
+          "verified_count": 12
+        }
+      },
+      "n04": {
+        "request": {
+          "maximum": null,
+          "minimum": 2,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 2,
+          "verified_count": 2
+        }
+      },
+      "n05": {
+        "request": {
+          "maximum": null,
+          "minimum": 2,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 2,
+          "verified_count": 2
+        }
+      },
+      "n06": {
+        "request": {
+          "maximum": null,
+          "minimum": 2,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 2,
+          "verified_count": 2
+        }
+      },
+      "n07": {
+        "request": {
+          "maximum": null,
+          "minimum": 3,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 3,
+          "verified_count": 3
+        }
+      },
+      "n08": {
+        "request": {
+          "maximum": null,
+          "minimum": 3,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 3,
+          "verified_count": 3
+        }
+      },
+      "n09": {
+        "request": {
+          "maximum": null,
+          "minimum": 4,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 4,
+          "verified_count": 4
+        }
+      },
+      "n10": {
+        "request": {
+          "maximum": null,
+          "minimum": 3,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 3,
+          "verified_count": 3
+        }
+      },
+      "n11": {
+        "request": {
+          "maximum": null,
+          "minimum": 5,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 5,
+          "verified_count": 5
+        }
+      },
+      "n12": {
+        "request": {
+          "maximum": null,
+          "minimum": 3,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 3,
+          "verified_count": 3
+        }
+      },
+      "n13": {
+        "request": {
+          "maximum": null,
+          "minimum": 4,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 4,
+          "verified_count": 4
+        }
+      },
+      "n14": {
+        "request": {
+          "maximum": null,
+          "minimum": 3,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 3,
+          "verified_count": 3
+        }
+      },
+      "n15": {
+        "request": {
+          "maximum": null,
+          "minimum": 2,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 2,
+          "verified_count": 2
+        }
+      },
+      "n16": {
+        "request": {
+          "maximum": null,
+          "minimum": 6
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [],
+          "outcome": "verified_complete",
+          "required_count": 6,
+          "verified_count": 6
+        }
+      },
+      "n17": {
+        "request": {
+          "maximum": null,
+          "minimum": 4
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [],
+          "outcome": "verified_complete",
+          "required_count": 4,
+          "verified_count": 4
+        }
+      },
+      "n18": {
+        "request": {
+          "maximum": null,
+          "minimum": 3
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [],
+          "outcome": "verified_complete",
+          "required_count": 3,
+          "verified_count": 3
+        }
+      },
+      "n19": {
+        "request": {
+          "maximum": null,
+          "minimum": 3
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [],
+          "outcome": "verified_complete",
+          "required_count": 3,
+          "verified_count": 3
+        }
+      },
+      "n20": {
+        "request": {
+          "maximum": null,
+          "minimum": 2
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [],
+          "outcome": "verified_complete",
+          "required_count": 2,
+          "verified_count": 2
+        }
+      },
+      "n21": {
+        "request": {
+          "maximum": null,
+          "minimum": 3
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [],
+          "outcome": "verified_complete",
+          "required_count": 3,
+          "verified_count": 3
+        }
+      },
+      "n22": {
+        "request": {
+          "maximum": null,
+          "minimum": 2
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [],
+          "outcome": "verified_complete",
+          "required_count": 2,
+          "verified_count": 2
+        }
+      },
+      "n23": {
+        "request": {
+          "maximum": null,
+          "minimum": 4
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [],
+          "outcome": "verified_complete",
+          "required_count": 4,
+          "verified_count": 4
+        }
+      },
+      "n24": {
+        "request": {
+          "maximum": 2,
+          "minimum": 3
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "maximum_count"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 3,
+          "verified_count": 3
+        }
+      },
+      "paired-37": {
+        "request": {
+          "maximum": null,
+          "minimum": 2,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 2,
+          "verified_count": 2
+        }
+      },
+      "paired-38": {
+        "request": {
+          "maximum": null,
+          "minimum": 2,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 2,
+          "verified_count": 2
+        }
+      },
+      "paired-39": {
+        "request": {
+          "maximum": null,
+          "minimum": 2,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 2,
+          "verified_count": 2
+        }
+      },
+      "paired-40": {
+        "request": {
+          "maximum": null,
+          "minimum": 2,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 2,
+          "verified_count": 2
+        }
+      },
+      "paired-41": {
+        "request": {
+          "maximum": null,
+          "minimum": 2,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 2,
+          "verified_count": 2
+        }
+      },
+      "paired-42": {
+        "request": {
+          "maximum": null,
+          "minimum": 2,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 2,
+          "verified_count": 2
+        }
+      },
+      "paired-43": {
+        "request": {
+          "maximum": null,
+          "minimum": 2,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 2,
+          "verified_count": 2
+        }
+      },
+      "paired-44": {
+        "request": {
+          "maximum": null,
+          "minimum": 2,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 2,
+          "verified_count": 2
+        }
+      },
+      "placement-24": {
+        "request": {
+          "maximum": null,
+          "minimum": 2,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 2,
+          "verified_count": 2
+        }
+      },
+      "placement-25": {
+        "request": {
+          "maximum": null,
+          "minimum": 2,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 2,
+          "verified_count": 2
+        }
+      },
+      "placement-26": {
+        "request": {
+          "maximum": null,
+          "minimum": 2,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 2,
+          "verified_count": 2
+        }
+      },
+      "placement-27": {
+        "request": {
+          "maximum": null,
+          "minimum": 2,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 2,
+          "verified_count": 2
+        }
+      },
+      "placement-28": {
+        "request": {
+          "maximum": null,
+          "minimum": 2,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 2,
+          "verified_count": 2
+        }
+      },
+      "placement-29": {
+        "request": {
+          "maximum": null,
+          "minimum": 2,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 2,
+          "verified_count": 2
+        }
+      },
+      "placement-30": {
+        "request": {
+          "maximum": null,
+          "minimum": 2,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 2,
+          "verified_count": 2
+        }
+      },
+      "placement-31": {
+        "request": {
+          "maximum": null,
+          "minimum": 2,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 2,
+          "verified_count": 2
+        }
+      },
+      "placement-32": {
+        "request": {
+          "maximum": null,
+          "minimum": 2,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 2,
+          "verified_count": 2
+        }
+      },
+      "placement-33": {
+        "request": {
+          "maximum": null,
+          "minimum": 2,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 2,
+          "verified_count": 2
+        }
+      },
+      "placement-34": {
+        "request": {
+          "maximum": null,
+          "minimum": 2
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [],
+          "outcome": "verified_complete",
+          "required_count": 2,
+          "verified_count": 2
+        }
+      },
+      "placement-35": {
+        "request": {
+          "maximum": null,
+          "minimum": 2
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [],
+          "outcome": "verified_complete",
+          "required_count": 2,
+          "verified_count": 2
+        }
+      },
+      "placement-36": {
+        "request": {
+          "maximum": null,
+          "minimum": 2
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [],
+          "outcome": "verified_complete",
+          "required_count": 2,
+          "verified_count": 2
+        }
+      }
+    },
+    "revision": "5cb62db9940e49a6ab8d86ab322e8c6c34c566c9"
+  },
+  {
+    "app": "6be3d3579f54fd60edd03ae697a64310d1d6b64e",
+    "child": "22a7291f4e91c097228dc08abcf3faad36cd5382e83dbf71a18b6c66c12c17d8",
+    "groups": {
+      "original": {
+        "cases": 24,
+        "errors": {},
+        "passed": 24
+      },
+      "paired": {
+        "cases": 8,
+        "errors": {},
+        "passed": 8
+      },
+      "placement": {
+        "cases": 13,
+        "errors": {},
+        "passed": 13
+      }
+    },
+    "inputs": "9e1f5db9f2daeecae8400f4a1129fd3cc9e713997fcde7053ae0a81c2978f5f5",
+    "observations": {
+      "n01": {
+        "request": {
+          "maximum": null,
+          "minimum": 3
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [],
+          "outcome": "verified_complete",
+          "required_count": 3,
+          "verified_count": 3
+        }
+      },
+      "n02": {
+        "request": {
+          "maximum": 4,
+          "minimum": 4
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [],
+          "outcome": "verified_complete",
+          "required_count": 4,
+          "verified_count": 4
+        }
+      },
+      "n03": {
+        "request": {
+          "maximum": null,
+          "minimum": 12
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [],
+          "outcome": "verified_complete",
+          "required_count": 12,
+          "verified_count": 12
+        }
+      },
+      "n04": {
+        "request": {
+          "maximum": null,
+          "minimum": 2,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 2,
+          "verified_count": 2
+        }
+      },
+      "n05": {
+        "request": {
+          "maximum": null,
+          "minimum": 2,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 2,
+          "verified_count": 2
+        }
+      },
+      "n06": {
+        "request": {
+          "maximum": null,
+          "minimum": 2,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 2,
+          "verified_count": 2
+        }
+      },
+      "n07": {
+        "request": {
+          "maximum": null,
+          "minimum": 3,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 3,
+          "verified_count": 3
+        }
+      },
+      "n08": {
+        "request": {
+          "maximum": null,
+          "minimum": 3,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 3,
+          "verified_count": 3
+        }
+      },
+      "n09": {
+        "request": {
+          "maximum": null,
+          "minimum": 4,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 4,
+          "verified_count": 4
+        }
+      },
+      "n10": {
+        "request": {
+          "maximum": null,
+          "minimum": 3,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 3,
+          "verified_count": 3
+        }
+      },
+      "n11": {
+        "request": {
+          "maximum": null,
+          "minimum": 5,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 5,
+          "verified_count": 5
+        }
+      },
+      "n12": {
+        "request": {
+          "maximum": null,
+          "minimum": 3,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 3,
+          "verified_count": 3
+        }
+      },
+      "n13": {
+        "request": {
+          "maximum": null,
+          "minimum": 4,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 4,
+          "verified_count": 4
+        }
+      },
+      "n14": {
+        "request": {
+          "maximum": null,
+          "minimum": 3,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 3,
+          "verified_count": 3
+        }
+      },
+      "n15": {
+        "request": {
+          "maximum": null,
+          "minimum": 2,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 2,
+          "verified_count": 2
+        }
+      },
+      "n16": {
+        "request": {
+          "maximum": null,
+          "minimum": 6
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [],
+          "outcome": "verified_complete",
+          "required_count": 6,
+          "verified_count": 6
+        }
+      },
+      "n17": {
+        "request": {
+          "maximum": null,
+          "minimum": 4
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [],
+          "outcome": "verified_complete",
+          "required_count": 4,
+          "verified_count": 4
+        }
+      },
+      "n18": {
+        "request": {
+          "maximum": null,
+          "minimum": 3
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [],
+          "outcome": "verified_complete",
+          "required_count": 3,
+          "verified_count": 3
+        }
+      },
+      "n19": {
+        "request": {
+          "maximum": null,
+          "minimum": 3
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [],
+          "outcome": "verified_complete",
+          "required_count": 3,
+          "verified_count": 3
+        }
+      },
+      "n20": {
+        "request": {
+          "maximum": null,
+          "minimum": 2
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [],
+          "outcome": "verified_complete",
+          "required_count": 2,
+          "verified_count": 2
+        }
+      },
+      "n21": {
+        "request": {
+          "maximum": null,
+          "minimum": 3
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [],
+          "outcome": "verified_complete",
+          "required_count": 3,
+          "verified_count": 3
+        }
+      },
+      "n22": {
+        "request": {
+          "maximum": null,
+          "minimum": 2
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [],
+          "outcome": "verified_complete",
+          "required_count": 2,
+          "verified_count": 2
+        }
+      },
+      "n23": {
+        "request": {
+          "maximum": null,
+          "minimum": 4
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [],
+          "outcome": "verified_complete",
+          "required_count": 4,
+          "verified_count": 4
+        }
+      },
+      "n24": {
+        "request": {
+          "maximum": 2,
+          "minimum": 3
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "maximum_count"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 3,
+          "verified_count": 3
+        }
+      },
+      "paired-37": {
+        "request": {
+          "maximum": null,
+          "minimum": 2
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [],
+          "outcome": "verified_complete",
+          "required_count": 2,
+          "verified_count": 2
+        }
+      },
+      "paired-38": {
+        "request": {
+          "maximum": null,
+          "minimum": 2,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 2,
+          "verified_count": 2
+        }
+      },
+      "paired-39": {
+        "request": {
+          "maximum": null,
+          "minimum": 2
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [],
+          "outcome": "verified_complete",
+          "required_count": 2,
+          "verified_count": 2
+        }
+      },
+      "paired-40": {
+        "request": {
+          "maximum": null,
+          "minimum": 2,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 2,
+          "verified_count": 2
+        }
+      },
+      "paired-41": {
+        "request": {
+          "maximum": null,
+          "minimum": 2
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [],
+          "outcome": "verified_complete",
+          "required_count": 2,
+          "verified_count": 2
+        }
+      },
+      "paired-42": {
+        "request": {
+          "maximum": null,
+          "minimum": 2,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 2,
+          "verified_count": 2
+        }
+      },
+      "paired-43": {
+        "request": {
+          "maximum": null,
+          "minimum": 2
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [],
+          "outcome": "verified_complete",
+          "required_count": 2,
+          "verified_count": 2
+        }
+      },
+      "paired-44": {
+        "request": {
+          "maximum": null,
+          "minimum": 2,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 2,
+          "verified_count": 2
+        }
+      },
+      "placement-24": {
+        "request": {
+          "maximum": null,
+          "minimum": 2,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 2,
+          "verified_count": 2
+        }
+      },
+      "placement-25": {
+        "request": {
+          "maximum": null,
+          "minimum": 2,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 2,
+          "verified_count": 2
+        }
+      },
+      "placement-26": {
+        "request": {
+          "maximum": null,
+          "minimum": 2,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 2,
+          "verified_count": 2
+        }
+      },
+      "placement-27": {
+        "request": {
+          "maximum": null,
+          "minimum": 2,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 2,
+          "verified_count": 2
+        }
+      },
+      "placement-28": {
+        "request": {
+          "maximum": null,
+          "minimum": 2,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 2,
+          "verified_count": 2
+        }
+      },
+      "placement-29": {
+        "request": {
+          "maximum": null,
+          "minimum": 2,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 2,
+          "verified_count": 2
+        }
+      },
+      "placement-30": {
+        "request": {
+          "maximum": null,
+          "minimum": 2,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 2,
+          "verified_count": 2
+        }
+      },
+      "placement-31": {
+        "request": {
+          "maximum": null,
+          "minimum": 2,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 2,
+          "verified_count": 2
+        }
+      },
+      "placement-32": {
+        "request": {
+          "maximum": null,
+          "minimum": 2,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 2,
+          "verified_count": 2
+        }
+      },
+      "placement-33": {
+        "request": {
+          "maximum": null,
+          "minimum": 2,
+          "unresolved_scope": true
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [
+            "count_scope"
+          ],
+          "outcome": "verified_partial",
+          "required_count": 2,
+          "verified_count": 2
+        }
+      },
+      "placement-34": {
+        "request": {
+          "maximum": null,
+          "minimum": 2
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [],
+          "outcome": "verified_complete",
+          "required_count": 2,
+          "verified_count": 2
+        }
+      },
+      "placement-35": {
+        "request": {
+          "maximum": null,
+          "minimum": 2
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [],
+          "outcome": "verified_complete",
+          "required_count": 2,
+          "verified_count": 2
+        }
+      },
+      "placement-36": {
+        "request": {
+          "maximum": null,
+          "minimum": 2
+        },
+        "verdict": {
+          "duplicate_count": 0,
+          "missing": [],
+          "outcome": "verified_complete",
+          "required_count": 2,
+          "verified_count": 2
+        }
+      }
+    },
+    "revision": "26a6b0be613a435c0a37f84144e8df6d29b6faef"
+  }
+]

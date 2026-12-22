@@ -1,0 +1,374 @@
+{
+  "revision": "14cac9450da432af3d3a713c7f0ad8184529e826",
+  "pytest_s": 66.87,
+  "counts": {
+    "accepted": {
+      "fail": 6,
+      "pass": 1
+    },
+    "abstain": {
+      "pass": 13,
+      "fail": 8
+    },
+    "distributed": {
+      "fail": 4,
+      "pass": 3
+    },
+    "rate_output_count": {
+      "pass": 8
+    },
+    "browser_complete": {
+      "pass": 1,
+      "admission_503": 3
+    },
+    "browser_shortfall": {
+      "pass": 1,
+      "admission_503": 1
+    },
+    "browser_ambiguous": {
+      "admission_503": 1
+    }
+  },
+  "trials": [
+    {
+      "probe": "test_bound_request_across_admission_and_planning[geography_and_range]",
+      "group": "accepted",
+      "outcome": "fail",
+      "pytest_s": 0.539
+    },
+    {
+      "probe": "test_bound_request_across_admission_and_planning[explicit_eligibility_and_deadline]",
+      "group": "accepted",
+      "outcome": "fail",
+      "pytest_s": 0.416
+    },
+    {
+      "probe": "test_bound_request_across_admission_and_planning[study_conjunction]",
+      "group": "accepted",
+      "outcome": "fail",
+      "pytest_s": 0.324
+    },
+    {
+      "probe": "test_bound_request_across_admission_and_planning[open_signed_interval_exact_unit]",
+      "group": "accepted",
+      "outcome": "fail",
+      "pytest_s": 0.514
+    },
+    {
+      "probe": "test_bound_request_across_admission_and_planning[leap_day_and_strict_amount]",
+      "group": "accepted",
+      "outcome": "fail",
+      "pytest_s": 0.37
+    },
+    {
+      "probe": "test_bound_request_across_admission_and_planning[two_attribute_numbers]",
+      "group": "accepted",
+      "outcome": "fail",
+      "pytest_s": 0.426
+    },
+    {
+      "probe": "test_bound_request_across_admission_and_planning[legacy_control]",
+      "group": "accepted",
+      "outcome": "pass",
+      "pytest_s": 0.291
+    },
+    {
+      "probe": "test_unverified_qualification_or_permission_is_not_compiled[ambiguous_geography]",
+      "group": "abstain",
+      "outcome": "pass",
+      "pytest_s": 0.351
+    },
+    {
+      "probe": "test_unverified_qualification_or_permission_is_not_compiled[missing_geography]",
+      "group": "abstain",
+      "outcome": "pass",
+      "pytest_s": 0.262
+    },
+    {
+      "probe": "test_unverified_qualification_or_permission_is_not_compiled[unsupported_distance]",
+      "group": "abstain",
+      "outcome": "fail",
+      "pytest_s": 0.287
+    },
+    {
+      "probe": "test_unverified_qualification_or_permission_is_not_compiled[disjunction]",
+      "group": "abstain",
+      "outcome": "pass",
+      "pytest_s": 0.178
+    },
+    {
+      "probe": "test_unverified_qualification_or_permission_is_not_compiled[unbound_field]",
+      "group": "abstain",
+      "outcome": "pass",
+      "pytest_s": 0.436
+    },
+    {
+      "probe": "test_unverified_qualification_or_permission_is_not_compiled[descending_interval]",
+      "group": "abstain",
+      "outcome": "pass",
+      "pytest_s": 0.46
+    },
+    {
+      "probe": "test_unverified_qualification_or_permission_is_not_compiled[empty_domain]",
+      "group": "abstain",
+      "outcome": "fail",
+      "pytest_s": 0.327
+    },
+    {
+      "probe": "test_unverified_qualification_or_permission_is_not_compiled[mixed_types]",
+      "group": "abstain",
+      "outcome": "fail",
+      "pytest_s": 0.2
+    },
+    {
+      "probe": "test_unverified_qualification_or_permission_is_not_compiled[conflicting_labels]",
+      "group": "abstain",
+      "outcome": "fail",
+      "pytest_s": 0.35
+    },
+    {
+      "probe": "test_unverified_qualification_or_permission_is_not_compiled[excluded_label]",
+      "group": "abstain",
+      "outcome": "fail",
+      "pytest_s": 0.278
+    },
+    {
+      "probe": "test_unverified_qualification_or_permission_is_not_compiled[boundary_unclear]",
+      "group": "abstain",
+      "outcome": "pass",
+      "pytest_s": 0.313
+    },
+    {
+      "probe": "test_unverified_qualification_or_permission_is_not_compiled[unverifiable_condition]",
+      "group": "abstain",
+      "outcome": "pass",
+      "pytest_s": 0.389
+    },
+    {
+      "probe": "test_unverified_qualification_or_permission_is_not_compiled[grouping]",
+      "group": "abstain",
+      "outcome": "fail",
+      "pytest_s": 0.467
+    },
+    {
+      "probe": "test_unverified_qualification_or_permission_is_not_compiled[two_populations]",
+      "group": "abstain",
+      "outcome": "fail",
+      "pytest_s": 0.285
+    },
+    {
+      "probe": "test_unverified_qualification_or_permission_is_not_compiled[unspecified_qualification]",
+      "group": "abstain",
+      "outcome": "fail",
+      "pytest_s": 0.658
+    },
+    {
+      "probe": "test_unverified_qualification_or_permission_is_not_compiled[unverified_independence]",
+      "group": "abstain",
+      "outcome": "pass",
+      "pytest_s": 0.155
+    },
+    {
+      "probe": "test_unverified_qualification_or_permission_is_not_compiled[wrong_entity]",
+      "group": "abstain",
+      "outcome": "pass",
+      "pytest_s": 0.161
+    },
+    {
+      "probe": "test_unverified_qualification_or_permission_is_not_compiled[private_address]",
+      "group": "abstain",
+      "outcome": "pass",
+      "pytest_s": 0.134
+    },
+    {
+      "probe": "test_unverified_qualification_or_permission_is_not_compiled[send_instruction]",
+      "group": "abstain",
+      "outcome": "pass",
+      "pytest_s": 0.095
+    },
+    {
+      "probe": "test_unverified_qualification_or_permission_is_not_compiled[mailbox_verification]",
+      "group": "abstain",
+      "outcome": "pass",
+      "pytest_s": 0.096
+    },
+    {
+      "probe": "test_unverified_qualification_or_permission_is_not_compiled[per_row_corroboration]",
+      "group": "abstain",
+      "outcome": "pass",
+      "pytest_s": 0.157
+    },
+    {
+      "probe": "test_one_total_cannot_verify_distributed_inventory[Find 2 facilities per district.]",
+      "group": "distributed",
+      "outcome": "fail",
+      "pytest_s": 0.086
+    },
+    {
+      "probe": "test_one_total_cannot_verify_distributed_inventory[Collect 6 courses for each campus.]",
+      "group": "distributed",
+      "outcome": "fail",
+      "pytest_s": 0.11
+    },
+    {
+      "probe": "test_one_total_cannot_verify_distributed_inventory[Identify three open roles in each department.]",
+      "group": "distributed",
+      "outcome": "fail",
+      "pytest_s": 0.192
+    },
+    {
+      "probe": "test_one_total_cannot_verify_distributed_inventory[List 5 permits for every country.]",
+      "group": "distributed",
+      "outcome": "fail",
+      "pytest_s": 0.173
+    },
+    {
+      "probe": "test_one_total_cannot_verify_distributed_inventory[Find 4 manufacturers and 3 suppliers.]",
+      "group": "distributed",
+      "outcome": "pass",
+      "pytest_s": 0.263
+    },
+    {
+      "probe": "test_one_total_cannot_verify_distributed_inventory[Collect 3 companies, each with 2 directors.]",
+      "group": "distributed",
+      "outcome": "pass",
+      "pytest_s": 0.341
+    },
+    {
+      "probe": "test_one_total_cannot_verify_distributed_inventory[Find 8 novels with 3 reviews and at least 2 translations.]",
+      "group": "distributed",
+      "outcome": "pass",
+      "pytest_s": 0.262
+    },
+    {
+      "probe": "test_rate_output_and_count_controls[Find between 6 and 10 laboratories.-expected0]",
+      "group": "rate_output_count",
+      "outcome": "pass",
+      "pytest_s": 0.22
+    },
+    {
+      "probe": "test_rate_output_and_count_controls[List 2 products with price per unit under 50.-expected1]",
+      "group": "rate_output_count",
+      "outcome": "pass",
+      "pytest_s": 0.173
+    },
+    {
+      "probe": "test_rate_output_and_count_controls[Find 2 businesses. Return a draft for each business.-expected2]",
+      "group": "rate_output_count",
+      "outcome": "pass",
+      "pytest_s": 0.204
+    },
+    {
+      "probe": "test_rate_output_and_count_controls[Collect 4 observations. Cite the source for each observation.-expected3]",
+      "group": "rate_output_count",
+      "outcome": "pass",
+      "pytest_s": 0.193
+    },
+    {
+      "probe": "test_rate_output_and_count_controls[Find 4 workshops where Fee < 90. Include Workshop and Fee.-expected4]",
+      "group": "rate_output_count",
+      "outcome": "pass",
+      "pytest_s": 0.21
+    },
+    {
+      "probe": "test_rate_output_and_count_controls[Return 4 publications and include 1 table.-expected5]",
+      "group": "rate_output_count",
+      "outcome": "pass",
+      "pytest_s": 0.183
+    },
+    {
+      "probe": "test_rate_output_and_count_controls[Show 12 USD per hour.-None]",
+      "group": "rate_output_count",
+      "outcome": "pass",
+      "pytest_s": 1.312
+    },
+    {
+      "probe": "test_rate_output_and_count_controls[Find 3 km per hour.-None]",
+      "group": "rate_output_count",
+      "outcome": "pass",
+      "pytest_s": 0.393
+    },
+    {
+      "probe": "test_company_report[control_complete]",
+      "group": "browser_complete",
+      "outcome": "pass",
+      "pytest_s": 26.205,
+      "worker": {
+        "status": "completed",
+        "outcome": "verified_complete",
+        "verified_rows": 100,
+        "required_count": 100,
+        "drafts": 100,
+        "source_pages": 3,
+        "duplicates": 1,
+        "model_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "http_requests": 4,
+        "effectful_requests": 0,
+        "observed_steps": 6,
+        "worker_seconds": 21.273869514465332
+      }
+    },
+    {
+      "probe": "test_company_report[control_shortfall]",
+      "group": "browser_shortfall",
+      "outcome": "pass",
+      "pytest_s": 17.616,
+      "worker": {
+        "status": "failed",
+        "outcome": "verified_partial",
+        "verified_rows": 73,
+        "required_count": 100,
+        "drafts": 0,
+        "source_pages": 3,
+        "duplicates": 1,
+        "model_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "http_requests": 4,
+        "effectful_requests": 0,
+        "observed_steps": 6,
+        "worker_seconds": 16.981505870819092
+      }
+    },
+    {
+      "probe": "test_company_report[natural_complete]",
+      "group": "browser_complete",
+      "outcome": "admission_503",
+      "pytest_s": 0.727
+    },
+    {
+      "probe": "test_company_report[natural_shortfall]",
+      "group": "browser_shortfall",
+      "outcome": "admission_503",
+      "pytest_s": 1.118
+    },
+    {
+      "probe": "test_company_report[other_objective]",
+      "group": "browser_complete",
+      "outcome": "admission_503",
+      "pytest_s": 0.89
+    },
+    {
+      "probe": "test_scholarship_catalog",
+      "group": "browser_complete",
+      "outcome": "admission_503",
+      "pytest_s": 0.793
+    },
+    {
+      "probe": "test_inferred_geography_cannot_discard_a_competing_heading",
+      "group": "browser_ambiguous",
+      "outcome": "admission_503",
+      "pytest_s": 1.262
+    }
+  ],
+  "process": {
+    "at": "2026-12-18T06:27:06+00:00",
+    "elapsed_s": 91.063,
+    "max_rss_kib": 144736,
+    "user_s": 20.878,
+    "system_s": 4.521,
+    "rc": 1
+  }
+}

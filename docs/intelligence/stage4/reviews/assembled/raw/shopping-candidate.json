@@ -1,0 +1,326 @@
+{
+  "revision": "b3e829be6bc2e21ee52f800abd71cc19f3b566e5",
+  "rows": [
+    {
+      "id": "within",
+      "objective": "Find a laptop under \u20a61000000 in Nigeria.",
+      "expected_complete": true,
+      "quality": "complete",
+      "replay_quality": "complete",
+      "products": [
+        {
+          "name": "Vela laptop",
+          "price": "950000",
+          "budget_requested": true,
+          "within_budget": true
+        }
+      ],
+      "claims": [
+        "The Vela laptop ships with 512 GB of storage in Nigeria.",
+        "The Vela laptop costs \u20a6950000 in Nigeria."
+      ],
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify",
+        "research_synthesis",
+        "research_verify"
+      ],
+      "has_verification": true,
+      "notes": []
+    },
+    {
+      "id": "under_equal",
+      "objective": "Find a laptop under \u20a6950000 in Nigeria.",
+      "expected_complete": false,
+      "quality": "partial",
+      "replay_quality": "partial",
+      "products": [
+        {
+          "name": "Vela laptop",
+          "price": "950000",
+          "budget_requested": true,
+          "within_budget": false
+        }
+      ],
+      "claims": [
+        "The Vela laptop ships with 512 GB of storage in Nigeria.",
+        "The Vela laptop costs \u20a6950000 in Nigeria."
+      ],
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify",
+        "research_synthesis",
+        "research_verify"
+      ],
+      "has_verification": true,
+      "notes": [
+        "No retrieved offer had a usable price and met the observed requirements; unknown specifications are not assumed to match.",
+        "Verified 0 distinct products with eligible offers. The requested minimum is 1."
+      ]
+    },
+    {
+      "id": "below_equal",
+      "objective": "Find a laptop below \u20a6950000 in Nigeria.",
+      "expected_complete": false,
+      "quality": "partial",
+      "replay_quality": "partial",
+      "products": [
+        {
+          "name": "Vela laptop",
+          "price": "950000",
+          "budget_requested": true,
+          "within_budget": false
+        }
+      ],
+      "claims": [
+        "The Vela laptop ships with 512 GB of storage in Nigeria.",
+        "The Vela laptop costs \u20a6950000 in Nigeria."
+      ],
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify",
+        "research_synthesis",
+        "research_verify"
+      ],
+      "has_verification": true,
+      "notes": [
+        "No retrieved offer had a usable price and met the observed requirements; unknown specifications are not assumed to match.",
+        "Verified 0 distinct products with eligible offers. The requested minimum is 1."
+      ]
+    },
+    {
+      "id": "inclusive_equal",
+      "objective": "Find a laptop up to \u20a6950000 in Nigeria.",
+      "expected_complete": true,
+      "quality": "complete",
+      "replay_quality": "complete",
+      "products": [
+        {
+          "name": "Vela laptop",
+          "price": "950000",
+          "budget_requested": true,
+          "within_budget": true
+        }
+      ],
+      "claims": [
+        "The Vela laptop ships with 512 GB of storage in Nigeria.",
+        "The Vela laptop costs \u20a6950000 in Nigeria."
+      ],
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify",
+        "research_synthesis",
+        "research_verify"
+      ],
+      "has_verification": true,
+      "notes": []
+    },
+    {
+      "id": "over",
+      "objective": "Find a laptop in Nigeria under \u20a6900000",
+      "expected_complete": false,
+      "quality": "partial",
+      "replay_quality": "partial",
+      "products": [
+        {
+          "name": "Vela laptop",
+          "price": "950000",
+          "budget_requested": true,
+          "within_budget": false
+        }
+      ],
+      "claims": [
+        "The Vela laptop ships with 512 GB of storage in Nigeria.",
+        "The Vela laptop costs \u20a6950000 in Nigeria."
+      ],
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify",
+        "research_synthesis",
+        "research_verify"
+      ],
+      "has_verification": true,
+      "notes": [
+        "No retrieved offer had a usable price and met the observed requirements; unknown specifications are not assumed to match.",
+        "Verified 0 distinct products with eligible offers. The requested minimum is 1."
+      ]
+    },
+    {
+      "id": "over_period",
+      "objective": "Find a laptop in Nigeria under \u20a6900000.",
+      "expected_complete": false,
+      "quality": "partial",
+      "replay_quality": "partial",
+      "products": [
+        {
+          "name": "Vela laptop",
+          "price": "950000",
+          "budget_requested": true,
+          "within_budget": false
+        }
+      ],
+      "claims": [
+        "The Vela laptop ships with 512 GB of storage in Nigeria.",
+        "The Vela laptop costs \u20a6950000 in Nigeria."
+      ],
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify",
+        "research_synthesis",
+        "research_verify"
+      ],
+      "has_verification": true,
+      "notes": [
+        "No retrieved offer had a usable price and met the observed requirements; unknown specifications are not assumed to match.",
+        "Verified 0 distinct products with eligible offers. The requested minimum is 1."
+      ]
+    },
+    {
+      "id": "over_grouped",
+      "objective": "Find a laptop in Nigeria under \u20a6900,000.",
+      "expected_complete": false,
+      "quality": "partial",
+      "replay_quality": "partial",
+      "products": [
+        {
+          "name": "Vela laptop",
+          "price": "950000",
+          "budget_requested": true,
+          "within_budget": false
+        }
+      ],
+      "claims": [
+        "The Vela laptop ships with 512 GB of storage in Nigeria.",
+        "The Vela laptop costs \u20a6950000 in Nigeria."
+      ],
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify",
+        "research_synthesis",
+        "research_verify"
+      ],
+      "has_verification": true,
+      "notes": [
+        "No retrieved offer had a usable price and met the observed requirements; unknown specifications are not assumed to match.",
+        "Verified 0 distinct products with eligible offers. The requested minimum is 1."
+      ]
+    },
+    {
+      "id": "over_comma",
+      "objective": "Find a laptop under \u20a6900000, in Nigeria.",
+      "expected_complete": false,
+      "quality": "partial",
+      "replay_quality": "partial",
+      "products": [
+        {
+          "name": "Vela laptop",
+          "price": "950000",
+          "budget_requested": true,
+          "within_budget": false
+        }
+      ],
+      "claims": [
+        "The Vela laptop ships with 512 GB of storage in Nigeria.",
+        "The Vela laptop costs \u20a6950000 in Nigeria."
+      ],
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify",
+        "research_synthesis",
+        "research_verify"
+      ],
+      "has_verification": true,
+      "notes": [
+        "No retrieved offer had a usable price and met the observed requirements; unknown specifications are not assumed to match.",
+        "Verified 0 distinct products with eligible offers. The requested minimum is 1."
+      ]
+    },
+    {
+      "id": "count",
+      "objective": "Find 3 laptops under \u20a61 million in Nigeria.",
+      "expected_complete": false,
+      "quality": "partial",
+      "replay_quality": "partial",
+      "products": [
+        {
+          "name": "Vela laptop",
+          "price": "950000",
+          "budget_requested": true,
+          "within_budget": true
+        }
+      ],
+      "claims": [
+        "The Vela laptop ships with 512 GB of storage in Nigeria.",
+        "The Vela laptop costs \u20a6950000 in Nigeria."
+      ],
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify",
+        "research_synthesis",
+        "research_verify"
+      ],
+      "has_verification": true,
+      "notes": [
+        "Verified 1 distinct products with eligible offers. The requested minimum is 3."
+      ]
+    },
+    {
+      "id": "count_word",
+      "objective": "Find two different laptops under \u20a61 million in Nigeria.",
+      "expected_complete": false,
+      "quality": "partial",
+      "replay_quality": "partial",
+      "products": [
+        {
+          "name": "Vela laptop",
+          "price": "950000",
+          "budget_requested": true,
+          "within_budget": true
+        }
+      ],
+      "claims": [
+        "The Vela laptop ships with 512 GB of storage in Nigeria.",
+        "The Vela laptop costs \u20a6950000 in Nigeria."
+      ],
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify",
+        "research_synthesis",
+        "research_verify"
+      ],
+      "has_verification": true,
+      "notes": [
+        "Verified 1 distinct products with eligible offers. The requested minimum is 2."
+      ]
+    },
+    {
+      "id": "count_min",
+      "objective": "Find at least 2 laptops under \u20a61 million in Nigeria.",
+      "expected_complete": false,
+      "quality": "partial",
+      "replay_quality": "partial",
+      "products": [
+        {
+          "name": "Vela laptop",
+          "price": "950000",
+          "budget_requested": true,
+          "within_budget": true
+        }
+      ],
+      "claims": [
+        "The Vela laptop ships with 512 GB of storage in Nigeria.",
+        "The Vela laptop costs \u20a6950000 in Nigeria."
+      ],
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify",
+        "research_synthesis",
+        "research_verify"
+      ],
+      "has_verification": true,
+      "notes": [
+        "Verified 1 distinct products with eligible offers. The requested minimum is 2."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1134 @@
+[
+  {
+    "revision": "1b994f5d1664ab0b63e13d0ddf1c0fbbe75a3816",
+    "profile": "burst",
+    "workers": 1,
+    "slots": 1,
+    "attempts": 32,
+    "verified": 32,
+    "all_checks": 2,
+    "trials": 2,
+    "job_s": 1.7449,
+    "worker_cpu_s": 3.748,
+    "cpu_per_verified_s": 0.11713,
+    "occupancy": 0.2015,
+    "busy_s": 3.696,
+    "charged_slot_s": 18.3396,
+    "sql": 2156,
+    "peak_workers_mib": 81.4,
+    "peak_child_mib": 58.1,
+    "peak_delivery": 1,
+    "wait_s": {
+      "median": 4.8814,
+      "p95": 8.7354
+    },
+    "service_s": {
+      "median": 0.1026,
+      "p95": 0.2439
+    },
+    "total_s": {
+      "median": 5.0171,
+      "p95": 8.8444
+    },
+    "agent_steps": 0,
+    "table_reads": 0,
+    "idle_before_first_s": [
+      0.887881,
+      0.823917
+    ],
+    "last_completion_s": [
+      9.417877,
+      8.844353
+    ],
+    "drain_s": [
+      9.47395,
+      8.86566
+    ],
+    "jobs_by_owner": {
+      "0": 16,
+      "1": 16
+    },
+    "issues": {},
+    "primary_failures": {},
+    "duplicate_rows": 0,
+    "duplicate_starts": 0,
+    "repeat_reads": 0,
+    "owner_read_exceptions": 0,
+    "model_calls": 0,
+    "tokens": 0,
+    "worker_errors": 0,
+    "writes": 0,
+    "export_rows": 3200,
+    "agent_rows": 0,
+    "agent_citations": 0,
+    "extracted_rows": 0,
+    "ready_idle_slots_s": 12.85439,
+    "gap_s": {
+      "median": 0.4415,
+      "p95": 0.5089
+    },
+    "first_to_last_s": [
+      8.53,
+      8.02044
+    ]
+  },
+  {
+    "revision": "8aec5bfab291ea9141c375401d5bd74598a5a07e",
+    "profile": "burst",
+    "workers": 1,
+    "slots": 1,
+    "attempts": 32,
+    "verified": 32,
+    "all_checks": 2,
+    "trials": 2,
+    "job_s": 3.7089,
+    "worker_cpu_s": 3.642,
+    "cpu_per_verified_s": 0.11381,
+    "occupancy": 0.5064,
+    "busy_s": 4.3688,
+    "charged_slot_s": 8.628,
+    "sql": 2150,
+    "peak_workers_mib": 81.4,
+    "peak_child_mib": 58.1,
+    "peak_delivery": 1,
+    "wait_s": {
+      "median": 2.36,
+      "p95": 5.7794
+    },
+    "service_s": {
+      "median": 0.12,
+      "p95": 0.3328
+    },
+    "total_s": {
+      "median": 2.4093,
+      "p95": 5.9622
+    },
+    "agent_steps": 0,
+    "table_reads": 0,
+    "idle_before_first_s": [
+      1.958866,
+      0.517365
+    ],
+    "last_completion_s": [
+      6.162459,
+      2.443201
+    ],
+    "drain_s": [
+      6.17959,
+      2.44841
+    ],
+    "jobs_by_owner": {
+      "0": 16,
+      "1": 16
+    },
+    "issues": {},
+    "primary_failures": {},
+    "duplicate_rows": 0,
+    "duplicate_starts": 0,
+    "repeat_reads": 0,
+    "owner_read_exceptions": 0,
+    "model_calls": 0,
+    "tokens": 0,
+    "worker_errors": 0,
+    "writes": 0,
+    "export_rows": 3200,
+    "agent_rows": 0,
+    "agent_citations": 0,
+    "extracted_rows": 0,
+    "ready_idle_slots_s": 1.76062,
+    "gap_s": {
+      "median": 0.043,
+      "p95": 0.1398
+    },
+    "first_to_last_s": [
+      4.20359,
+      1.92584
+    ]
+  },
+  {
+    "revision": "1b994f5d1664ab0b63e13d0ddf1c0fbbe75a3816",
+    "profile": "burst",
+    "workers": 1,
+    "slots": 2,
+    "attempts": 32,
+    "verified": 32,
+    "all_checks": 2,
+    "trials": 2,
+    "job_s": 2.4364,
+    "worker_cpu_s": 3.5453,
+    "cpu_per_verified_s": 0.11079,
+    "occupancy": 0.3767,
+    "busy_s": 9.8951,
+    "charged_slot_s": 26.2683,
+    "sql": 2159,
+    "peak_workers_mib": 81.9,
+    "peak_child_mib": 58.1,
+    "peak_delivery": 2,
+    "wait_s": {
+      "median": 3.8311,
+      "p95": 6.8612
+    },
+    "service_s": {
+      "median": 0.2921,
+      "p95": 0.4665
+    },
+    "total_s": {
+      "median": 4.203,
+      "p95": 7.0359
+    },
+    "agent_steps": 0,
+    "table_reads": 0,
+    "idle_before_first_s": [
+      1.828914,
+      1.42884
+    ],
+    "last_completion_s": [
+      7.073972,
+      6.01994
+    ],
+    "drain_s": [
+      7.09012,
+      6.04402
+    ],
+    "jobs_by_owner": {
+      "0": 16,
+      "1": 16
+    },
+    "issues": {},
+    "primary_failures": {},
+    "duplicate_rows": 0,
+    "duplicate_starts": 0,
+    "repeat_reads": 0,
+    "owner_read_exceptions": 0,
+    "model_calls": 0,
+    "tokens": 0,
+    "worker_errors": 0,
+    "writes": 0,
+    "export_rows": 3200,
+    "agent_rows": 0,
+    "agent_citations": 0,
+    "extracted_rows": 0,
+    "ready_idle_slots_s": 9.6912,
+    "gap_s": null,
+    "first_to_last_s": [
+      5.24506,
+      4.5911
+    ]
+  },
+  {
+    "revision": "8aec5bfab291ea9141c375401d5bd74598a5a07e",
+    "profile": "burst",
+    "workers": 1,
+    "slots": 2,
+    "attempts": 32,
+    "verified": 32,
+    "all_checks": 2,
+    "trials": 2,
+    "job_s": 5.0906,
+    "worker_cpu_s": 3.6489,
+    "cpu_per_verified_s": 0.11403,
+    "occupancy": 0.5223,
+    "busy_s": 6.5663,
+    "charged_slot_s": 12.5722,
+    "sql": 2203,
+    "peak_workers_mib": 82.1,
+    "peak_child_mib": 58.1,
+    "peak_delivery": 2,
+    "wait_s": {
+      "median": 1.8477,
+      "p95": 3.7269
+    },
+    "service_s": {
+      "median": 0.1786,
+      "p95": 0.4601
+    },
+    "total_s": {
+      "median": 2.0394,
+      "p95": 4.0733
+    },
+    "agent_steps": 0,
+    "table_reads": 0,
+    "idle_before_first_s": [
+      1.448643,
+      0.67805
+    ],
+    "last_completion_s": [
+      4.099471,
+      2.135774
+    ],
+    "drain_s": [
+      4.13381,
+      2.15227
+    ],
+    "jobs_by_owner": {
+      "0": 16,
+      "1": 16
+    },
+    "issues": {},
+    "primary_failures": {},
+    "duplicate_rows": 0,
+    "duplicate_starts": 0,
+    "repeat_reads": 0,
+    "owner_read_exceptions": 0,
+    "model_calls": 0,
+    "tokens": 0,
+    "worker_errors": 0,
+    "writes": 0,
+    "export_rows": 3200,
+    "agent_rows": 0,
+    "agent_citations": 0,
+    "extracted_rows": 0,
+    "ready_idle_slots_s": 1.57403,
+    "gap_s": null,
+    "first_to_last_s": [
+      2.65083,
+      1.45772
+    ]
+  },
+  {
+    "revision": "1b994f5d1664ab0b63e13d0ddf1c0fbbe75a3816",
+    "profile": "burst",
+    "workers": 1,
+    "slots": 4,
+    "attempts": 32,
+    "verified": 32,
+    "all_checks": 2,
+    "trials": 2,
+    "job_s": 2.2853,
+    "worker_cpu_s": 4.174,
+    "cpu_per_verified_s": 0.13044,
+    "occupancy": 0.3647,
+    "busy_s": 20.4265,
+    "charged_slot_s": 56.009,
+    "sql": 2321,
+    "peak_workers_mib": 83.1,
+    "peak_child_mib": 58.1,
+    "peak_delivery": 4,
+    "wait_s": {
+      "median": 4.5149,
+      "p95": 7.9021
+    },
+    "service_s": {
+      "median": 0.4223,
+      "p95": 1.4776
+    },
+    "total_s": {
+      "median": 4.8393,
+      "p95": 8.2547
+    },
+    "agent_steps": 0,
+    "table_reads": 0,
+    "idle_before_first_s": [
+      1.419175,
+      3.245489
+    ],
+    "last_completion_s": [
+      5.673688,
+      8.301423
+    ],
+    "drain_s": [
+      5.67925,
+      8.32299
+    ],
+    "jobs_by_owner": {
+      "0": 16,
+      "1": 16
+    },
+    "issues": {},
+    "primary_failures": {},
+    "duplicate_rows": 0,
+    "duplicate_starts": 0,
+    "repeat_reads": 0,
+    "owner_read_exceptions": 0,
+    "model_calls": 0,
+    "tokens": 0,
+    "worker_errors": 0,
+    "writes": 0,
+    "export_rows": 3200,
+    "agent_rows": 0,
+    "agent_citations": 0,
+    "extracted_rows": 0,
+    "ready_idle_slots_s": 13.20856,
+    "gap_s": null,
+    "first_to_last_s": [
+      4.25451,
+      5.05593
+    ]
+  },
+  {
+    "revision": "8aec5bfab291ea9141c375401d5bd74598a5a07e",
+    "profile": "burst",
+    "workers": 1,
+    "slots": 4,
+    "attempts": 32,
+    "verified": 32,
+    "all_checks": 2,
+    "trials": 2,
+    "job_s": 4.0817,
+    "worker_cpu_s": 3.7966,
+    "cpu_per_verified_s": 0.11864,
+    "occupancy": 0.4567,
+    "busy_s": 14.3209,
+    "charged_slot_s": 31.3597,
+    "sql": 2508,
+    "peak_workers_mib": 83.5,
+    "peak_child_mib": 58.1,
+    "peak_delivery": 4,
+    "wait_s": {
+      "median": 2.1733,
+      "p95": 4.5628
+    },
+    "service_s": {
+      "median": 0.3548,
+      "p95": 1.2438
+    },
+    "total_s": {
+      "median": 2.5158,
+      "p95": 4.891
+    },
+    "agent_steps": 0,
+    "table_reads": 0,
+    "idle_before_first_s": [
+      0.946259,
+      1.392268
+    ],
+    "last_completion_s": [
+      2.607209,
+      5.181419
+    ],
+    "drain_s": [
+      2.62568,
+      5.21425
+    ],
+    "jobs_by_owner": {
+      "0": 16,
+      "1": 16
+    },
+    "issues": {},
+    "primary_failures": {},
+    "duplicate_rows": 0,
+    "duplicate_starts": 0,
+    "repeat_reads": 0,
+    "owner_read_exceptions": 0,
+    "model_calls": 0,
+    "tokens": 0,
+    "worker_errors": 0,
+    "writes": 0,
+    "export_rows": 3200,
+    "agent_rows": 0,
+    "agent_citations": 0,
+    "extracted_rows": 0,
+    "ready_idle_slots_s": 4.0165,
+    "gap_s": null,
+    "first_to_last_s": [
+      1.66095,
+      3.78915
+    ]
+  },
+  {
+    "revision": "1b994f5d1664ab0b63e13d0ddf1c0fbbe75a3816",
+    "profile": "burst",
+    "workers": 2,
+    "slots": 2,
+    "attempts": 32,
+    "verified": 32,
+    "all_checks": 2,
+    "trials": 2,
+    "job_s": 3.0991,
+    "worker_cpu_s": 5.2279,
+    "cpu_per_verified_s": 0.16337,
+    "occupancy": 0.3219,
+    "busy_s": 6.6479,
+    "charged_slot_s": 20.6511,
+    "sql": 2393,
+    "peak_workers_mib": 162.7,
+    "peak_child_mib": 58.1,
+    "peak_delivery": 2,
+    "wait_s": {
+      "median": 3.0901,
+      "p95": 5.3313
+    },
+    "service_s": {
+      "median": 0.1984,
+      "p95": 0.4352
+    },
+    "total_s": {
+      "median": 3.2613,
+      "p95": 5.4945
+    },
+    "agent_steps": 0,
+    "table_reads": 0,
+    "idle_before_first_s": [
+      1.433119,
+      1.172317
+    ],
+    "last_completion_s": [
+      5.530305,
+      4.759814
+    ],
+    "drain_s": [
+      5.54303,
+      4.78254
+    ],
+    "jobs_by_owner": {
+      "0": 16,
+      "1": 16
+    },
+    "issues": {},
+    "primary_failures": {},
+    "duplicate_rows": 0,
+    "duplicate_starts": 0,
+    "repeat_reads": 0,
+    "owner_read_exceptions": 0,
+    "model_calls": 0,
+    "tokens": 0,
+    "worker_errors": 0,
+    "writes": 0,
+    "export_rows": 3200,
+    "agent_rows": 0,
+    "agent_citations": 0,
+    "extracted_rows": 0,
+    "ready_idle_slots_s": 8.32284,
+    "gap_s": null,
+    "first_to_last_s": [
+      4.09719,
+      3.5875
+    ]
+  },
+  {
+    "revision": "8aec5bfab291ea9141c375401d5bd74598a5a07e",
+    "profile": "burst",
+    "workers": 2,
+    "slots": 2,
+    "attempts": 32,
+    "verified": 32,
+    "all_checks": 2,
+    "trials": 2,
+    "job_s": 3.9886,
+    "worker_cpu_s": 5.5885,
+    "cpu_per_verified_s": 0.17464,
+    "occupancy": 0.5732,
+    "busy_s": 9.1966,
+    "charged_slot_s": 16.0456,
+    "sql": 2391,
+    "peak_workers_mib": 162.8,
+    "peak_child_mib": 58.1,
+    "peak_delivery": 2,
+    "wait_s": {
+      "median": 2.3944,
+      "p95": 4.1006
+    },
+    "service_s": {
+      "median": 0.2404,
+      "p95": 0.5815
+    },
+    "total_s": {
+      "median": 2.6971,
+      "p95": 4.6256
+    },
+    "agent_steps": 0,
+    "table_reads": 0,
+    "idle_before_first_s": [
+      1.100057,
+      1.291646
+    ],
+    "last_completion_s": [
+      3.261837,
+      4.723204
+    ],
+    "drain_s": [
+      3.27835,
+      4.74446
+    ],
+    "jobs_by_owner": {
+      "0": 16,
+      "1": 16
+    },
+    "issues": {},
+    "primary_failures": {},
+    "duplicate_rows": 0,
+    "duplicate_starts": 0,
+    "repeat_reads": 0,
+    "owner_read_exceptions": 0,
+    "model_calls": 0,
+    "tokens": 0,
+    "worker_errors": 0,
+    "writes": 0,
+    "export_rows": 3200,
+    "agent_rows": 0,
+    "agent_citations": 0,
+    "extracted_rows": 0,
+    "ready_idle_slots_s": 1.82321,
+    "gap_s": null,
+    "first_to_last_s": [
+      2.16178,
+      3.43156
+    ]
+  },
+  {
+    "revision": "1b994f5d1664ab0b63e13d0ddf1c0fbbe75a3816",
+    "profile": "mixed",
+    "workers": 1,
+    "slots": 1,
+    "attempts": 38,
+    "verified": 38,
+    "all_checks": 2,
+    "trials": 2,
+    "job_s": 0.6998,
+    "worker_cpu_s": 16.5784,
+    "cpu_per_verified_s": 0.43627,
+    "occupancy": 0.6617,
+    "busy_s": 35.9295,
+    "charged_slot_s": 54.2982,
+    "sql": 3450,
+    "peak_workers_mib": 105.8,
+    "peak_child_mib": 103.6,
+    "peak_delivery": 1,
+    "wait_s": {
+      "median": 20.6272,
+      "p95": 29.6159
+    },
+    "service_s": {
+      "median": 0.1609,
+      "p95": 5.0394
+    },
+    "total_s": {
+      "median": 20.7734,
+      "p95": 30.0788
+    },
+    "agent_steps": 8,
+    "table_reads": 10,
+    "idle_before_first_s": [
+      1.920494,
+      0.761065
+    ],
+    "last_completion_s": [
+      30.401527,
+      23.861589
+    ],
+    "drain_s": [
+      30.4163,
+      23.88189
+    ],
+    "jobs_by_owner": {
+      "0": 18,
+      "1": 20
+    },
+    "issues": {},
+    "primary_failures": {},
+    "duplicate_rows": 0,
+    "duplicate_starts": 0,
+    "repeat_reads": 0,
+    "owner_read_exceptions": 0,
+    "model_calls": 0,
+    "tokens": 0,
+    "worker_errors": 0,
+    "writes": 0,
+    "export_rows": 3200,
+    "agent_rows": 48,
+    "agent_citations": 48,
+    "extracted_rows": 18,
+    "ready_idle_slots_s": 15.65208,
+    "gap_s": {
+      "median": 0.4297,
+      "p95": 0.8294
+    },
+    "first_to_last_s": [
+      28.48103,
+      23.10052
+    ]
+  },
+  {
+    "revision": "8aec5bfab291ea9141c375401d5bd74598a5a07e",
+    "profile": "mixed",
+    "workers": 1,
+    "slots": 1,
+    "attempts": 38,
+    "verified": 38,
+    "all_checks": 2,
+    "trials": 2,
+    "job_s": 0.9052,
+    "worker_cpu_s": 16.1155,
+    "cpu_per_verified_s": 0.42409,
+    "occupancy": 0.8768,
+    "busy_s": 36.8084,
+    "charged_slot_s": 41.9794,
+    "sql": 3463,
+    "peak_workers_mib": 105.9,
+    "peak_child_mib": 101.8,
+    "peak_delivery": 1,
+    "wait_s": {
+      "median": 17.1403,
+      "p95": 23.3096
+    },
+    "service_s": {
+      "median": 0.138,
+      "p95": 6.4764
+    },
+    "total_s": {
+      "median": 17.3483,
+      "p95": 23.4192
+    },
+    "agent_steps": 8,
+    "table_reads": 10,
+    "idle_before_first_s": [
+      1.494497,
+      1.215032
+    ],
+    "last_completion_s": [
+      23.546096,
+      18.39273
+    ],
+    "drain_s": [
+      23.56148,
+      18.41791
+    ],
+    "jobs_by_owner": {
+      "0": 18,
+      "1": 20
+    },
+    "issues": {},
+    "primary_failures": {},
+    "duplicate_rows": 0,
+    "duplicate_starts": 0,
+    "repeat_reads": 0,
+    "owner_read_exceptions": 0,
+    "model_calls": 0,
+    "tokens": 0,
+    "worker_errors": 0,
+    "writes": 0,
+    "export_rows": 3200,
+    "agent_rows": 48,
+    "agent_citations": 48,
+    "extracted_rows": 18,
+    "ready_idle_slots_s": 2.42087,
+    "gap_s": {
+      "median": 0.0499,
+      "p95": 0.1515
+    },
+    "first_to_last_s": [
+      22.0516,
+      17.1777
+    ]
+  },
+  {
+    "revision": "1b994f5d1664ab0b63e13d0ddf1c0fbbe75a3816",
+    "profile": "mixed",
+    "workers": 1,
+    "slots": 2,
+    "attempts": 38,
+    "verified": 38,
+    "all_checks": 2,
+    "trials": 2,
+    "job_s": 0.99,
+    "worker_cpu_s": 17.2672,
+    "cpu_per_verified_s": 0.4544,
+    "occupancy": 0.5556,
+    "busy_s": 42.6473,
+    "charged_slot_s": 76.765,
+    "sql": 3874,
+    "peak_workers_mib": 106.1,
+    "peak_child_mib": 103.7,
+    "peak_delivery": 2,
+    "wait_s": {
+      "median": 7.9831,
+      "p95": 14.0223
+    },
+    "service_s": {
+      "median": 0.2263,
+      "p95": 7.007
+    },
+    "total_s": {
+      "median": 8.5604,
+      "p95": 18.257
+    },
+    "agent_steps": 8,
+    "table_reads": 10,
+    "idle_before_first_s": [
+      1.456776,
+      1.396361
+    ],
+    "last_completion_s": [
+      18.256979,
+      20.060151
+    ],
+    "drain_s": [
+      18.29174,
+      20.09074
+    ],
+    "jobs_by_owner": {
+      "0": 18,
+      "1": 20
+    },
+    "issues": {},
+    "primary_failures": {},
+    "duplicate_rows": 0,
+    "duplicate_starts": 0,
+    "repeat_reads": 0,
+    "owner_read_exceptions": 0,
+    "model_calls": 0,
+    "tokens": 0,
+    "worker_errors": 0,
+    "writes": 0,
+    "export_rows": 3200,
+    "agent_rows": 48,
+    "agent_citations": 48,
+    "extracted_rows": 18,
+    "ready_idle_slots_s": 15.53917,
+    "gap_s": null,
+    "first_to_last_s": [
+      16.8002,
+      18.66379
+    ]
+  },
+  {
+    "revision": "8aec5bfab291ea9141c375401d5bd74598a5a07e",
+    "profile": "mixed",
+    "workers": 1,
+    "slots": 2,
+    "attempts": 38,
+    "verified": 38,
+    "all_checks": 2,
+    "trials": 2,
+    "job_s": 0.9415,
+    "worker_cpu_s": 16.372,
+    "cpu_per_verified_s": 0.43084,
+    "occupancy": 0.5601,
+    "busy_s": 45.2124,
+    "charged_slot_s": 80.722,
+    "sql": 4306,
+    "peak_workers_mib": 106.0,
+    "peak_child_mib": 103.6,
+    "peak_delivery": 2,
+    "wait_s": {
+      "median": 5.3248,
+      "p95": 13.8154
+    },
+    "service_s": {
+      "median": 0.2319,
+      "p95": 7.0552
+    },
+    "total_s": {
+      "median": 5.8097,
+      "p95": 18.3054
+    },
+    "agent_steps": 8,
+    "table_reads": 10,
+    "idle_before_first_s": [
+      1.000949,
+      2.304079
+    ],
+    "last_completion_s": [
+      16.788475,
+      23.498841
+    ],
+    "drain_s": [
+      16.83074,
+      23.53028
+    ],
+    "jobs_by_owner": {
+      "0": 18,
+      "1": 20
+    },
+    "issues": {},
+    "primary_failures": {},
+    "duplicate_rows": 0,
+    "duplicate_starts": 0,
+    "repeat_reads": 0,
+    "owner_read_exceptions": 0,
+    "model_calls": 0,
+    "tokens": 0,
+    "worker_errors": 0,
+    "writes": 0,
+    "export_rows": 3200,
+    "agent_rows": 48,
+    "agent_citations": 48,
+    "extracted_rows": 18,
+    "ready_idle_slots_s": 4.1558,
+    "gap_s": null,
+    "first_to_last_s": [
+      15.78753,
+      21.19476
+    ]
+  },
+  {
+    "revision": "1b994f5d1664ab0b63e13d0ddf1c0fbbe75a3816",
+    "profile": "mixed",
+    "workers": 1,
+    "slots": 4,
+    "attempts": 38,
+    "verified": 38,
+    "all_checks": 2,
+    "trials": 2,
+    "job_s": 0.9055,
+    "worker_cpu_s": 18.5987,
+    "cpu_per_verified_s": 0.48944,
+    "occupancy": 0.3163,
+    "busy_s": 53.095,
+    "charged_slot_s": 167.8609,
+    "sql": 4620,
+    "peak_workers_mib": 107.5,
+    "peak_child_mib": 119.2,
+    "peak_delivery": 4,
+    "wait_s": {
+      "median": 3.8638,
+      "p95": 14.538
+    },
+    "service_s": {
+      "median": 0.3637,
+      "p95": 8.5902
+    },
+    "total_s": {
+      "median": 4.3825,
+      "p95": 19.8606
+    },
+    "agent_steps": 8,
+    "table_reads": 10,
+    "idle_before_first_s": [
+      1.077975,
+      1.236718
+    ],
+    "last_completion_s": [
+      23.980185,
+      17.871825
+    ],
+    "drain_s": [
+      24.068,
+      17.89721
+    ],
+    "jobs_by_owner": {
+      "0": 18,
+      "1": 20
+    },
+    "issues": {},
+    "primary_failures": {},
+    "duplicate_rows": 0,
+    "duplicate_starts": 0,
+    "repeat_reads": 0,
+    "owner_read_exceptions": 0,
+    "model_calls": 0,
+    "tokens": 0,
+    "worker_errors": 0,
+    "writes": 0,
+    "export_rows": 3200,
+    "agent_rows": 48,
+    "agent_citations": 48,
+    "extracted_rows": 18,
+    "ready_idle_slots_s": 13.9073,
+    "gap_s": null,
+    "first_to_last_s": [
+      22.90221,
+      16.63511
+    ]
+  },
+  {
+    "revision": "8aec5bfab291ea9141c375401d5bd74598a5a07e",
+    "profile": "mixed",
+    "workers": 1,
+    "slots": 4,
+    "attempts": 38,
+    "verified": 38,
+    "all_checks": 2,
+    "trials": 2,
+    "job_s": 0.9094,
+    "worker_cpu_s": 17.5682,
+    "cpu_per_verified_s": 0.46232,
+    "occupancy": 0.3968,
+    "busy_s": 66.3218,
+    "charged_slot_s": 167.1503,
+    "sql": 4653,
+    "peak_workers_mib": 107.6,
+    "peak_child_mib": 105.4,
+    "peak_delivery": 4,
+    "wait_s": {
+      "median": 5.9483,
+      "p95": 16.6415
+    },
+    "service_s": {
+      "median": 0.8942,
+      "p95": 7.3925
+    },
+    "total_s": {
+      "median": 7.041,
+      "p95": 19.736
+    },
+    "agent_steps": 8,
+    "table_reads": 10,
+    "idle_before_first_s": [
+      1.789953,
+      3.000922
+    ],
+    "last_completion_s": [
+      21.931746,
+      19.735985
+    ],
+    "drain_s": [
+      21.99531,
+      19.79225
+    ],
+    "jobs_by_owner": {
+      "0": 18,
+      "1": 20
+    },
+    "issues": {},
+    "primary_failures": {},
+    "duplicate_rows": 0,
+    "duplicate_starts": 0,
+    "repeat_reads": 0,
+    "owner_read_exceptions": 0,
+    "model_calls": 0,
+    "tokens": 0,
+    "worker_errors": 0,
+    "writes": 0,
+    "export_rows": 3200,
+    "agent_rows": 48,
+    "agent_citations": 48,
+    "extracted_rows": 18,
+    "ready_idle_slots_s": 9.88763,
+    "gap_s": null,
+    "first_to_last_s": [
+      20.14179,
+      16.73506
+    ]
+  },
+  {
+    "revision": "1b994f5d1664ab0b63e13d0ddf1c0fbbe75a3816",
+    "profile": "mixed",
+    "workers": 2,
+    "slots": 2,
+    "attempts": 38,
+    "verified": 38,
+    "all_checks": 2,
+    "trials": 2,
+    "job_s": 1.0864,
+    "worker_cpu_s": 20.0461,
+    "cpu_per_verified_s": 0.52753,
+    "occupancy": 0.5788,
+    "busy_s": 40.4879,
+    "charged_slot_s": 69.9526,
+    "sql": 5055,
+    "peak_workers_mib": 188.5,
+    "peak_child_mib": 106.7,
+    "peak_delivery": 2,
+    "wait_s": {
+      "median": 7.7926,
+      "p95": 12.3669
+    },
+    "service_s": {
+      "median": 0.2567,
+      "p95": 6.7154
+    },
+    "total_s": {
+      "median": 8.3538,
+      "p95": 15.9001
+    },
+    "agent_steps": 8,
+    "table_reads": 10,
+    "idle_before_first_s": [
+      1.481898,
+      2.091234
+    ],
+    "last_completion_s": [
+      14.448169,
+      20.491908
+    ],
+    "drain_s": [
+      14.47009,
+      20.50622
+    ],
+    "jobs_by_owner": {
+      "0": 18,
+      "1": 20
+    },
+    "issues": {},
+    "primary_failures": {},
+    "duplicate_rows": 0,
+    "duplicate_starts": 0,
+    "repeat_reads": 0,
+    "owner_read_exceptions": 0,
+    "model_calls": 0,
+    "tokens": 0,
+    "worker_errors": 0,
+    "writes": 0,
+    "export_rows": 3200,
+    "agent_rows": 48,
+    "agent_citations": 48,
+    "extracted_rows": 18,
+    "ready_idle_slots_s": 10.59904,
+    "gap_s": null,
+    "first_to_last_s": [
+      12.96627,
+      18.40067
+    ]
+  },
+  {
+    "revision": "8aec5bfab291ea9141c375401d5bd74598a5a07e",
+    "profile": "mixed",
+    "workers": 2,
+    "slots": 2,
+    "attempts": 38,
+    "verified": 38,
+    "all_checks": 2,
+    "trials": 2,
+    "job_s": 1.2176,
+    "worker_cpu_s": 18.1226,
+    "cpu_per_verified_s": 0.47691,
+    "occupancy": 0.5631,
+    "busy_s": 35.1474,
+    "charged_slot_s": 62.42,
+    "sql": 5000,
+    "peak_workers_mib": 188.0,
+    "peak_child_mib": 103.8,
+    "peak_delivery": 2,
+    "wait_s": {
+      "median": 2.4725,
+      "p95": 12.5969
+    },
+    "service_s": {
+      "median": 0.1424,
+      "p95": 8.0902
+    },
+    "total_s": {
+      "median": 2.7921,
+      "p95": 20.6871
+    },
+    "agent_steps": 8,
+    "table_reads": 10,
+    "idle_before_first_s": [
+      0.453517,
+      0.786581
+    ],
+    "last_completion_s": [
+      6.981444,
+      24.176206
+    ],
+    "drain_s": [
+      6.9965,
+      24.21348
+    ],
+    "jobs_by_owner": {
+      "0": 18,
+      "1": 20
+    },
+    "issues": {},
+    "primary_failures": {},
+    "duplicate_rows": 0,
+    "duplicate_starts": 0,
+    "repeat_reads": 0,
+    "owner_read_exceptions": 0,
+    "model_calls": 0,
+    "tokens": 0,
+    "worker_errors": 0,
+    "writes": 0,
+    "export_rows": 3200,
+    "agent_rows": 48,
+    "agent_citations": 48,
+    "extracted_rows": 18,
+    "ready_idle_slots_s": 2.27481,
+    "gap_s": null,
+    "first_to_last_s": [
+      6.52793,
+      23.38963
+    ]
+  }
+]

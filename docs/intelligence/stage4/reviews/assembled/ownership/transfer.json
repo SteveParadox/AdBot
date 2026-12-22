@@ -1,0 +1,14 @@
+[
+  ["possessive", "What time does Briar Museum open?", "Briar Museum opens at 09:30.", "Briar Museum's bookshop opens at 09:30."],
+  ["possessive", "When did the Nectar festival begin?", "The Nectar festival began on 5 June 2012.", "The Nectar festival's evening concert began on 5 June 2012."],
+  ["embedded owner", "Give the closing time of the Stone Theatre.", "The Stone Theatre closes at 20:00.", "At the Stone Theatre, the restaurant closes at 20:00."],
+  ["embedded owner", "State the launch date of the Voyage project.", "The Voyage project launched on 14 July 2024.", "The website for the Voyage project launched on 14 July 2024."],
+  ["attachment", "Give the opening time of East Pier.", "East Pier opens at 10:00.", "The gates near East Pier open at 10:00."],
+  ["attachment", "Show the closing time of the Cobalt arena.", "The Cobalt arena closes at 23:00.", "The Cobalt arena opens at 15:00 and its box office closes at 23:00."],
+  ["paraphrase", "What time does the Summit library close?", "The closing time of the Summit library is 17:45.", "The closing time of the Summit library café is 17:45."],
+  ["paraphrase", "When was the Dusk satellite launched?", "On 7 November 2020, the Dusk satellite was launched.", "On 7 November 2020, the Dusk satellite's successor was launched."],
+  ["tentative", "Give the opening time of Silver Arcade.", "Silver Arcade opens at 10:30.", "Silver Arcade will probably open at 10:30."],
+  ["tentative", "Provide the closing time of the Andes pavilion.", "The Andes pavilion closes at 16:00.", "The Andes pavilion closes at 16:00, subject to confirmation."],
+  ["tentative", "What time does the Aspen depot open?", "The Aspen depot opens at 05:30.", "The Aspen depot is expected to open at 05:30."],
+  ["tentative", "State the launch date of the Moss capsule.", "The Moss capsule launched on 3 May 2022.", "The Moss capsule was scheduled to launch on 3 May 2022."]
+]

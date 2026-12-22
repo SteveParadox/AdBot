@@ -1,0 +1,1 @@
+{"case": "explicit", "status": "failed", "visits": ["/robots.txt", "/", "/stations/snow-hill", "/stations/snow-hill/"], "calls": ["synthesize"], "cited": [], "steps": [["NAVIGATE", "succeeded"], [null, "failed"]]}

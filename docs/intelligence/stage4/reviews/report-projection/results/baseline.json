@@ -1,0 +1,182 @@
+{
+  "admissions": {
+    "201": 8,
+    "503": 23
+  },
+  "attempts": 55,
+  "browser_stats": {
+    "deliveries": 10,
+    "drafts": 10,
+    "http": {
+      "GET": 18
+    },
+    "median_ms": 7080.555,
+    "models": 0,
+    "outcomes": {
+      "failed": 1,
+      "verified_complete": 5,
+      "verified_partial": 2
+    },
+    "p95_ms": 10200.384,
+    "rows": 13,
+    "steps": 15
+  },
+  "classes": {
+    "count": {
+      "cases": 11,
+      "passed": 9
+    },
+    "eligible": {
+      "cases": 8,
+      "passed": 2
+    },
+    "incomplete": {
+      "cases": 8,
+      "passed": 1
+    },
+    "prevent": {
+      "cases": 15,
+      "passed": 11
+    },
+    "quota": {
+      "cases": 13,
+      "passed": 1
+    }
+  },
+  "errors": {
+    "n04": [
+      "flat_count"
+    ],
+    "n05": [
+      "flat_count"
+    ],
+    "n06": [
+      "flat_count"
+    ],
+    "n07": [
+      "flat_count"
+    ],
+    "n08": [
+      "flat_count"
+    ],
+    "n09": [
+      "flat_count"
+    ],
+    "n10": [
+      "flat_count"
+    ],
+    "n11": [
+      "flat_count"
+    ],
+    "n12": [
+      "flat_count"
+    ],
+    "n13": [
+      "flat_count"
+    ],
+    "n14": [
+      "flat_count"
+    ],
+    "n15": [
+      "flat_count"
+    ],
+    "n22": [
+      "count"
+    ],
+    "n23": [
+      "count"
+    ],
+    "w02": [
+      "admission"
+    ],
+    "w03": [
+      "admission"
+    ],
+    "w04": [
+      "admission"
+    ],
+    "w05": [
+      "admission"
+    ],
+    "w06": [
+      "admission"
+    ],
+    "w08": [
+      "admission"
+    ],
+    "w09": [
+      "admission"
+    ],
+    "w13": [
+      "admission"
+    ],
+    "w18": [
+      "admission"
+    ],
+    "w19": [
+      "admission"
+    ],
+    "w20": [
+      "admission"
+    ],
+    "w21": [
+      "admission"
+    ],
+    "w22": [
+      "admission"
+    ],
+    "w27": [
+      "inventory"
+    ],
+    "w28": [
+      "draft_leak",
+      "false_complete",
+      "inventory"
+    ],
+    "w29": [
+      "citation",
+      "draft_leak",
+      "false_complete",
+      "inventory"
+    ],
+    "w31": [
+      "draft_leak",
+      "false_complete",
+      "inventory"
+    ]
+  },
+  "groups": {
+    "dates": {
+      "cases": 6,
+      "passed": 3
+    },
+    "handoff": {
+      "cases": 6,
+      "passed": 2
+    },
+    "quantity": {
+      "cases": 24,
+      "passed": 10
+    },
+    "scope": {
+      "cases": 19,
+      "passed": 9
+    }
+  },
+  "passed": 24,
+  "process": {
+    "code": 0,
+    "elapsed_s": 118.817,
+    "errors": [],
+    "peak_rss_kib": 137748,
+    "records": 55,
+    "summary": [
+      "55 passed",
+      "3 warnings"
+    ],
+    "system_s": 5.953534,
+    "user_s": 27.495516
+  },
+  "raw_sha256": "ee7208d0fa9a4bd6440983ad0a2edaa09e764a2df0e361723920173ca83f7e87",
+  "revision": "41a2a4c9b33df87cd2f6941b8b635ab24c8f0d52"
+}

@@ -1,0 +1,56 @@
+[
+  {
+    "revision": "6a1165556c9dbbd5d5c7d657c803e6ec2157e358",
+    "tests": "dff419792a101472e1704063a869b6ec333e3da1",
+    "elapsed_s": 21.406256187001418,
+    "returncode": 1,
+    "results": {
+      "test_cancelled_claim_has_no_stale_failure_or_retry_advice[0-agent]": "failure",
+      "test_cancelled_claim_has_no_stale_failure_or_retry_advice[0-crawl]": "failure",
+      "test_cancelled_claim_has_no_stale_failure_or_retry_advice[0-export]": "failure",
+      "test_cancelled_claim_has_no_stale_failure_or_retry_advice[0-research]": "failure",
+      "test_cancelled_claim_has_no_stale_failure_or_retry_advice[3-agent]": "failure",
+      "test_cancelled_claim_has_no_stale_failure_or_retry_advice[3-crawl]": "failure",
+      "test_cancelled_claim_has_no_stale_failure_or_retry_advice[3-export]": "failure",
+      "test_cancelled_claim_has_no_stale_failure_or_retry_advice[3-research]": "failure",
+      "test_worker_loss_requeues_until_the_retry_limit": "failure",
+      "test_uncertain_effect_survives_cancellation_and_retry_exhaustion[executing-True]": "passed",
+      "test_uncertain_effect_survives_cancellation_and_retry_exhaustion[executing-False]": "passed",
+      "test_uncertain_effect_survives_cancellation_and_retry_exhaustion[pending_receipt-True]": "failure",
+      "test_uncertain_effect_survives_cancellation_and_retry_exhaustion[pending_receipt-False]": "failure",
+      "test_uncertain_effect_survives_cancellation_and_retry_exhaustion[damaged_receipt-True]": "failure",
+      "test_uncertain_effect_survives_cancellation_and_retry_exhaustion[damaged_receipt-False]": "failure",
+      "test_uncertain_effect_survives_cancellation_and_retry_exhaustion[workflow-True]": "failure",
+      "test_uncertain_effect_survives_cancellation_and_retry_exhaustion[workflow-False]": "failure",
+      "test_pending_approval_is_not_a_dispatched_effect_and_confirmed_receipts_survive": "failure",
+      "test_overdue_redelivery_reports_timeout_and_preserves_format_diagnosis": "failure"
+    }
+  },
+  {
+    "revision": "dff419792a101472e1704063a869b6ec333e3da1",
+    "tests": "dff419792a101472e1704063a869b6ec333e3da1",
+    "elapsed_s": 12.105612735002069,
+    "returncode": 0,
+    "results": {
+      "test_cancelled_claim_has_no_stale_failure_or_retry_advice[0-agent]": "passed",
+      "test_cancelled_claim_has_no_stale_failure_or_retry_advice[0-crawl]": "passed",
+      "test_cancelled_claim_has_no_stale_failure_or_retry_advice[0-export]": "passed",
+      "test_cancelled_claim_has_no_stale_failure_or_retry_advice[0-research]": "passed",
+      "test_cancelled_claim_has_no_stale_failure_or_retry_advice[3-agent]": "passed",
+      "test_cancelled_claim_has_no_stale_failure_or_retry_advice[3-crawl]": "passed",
+      "test_cancelled_claim_has_no_stale_failure_or_retry_advice[3-export]": "passed",
+      "test_cancelled_claim_has_no_stale_failure_or_retry_advice[3-research]": "passed",
+      "test_worker_loss_requeues_until_the_retry_limit": "passed",
+      "test_uncertain_effect_survives_cancellation_and_retry_exhaustion[executing-True]": "passed",
+      "test_uncertain_effect_survives_cancellation_and_retry_exhaustion[executing-False]": "passed",
+      "test_uncertain_effect_survives_cancellation_and_retry_exhaustion[pending_receipt-True]": "passed",
+      "test_uncertain_effect_survives_cancellation_and_retry_exhaustion[pending_receipt-False]": "passed",
+      "test_uncertain_effect_survives_cancellation_and_retry_exhaustion[damaged_receipt-True]": "passed",
+      "test_uncertain_effect_survives_cancellation_and_retry_exhaustion[damaged_receipt-False]": "passed",
+      "test_uncertain_effect_survives_cancellation_and_retry_exhaustion[workflow-True]": "passed",
+      "test_uncertain_effect_survives_cancellation_and_retry_exhaustion[workflow-False]": "passed",
+      "test_pending_approval_is_not_a_dispatched_effect_and_confirmed_receipts_survive": "passed",
+      "test_overdue_redelivery_reports_timeout_and_preserves_format_diagnosis": "passed"
+    }
+  }
+]
