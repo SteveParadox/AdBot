@@ -14,6 +14,13 @@ FLAGS = {"allow_form_input": True, "allow_downloads": True, "allow_search_input"
 
 @pytest.mark.parametrize("restriction,forms,downloads", [
     ("Do not download any files or fill out online forms.", False, False),
+    ("You shouldn't download any files.", True, False),
+    ("You shouldn’t fill in any forms.", False, True),
+    ("You can't download files.", True, False),
+    ("You cannot fill in forms or download reports.", False, False),
+    ("Forms mustn’t be completed.", False, True),
+    ("Files shouldn't be downloaded.", True, False),
+    ("You can download the form.", True, True),
     ("Forms and downloads are prohibited.", False, False),
     ("Downloads and forms are prohibited.", False, False),
     ("Do not enter data into forms or download files.", False, False),

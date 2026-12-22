@@ -440,7 +440,8 @@ def task_token_allowance(maximum, spent, *, fallback_reserve, primary, purpose=N
     return max(0, available - fallback), fallback, final
 
 
-_NEGATIVE_INPUT = r"\b(?:do\s+not|(?:must|may|shall|should)\s+not|mustn['’]t|never|without|no|don['’]t|avoid|refrain\s+from)\s+"
+_MODAL_DENIAL = r"(?:(?:must|may|shall|should|can)\s+not|cannot|(?:can|mustn|shouldn|shan)['’]t)"
+_NEGATIVE_INPUT = rf"\b(?:do\s+not|{_MODAL_DENIAL}|never|without|no|don['’]t|avoid|refrain\s+from)\s+"
 # Only follow the denied operation through its own object. A separate
 # prohibition on sending mail or visiting a place must not suppress lookup.
 _OWNER = (
@@ -476,10 +477,10 @@ _PASSIVE_ITEM = re.compile(
     r"(?P<send>sending|e-?mailing|posting|publishing|messages?|e-?mails?))\b", re.I,
 )
 _PASSIVE_FORM = re.compile(
-    r"\bforms?\s+(?:(?:must|may|shall|should)\s+not|cannot|can['’]t)\s+be\s+(?:used|completed)\b", re.I,
+    rf"\bforms?\s+{_MODAL_DENIAL}\s+be\s+(?:used|completed)\b", re.I,
 )
 _PASSIVE_VERB = re.compile(
-    r"\b(?:(?:must|may|shall|should)\s+not|cannot|can['’]t)\s+be\s+"
+    rf"\b{_MODAL_DENIAL}\s+be\s+"
     r"(?:(?P<form>filled|populated)|(?P<download>downloaded)|(?P<submission>submitted)|(?P<send>sent|posted|published))\b", re.I,
 )
 
@@ -533,7 +534,7 @@ _PASSIVE_DENIAL = re.compile(
     rf"\b(?:(?P<search>{_SEARCH_NAME})(?:\s+(?:quer(?:y|ies)|features?|bar|box|fields?|function|interface))?|"
     r"(?:typ(?:e|ing)|text entry|form input))\s+"
     r"(?:(?:is|are)\s+(?:prohibited|forbidden|disabled|disallowed|not (?:allowed|permitted|authori[sz]ed))"
-    r"|(?:must|may|shall|should)\s+not\s+be\s+(?:used|sent|entered|accessed|opened|submitted))\b", re.I,
+    rf"|{_MODAL_DENIAL}\s+be\s+(?:used|sent|entered|accessed|opened|submitted))\b", re.I,
 )
 MAX_SEARCH_ATTEMPTS = 8
 _SEARCH_OPENER = re.compile(
