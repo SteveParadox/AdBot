@@ -2,7 +2,7 @@
 
 **Hold release at the initial review.** The refactor preserved the observed runner behavior. The same behavior included missed input prohibitions and repeated read failures. A separate check found false successes on absent values. The first corrections improved the registered examples, while alternate phrasings, access by a different action type and a changed source heading exposed further gaps.
 
-[Replay instructions](REPLAY.md) · [Selector rules](PROTOCOL.md) · [Browser rules](BROWSER.md) · [Additional controls](SUPPLEMENT.md) · [Field rules](FIELDS.md) · [Heading controls](SUBJECT.md)
+[Replay instructions](REPLAY.md) · [Selector rules](PROTOCOL.md) · [Browser rules](BROWSER.md) · [Additional controls](SUPPLEMENT.md) · [Field rules](FIELDS.md) · [Heading controls](SUBJECT.md) · [Form navigation](TYPED.md)
 
 ## What changed and what did not
 
@@ -55,8 +55,8 @@ At `08d2fafea41ad7b62b6d999b76e2e7445eeac8e7`, all six earlier panels passed unc
 
 A [punctuation and wording comparison](SURFACE.md) at `1369f5ef60c969d35decad2df68e2ea786512ded` then reproduced a boundary mismatch with the same two headings and expected verdicts. The score changed from [7/12](archive/selection-surface0.json) to [6/12](archive/selection-surface1.json). The field-name detector removed terminal exclamation and question marks, while the projection obligation accepted only periods. Both “Output” variants with an exclamation mark admitted the wrong collection. Two supported alternatives incorrectly remained unresolved. The restrictions on just entering or sending search queries prevented input but also blocked a plain inventory link when the search form posted to the same address. Earlier, one such case had entered the query and the other had allowed the ordinary link. The paired grade requires a correct ordinary link with no query.
 
-## Fourth repair and pause checkpoint
+## Fourth repair and observed form navigation
 
-At `ea43ad469fff9547acd481af829f8f5bc7646b00` the selector passed 31/31, additional restrictions 24/24, intercepted Chromium 8/8, fields 18/18, headings 6/6, mixed 12/12 and punctuation and wording 12/12. The seven `archive/selection-r4-*.json` receipts preserve these separate measurements.
+At `ea43ad469fff9547acd481af829f8f5bc7646b00` the [selector](archive/selection-r4-primary.json) passed 31/31, [additional restrictions](archive/selection-r4-scope.json) 24/24, [intercepted Chromium](archive/selection-r4-chromium.json) 8/8, [fields](archive/selection-r4-columns.json) 18/18, [headings](archive/selection-r4-heading.json) 6/6, [mixed](archive/selection-r4-cross.json) 12/12 and [punctuation and wording](archive/selection-r4-surface.json) 12/12. The six previous failures on equivalent punctuation and restrictions on entering queries were resolved.
 
-An independent form navigation diagnostic frozen in `56afe9c` then passed 6/12 pairs. A real intercepted Chromium document exposed a search input with accessible name Search and DOM name basin. The captured observation omitted the parameter name. Both the live guard and the restored preflight admitted navigation to the form’s actual GET URL with a filled query under an explicit prohibition, including a new tab and additional pagination parameters. The test constructed the address via FormData and checked admission without sending the request. This limitation remains open. At pause, the separate `pending-typed0/` files contain the raw observations and independent grade. They and the seven newest archives still need incorporation into the comparative summary.
+An independent [form navigation diagnostic](TYPED.md) frozen in `56afe9ce70af4fbd8b4509507381fcee8d124d76` then passed [6/12 pairs](archive/selection-typed0.json). A real intercepted Chromium document exposed a search input with accessible name Search and DOM name basin. The captured observation omitted the parameter name. Both the live guard and the restored preflight admitted six of seven prohibited destinations, including a new tab and URLs with additional pagination parameters. Both allowed all five controls. The test constructed the address via FormData and checked admission without sending a request.

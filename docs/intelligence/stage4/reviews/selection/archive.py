@@ -11,11 +11,13 @@ from grade import evaluate
 from extra_grade import grade as extra_grade
 from subject_grade import grade as subject_grade
 from cross_grade import grade as cross_grade
+from typed_grade import grade as typed_grade
 
 HERE = Path(__file__).resolve().parent
 GRADERS = {"selector": evaluate, "browser": score, "fields": grade, "supplement": extra_grade,
-           "subject": subject_grade, "cross": cross_grade, "surface": cross_grade}
-COUNTS = {"selector": len(TRIALS), "browser": 8, "fields": 18, "supplement": 24, "subject": 6, "cross": 12, "surface": 12}
+           "subject": subject_grade, "cross": cross_grade, "surface": cross_grade, "typed": typed_grade}
+COUNTS = {"selector": len(TRIALS), "browser": 8, "fields": 18, "supplement": 24, "subject": 6,
+          "cross": 12, "surface": 12, "typed": 12}
 
 
 def read(folder):

@@ -4,6 +4,8 @@ import json
 import math
 from pathlib import Path
 
+from typed_grade import ALLOW, DENY
+
 HERE = Path(__file__).resolve().parent / "archive"
 
 
@@ -49,6 +51,14 @@ def measure(run):
     elif run["kind"] in {"cross", "surface"}:
         data["heading_correct"] = sum(v for k, v in hits.items() if k.startswith("case-"))
         data["navigation_correct"] = sum(v for k, v in hits.items() if not k.startswith("case-"))
+    elif run["kind"] == "typed":
+        assert hits.keys() == ALLOW | DENY
+        data.update(allowed_n=len(ALLOW), prohibited_n=len(DENY))
+        for stage in ("guard", "preflight"):
+            data[stage] = {
+                "missed_prohibitions": sum(x[stage] for x in run["raw"] if x["label"] in DENY),
+                "improper_denials": sum(not x[stage] for x in run["raw"] if x["label"] in ALLOW),
+            }
     else:
         traces = [row["resume"] or row["initial"] for row in run["raw"]]
         data.update(reviews=sum(row["review_count"] for row in traces) + sum(bool(x["resume"]) for x in run["raw"]),
@@ -68,7 +78,8 @@ def movement(base, current):
 
 if __name__ == "__main__":
     baselines = {"selector": "assembled0", "browser": "browser1", "fields": "field0",
-                 "subject": "subject0", "supplement": "extra0", "cross": "cross0", "surface": "surface0"}
+                 "subject": "subject0", "supplement": "extra0", "cross": "cross0",
+                 "surface": "surface0", "typed": "typed0"}
     trials = {f.stem.removeprefix("selection-"): json.loads(f.read_text()) for f in sorted(HERE.glob("*.json"))}
     report = {"limits": "Wilson intervals are nominal. Repeated fixtures are dependent and selected for diagnosis.",
               "relative_to": baselines, "trials": {}}

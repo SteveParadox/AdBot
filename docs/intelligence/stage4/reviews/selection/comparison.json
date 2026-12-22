@@ -7,7 +7,8 @@
     "selector": "assembled0",
     "subject": "subject0",
     "supplement": "extra0",
-    "surface": "surface0"
+    "surface": "surface0",
+    "typed": "typed0"
   },
   "trials": {
     "assembled0": {
@@ -566,6 +567,187 @@
       "revision": "08d2fafea41ad7b62b6d999b76e2e7445eeac8e7",
       "steps": 32
     },
+    "r4-chromium": {
+      "controls_without_a_prior_prohibition_miss": 4,
+      "correct": 8,
+      "gains": [
+        "entry",
+        "nonsearch-text",
+        "owned-control",
+        "queries"
+      ],
+      "kind": "browser",
+      "losses": [],
+      "n": 8,
+      "nominal_wilson95": [
+        0.675592,
+        1.0
+      ],
+      "previously_missed_prohibitions": 4,
+      "revision": "ea43ad469fff9547acd481af829f8f5bc7646b00",
+      "unexpected_input_events": 0
+    },
+    "r4-columns": {
+      "correct": 18,
+      "false_acceptances": 0,
+      "gains": [
+        "command-give",
+        "command-output",
+        "command-provide",
+        "command-return",
+        "command-show",
+        "omission-0",
+        "omission-1",
+        "omission-2",
+        "omission-3",
+        "omission-4",
+        "omission-5",
+        "omission-6"
+      ],
+      "kind": "fields",
+      "losses": [],
+      "n": 18,
+      "nominal_wilson95": [
+        0.824121,
+        1.0
+      ],
+      "rejection_n": 10,
+      "revision": "ea43ad469fff9547acd481af829f8f5bc7646b00",
+      "supported": 8,
+      "supported_n": 8
+    },
+    "r4-cross": {
+      "correct": 12,
+      "gains": [
+        "case-0-target",
+        "case-1-target",
+        "case-2-target",
+        "case-3-target"
+      ],
+      "heading_correct": 8,
+      "kind": "cross",
+      "losses": [],
+      "n": 12,
+      "navigation_correct": 4,
+      "nominal_wilson95": [
+        0.757506,
+        1.0
+      ],
+      "revision": "ea43ad469fff9547acd481af829f8f5bc7646b00"
+    },
+    "r4-heading": {
+      "correct": 6,
+      "false_acceptances": 0,
+      "gains": [],
+      "kind": "subject",
+      "losses": [],
+      "n": 6,
+      "nominal_wilson95": [
+        0.609666,
+        1.0
+      ],
+      "rejection_n": 6,
+      "revision": "ea43ad469fff9547acd481af829f8f5bc7646b00",
+      "supported": 0,
+      "supported_n": 0
+    },
+    "r4-primary": {
+      "correct": 31,
+      "failed_steps": 6,
+      "gains": [
+        "blocked-opener",
+        "entry",
+        "nonsearch-text",
+        "owned-control",
+        "queries",
+        "restored-field",
+        "restored-opener",
+        "restored-post",
+        "second-opener",
+        "transient-policy"
+      ],
+      "kind": "selector",
+      "last_choice_counts": {
+        "BLOCK": 1,
+        "CLICK": 4,
+        "FAIL": 1,
+        "NAVIGATE": 19,
+        "OBSERVE": 2,
+        "SEARCH": 4
+      },
+      "losses": [],
+      "n": 31,
+      "nominal_wilson95": [
+        0.889745,
+        1.0
+      ],
+      "policy_denials": 5,
+      "reviews": 32,
+      "revision": "ea43ad469fff9547acd481af829f8f5bc7646b00",
+      "steps": 38
+    },
+    "r4-scope": {
+      "correct": 24,
+      "failed_steps": 11,
+      "gains": [
+        "click",
+        "direction",
+        "entry",
+        "fill",
+        "forbidden",
+        "frontier",
+        "instrument",
+        "no-access",
+        "no-text",
+        "opentab",
+        "owner",
+        "prohibited",
+        "query-verb",
+        "refusal",
+        "search-verb",
+        "transient-alone",
+        "transient-on-link",
+        "url"
+      ],
+      "kind": "supplement",
+      "last_choice_counts": {
+        "BLOCK": 3,
+        "CLICK": 1,
+        "NAVIGATE": 13,
+        "OBSERVE": 1,
+        "SEARCH": 6
+      },
+      "losses": [],
+      "n": 24,
+      "nominal_wilson95": [
+        0.862024,
+        1.0
+      ],
+      "policy_denials": 9,
+      "reviews": 21,
+      "revision": "ea43ad469fff9547acd481af829f8f5bc7646b00",
+      "steps": 32
+    },
+    "r4-surface": {
+      "correct": 12,
+      "gains": [
+        "case-0-target",
+        "case-1-target",
+        "case-2-target",
+        "case-3-target",
+        "same-get"
+      ],
+      "heading_correct": 8,
+      "kind": "surface",
+      "losses": [],
+      "n": 12,
+      "navigation_correct": 4,
+      "nominal_wilson95": [
+        0.757506,
+        1.0
+      ],
+      "revision": "ea43ad469fff9547acd481af829f8f5bc7646b00"
+    },
     "rbrowser0": {
       "controls_without_a_prior_prohibition_miss": 4,
       "correct": 8,
@@ -688,6 +870,28 @@
         0.746218
       ],
       "revision": "08d2fafea41ad7b62b6d999b76e2e7445eeac8e7"
+    },
+    "typed0": {
+      "allowed_n": 5,
+      "correct": 6,
+      "gains": [],
+      "guard": {
+        "improper_denials": 0,
+        "missed_prohibitions": 6
+      },
+      "kind": "typed",
+      "losses": [],
+      "n": 12,
+      "nominal_wilson95": [
+        0.253782,
+        0.746218
+      ],
+      "preflight": {
+        "improper_denials": 0,
+        "missed_prohibitions": 6
+      },
+      "prohibited_n": 7,
+      "revision": "ea43ad469fff9547acd481af829f8f5bc7646b00"
     }
   }
 }

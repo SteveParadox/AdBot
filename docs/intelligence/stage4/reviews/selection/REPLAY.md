@@ -23,7 +23,7 @@ export ADBOT_AI_PROVIDER=disabled ADBOT_AI_FALLBACK_PROVIDER=disabled
 export ADBOT_ALLOWED_HOSTS=localhost,127.0.0.1,testserver
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false
 here="$PWD/docs/intelligence/stage4/reviews/selection"
-revision=bc7186a551c1f0ca7d9379a5453f0e2152e727cd
+revision=ea43ad469fff9547acd481af829f8f5bc7646b00
 out=$(mktemp -d)
 git worktree add --detach "$out/observer" "$revision"
 cd "$out/observer/backend"
@@ -31,6 +31,7 @@ cp "$here/cases.py" tests/review_selection_cases.py
 cp "$here/probe.py" tests/test_selection_review.py
 cp "$here/browser.py" tests/test_selection_browser.py
 cp "$here/fields.py" tests/test_selection_fields.py
+cp "$here/typed.py" tests/test_selection_typed.py
 python -B "$here/subject.py" tests/test_selection_subject.py
 python -B "$here/extra_worker.py" tests
 python -B "$here/crosschecks.py" tests
@@ -52,6 +53,7 @@ capture_selection_panel browser test_selection_browser.py browser_grade.py
 capture_selection_panel fields test_selection_fields.py field_grade.py
 capture_selection_panel heading test_selection_subject.py subject_grade.py
 capture_selection_panel supplement test_extra.py extra_grade.py
+capture_selection_panel typed test_selection_typed.py typed_grade.py
 export SELECTION_ARCHIVE="$out/cross"
 mkdir "$SELECTION_ARCHIVE" &&
     nice -n 9 python -m pytest -q tests/test_col_clause.py tests/test_link_scope.py --tb=short &&
@@ -63,6 +65,8 @@ mkdir "$SELECTION_ARCHIVE" &&
     python -B "$here/cross_grade.py" "$SELECTION_ARCHIVE"
 ```
 
-The first browser pass used `browser.py` unchanged. Afterward, `instrument.py` added metadata for the first recorded step. The same eight checks and Chromium action logic apply in both runs. Observe the grade even when an unrelated resource or startup issue is suspected. Chromium startup, host scheduling and task deadlines can affect individual traces. The reported clock values include the Python process and setup. A maximum resident set is the highest child-process value reported by Linux `getrusage`. It is not total concurrent browser memory.
+Select the revision recorded in the JSON receipt for the desired panel. The command above selects the first revision with measurements for every panel. The typed panel requires `restrict_search_destinations`, which was unavailable on the initial combined build.
+
+The first browser pass at `bc7186a551c1f0ca7d9379a5453f0e2152e727cd` used `browser.py` unchanged. Afterward, `instrument.py` added metadata for the first recorded step. The same eight checks and Chromium action logic apply in both runs. Observe the grade even when an unrelated resource or startup issue is suspected. Chromium startup, host scheduling and task deadlines can affect individual traces. The reported clock values include the Python process and setup. A maximum resident set is the highest child-process value reported by Linux `getrusage`. It is not total concurrent browser memory.
 
 The alternate-heading and supplemental probes were commissioned after the initial negatives became known. Do not combine the runs into a unique-task percentage or general safety rate. The in-process harness exercises selected action and completion boundaries and deliberately ends before worker handoff. No validation depends on a visible test domain, grading mode or synthetic record in the production code.
