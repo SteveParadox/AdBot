@@ -20,7 +20,7 @@ from .routing import exhaustive_request, requested_operation
 
 _MAIL = re.compile(r"\b(?:(public(?:ly available)?) )?(?:(?:business|company|contact) )?e-?mails?(?: address(?:es)?)?\b")
 _CONTACT = re.compile(r"\bpublic(?:ly available)? (?:business )?contact (?:channels?|details?|information)\b")
-_NEGATED = re.compile(r"\b(?:do not|don't|never|no|without|exclude|omit|avoid)\s+(?:\w+ ){0,3}$")
+_NEGATED = re.compile(r"\b(?:do not|don't|never|no|without|exclude|excluding|except|omit|avoid)\s+(?:\w+ ){0,3}$")
 _DRAFT = re.compile(
     r"\b(?:prepare|write|compose|create|generate|include|provide|return|produce) (?:\w+ ){0,5}drafts?\b|"
     r"\b(?:outreach|message|email) drafts?\b|\bdraft (?:\w+ ){0,4}(?:outreach|e-?mails?|messages?|letters?)\b"
@@ -44,7 +44,7 @@ _COMMAND = r"(?:please )?(?:return|show|provide|give|output|report) (?:me )?(?:t
 _RETURN = re.compile(r"(?:^|\band )" + _COMMAND + r"(.+)")
 _SCOPED_FIELDS = re.compile(_COMMAND + r"([^.!?;\n]+?) for ([^.!?;\n]+)[.!?]*", re.I)
 _FIELD_END = re.compile(r"(?:,? (?:and )?|\s+)(?:prepare|draft|generate|send|write|recheck|check again|"
-                        r"verify|then|do not|never|excluding|except|without|for each|per (?:record|row)|from |across )\b")
+                        r"verify|then|do not|never|excluding|except|without|for (?:each|every)|per (?:record|row)|from |across )\b")
 _INDEPENDENT = re.compile(r"\bindependent(?:ly)?\b.{0,50}\b(?:sources?|references?|corroborat\w+|citations?)\b")
 _LABEL = re.compile(r"[\w][\w '’/%°()-]{0,79}")
 
@@ -79,7 +79,8 @@ def _requested_names(text, *, repeated=False):
             start = fields.start(1)
         elif alternative and not re.match(COUNT_PATTERN, alternative[1]) and (
                 re.search(r"\b(?:names?|e-?mails?|address(?:es)?)\b|,| and ", alternative[1])
-                or repeated and re.fullmatch(r"[\w-]+", alternative[1])):
+                or (repeated or re.search(r" for (?:each|every)\b", alternative[1]))
+                and re.fullmatch(r"[\w-]+", _FIELD_END.split(alternative[1], 1)[0])):
             start = alternative.start(1)
         elif " with " in clause.casefold() and " and " in clause.casefold().split(" with ")[-1]:
             start = clause.casefold().rindex(" with ") + 6
@@ -115,6 +116,11 @@ class Outputs:
     pages: Limit | None
     sources: Limit | None
     independent: bool
+    excluded: frozenset[str] = frozenset()
+
+    def excludes(self, name):
+        key = field_key(name)
+        return (key in self.excluded or key == "public email" and bool({"email", "public contact"} & self.excluded))
 
     def source_gaps(self, urls):
         missing = []
@@ -127,6 +133,20 @@ class Outputs:
         if self.independent:
             missing.append("independent_support")
         return missing
+
+
+_EXCLUSIONS = re.compile(
+    r"\b(?:exclude|excluding|except|omit|without|(?:never|do not|don't) (?:show|include|return|output|provide)) "
+    r"(?:(?:the|their) )?(?:(?:fields?|columns?) *: *)?([^.;!?\n]+)", re.I,
+)
+
+
+def _excluded_columns(instruction):
+    for match in _EXCLUSIONS.finditer(instruction):
+        labels = _FIELD_END.split(match[1], 1)[0]
+        for token in re.split(r", *(?:and )?| and | & ", labels, flags=re.I):
+            if _LABEL.fullmatch(token.strip()):
+                yield field_key(token.strip())
 
 
 def requested_outputs(objective, criteria=()):
@@ -156,7 +176,27 @@ def requested_outputs(objective, criteria=()):
     return Outputs(frozenset(fields), _positive(text, _DRAFT), _positive(text, _REPORT),
                    _positive(text, _RECHECK), bool(_COMPLETE.search(text)) or any(
                        exhaustive_request(re.sub(r"\b(?:for|to) each\b", "", part, flags=re.I)) for part in instructions),
-                   source_limit(pages), source_limit(instructions), _positive(text, _INDEPENDENT))
+                   source_limit(pages), source_limit(instructions), _positive(text, _INDEPENDENT),
+                   frozenset(name for part in instructions for name in _excluded_columns(part)))
+
+
+def restrict_capture(request, group, capture):
+    """Remove forbidden mappings and withhold cells from excerpts and candidate proofs."""
+    if not request.excluded or not group.get("records"):
+        return group, capture
+    example = group["records"][0]["segments"]
+    blocked = {i for i, cell in enumerate(example, 1) if request.excludes(cell["label"])}
+    fields = [field for field in capture.fields if field.position not in blocked and not request.excludes(field.name)]
+    if not blocked and len(fields) == len(capture.fields) and all(
+            not request.excludes(c["label"]) for row in group["records"] for c in row["segments"]):
+        return group, capture
+    if capture.identity in blocked or not fields:
+        raise ValueError("The requested exclusions preclude this record mapping")
+    # Keep the observed positions unchanged, including when columns reorder.
+    rows = [{**row, "segments": [
+        {**cell, "value": ""} if request.excludes(cell["label"]) else cell for cell in row["segments"]
+    ]} for row in group["records"]]
+    return {**group, "records": rows}, capture.model_copy(update={"fields": fields})
 
 
 def verified_columns(group, capture):
@@ -211,6 +251,8 @@ def _suitable(key, value):
 
 
 def field_gaps(request, fields, columns):
+    if request.excluded and any(request.excludes(name) for name in columns):
+        return True
     if not request.fields:
         return False
     available = set()
@@ -318,6 +360,8 @@ def missing_outputs(objective, criteria, result, memory, *, policy=None, dataset
                 and requested_operation(objective) != "enumeration"):
             return []
     missing = []
+    if request.excluded and any(request.excludes(name) for row in rows for name in row["fields"]):
+        missing.append("excluded_fields")
     if report:
         spec = memory["planning"]["specification"]
         if (spec["objective"] != objective or list(criteria) != spec["success_criteria"]

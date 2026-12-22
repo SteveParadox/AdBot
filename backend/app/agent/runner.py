@@ -784,7 +784,7 @@ class AgentRunner(Runner):
         if gaps:
             valid = False
             problems.append("Requested outputs are missing or unsupported: " + ", ".join(gaps))
-            if "source_authorization" in gaps:
+            if "source_authorization" in gaps or "excluded_fields" in gaps:
                 retainable = False
             if enumeration or dataset:
                 count = dataset.count if dataset else len(offered)
@@ -965,8 +965,9 @@ class AgentRunner(Runner):
         if not usable_document(observation.get("http_status")):
             raise ValueError("A failed response or partial document cannot establish a qualifying collection")
         capture = decision.capture
-        from .deliverables import requested_outputs
-        exhaustive = requested_outputs(self.objective, self.options.get("success_criteria", ())).exhaustive
+        from .deliverables import requested_outputs, restrict_capture
+        outputs = requested_outputs(self.objective, self.options.get("success_criteria", ()))
+        exhaustive = outputs.exhaustive
         if getattr(self, "enumeration_mode", False):
             qualification.require_current(self.objective, self.memory)
             if any(proof.get("id") == f"capture-{step_id}" for proof in self.memory["evidence"]):
@@ -984,6 +985,7 @@ class AgentRunner(Runner):
             raise ValueError("Evidence budget exhausted")
         self.policy.check(observation["url"])
         cfg = settings()
+        group, capture = restrict_capture(outputs, group, capture)
         state = add_capture(
             self.memory.get("structured_capture", {}), group, capture, observation, step_id,
             max_rows=cfg.agent_collection_max_rows, max_bytes=cfg.agent_collection_max_bytes,

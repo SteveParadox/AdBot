@@ -159,3 +159,38 @@ async def test_publication_rechecks_all_of_the_approved_branches(answered):
     result = {"claims": claims, "verification": {"complete": True, "checks": checks}, "evidence": evidence}
     agent.memory["completion_digest"] = completion_digest(result)
     assert publishable(result, agent.memory, require_receipt=True) is (answered == 3)
+
+
+@pytest.mark.parametrize("field", ["District", "Sector", "Fee"])
+async def test_singular_per_record_commands_require_their_own_observed_columns(field):
+    agent = await observe(f"Return Name. Show {field} for each tutor.")
+    with pytest.raises(ValueError, match="required_fields"):
+        await finish(agent, 9)
+
+
+async def test_per_record_commands_with_all_observed_fields_can_complete():
+    agent = await observe("Return Name. Show Fee for each tutor.", selected=(1, 4))
+    result = await finish(agent, 9)
+    assert adjudicate(agent, result)["outcome"] == "verified_complete"
+
+
+@pytest.mark.parametrize("criterion", [
+    "Include Name, excluding public email.", "Return Name. Do not include Public email.",
+    "Return Name, excluding Fee.", "Include Name. Omit email.",
+])
+async def test_excluded_columns_never_enter_the_verified_capture_or_its_excerpts(criterion):
+    agent = await observe(criterion, selected=(1, 3, 4))
+    result = await finish(agent, 9)
+    assert adjudicate(agent, result)["outcome"] == "verified_complete"
+    forbidden = "Fee" if "Fee" in criterion else "Public email"
+    assert all(forbidden not in row["fields"] for row in result["structured_records"])
+    if forbidden == "Public email":
+        assert "@" not in json.dumps(result["structured_records"] + result["evidence"])
+
+
+async def test_publication_applies_column_exclusions_against_an_earlier_positive_vote():
+    agent = await observe("Include Name and Public email.")
+    result = await finish(agent, 9)
+    agent.options["success_criteria"] = ["Include Name, excluding public email."]
+    receipt = adjudicate(agent, result)
+    assert receipt["outcome"] != "verified_complete" and "excluded_fields" in receipt["missing"]
