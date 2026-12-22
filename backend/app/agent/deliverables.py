@@ -44,7 +44,7 @@ _COMMAND = r"(?:please )?(?:return|show|provide|give|output|report) (?:me )?(?:t
 _RETURN = re.compile(r"(?:^|\band )" + _COMMAND + r"(.+)")
 _SCOPED_FIELDS = re.compile(_COMMAND + r"([^.!?;\n]+?) for ([^.!?;\n]+)[.!?]*", re.I)
 _FIELD_END = re.compile(r"(?:,? (?:and )?|\s+)(?:prepare|draft|generate|send|write|recheck|check again|"
-                        r"verify|then|do not|never|for each|per (?:record|row)|from |across )\b")
+                        r"verify|then|do not|never|excluding|except|without|for each|per (?:record|row)|from |across )\b")
 _INDEPENDENT = re.compile(r"\bindependent(?:ly)?\b.{0,50}\b(?:sources?|references?|corroborat\w+|citations?)\b")
 _LABEL = re.compile(r"[\w][\w '’/%°()-]{0,79}")
 
@@ -69,7 +69,7 @@ def field_key(label):
                     for part in name.split())
 
 
-def _requested_names(text):
+def _requested_names(text, *, repeated=False):
     """Read bounded column clauses. A count or an output verb is not a field."""
     for clause in re.split(r"[.!?;\n]\s*|,\s*(?=(?:include|show|return|provide) )", text):
         clause = clause.strip()
@@ -78,7 +78,8 @@ def _requested_names(text):
         if fields and not _NEGATED.search(clause[:fields.start()].casefold()):
             start = fields.start(1)
         elif alternative and not re.match(COUNT_PATTERN, alternative[1]) and (
-                re.search(r"\b(?:names?|e-?mails?|address(?:es)?)\b|,| and ", alternative[1])):
+                re.search(r"\b(?:names?|e-?mails?|address(?:es)?)\b|,| and ", alternative[1])
+                or repeated and re.fullmatch(r"[\w-]+", alternative[1])):
             start = alternative.start(1)
         elif " with " in clause.casefold() and " and " in clause.casefold().split(" with ")[-1]:
             start = clause.casefold().rindex(" with ") + 6
@@ -131,7 +132,10 @@ class Outputs:
 def requested_outputs(objective, criteria=()):
     instructions = list(dict.fromkeys((" ".join(text.split()) for text in (objective, *criteria))))
     text = ". ".join(normalized(part) for part in instructions)
-    fields = {name for part in instructions for name in _requested_names(part)}
+    # Multiple projection commands may be independent success criteria.
+    # Treat a bare single label as a field only within a series of projections.
+    repeated = len(re.findall(r"(?:^|[.!?;,]\s*)(?:" + _COMMAND + r"|include )", text)) > 1
+    fields = {name for part in instructions for name in _requested_names(part, repeated=repeated)}
     if _positive(text, _CONTACT):
         fields.add("public contact")
     for match in _MAIL.finditer(text):
@@ -306,7 +310,12 @@ def missing_outputs(objective, criteria, result, memory, *, policy=None, dataset
         # Standalone writing tasks can produce ordinary text. A per-record
         # deliverable remains required even if a route returned prose only.
         count = quantity_request(objective, criteria)
-        if (not count or count.get("unit") == "claims") and requested_operation(objective) != "enumeration":
+        per_record = (request.drafts or request.report or request.fields) and any(
+            re.search(r"\b(?:(?:for|to) (?:each|every)|per (?:record|row|item))\b", part, re.I)
+            for part in (objective, *criteria)
+        )
+        if (not per_record and (not count or count.get("unit") == "claims")
+                and requested_operation(objective) != "enumeration"):
             return []
     missing = []
     if report:

@@ -2887,9 +2887,7 @@ class AgentRunner(Runner):
             }
         state["complex_plan"] = needs_model_plan(expected)
         if not state.get("initialized"):
-            if deterministic and getattr(self, "research_mode", False):
-                from .planning import decompose_collection
-                decompose_collection(state)
+            proposed = False
             if not deterministic and state["complex_plan"]:
                 try:
                     draft = await self.ask_model(
@@ -2914,12 +2912,16 @@ class AgentRunner(Runner):
                         TaskPlan,
                     )
                     accept_model_plan(state, draft, self.options["max_steps"])
+                    proposed = True
                 except (ModelDeadlineExceeded, ModelProvidersUnavailable):
                     raise
                 except (ValueError, ModelError):
                     state["warnings"].append(
                         "Model decomposition unavailable or invalid; using disclosed conservative phases, not inferred task facts"
                     )
+            if not proposed and getattr(self, "research_mode", False):
+                from .planning import decompose_collection
+                decompose_collection(state)
             state["initialized"] = True
         inventory = deterministic and not getattr(self, "research_mode", False)
         count = await database_call(self.dataset_count)
