@@ -103,9 +103,10 @@ def summary(state):
         confirmed = sum(e["status"] == "confirmed" for e in ledger.values())
         pending = len(ledger) - confirmed
         blocked = int(state.get("blocked_duplicate_effects", 0))
+        pending = max(pending, int(bool(state.get("uncertain_effect"))))
     except (AttributeError, ValueError, TypeError):
         confirmed, pending, blocked = 0, 1, 0
-    return {"confirmed": confirmed, "uncertain": max(pending, int(bool((state or {}).get("uncertain_effect")))),
+    return {"confirmed": confirmed, "uncertain": pending,
             "blocked_duplicates": blocked}
 
 
@@ -120,13 +121,19 @@ def interrupted(state, last):
     )
 
 
+def covers_operations(ledger, task):
+    """Each requested operation needs a distinct ledger entry and step."""
+    expected = requested_changes(task)
+    return (len(ledger) == len(expected) == len({entry["step_id"] for entry in ledger.values()})
+            and {entry["operation"] for entry in ledger.values()} == expected)
+
+
 def check_receipts(session, job, task):
     """Compare durable, job-owned step outcomes with the single-use ledger."""
     if uncertain(job.execution_state):
         return False
     ledger = _ledger(job.execution_state)
-    expected = requested_changes(task)
-    if {row["operation"] for row in ledger.values()} != expected or len(ledger) != len(expected):
+    if not covers_operations(ledger, task):
         return False
     if not ledger:
         return True

@@ -71,16 +71,33 @@ def _verified_rows(records, evidence, required_fields):
     return verified - disputed, len(records) - len(grouped), disputed
 
 
+def _effect_requirement(external):
+    """Absence means a read. A malformed request must never become a read."""
+    if not isinstance(external, dict) or external.keys() - {"requested", "authorized", "status", "receipt_id"}:
+        raise ValueError("Invalid effect requirement")
+    requested = external.get("requested", False)
+    authorized = external.get("authorized", False)
+    status = external.get("status", "pending")
+    if type(requested) is not bool or type(authorized) is not bool or (external and "requested" not in external):
+        raise ValueError("Invalid effect flags")
+    if status not in ("pending", "verified", "failed", "unknown", "in_flight"):
+        raise ValueError("Invalid effect status")
+    if not requested and (authorized or status != "pending" or "receipt_id" in external):
+        raise ValueError("Unexpected effect evidence")
+    return requested, status
+
+
 def assess(params):
     """Apply the same completion lattice at proposal review and worker publication."""
-    external = params.get("external") or {}
+    external = params.get("external", {})
     count = params.get("required_count", 1)
     missing = []
     verified = set()
     duplicates = 0
     try:
-        if type(count) is not int or count < 1 or not isinstance(external, dict):
+        if type(count) is not int or count < 1:
             raise ValueError("Invalid completion requirements")
+        requested, effect = _effect_requirement(external)
         verified, duplicates, disputed = _verified_rows(
             params.get("records", []), params.get("evidence", []), _identifiers(params.get("required_fields", [])),
         )
@@ -96,8 +113,6 @@ def assess(params):
             missing.append("dependencies")
         if params.get("contradictions") or disputed:
             missing.append("conflicts")
-        effect = external.get("status", "pending")
-        requested = external.get("requested") is True
         if effect in {"unknown", "in_flight"} or (effect == "verified" and not normalized(external.get("receipt_id"))):
             outcome = "external_outcome_unknown"
             missing.append("receipt")
@@ -313,11 +328,15 @@ def _adjudicate(task, job, result, *, publishable):
             outcome = "unresolved"
             if {"source_binding", "source_authorization", "report_integrity"} & set(outputs):
                 count = 0
-    from .effects import requested_changes, uncertain
+    from .effects import covers_operations, uncertain
     if uncertain(execution):
         outcome, missing = "external_outcome_unknown", ["receipt"]
-    elif requested_changes(task) != {row["operation"] for row in execution.get("effect_ledger", {}).values()}:
-        outcome, missing = "insufficient_evidence", ["receipt"]
+    else:
+        ledger = execution.get("effect_ledger", {})
+        # A denied operation without a dispatch produces no receipt.
+        # Review any recorded activity even if a later step was blocked.
+        if (ledger or outcome != "blocked_by_authorization") and not covers_operations(ledger, task):
+            outcome, missing = "insufficient_evidence", ["receipt"]
     return {"outcome": outcome, "unit": unit, "verified_count": count,
             "required_count": required["minimum"] if required else None,
             "missing": missing, "version": 1}

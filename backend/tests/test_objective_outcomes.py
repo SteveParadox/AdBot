@@ -145,3 +145,42 @@ def test_partial_is_recounted_before_publication_and_uncertainty_has_priority():
     job.execution_state = {"uncertain_effect": True}
     memory["evidence"].append(None)
     assert receipt_for(task, job, result, publishable=False)["outcome"] == "external_outcome_unknown"
+
+
+@pytest.mark.parametrize("external", [
+    None, [], False, 0, "", {"requested": "true", "authorized": False},
+    {"requested": 1, "authorized": 1}, {"requested": False, "status": "verified", "receipt_id": "event"},
+    {"status": "verified", "receipt_id": "event"}, {"requested": False, "authorized": True},
+    {"requested": False, "receipt_id": "stale"}, {"requested": False, "status": "malformed"},
+    {"requested": False, "status": "pending", "request": True},
+])
+def test_malformed_effect_cannot_disappear_behind_valid_evidence(external):
+    receipt = assess({**record_input(), "external": external})
+    assert receipt["outcome"] == "unresolved"
+    assert "inconsistent_evidence" in receipt["missing"]
+
+
+@pytest.mark.parametrize("external", [{}, {"requested": False}, {"requested": False, "authorized": False}])
+def test_no_external_requirement_preserves_read_only_completion(external):
+    assert assess({**record_input(), "external": external})["outcome"] == "verified_complete"
+
+
+@pytest.mark.parametrize("block", ["requires_authorization", "authorization_restriction", "policy_restriction"])
+def test_no_receipt_expected_for_blocked_request_unless_outcome_uncertain(block):
+    task = SimpleNamespace(objective="Submit the registration.", options={},
+                           memory={"planning": {"replans": [{"classification": block}]}})
+    job = SimpleNamespace(execution_state={}, snapshot={})
+    receipt = receipt_for(task, job, {}, publishable=False)
+    assert receipt["outcome"] == "blocked_by_authorization"
+    assert receipt["missing"] == ["authorization"]
+    task.memory["planning"]["replans"].append({"classification": "timeout"})
+    assert receipt_for(task, job, {}, publishable=False)["outcome"] == "insufficient_evidence"
+    task.memory["planning"]["replans"].pop()
+    job.execution_state = {"uncertain_effect": True}
+    assert receipt_for(task, job, {}, publishable=False)["outcome"] == "external_outcome_unknown"
+
+
+def test_corrupt_effect_checkpoint_retains_unknown_instead_of_raising():
+    task = SimpleNamespace(objective="Submit the registration.", options={}, memory={})
+    job = SimpleNamespace(execution_state=["broken"], snapshot={})
+    assert receipt_for(task, job, {}, publishable=False)["outcome"] == "external_outcome_unknown"
