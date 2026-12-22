@@ -2558,9 +2558,10 @@ class AgentRunner(Runner):
                 selected.append(evidence[identifier])
         return selected
 
-    async def verify_research(self, payload, claim_checks, *, split=False):
+    async def verify_research(self, payload, claim_checks, *, proposals=None):
         """Split oversized requests by criterion without dropping claim citations."""
         criteria = payload["success_criteria"]
+        split = proposals is not None
         if not split and getattr(self, "factual_lookup", False):
             # The verifier needs the actual passages, including alternatives
             # and their provenance. Keep our ranking guesses and ledger local.
@@ -2594,16 +2595,19 @@ class AgentRunner(Runner):
         if len(criteria) == 1:
             return Verification(complete=False, explanation="This verification check exceeds provider context.",
                                 checks=[{"criterion": criteria[0], "met": False}])
+        # Preserve the original labels through recursive splits. A reduced
+        # batch no longer has the indices of the complete proposal list.
+        if proposals is None:
+            proposals = {f"Claim {i}: {claim['text']}": claim for i, claim in enumerate(payload["claims"], 1)}
         midpoint = len(criteria) // 2
         results = []
         for batch in (criteria[:midpoint], criteria[midpoint:]):
             batch_payload = {**payload, "success_criteria": batch}
             if all(check in claim_checks for check in batch):
                 ids = set().union(*(claim_checks[check] for check in batch))
-                batch_payload["claims"] = [payload["claims"][int(check.split(":", 1)[0].split()[1]) - 1]
-                                           for check in batch]
+                batch_payload["claims"] = [proposals[check] for check in batch]
                 batch_payload["evidence"] = [row for row in payload["evidence"] if row["id"] in ids]
-            results.append(await self.verify_research(batch_payload, claim_checks, split=True))
+            results.append(await self.verify_research(batch_payload, claim_checks, proposals=proposals))
         return Verification(complete=all(result.complete for result in results),
                             explanation="Verification combined across bounded criterion batches.",
                             checks=[check for result in results for check in result.checks])
