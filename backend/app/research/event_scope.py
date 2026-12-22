@@ -60,6 +60,12 @@ def _attached(value, kind="detail", *, location=False):
     return event_precision(calendar_value(tail, start), kind)
 
 
+def standalone_calendar(value, kind):
+    """Only a complete bare calendar expression can inherit a record owner."""
+    value = normalized(value).strip(" .")
+    return bool(value and calendar_value(value, 0) == value and _attached(value, kind))
+
+
 def _asserted(text, facet):
     if _UNCERTAIN.search(text):
         return False
