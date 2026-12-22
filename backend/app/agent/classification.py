@@ -197,6 +197,23 @@ def supports_topic(topic, quote):
     return semantic_terms(topic) <= semantic_terms(quote)
 
 
+def attributed_membership(subject, row, quote):
+    """A provider vote about an untyped listing needs an explicit group relation."""
+    name = membership.language(row.get("name", ""))
+    role = membership.language(subject)
+    if (not role or not name or membership.adverse(row["quote"])
+            or quote not in (row.get("description") or "")):
+        return False
+    entity, group = re.escape(name), re.escape(role)
+    text = membership.language(quote)
+    if re.search(r"\b(?:recommends?|compares?|discusses?|refers?|reviews?)\b", text):
+        return False
+    return bool(re.match(
+        rf"^(?:{entity} (?:is|ranks) (?:one of|among) (?:the )?{group}\b|"
+        rf"(?:among|of) (?:the )?{group}, {entity}\b)", text,
+    ))
+
+
 def classification_groups(records):
     groups = {}
     for row in records:
@@ -275,6 +292,9 @@ def apply_assessments(rows, payload, result):
                 and (membership.adverse(row["quote"]) or not supports_chatbot(row, quote))):
             continue
         topic = payload.get("topic", "")
+        if (assessment.classification == "match" and not payload.get("record_types")
+                and not attributed_membership(payload["entity"], row, quote)):
+            continue
         if assessment.classification == "match" and not supports_topic(topic, quote):
             continue
         if (assessment.classification == "excluded" and topic == "business"

@@ -5,7 +5,7 @@ import json
 import re
 from urllib.parse import parse_qsl, urlsplit
 
-from .classification import explicit_topic, non_prompt_excerpt, primary_chatbot_role
+from .classification import attributed_membership, explicit_topic, non_prompt_excerpt, primary_chatbot_role
 from ..document_status import usable_document
 from .contracts import Decision, Target
 from . import membership
@@ -564,6 +564,8 @@ def _recheck(row, entity, goal):
         valid = (not row.get("classification_blocked") and not collection_kinds(entity) & {"products", "tools"}
                  and current.method == "insufficient" and row.get("classification_quote")
                  and row["classification_quote"] in row["quote"])
+        if valid and row["classification"] == "match" and not collection_kinds(entity):
+            valid = attributed_membership(goal.subject, row, row["classification_quote"])
     else:
         valid = (current.prediction == ("nonmatch" if row["classification"] == "excluded" else row["classification"])
                  and current.evidence == row.get("classification_quote"))
