@@ -19,10 +19,11 @@ def _links(elements, origin):
     for item in elements:
         if not isinstance(item, dict) or item.get("role") != "link":
             return {}
-        if not item.get("actionable") or not item.get("visible"):
+        if item.get("actionable") is not True or item.get("visible") is not True:
             return {}
         name, address = item.get("name"), item.get("href")
-        if (not isinstance(name, str) or not isinstance(address, str) or not item.get("ordinary_link") or len(name) > 80
+        if (not isinstance(name, str) or not isinstance(address, str) or item.get("ordinary_link") is not True
+                or len(name) > 80
                 or any(item.get(k) for k in ("frame", "form", "disabled", "sensitive", "ambiguous", "blocked_by_modal"))):
             return {}
         try:
@@ -30,7 +31,8 @@ def _links(elements, origin):
         except ValueError:
             return {}
         label = _words(name)
-        if (len(label) < 3 or parsed[:2] != origin or parsed.query or parsed.fragment or sensitive_url(address)
+        if (len(label) < 3 or label != name.casefold() or parsed[:2] != origin
+                or parsed.query or parsed.fragment or sensitive_url(address)
                 or label in links or address in links.values()):
             return {}
         links[label] = address
@@ -97,6 +99,7 @@ def prioritize(session, scope, query, rows, observed):
                Job.id.in_([answer["source_job_id"], clue["source_job_id"]]),
                Job.cancel_requested.is_(False), Job.job_type == "agent", AgentTask.mode == "autonomous",
                Job.execution_state["objective_outcome"]["outcome"].as_string() == "verified_complete",
+               AgentTask.options["memory_enabled"].as_boolean().is_(True),
                AgentStep.number == 1, AgentStep.status == "succeeded")).all()
     if len(history) != 2:
         return rows

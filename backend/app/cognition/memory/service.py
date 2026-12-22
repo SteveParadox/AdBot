@@ -547,11 +547,14 @@ def context(session, scope, objective, budget=None, *, embedding=None, model=Non
     # still enforces its own schema/prompt/context ceiling.
     limit = min(cfg.memory_context_tokens, cfg.memory_context_tokens if budget is None else max(0, budget))
     rows = result["items"]
-    if observed_choices:
+    items = pack(rows, limit, query=objective)
+    if (observed_choices and len(items) == 1 and items[0]["id"] == rows[0]["id"]
+            and items[0].get("subject")):
         from .route_context import prioritize
 
-        rows = prioritize(session, scope, objective, rows, observed_choices)
-    items = pack(rows, limit, query=objective)
+        ordered = prioritize(session, scope, objective, rows, observed_choices)
+        if ordered is not rows:
+            items = pack(ordered, limit, query=objective)
     return {"items": items, "tokens_upper_bound": len(json.dumps(items, ensure_ascii=False).encode()) if items else 0,
             **result["metrics"]}
 
