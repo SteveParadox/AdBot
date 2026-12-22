@@ -27,6 +27,7 @@ class Controller:
         self.runner, self.context, self.page = runner, context, page
         self.observer = Observer()
         self.documents = Documents(runner, memory)
+        self._source_visit = None
         self.observer.frame_policy = getattr(runner, "policy", None)
         self.engine = InteractionEngine(min(runner.cfg["navigation_timeout_ms"], 3000))
         self.tabs = {"t1": {"page": page, "purpose": "Initial task page", "history": []}}
@@ -123,16 +124,27 @@ class Controller:
     async def goto_document(self, url, *, page=None, **options):
         return await self.documents.goto(page or self.page, url, **options)
 
+    def source_redirect(self, destination, observed):
+        """Match a completed document read to this tab's latest response."""
+        visit, self._source_visit = self._source_visit, None
+        tab = self.tabs[self.active]
+        if visit and tab["page"] is self.page and self.page.url == observed["url"]:
+            status = self.documents.source_hop(tab.get("last_response"), destination, observed["url"])
+            if status:
+                return {"visit": visit, "status": status}
+
     async def navigate(self, url):
+        self._source_visit = None
         if url.startswith(("http://", "https://")):
             await self.runner.permitted(url)
         else:
             raise PolicyError("Navigation requires an absolute HTTP(S) URL")
         with self.engine.phase("loading", url=url):
-            _, _, error = await self.runner.visit(self.page, url)
+            _, visit, error = await self.runner.visit(self.page, url)
         if error:
             raise NavigationFailed("Navigation failed: " + error)
         self.tabs[self.active]["history"].append(self.page.url)
+        self._source_visit = visit
 
     def needs_review(self, decision, mode):
         if decision.decision == "ASK_USER":

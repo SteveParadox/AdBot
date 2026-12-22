@@ -10,6 +10,7 @@ from urllib.parse import unquote, urlsplit
 
 from ..document_status import usable_document
 from .discovery import requested_link, source_identity, source_names
+from .policy_memory import destination_restricted
 from .research import destination_key, rendered_context
 from .review_protocol import digest, observed_context
 from .routing import QUESTION_PREFIX, factual_question
@@ -113,19 +114,56 @@ def _matches(name, page, anchor):
                 or any(f" {' '.join(full)} " in f" {' '.join(source_names(chunk['quote'])[0])} "
                        for chunk in page.get("research_chunks", ())))
     full, short = source_names(name)
-    return bool(full == short and anchor and anchor.get("link_step") and (
+    return bool(full == short and anchor and "redirect" not in anchor and anchor.get("link_step") and (
         not title or anchor["shared_title"] == digest(title)
     ))
 
 
-def bind_link(memory, before, after, step_id, destination):
+def _canonical_read(name, before, after, destination, redirect, memory):
+    """The final document must identify itself without a shared-title shortcut."""
+    if (not name or not isinstance(redirect, dict) or type(redirect.get("visit")) is not int
+            or not 0 < redirect["visit"] <= 2**31 - 1 or type(redirect.get("status")) is not int
+            or redirect["status"] not in (301, 302, 303, 307, 308) or after.get("http_status") != 200):
+        return False
+    final = after["url"]
+    shorter, longer = sorted((destination, final), key=len)
+    return (not shorter.endswith("/") and not any(c in shorter for c in "?#")
+            and longer == shorter + "/" and _location(before) != _location(after)
+            and not destination_restricted(memory, final) and _matches(name, after, None))
+
+
+def bind_link(memory, before, after, step_id, destination, *, name=None, redirect=None):
     """Only called after executing the unique requested ordinary link."""
-    if (usable_document(before.get("http_status")) and usable_document(after.get("http_status"))
-            and destination_key(after["url"]) == destination_key(destination)):
-        memory["source_anchor"] = {
-            "location": _location(after), "link_step": step_id,
-            "shared_title": digest(before.get("title", "")),
-        }
+    if not (usable_document(before.get("http_status")) and usable_document(after.get("http_status"))):
+        return False
+    anchor = {"location": _location(after), "link_step": step_id, "shared_title": digest(before.get("title", ""))}
+    if destination_key(after["url"]) != destination_key(destination):
+        if (memory.get("source_anchor") != {"location": digest(destination_key(destination))}
+                or not _canonical_read(name, before, after, destination, redirect, memory)):
+            return False
+        anchor["redirect"] = digest([step_id, destination, after["url"], redirect])
+    memory["source_anchor"] = anchor
+    return "redirect" in anchor
+
+
+def _confirmed_redirect(session, task, policy, name, step, destination, anchor):
+    """Recheck both sides of the observed hop and the job's own visit at publication."""
+    from ..db import PageVisit
+
+    redirect = step.outcome.get("source_redirect")
+    after = step.outcome.get("evidence_observation")
+    if (not after or not _canonical_read(name, step.observation, after, destination, redirect, task.memory)
+            or _location(after) != anchor["location"] or after["url"] != step.outcome.get("after_url")
+            or digest([step.id, destination, after["url"], redirect]) != anchor["redirect"]):
+        return False
+    try:
+        if policy.check(after["url"]) != after["url"]:
+            return False
+    except ValueError:
+        return False
+    visit = session.get(PageVisit, redirect["visit"])
+    return bool(visit and visit.job_id == task.job_id and not visit.error and visit.http_status == 200
+                and visit.requested_url == destination and visit.final_url == after["url"])
 
 
 def _fingerprint(row):
@@ -195,6 +233,8 @@ def confirmed(session, task, runner):
     anchor = memory.get("source_anchor")
     if not anchor:
         return False
+    if "redirect" in anchor and "link_step" not in anchor:
+        return False
     if "link_step" in anchor:
         key = anchor["link_step"]
         if type(key) is not int or not 0 < key <= 2**31 - 1:
@@ -205,8 +245,12 @@ def confirmed(session, task, runner):
         decision = requested_link(step.observation, name, runner.policy, ())
         if (not decision or step.decision.get("decision") != "NAVIGATE"
                 or step.decision.get("url") != decision.url
-                or digest(destination_key(decision.url)) != anchor["location"]
                 or digest(step.observation.get("title", "")) != anchor["shared_title"]):
+            return False
+        if "redirect" in anchor:
+            if not _confirmed_redirect(session, task, runner.policy, name, step, decision.url, anchor):
+                return False
+        elif digest(destination_key(decision.url)) != anchor["location"]:
             return False
     rows = (runner.verified_result or {}).get("evidence", ())
     if not supported(spec, memory, rows):
