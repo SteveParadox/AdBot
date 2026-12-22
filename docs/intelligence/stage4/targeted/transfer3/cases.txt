@@ -1,0 +1,90 @@
+# Paddling|Canoe rentals|Find a canoe I can rent and take out on my own.
++|Otter Bend|Canoe rentals|Self-guided canoe rentals include paddles and a map of the backwaters.
+=|Hatchery Dock|Boat hire|Hire a two-seat Canadian canoe by the hour and explore without a guide.
+-|Tern Passage|Canoe rentals|Our canoes are available only on trips led by an instructor.
+!|North Fork Landing|Water sports|Rent a single or tandem kayak for a day on the lake. Our fleet is exclusively kayaks.
+?|Rush Point|Paddle sports|Canoe outings run from the boathouse most weekends. Call for arrangements.
+# Video|Subtitle editors|I need to burn subtitles into the picture so they show up even when the player has captions switched off.
++|Slatecut|Subtitle editors|Edit timing and burn subtitles directly into the video image on export.
+=|Dovetail Studio|Media tools|Adjust caption text and cue points, then render the words permanently onto each frame.
+-|LineSync|Subtitle editors|Time and edit subtitles for export as separate text files only. Video rendering is unsupported.
+!|Couchscreen|Players|Plays movies with optional subtitles. You can change the display font during playback but cannot edit or export.
+?|Cutline Pro|Subtitle editors|Correct caption timing on a waveform and save projects to the cloud.
+# Motoring|Mobile EV charging|Get my stranded electric car charged where it stopped.
++|Volt Wagon|Mobile EV charging|Mobile EV charging at the roadside gives stranded cars enough power to reach a station.
+=|Second Wind Patrol|Roadside assistance|A van comes to your location and tops up your electric car's traction battery on the spot.
+-|Range Rescue|Mobile EV charging|For a flat driving battery we tow the car to a charger. We carry no charging equipment.
+!|Plaza Current|Charging network|Drivers bring their cars to fixed fast chargers at our shopping centers.
+?|Blue Beacon|Motor services|Call our dispatch desk for help when your electric vehicle runs out of range.
+# Music|Violin bow rehairing|Find a shop that rehairs violin bows.
++|Willow Strings|Violin bow rehairing|Violin bow rehairing is available by appointment at our shop.
+=|Archer Lane Workshop|Instrument repair|We remove worn hair from your violin bow and fit a fresh ribbon of horsehair.
+-|Boxwood Bench|Violin bow rehairing|We repair violin bow tips and grips but no longer replace the hair.
+!|Silver Coil Supply|Luthier supplies|Sells loose hanks of Mongolian horsehair for bow makers. Materials only.
+?|Park Row Violins|String instruments|Bring your violin bow in for a repair estimate.
+# Outdoor clothing|Waterproof hiking jackets|Show me waterproof hiking jackets with a removable hood.
++|High Pass Shell|Waterproof hiking jackets|Waterproof hiking jacket with taped seams and a removable hood.
+=|Granite Way|Walking apparel|This fully rainproof trail coat has a hood that zips off at the collar.
+-|Ridge Walker|Waterproof hiking jackets|Waterproof jacket for day hikes with a permanently attached storm hood.
+!|Moorland Cape|Rain gear|Waterproof poncho with open sides and a snap-off hood. Drapes over you and your pack without sleeves.
+?|Flint Traverse|Waterproof hiking jackets|A waterproof trekking shell with an adjustable hood and two map pockets.
+# Ceramics|Kiln firing services|I make pots at home and want a studio to fire them for me.
++|Ochre Yard|Kiln firing services|Our kiln firing service accepts pots made at home. Pay by the shelf.
+=|Little Ash Works|Pottery studio|Bring in your own dried clay pieces from outside the studio and our staff will bake them to ceramic hardness.
+-|Moss Glaze|Kiln firing services|We fire only work made in our classes. Outside pieces are refused.
+!|Brick Arch|Studio equipment|Buy a compact electric kiln to fire pottery at home. We sell equipment only.
+?|Teal Basin|Community arts|Staff run weekly biscuit and glaze firings for potters. Ask about eligibility.
+# Audio|Podcast transcription|Turn my podcast into text and identify which person said each line.
++|Open Mic Notes|Podcast transcription|Podcast transcription with a speaker label for every line of dialogue.
+=|Dialogue Desk|Editorial services|Send an episode recording and receive a word-for-word written script with each turn attributed to the person talking.
+-|Ear to Page|Podcast transcription|We transcribe podcasts as continuous text without identifying individual speakers.
+!|Episode Brief|Show notes|Get a one-page summary and list of guest names for each podcast. Full transcripts are excluded.
+?|Radio Scribe|Transcription|Upload a podcast and receive a verbatim transcript in Word format within two days.
+# Animal care|Emergency veterinarians|I need a vet who can treat my dog at 2 am.
++|Linden Animal Hospital|Emergency veterinarians|Emergency veterinarians treat dogs at all hours, including 2 am.
+=|Crossway Pet Clinic|Animal hospitals|Our doctors see urgent canine cases on site throughout the night, every night.
+-|Harbor Veterinary Urgent Care|Emergency veterinarians|Dog emergencies are seen from 8 am until midnight. The clinic closes overnight.
+!|Pawline|Pet helplines|Overnight operators give directions to the nearest animal hospital. We provide no medical treatment.
+?|Summit Pet Surgery|Veterinary clinics|We treat dogs with acute injuries on a walk-in basis during opening hours.
+# Rail travel|Bicycle-friendly trains|I want to take my regular bike on the train without folding it or taking it apart.
++|Canal Valley Local|Bicycle-friendly trains|Bring a full-size bicycle aboard this train without folding it or removing either wheel.
+=|Estuary Link|Regional rail|Roll your assembled standard bike straight into the carriage and secure it in a cycle bay.
+-|Old Mill Express|Bicycle-friendly trains|The only cycles allowed on board are folding bikes packed down in a bag.
+!|Junction Lockers|Station facilities|Store your bicycle securely at the departure station until your return. Bikes stay on the platform.
+?|Red Bluff Flyer|Passenger trains|Passengers may bring bicycles on board subject to size and packing rules.
+# Natural history|Mushroom walks|Find a guided outdoor walk where I can learn to identify wild mushrooms.
++|Beech Hollow|Mushroom walks|Guided mushroom walks through the woods teach you to identify local wild species.
+=|Fernbank Ramble|Nature courses|Follow a mycologist along forest paths and learn to tell the fungi you find apart by their caps and gills.
+-|Trail of Caps|Mushroom walks|Learn mushroom identification with our self-guided woodland trail. No guide accompanies walkers.
+!|Spore School|Evening classes|An indoor slideshow teaches wild mushroom identification from photographs. The entire class takes place in a lecture hall.
+?|Dewdrop Reserve|Guided walks|A ranger leads an autumn walk through woods known for their abundant mushrooms.
+# Groceries|Unsweetened oat milk|Oat milk with no added sweeteners, including sugar substitutes.
++|Field Carton|Unsweetened oat milk|Unsweetened oat milk with no added sugar or other sweeteners.
+=|Grain House|Dairy alternatives|Our oat drink is made from just water, whole oats and sea salt.
+-|Morning Pour|Unsweetened oat milk|This sugar-free oat milk gets its sweetness from added stevia.
+!|Pale Meadow|Plant milks|A plain almond drink made with water and almonds alone.
+?|Foam Friendly|Oat beverages|A creamy oat milk formulated for steaming and pouring latte art.
+# Lodging|Guesthouses|Find a guesthouse where I get a private bathroom in my room.
++|Bay Laurel House|Guesthouses|Every room at this guesthouse has its own private bathroom inside the room.
+=|Westgate Lodge|Bed and breakfast|Our small family-run guest house offers double rooms with exclusive en suite bath facilities.
+-|Clocktower Rooms|Guesthouses|All guests at this guesthouse share a single bathroom on the landing.
+!|Elm Pitch|Campsites|Tent pitches come with private shower cabins. The site has no indoor accommodation.
+?|Pear Tree Inn|Guesthouses|A six-room guesthouse offering breakfast and fresh towels daily.
+# Stationery|Refillable fountain pens|Find a fountain pen I can refill.
++|Juniper No. 4|Refillable fountain pens|Refillable fountain pen with a fine steel nib and two spare ink cartridges.
+=|Desk Companion|Writing instruments|This fountain pen draws fresh ink from a bottle each time you twist the piston knob.
+-|Quick Script|Refillable fountain pens|A sealed, disposable fountain pen that cannot be refilled once empty.
+!|Satin Click|Pens|A retractable ballpoint pen that accepts standard replacement refills.
+?|Inkwell Classic|Fountain pens|A lightweight fountain pen with a medium nib and blue ink.
+# Cinema|Open-captioned screenings|I want movie dialogue displayed as text on the big screen for everyone, without a separate device.
++|The Last Ferry at Rialto|Open-captioned screenings|This open-captioned screening shows the dialogue on the main screen for everyone.
+=|Lemon Grove at Palace|Matinees|All viewers will see the spoken lines printed across the bottom of the movie picture throughout this showing.
+-|Morning Bell at Arcade|Open-captioned screenings|Captions are available only on individual receivers. No text appears on the cinema screen.
+!|Cloud Lane at Crown|Accessible cinema|This showing offers audio description through headphones for blind visitors and has no captions.
+?|Tidal Pool at Forum|Film screenings|Captioning is available for this performance. Ask the box office for details.
+# Gardening|Yard waste pickup|Find someone who will collect grass clippings from my house.
++|Maple Route|Yard waste pickup|Weekly residential yard waste pickup includes grass clippings from your home.
+=|Green Loop Organics|Composting|Leave bags of freshly cut lawn grass at your curb and our truck will haul them away.
+-|Branch Brothers|Yard waste pickup|We collect branches and leaves at homes but refuse all grass clippings.
+!|Clover Depot|Recycling centers|Bring lawn clippings to our compost yard yourself. Drop-off only.
+?|Town Garden Cart|Waste collection|We collect approved garden materials from residential addresses on Fridays.

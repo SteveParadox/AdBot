@@ -97,6 +97,35 @@ def task_text_only(objective, options):
 def directory_intent(objective, options, has_dataset=False):
     if has_dataset or not task_text_only(objective, options) or not exhaustive_request(objective):
         return None
+    literal = re.fullmatch(
+        r'(?:please )?(?:list|show|collect) all (products|tools|prompts|articles) with (?:the )?'
+        r'exact (category|tag) "([^"\r\n]{1,100})"[.]?', objective.strip(), re.I,
+    )
+    if literal and literal[3].strip():
+        operation = "exact_tag" if literal[2].lower() == "tag" else "exact_label"
+        return f"{operation}:{literal[1].lower()}:{literal[3]}"
+    qualified = re.fullmatch(
+        r"(?:please )?list all ([a-z]+(?:[ -][a-z]+){1,3}) that ([a-z]+(?:[ -][a-z]+){1,5})[.]?",
+        objective.strip(), re.I,
+    )
+    if qualified:
+        subject, condition = (" ".join(words(value)) for value in qualified.groups())
+        if (subject.endswith("s") and len(subject) + len(condition) < 140
+                and not set(words(subject + " " + condition)) & (_SCOPE_MODIFIERS | {"that", "who", "which"})):
+            return f"semantic:{subject} that {condition}"
+        return None
+    # Preserve literal exclusions for the evidence checker. Unrecognized
+    # record types still need an exact observed directory heading.
+    scoped = re.fullmatch(
+        r"(?:please )?list all ([a-z]+(?:[ -][a-z]+){1,4}?)"
+        r"(?: in the directory| excluding ([a-z]+(?:[ -][a-z]+){0,3}))[.]?", objective.strip(), re.I,
+    )
+    if scoped:
+        subject = " ".join(words(scoped[1]))
+        exclusion = " ".join(words(scoped[2] or ""))
+        if (subject.endswith("s") and len(subject) + len(exclusion) < 140
+                and not set(words(subject + " " + exclusion)) & (_SCOPE_MODIFIERS | {"with", "for", "in", "from"})):
+            return "semantic:" + subject + (f" excluding {exclusion}" if exclusion else "")
     terms = words(objective)
     for entity, aliases in _ALIASES.items():
         for alias in aliases:
@@ -115,12 +144,19 @@ def directory_intent(objective, options, has_dataset=False):
     return None
 
 
+def collection_subject(entity):
+    """Heading without the separate per-record qualification."""
+    return entity.removeprefix("semantic:").partition(" excluding ")[0].partition(" that ")[0]
+
+
 def collection_kinds(entity):
     if not entity:
         return set()
+    if entity.startswith(("exact_label:", "exact_tag:")):
+        return {entity.split(":", 2)[1]}
     if entity in _KINDS:
         return _KINDS[entity]
-    terms = words(entity.removeprefix("semantic:"))
+    terms = words(collection_subject(entity))
     if entity.startswith("semantic:") and terms:
         # Software role nouns describe candidate product records, not a distinct
         # directory type. Individual capabilities must still be verified.
@@ -138,7 +174,7 @@ def collection_kinds(entity):
 def collection_topic(entity):
     if not entity.startswith("semantic:"):
         return ""
-    terms = words(entity.removeprefix("semantic:"))
+    terms = words(collection_subject(entity))
     return " ".join(terms[:-1] if collection_kinds(entity) else terms)
 
 

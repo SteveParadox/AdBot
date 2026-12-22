@@ -1,0 +1,744 @@
+{
+  "adapter_sha256": "28f07aedba88a593efb313f205a3ad9c329552119de209f7d9432ac7fc078e8e",
+  "answers": [
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "insufficient",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "insufficient",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "uncertain",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "A replacement inlet valve for commercial ice makers, sold individually.",
+          "method": "related",
+          "prediction": "nonmatch"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "A tenant legal aid clinic staffed by volunteer lawyers.",
+          "method": "identity",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "insufficient",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "uncertain",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "We provide glass recycling services for restaurants and hotels.",
+          "method": "identity",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "insufficient",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "An appointment portal licensed to tenant legal aid clinics.",
+          "method": "related",
+          "prediction": "nonmatch"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "uncertain",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "insufficient",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Replacement drive belt for concrete mixers.",
+          "method": "related",
+          "prediction": "nonmatch"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "insufficient",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "uncertain",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "insufficient",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "This telescope is for nighttime observations only. It is not a solar telescope.",
+          "method": "denial",
+          "prediction": "nonmatch"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "An annual pet insurance policy for dogs with accident and illness coverage.",
+          "method": "corroborated",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "insufficient",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "insufficient",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "A toolkit for publishers to build offline hiking maps from survey data.",
+          "method": "related",
+          "prediction": "nonmatch"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "insufficient",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "insufficient",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "uncertain",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "insufficient",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "insufficient",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "insufficient",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "A smoke alarm with a ten-year battery and a test button.",
+          "method": "identity",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "insufficient",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "insufficient",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "insufficient",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "insufficient",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "insufficient",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "uncertain",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Planning software for mobile libraries that lend books in person.",
+          "method": "related",
+          "prediction": "nonmatch"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "We offer piano tuning services in homes and concert halls.",
+          "method": "identity",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "insufficient",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "An acoustic upright with strings and wooden hammers, not a digital piano.",
+          "method": "denial",
+          "prediction": "nonmatch"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "insufficient",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "insufficient",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "These offline hiking maps cover the entire valley and work without a signal.",
+          "method": "related",
+          "prediction": "nonmatch"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "insufficient",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "insufficient",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "insufficient",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "A submersible aquarium heater with automatic shutoff.",
+          "method": "corroborated",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    }
+  ],
+  "by_role": {
+    "contrary": 2,
+    "direct": 6,
+    "excluded": 5,
+    "functional": 0,
+    "insufficient": 15
+  },
+  "errors": 0,
+  "exact": 28,
+  "harness": "548ae065ed0a9be1a24e8e4b38a046db2239014b",
+  "panel_sha256": "fe2176462b205ab719ec6f9bd43acd293ec9d85ede79a0cce8cdc9370a550d59",
+  "revision": "c708d323d50bad756314164c219f6204a02924a2",
+  "semantic": {
+    "bootstrap95": [
+      0.2951739618406285,
+      0.41790134747881225
+    ],
+    "incorrect_abstention": {
+      "rate": 0.766667,
+      "successes": 46,
+      "total": 60,
+      "wilson95": [
+        0.645637,
+        0.855604
+      ]
+    },
+    "macro_f1": 0.3654970760233918,
+    "matrix": {
+      "match": {
+        "match": 6,
+        "missing": 0,
+        "nonmatch": 1,
+        "unknown": 23
+      },
+      "nonmatch": {
+        "match": 0,
+        "missing": 0,
+        "nonmatch": 7,
+        "unknown": 23
+      },
+      "unknown": {
+        "match": 0,
+        "missing": 0,
+        "nonmatch": 0,
+        "unknown": 15
+      }
+    },
+    "n": 75,
+    "per_class_f1": {
+      "match": 0.3333333333333333,
+      "nonmatch": 0.3684210526315789,
+      "unknown": 0.39473684210526316
+    },
+    "subjects": 15,
+    "unknown_recall": {
+      "rate": 1.0,
+      "successes": 15,
+      "total": 15,
+      "wilson95": [
+        0.796117,
+        1
+      ]
+    }
+  }
+}

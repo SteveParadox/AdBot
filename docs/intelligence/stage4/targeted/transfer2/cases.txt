@@ -1,0 +1,90 @@
+# textiles|Clothing alterations|Find shops that shorten trousers for customers. Exclude do-it-yourself classes.
++|Abbey Stitch|Clothing alterations|Bring in your trousers for a fitting and we'll shorten both legs to the length you mark.
+=|Step & Fold|Tailors|Our seamstress takes up the hems on dress pants while you wait. Original cuffs can be retained.
+-|Latch Lane|Clothing alterations|We replace broken zippers only. We don't shorten trousers.
+!|Saturday Sewing Circle|Workshops|Learn to shorten trousers in our beginner class. Each student sews their own pair.
+?|Marta's Workroom|Local shops|Family business behind the old station. Please ring before bringing garments in.
+# hospitality|Overnight lodging|Identify overnight accommodation with a private bathroom for each room.
++|Northwick Inn|Overnight lodging|Each of our six guest rooms has a private bathroom. Breakfast is included in the nightly rate.
+=|The Mill Annex|Bed and breakfast|Stay the night in one of two suites, each with its own en suite shower and toilet.
+-|Driftwood Hostel|Overnight lodging|All guests use the shared bathrooms on the landing. No rooms have private facilities.
+!|Innkeepers' Outlet|Bath fittings|We supply shower trays and towel rails to hotels upgrading guest bathrooms.
+?|Half Moon Lodge|Guest houses|Rooms available by the night throughout the summer. Call the desk for details.
+# music|Piano tuning|Locate technicians who tune acoustic pianos in the owner's home.
++|Woodbury Piano Care|Piano tuning|We tune upright and grand acoustic pianos in your home, including weekend visits.
+=|Aster & Sons|Instrument services|A technician comes to your house and adjusts the tension of your upright piano strings to bring every note back to pitch.
+-|Concert Bench Works|Piano tuning|Workshop tuning only for acoustic pianos delivered to our premises. No house calls.
+!|Pitch Pocket|Musical software|A phone app for piano technicians that displays tuning targets as they work.
+?|Elliot Keys|Music|Local piano specialist serving the lakes district since 1984. Enquiries welcome.
+# kitchen|Hand coffee grinders|Find coffee grinders that operate by hand without electricity.
++|Moraine Crank|Hand coffee grinders|A hand-operated coffee grinder with ceramic burrs. No electricity needed.
+=|Camp Mill No. 7|Outdoor kitchen|Turn the folding handle to crush whole espresso beans into grounds. Runs entirely on muscle power.
+-|Rondo Press Start|Hand coffee grinders|This electric coffee grinder needs a wall outlet to run. There is no manual mode.
+!|Cupola Spares|Replacement parts|Replacement wooden handle for a hand coffee grinder. Grinder sold separately.
+?|Vista Grind|Coffee equipment|Our compact coffee grinder is available in three finishes and ships in a gift box.
+# education|Adult swimming lessons|Find swimming lessons for adults who have never learned to swim.
++|Juniper Aquatics|Adult swimming lessons|Our adult swimming lessons start with complete beginners who have never been in a pool.
+=|First Float|Recreation|Grown-ups who can't swim get small group coaching in breathing, floating and their first strokes in shallow water.
+-|Harbour Masters|Adult swimming lessons|Advanced stroke lessons for adults only. You must already swim four lengths without stopping.
+!|Coach Current|Instructor training|A certification course for instructors on how to teach adult beginners to swim. Open to qualified coaches only.
+?|Larch Pool School|Aquatics|Adult swimming sessions on Tuesday nights. Contact reception for the new programme.
+# horticulture|Indoor plant care|Find services that water indoor plants in offices. Exclude equipment rentals.
++|Leaf Rounds|Indoor plant care|Our indoor plant care team visits offices weekly to water and prune your plants.
+=|Nine to Vine|Workplace services|A gardener stops by your workplace to give the potted greenery on desks and reception counters a drink.
+-|Hedge & Edge|Landscaping|Outdoor lawn irrigation only. Our crews never tend indoor plants.
+!|Fern Fleet|Indoor plant care|Rent automatic watering equipment for your office plants. Equipment hire only, with no staff visits.
+?|Cedar Rooms|Business services|Flexible indoor plant packages for offices of all sizes, priced on request.
+# photography|Film development|Find labs that develop exposed rolls of colour film. Exclude scanning alone.
++|Gallery Darkroom|Film development|We develop exposed rolls of colour film by mail and return your negatives in sleeves.
+=|Silver Junction|Photo lab|Drop off the finished colour roll from your camera. We'll process it in our chemical baths and send you the negatives.
+-|Mono Shed|Film development|We develop black and white rolls exclusively and cannot process colour film.
+!|Dustless Archive|Photo digitisation|Scanning only for previously developed colour negatives. We do not develop film.
+?|Prism Photo|Photography|Film counter open six days a week. Ask about our current lab menu.
+# mobility|Bicycle rentals|Identify providers that rent bicycles by the hour. Exclude guided tours.
++|Beech Quay Bikes|Bicycle rentals|Rent our bicycles by the hour and explore on your own. Locks included.
+=|Roll Riverside|Outdoor recreation|Hire a pedal bike for a solo ride along the canal. Pay at the kiosk for each sixty minutes of use.
+-|Summer Wheels|Bicycle rentals|Bikes are hired out for a full week only. Hourly rentals are unavailable.
+!|Story Spokes|Sightseeing|Guided bicycle tours depart every hour. Bikes are included for the tour and cannot be rented independently.
+?|Canal Cycle Hut|Bike hire|Bicycle rentals beside the ferry. Check the board on arrival for rates and terms.
+# baking|Gluten-free bread|Find gluten-free bread sold as ready-to-eat loaves.
++|Riverbank Bakery|Gluten-free bread|Our gluten-free bread comes as a sliced loaf, ready to eat straight from the bag.
+=|Millet Morning|Baked goods|Fully baked sandwich loaf made without gluten in a dedicated facility. Open the wrapper and serve.
+-|Old Orchard Wheat|Bakery|Traditional wheat bread baked fresh every day. Contains gluten.
+!|Hearth Pantry|Gluten-free bread|Dry mix for making gluten-free bread at home. Add water and yeast and bake your own loaf.
+?|Bracken Slice|Bakery|A soft sandwich loaf with a golden crust. Ingredient information available from the bakery.
+# transport|Airport transfers|Find passenger services that pick people up at the airport and take them to their hotel.
++|Limegate Shuttle|Airport transfers|We pick passengers up at the airport and take them directly to their hotel in town.
+=|Arrivals Car Co.|Private drivers|Your chauffeur meets you at baggage claim after your flight and drives you to the lobby of the hotel where you're staying.
+-|Takeoff Express|Airport transfers|One-way service from hotels to the airport only. We do not collect arriving passengers.
+!|Porter Parcel|Luggage delivery|We deliver suitcases from the airport to your hotel. Bags only, no passengers.
+?|Compass Minicabs|Local transport|Pre-booked airport journeys at fixed prices. Enquire about available routes.
+# reading|Large print books|Find printed novels in large type. Exclude digital editions.
++|The Mapmaker's Year|Large print books|A paperback mystery novel printed in large type for comfortable reading.
+=|Salt on the Sill|Fiction|This romance novel comes as a hardback with oversized lettering throughout the story for readers with low vision.
+-|Low Tide at Noon|Novels|A pocket edition of the novel with very small print. No large type edition is available.
+!|Signal Fires East|Large print books|Digital edition only. Adjust the type size of this adventure novel on your e-reader.
+?|The Lantern Path|Books|A new historical novel in hardcover, now available signed by the author.
+# waste|Furniture removal|Find crews that pick up unwanted sofas from homes for disposal.
++|Porchlight Hauling|Furniture removal|Our crew picks up unwanted sofas from your home and takes them away for disposal.
+=|Clear My Lounge|Junk collection|Two workers carry your old couch out of your living room and haul it to the dump.
+-|Depot Seven|Waste disposal|We accept discarded sofas at our drop-off site only. You must bring them yourself.
+!|Vanwise Hire|Furniture removal|Rent a van to take your unwanted sofa to the tip yourself. No driver or loading crew provided.
+?|Townline Services|Household services|Ask us about our furniture services for local residents. Estimates are free.
+# pets|Overnight dog boarding|Find kennels that house dogs overnight on their own premises.
++|Hill Farm Kennels|Overnight dog boarding|We offer overnight dog boarding in heated kennels on our farm.
+=|The Wagging Guest|Pet care|Leave your pup with us while you're away. Canine guests sleep in individual suites at our pet hotel.
+-|Daylight Paws|Dog care|Day care only. All dogs must go home before sunset and none stay overnight.
+!|Neighbourhood Sitters|Overnight dog boarding|Our sitters spend the night with your dog in your home. We have no premises for boarding pets.
+?|Pine Tail Club|Pet services|Care packages for dogs of all sizes. Ask our team about hours and availability.
+# stationery|Refillable pens|Find ink pens that can be refilled and used again.
++|Copperline Fine|Refillable pens|A refillable ink pen with a twist mechanism. Replace the ink tube and keep using the same pen.
+=|Orchard Nib|Writing instruments|This fountain pen draws fresh ink from a bottle whenever you turn the piston knob on its empty reservoir.
+-|Sprint Blue|Pens|Single-use ballpoint ink pen in a sealed barrel. Discard when empty as it cannot be refilled.
+!|Linden Black|Refillable pens|A pack of six replacement ink cartridges for refillable pens. Pen not included.
+?|Cloudstroke|Office supplies|A lightweight ink pen with a soft grip and polished clip. Comes in blue or black.
+# home repair|Window glass replacement|Find contractors who replace broken glass in existing window frames.
++|Beacon Glazing|Window glass replacement|Our contractors replace broken window glass and leave the existing frames in place.
+=|Pane Patrol|Home repairs|We remove the shattered pane from your window and fit a fresh sheet of glass in the original surround.
+-|West Arch Windows|Window glass replacement|Full window replacements only. We always remove the entire frame and will not fit glass into existing frames.
+!|Ridge Supply|Building materials|Buy replacement glass cut to size for your window frame. Supply only, installation is up to you.
+?|Coastline Trades|Home maintenance|Window work for houses and flats. Send us photos for a quote.

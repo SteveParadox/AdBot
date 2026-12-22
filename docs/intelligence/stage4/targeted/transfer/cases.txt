@@ -1,0 +1,90 @@
+# catering|commercial ice makers|List commercial ice makers. Exclude storage bins.
++|Frostmill 70|Commercial ice makers|This countertop commercial ice maker produces 70 kg of cubes a day.
+=|Cube Hatch|Bar equipment|Plumb it into a restaurant water line and it freezes fresh ice cubes for every service.
+-|Chill Keep|Commercial ice makers|This insulated bin stores ice for hours but does not make ice.
+!|Brasswing|Parts|A replacement inlet valve for commercial ice makers, sold individually.
+?|Counter Lane|Kitchen equipment|An undercounter appliance for busy bars. Contact us for the specification.
+# astronomy|solar telescopes|Find solar telescopes for observing the Sun.
++|Aurora 65|Solar telescopes|A compact solar telescope supplied with a matched blocking filter.
+=|Corona S|Observing instruments|A dedicated optical scope for viewing prominences on the Sun through an eyepiece.
+-|Starling|Refractors|This telescope is for nighttime observations only. It is not a solar telescope.
+!|Weave|Filters|An eyepiece filter pouch designed for owners of solar telescopes.
+?|Meridian|Optics|Our latest observing instrument has an adjustable mounting plate.
+# emergency|smoke alarms|Give me a list of smoke alarms.
++|Nestled|Smoke alarms|A smoke alarm with a ten-year battery and a test button.
+=|Emberwatch|Home safety|The ceiling unit senses smoke and sounds a loud siren to wake sleeping residents.
+-|Bracken|Smoke alarms|Our heat alarm reacts to rising temperature, not smoke.
+!|Ash Loop|Accessories|Wireless relay for linking smoke alarms to an apartment intercom.
+?|Lightwell|Fire safety|A new ceiling-mounted safety device. Further details coming soon.
+# lodging|youth hostels|List youth hostels, excluding hotels and booking sites.
++|Jetty House|Youth hostels|An independent youth hostel offering beds in shared rooms near the ferry.
+=|Blue Steps|Budget accommodation|Our backpackers' hostel welcomes young travellers in six-bed dormitories with a shared kitchen.
+-|Lane Seven|Youth hostels|Now a private hotel. It no longer operates as a youth hostel.
+!|Bunk Picker|Reservations|Compare prices and book youth hostels through our travel website.
+?|The Yard|Accommodation|Affordable city-centre lodging opening this summer.
+# transit|electric cargo bikes|Find electric cargo bikes, not trailers or conversion kits.
++|Longtail Nine|Electric cargo bikes|This electric cargo bike has two child seats on the rear deck.
+=|Dock Mule|Cycles|A battery-assisted bicycle with a large front box for carrying deliveries.
+-|Courier|Cargo bikes|Our cargo bike is pedal-powered only, with no electric motor.
+!|Current Kit|Electric cargo bikes|A conversion kit for turning ordinary cycles into electric cargo bikes.
+?|Arrow|Transport|A two-wheeler built for moving around the city. Load and motor specifications pending.
+# repairs|piano tuning services|List piano tuning services.
++|Equal Tone|Piano tuning services|We offer piano tuning services in homes and concert halls.
+=|Petal Keys|Instrument maintenance|Our technicians adjust the tension of piano strings until each note is at the correct pitch.
+-|Bell Cart|Piano tuning services|We move pianos, but we do not tune them.
+!|Fourth Ear|Software|Scheduling software for businesses that provide piano tuning services.
+?|Tempo Bench|Music|Home visits for piano owners. Ask for the current service menu.
+# insurance|pet insurance policies|List pet insurance policies.
++|Hazel Plan|Pet insurance policies|An annual pet insurance policy for dogs with accident and illness coverage.
+=|Whisker Cover|Animal care|Pay a monthly premium and we reimburse eligible veterinary bills if your cat gets sick.
+-|Green Collar|Pet insurance policies|A discount club for pet supplies. This is not insurance and does not cover vet bills.
+!|Paw Ledger|Business tools|A claims management platform used by insurers that issue pet insurance policies.
+?|Sunbasket|Pet care|Monthly plans for new puppy owners. Terms are available on request.
+# mapping|offline hiking maps|Find offline hiking maps. Exclude products requiring an internet connection on the trail.
++|Trackstone|Offline hiking maps|These offline hiking maps cover the entire valley and work without a signal.
+=|Footpath Atlas|Navigation|Download walking trail maps before departure and view them in airplane mode throughout your hike.
+-|Fell Finder|Hiking maps|No offline access. These trail maps require a live internet connection at all times.
+!|Contour Forge|Developer tools|A toolkit for publishers to build offline hiking maps from survey data.
+?|Ridge Lines|Maps|Hiking maps of three mountain ranges. The listing says nothing about offline access.
+# legal|tenant legal aid clinics|Find tenant legal aid clinics.
++|Oak Centre|Tenant legal aid clinics|A tenant legal aid clinic staffed by volunteer lawyers.
+=|Harbor Rights|Community services|Our free walk-in law office advises renters facing eviction or unlawful rent increases.
+-|Mason Row|Legal clinics|This office represents landlords exclusively and does not advise tenants.
+!|Intake Pad|Case management|An appointment portal licensed to tenant legal aid clinics.
+?|Friendly Hall|Community services|A weekly drop-in clinic for people living in rented homes. Services unspecified.
+# music|digital pianos|List digital pianos. Leave out stands and other accessories.
++|Rondo|Digital pianos|This digital piano has a weighted keyboard and built-in speakers.
+=|Octave 88|Keyboard instruments|An electronic piano with 88 hammer-action keys that reproduces sampled concert grand sounds.
+-|Spruce|Pianos|An acoustic upright with strings and wooden hammers, not a digital piano.
+!|Cedar Rack|Digital pianos|Adjustable folding stand for digital pianos with a matching carrying case.
+?|Recital|Instruments|Our flagship instrument for stage and home use. Technical sheet unavailable.
+# apparel|waterproof hiking boots|List waterproof hiking boots.
++|Cairn|Waterproof hiking boots|A pair of waterproof hiking boots with reinforced soles.
+=|Fen|Footwear|These ankle-high trekking boots keep water out with sealed seams and an impermeable membrane.
+-|Cloud Lace|Hiking boots|Lightweight hiking boots for dry weather. They are not waterproof.
+!|Tread Guard|Shoe care|Conditioning wax for waterproof hiking boots.
+?|Gully|Footwear|High-cut hiking boots with a padded collar. Water resistance is unspecified.
+# aquatic|aquarium heaters|List aquarium heaters.
++|Reef Coil|Aquarium heaters|A submersible aquarium heater with automatic shutoff.
+=|Tetra Glow|Fishkeeping|An electric element that warms the water in a fish tank to the selected temperature.
+-|Thin Glass|Aquarium heaters|A thermometer only. It displays water temperature but cannot heat the tank.
+!|Shield Cage|Parts|Plastic protective guard for aquarium heaters.
+?|Current One|Aquarium equipment|Compact tank equipment for freshwater setups. Brochure to follow.
+# libraries|mobile libraries|Find mobile libraries that lend books in person.
++|Elm County|Mobile libraries|Our mobile library lends books at scheduled village stops.
+=|Rolling Shelf|Public services|A bookmobile visits remote towns each week so residents can borrow and return printed books on the bus.
+-|Swipe Reader|Mobile libraries|This mobile app offers ebooks only. There is no vehicle or in-person lending.
+!|Route Desk|Scheduling|Planning software for mobile libraries that lend books in person.
+?|Village Link|Literacy|A travelling literacy project for rural communities. Programme details to come.
+# construction|concrete mixers|List concrete mixers, excluding spare parts.
++|Whirl 300|Concrete mixers|A portable concrete mixer with a tilting drum.
+=|Stone Swirl|Building equipment|A motorised drum combines cement, gravel, sand and water into fresh concrete on site.
+-|Breakline|Concrete mixers|This machine breaks hardened concrete. It cannot mix fresh concrete.
+!|Belt MT|Spare parts|Replacement drive belt for concrete mixers.
+?|Site Mate|Construction|A compact machine for concrete work. Ask our dealer about its functions.
+# recycling|glass recycling services|List glass recycling services.
++|Bottle Loop|Glass recycling services|We provide glass recycling services for restaurants and hotels.
+=|Clear Works|Waste management|We collect used jars from households and melt them down to make new glass containers.
+-|Paper Run|Recycling services|We recycle paper and cardboard only. We do not accept glass.
+!|Return Crate|Containers|Collection bins for glass recycling services, supplied empty.
+?|Green Route|Waste|Residential recycling pickup is available. Accepted materials vary by neighbourhood.

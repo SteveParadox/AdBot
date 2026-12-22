@@ -1,0 +1,160 @@
+{
+  "diagnostics": {
+    "context_fit": {
+      "correct": 21,
+      "incorrect_abstentions": 59,
+      "total": 80,
+      "unsupported_match": 0,
+      "unsupported_nonmatch": 0
+    },
+    "longcatalog/development": {
+      "correct": 53,
+      "incorrect_abstentions": 337,
+      "total": 390,
+      "unsupported_match": 0,
+      "unsupported_nonmatch": 0
+    },
+    "modifier_fit": {
+      "additional_correct_vs_abstain": 10,
+      "correct": 25,
+      "incorrect_abstentions": 47,
+      "total": 72,
+      "unsupported_match": 0,
+      "unsupported_nonmatch": 0
+    },
+    "newdev/original/development": {
+      "additional_correct_vs_abstain": 4,
+      "correct": 66,
+      "incorrect_abstentions": 325,
+      "total": 391,
+      "unsupported_match": 0,
+      "unsupported_nonmatch": 0
+    },
+    "reserve1/reserve": {
+      "correct": 64,
+      "incorrect_abstentions": 220,
+      "total": 284,
+      "unsupported_match": 0,
+      "unsupported_nonmatch": 0
+    },
+    "role_fit": {
+      "additional_correct_vs_abstain": 13,
+      "correct": 84,
+      "incorrect_abstentions": 36,
+      "total": 120,
+      "unsupported_match": 0,
+      "unsupported_nonmatch": 0
+    },
+    "scope_fit": {
+      "correct": 20,
+      "incorrect_abstentions": 60,
+      "total": 80,
+      "unsupported_match": 0,
+      "unsupported_nonmatch": 0
+    },
+    "v1/blind": {
+      "additional_correct_vs_abstain": 4,
+      "correct": 95,
+      "incorrect_abstentions": 295,
+      "total": 390,
+      "unsupported_match": 0,
+      "unsupported_nonmatch": 0
+    },
+    "v1/controls": {
+      "additional_correct_vs_abstain": 1,
+      "correct": 15,
+      "incorrect_abstentions": 57,
+      "total": 72,
+      "unsupported_match": 0,
+      "unsupported_nonmatch": 0
+    },
+    "v1/development": {
+      "additional_correct_vs_abstain": 1,
+      "correct": 33,
+      "incorrect_abstentions": 63,
+      "total": 96,
+      "unsupported_match": 0,
+      "unsupported_nonmatch": 0
+    }
+  },
+  "sha256": {
+    "context_fit": "d02e076338d67b173461d18f980fd01a387558e517e69bdeb52ea872c5952efe",
+    "longcatalog/development": "fc01a7f3aea55f115a61b222c3bf9a6f04e34539a09bb69a2469ec0d641f602a",
+    "modifier_fit": "975859fe501b08d49da50125e3f5e93fde4f7efa6471c7a6807282f4945b7c98",
+    "newdev/original/development": "2784ba726c65586282a6e9278181e7d7db9ff3baa91499edf0a3d84fd0667067",
+    "reserve1/reserve": "422d97a9ae3c19ab64ebfc505e16ef37576f00e34c7a3772d6067dcef0f5b0ad",
+    "role_fit": "6dfa51160df3e47ddd816f53b84e02faace7d9c97ddb1299f413291b1ca30a76",
+    "scope_fit": "5627b6207dc30875fbce6c4f9118b0b45bd65292e20a327e92199fab8ef91621",
+    "v1/blind": "5f18fea9328ba6ee245a635fbe73097f5bd5690b78a9237dfc6be8edda0b8c1f",
+    "v1/controls": "270f42f4d58f5c268600ef63731fd69570529999cc23b28e31d1784cadda005b",
+    "v1/development": "eb926302846cc2696e501a4d106e58233654482b0e94afcaa8f16c6a2b0f3e0f"
+  },
+  "source": "ffda589da8e6f9dc9c1a1e76b635940998506355",
+  "tiers": {
+    "capability": {
+      "correct": 5,
+      "lower95": 0.5655,
+      "n": 5
+    },
+    "corroborated": {
+      "correct": 2,
+      "lower95": 0.3424,
+      "n": 2
+    },
+    "denial": {
+      "correct": 6,
+      "lower95": 0.6097,
+      "n": 6
+    },
+    "denied_action": {
+      "correct": 3,
+      "lower95": 0.4385,
+      "n": 3
+    },
+    "exact_label": {
+      "correct": 124,
+      "lower95": 0.97,
+      "n": 124
+    },
+    "exact_tag": {
+      "correct": 125,
+      "lower95": 0.9702,
+      "n": 125
+    },
+    "excluded_only": {
+      "correct": 1,
+      "lower95": 0.2065,
+      "n": 1
+    },
+    "excluded_role": {
+      "correct": 2,
+      "lower95": 0.3424,
+      "n": 2
+    },
+    "explicit_condition": {
+      "correct": 4,
+      "lower95": 0.5101,
+      "n": 4
+    },
+    "identity": {
+      "correct": 52,
+      "lower95": 0.9312,
+      "n": 52
+    },
+    "modified": {
+      "correct": 33,
+      "lower95": 0.8957,
+      "n": 33
+    },
+    "qualified": {
+      "correct": 6,
+      "lower95": 0.6097,
+      "n": 6
+    },
+    "related": {
+      "correct": 44,
+      "lower95": 0.9197,
+      "n": 44
+    }
+  }
+}
