@@ -51,22 +51,54 @@ def incomplete(text):
     return False
 
 
+# Compare the actual pinned node with other painted link labels. Accessible
+# names can disagree with visible text or disguise a second matching link.
+_LINKS = """(node,href) => {
+    PAINTED
+    if(node.getRootNode()!==document || node.href!==href || !paintedLabel(node) ||
+       (MODAL)(document).present || node.closest('[hidden],[inert],[aria-hidden=true]'))return null;
+    const links=document.querySelectorAll('a[href],[role=link i]');
+    if(links.length>128)return null;
+    const labels=[node.innerText];
+    for(const link of links){
+        if(link!==node && painted(link))labels.push(link.innerText);
+    }
+    return labels.every(text=>typeof text==='string' && text.length<=512)?labels:null;
+}""".replace("PAINTED", PAINTED_LABEL).replace("MODAL", ACTIVE_MODAL)
+
+
+def _label(value):
+    return re.sub(r" [—–-] ", " ", normalized(value))
+
+
 @dataclass(frozen=True)
 class Request:
     label: str
     name: str
 
-    def link(self, observation):
-        """Resolve the instruction against a unique current link, independent of the proposed ID."""
+    def labels(self):
         labels = {self.label}
         if self.label.endswith(" for " + self.name):
             labels.add(self.name + " " + self.label.removesuffix(" for " + self.name))
         if self.label in {self.name + " link", "link for " + self.name}:
             labels.add(self.name)
+        return labels
+
+    async def check_label(self, binding, element):
+        painted = await binding.evaluate(_LINKS, element["href"])
+        labels = self.labels()
+        if (not painted or _label(painted[0]) != _label(element["name"])
+                or _label(painted[0]) not in labels or any(_label(value) in labels for value in painted[1:])):
+            raise ValueError("A unique painted label must agree with the observed link name")
+
+    def link(self, observation):
+        """Resolve the instruction against a unique current link, independent of the proposed ID."""
+        labels = self.labels()
         matches = [e for e in observation["elements"] if e["role"] == "link"
-                   and re.sub(r" [—–-] ", " ", normalized(e["name"])) in labels]
+                   and _label(e["name"]) in labels]
         metrics = observation.get("observation_metrics", {})
         if (len(matches) != 1 or metrics.get("truncated") is not False
+                or metrics.get("open_shadow_roots") or metrics.get("frames_observed")
                 or metrics.get("blocking_modal") is not False or observation.get("dialogs")):
             raise ValueError("A unique named link is required")
         link = matches[0]
