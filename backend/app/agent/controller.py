@@ -26,7 +26,7 @@ class Controller:
     def __init__(self, runner, context, page, memory):
         self.runner, self.context, self.page = runner, context, page
         self.observer = Observer()
-        self.documents = Documents(runner)
+        self.documents = Documents(runner, memory)
         self.observer.frame_policy = getattr(runner, "policy", None)
         self.engine = InteractionEngine(min(runner.cfg["navigation_timeout_ms"], 3000))
         self.tabs = {"t1": {"page": page, "purpose": "Initial task page", "history": []}}
@@ -145,7 +145,13 @@ class Controller:
         request = route.request
         issued_grant = None
         try:
+            from .policy_memory import destination_restricted
+
             self.runner.policy.check(request.url, navigation=request.is_navigation_request())
+            # Recheck actual browser traffic, including script-initiated reads
+            # and redirected requests, independently of the proposed action.
+            if destination_restricted(self.memory, request.url):
+                raise PolicyError("Known task restriction blocks browser request")
             if request.method not in {"GET", "HEAD"}:
                 scope = getattr(self, "search_scope", None)
                 if scope is not None:

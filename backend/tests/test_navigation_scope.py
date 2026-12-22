@@ -402,3 +402,29 @@ async def test_no_direct_resource_fallback_if_egress_is_missing():
     with pytest.raises(PolicyError, match="proxied"):
         await owner.resource(route)
     route.continue_.assert_not_called()
+
+
+@pytest.mark.browser
+async def test_observed_query_is_withheld_on_redirected_and_scripted_reads(redirects):
+    from app.agent.policy_memory import restrict_search_destinations
+
+    ctrl, origin, pages, calls = redirects
+    pages["/"] = (200, {}, '<form action="/offers" role="search"><input name="region"></form>')
+    pages["/offers"] = (200, {}, "Offers")
+    pages["/nearby"] = (302, {"Location": "/offers?region=west"}, "")
+    await ctrl.goto_document(origin + "/")
+    observation = await ctrl.observer.observe(ctrl.page, "t1")
+    spec = {"objective": "Read public listings.", "success_criteria": ["Never send any search queries."]}
+    restrict_search_destinations(ctrl.memory, spec, observation)
+    result = await ctrl.page.evaluate("""async () => {
+        const inspect = async url => {
+            try { return (await fetch(url)).status } catch { return 0 }
+        };
+        return [await inspect('/offers?region=east'), await inspect('/nearby')];
+    }""")
+    assert result == [0, 0] and not calls["GET", "/offers"]
+    await ctrl.goto_document(origin + "/offers?page=2")
+    assert calls["GET", "/offers"] == 1
+    with pytest.raises((BrowserError, PolicyError)):
+        await ctrl.goto_document(origin + "/nearby")
+    assert calls["GET", "/offers"] == 1 and calls["GET", "/nearby"] == 2

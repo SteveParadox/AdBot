@@ -699,11 +699,14 @@ def guard(state, decision, observation):
         target = next((e for e in observation.get("elements", []) if e.get("focused")), {})
     effective = interaction_options(spec, {})
     check_input_restrictions(decision, target, effective)
-    if effective["block_search_navigation"] and decision.decision in {"NAVIGATE", "OPEN_TAB"} and decision.url:
+    destination = target.get("href") if activation else decision.url
+    if effective["block_search_navigation"] and destination:
         from .discovery import search_destinations
+        from .policy_memory import query_restricted
         from .progress import canonical_url
 
-        if canonical_url(decision.url) in search_destinations(observation, effective["block_search_navigation"]):
+        if (query_restricted(observation, destination)
+                or canonical_url(destination) in search_destinations(observation, effective["block_search_navigation"])):
             raise PermissionError("Explicit task prohibition blocks site search")
     ambiguities = state["specification"]["ambiguities"] + state["plan"]["intent"]["ambiguities"]
     if any(a["category"] == "clarify" for a in ambiguities):

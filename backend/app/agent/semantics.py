@@ -121,6 +121,12 @@ METADATA = r"""(e,scan) => {
  controls:refs('aria-controls'),labelledby:refs('aria-labelledby'),describedby:refs('aria-describedby'),active_descendant:e.getAttribute('aria-activedescendant'),busy:bool('aria-busy'),live:e.getAttribute('aria-live')||(['status','alert'].includes(role)?role:null),
  href:tag==='a'?e.href:null,rel:tag==='a'?(e.getAttribute('rel')||''):'',dom_id:e.id||null,test_id:e.getAttribute('data-testid'),context,
  ...(tag==='a'?{ordinary_link:(ORDINARY_LINK)(e)}:{}),
+ // The wire name may differ from both label and accessible name. Only
+ // compare it privately. The public view gets a scoped restriction digest.
+ ...((form&&searchSemantics&&['input','textarea'].includes(tag)&&
+    ['search','text','url','tel','textarea'].includes(type)&&
+    String(method||'get').toLowerCase()==='get'&&e.name&&e.name.length<=1800)?
+    {query_parameter:e.name}:{}),
  search_interface:{search_semantics:searchSemantics,editable:!!e.isContentEditable,scope:!!searchScope},
  form:form?{method:String(method||'get').toUpperCase(),action:String(action||location.href),target:text(target),
  search:!!(form.querySelector('input[type=search]')||form.getAttribute('role')==='search'||searchSemantics),name:text(form.getAttribute('aria-label')||form.name),invalid_count:invalidCount}:null,
