@@ -73,7 +73,7 @@ def _pattern(subject):
 # Lower Wilson bounds from the versioned role_calibration.py training run.
 # These describe rule precision on that material, never a probability of truth
 # for a particular new listing. Unmeasured modifiers must remain unresolved.
-_ROLE_BOUNDS = {"identity": 0.9312, "related": 0.9162, "modified": 0.8957}
+_ROLE_BOUNDS = {"identity": 0.9312, "related": 0.9197, "modified": 0.8957}
 _MIN_ROLE_BOUND = 0.80
 
 
@@ -115,7 +115,7 @@ _SCOPE = re.compile(
     r"before|after|during|some|they|we|will|when|where|beyond|under|over|apply|get|how|meet|analysis|"
     r"versus|on|focus|orders?|requests?|requested|ordered|bought|rents?|looking|purchased|features?|"
     r"announces?|selects?|suggests?|appears?|seems?|seeks?|wants?|except|wanted|alleged|potential|either|"
-    r"optional|connects?|compare|buy|view|discover|browse|selling|sell|find|choose|evaluates?|consider)\b"
+    r"optional|among|alongside|including|without|around|about|beside|through|between|against|within|via|toward|across|throughout|regarding|unlike|connects?|compare|buy|view|discover|browse|selling|sell|find|choose|evaluates?|consider)\b"
 )
 
 
@@ -139,7 +139,7 @@ def _roles(text, name, topic, *, aligned=False):
             if _NEGATIVE.search(before):
                 continue
             relative = _RELATIVE.match(after.lstrip())
-            if relative and relative[0] in {"supplies", "repairs", "covers", "support"} and after.strip() != relative[0]:
+            if relative and relative[0] in {"supplies", "repairs", "covers", "cover", "support"} and after.strip() != relative[0]:
                 relative = None
             ancillary = _RELATIVE.search(before) or re.search(r"\b(?:services|software|tools?) for ", before)
             if (ancillary and re.search(r"\b(?:for|of|to|with|about|on) (?:the |an? )?$", before)
@@ -253,6 +253,99 @@ def _inventory_frame(prefix, suffix):
     ))
 
 
+# Distinguish a catalog category from a functional request. Scope words,
+# quantities and operators must survive matching. Never discard a missing
+# substantive requirement just because the category is an exact match.
+_FRAME_WORDS = frozenset("""
+    a an the that which who where of to for with is are as and at in by on
+    it its my their your our these this all every each any me i please
+    give list find identify locate collect show select return provide need
+    entries listings products items shops services providers businesses
+    companies stores technicians customers clients people
+""".split())
+_NEGATED_OFFER = re.compile(
+    r"(?:^|[.,;!] |\bbut |\bwith |\band |\bthere (?:is|are) )(?:we |it |this (?:item|product|service) )?"
+    r"(?:do not|does not|cannot|can't|never|no|not|without|is not|are not|"
+    r"(?:we )?(?:offer|supply|sell|provide) no) (.+)"
+)
+_COMPLEX = re.compile(
+    r"\b(?:and then|or|must|may|might|except|exclude|without|excluding|avoid|"
+    r"no|not|non|under|over|less|more|after|before|until|unless|between|only|"
+    r"cheapest|cheaper|best|compare|sort|per|every|each|all of)\b|[\d$%<>]"
+)
+
+
+def _content(text):
+    from ..research.requirements import _stem
+
+    return [_stem(word) for word in re.findall(r"\w+", text) if word not in _FRAME_WORDS]
+
+
+def _context(item, objective, subject, text, aligned, positive):
+    """Resolve a bounded, explicitly evidenced capability or its denial."""
+    evidence = item.get("description", "")
+    main = _EXCLUDES.split(objective, maxsplit=1)[0]
+    tokens = _content(main)
+    needed = set(tokens)
+    if (len(needed) < 2 or len(tokens) > 12 or not text or _NEGATIVE.search(main)
+            or re.search(r"\b(?:or|unless|instead|avoid)\b", main)):
+        return _result(item, "constraint")
+    # Scope a refusal to a whole requested action or at least two of its
+    # substantive words, not an incidental negation of an unrelated option.
+    affirmed = denied = False
+    subject_words = set(_content(subject))
+    common = needed & set(_content(text))
+    affirmed_terms = set()
+    for clause in _CLAUSE.split(text):
+        clause = clause.strip()
+        refusal = _NEGATED_OFFER.search(clause)
+        if refusal:
+            overlap = set(_content(refusal[1])) & needed
+            # A denied necessary qualification can defeat an otherwise
+            # plausible exact category. Qualify only unambiguous denials.
+            first = _content(refusal[1])[:1]
+            if ((len(overlap) >= 2 or aligned and first and first[0] in needed - subject_words
+                 and len(first[0]) >= 4 and len(common) >= 2) and
+                    (aligned or positive or needed <= overlap) and
+                    not re.search(r"\b(?:if|when|outside|after|before|unless|only|except|during)\b", refusal[1])):
+                denied = True
+        elif not _NEGATIVE.search(clause):
+            affirmed_terms.update(_content(clause))
+            if needed <= set(_content(clause)):
+                affirmed = True
+    if denied:
+        if (needed - subject_words and needed - subject_words <= affirmed_terms
+                or re.search(r"\b(?:also|except|optional|alternatively|otherwise)\b", text)):
+            return _result(item, "conflict")
+        return _result(item, "conflict") if affirmed else _result(item, "denied_action", "nonmatch", evidence)
+    if (not (aligned or positive) or _COMPLEX.search(objective) or _NEGATIVE.search(text)
+            or _RELATIVE.search(text) or _SCOPE_REPORT.search(text) or _EXCLUDES.search(objective)):
+        return _result(item, "constraint")
+    # Exact subject metadata can establish the noun, never a missing
+    # qualification. Demand an ordered predicate and object in one clause.
+    if re.search(r"\b(?:and|at least|at most|exactly|just|here|around|near|within)\b", main):
+        return _result(item, "constraint")
+    predicate = re.split(r"\b(?:that|which|who)\b", main, maxsplit=1)[-1]
+    required = _content(predicate)
+    if len(required) < 2 or len(set(required)) < 2:
+        return _result(item, "constraint")
+    for part in _CLAUSE.split(text):
+        words = _content(part)
+        if (any(words[i:i+len(required)] == required for i in range(len(words)))
+                and needed <= set(words) | subject_words
+                and not re.search(r"\b(?:to|for) " + re.escape(predicate.strip()) + r"\b", part)):
+            return _result(item, "capability", "match", evidence)
+    return _result(item, "constraint")
+
+
+_SCOPE_REPORT = re.compile(
+    r"\b(?:only|instead|requires?|requested|compares?|other|training|wants?|previously|"
+    r"competitors?|seeks?|looking for|learn|teaches?|discusses?|describes?|mentions?|"
+    r"review|needs?|use with|compatible|for use|alternatives?|suggests?|asks?|"
+    r"would|should|used to|wish|unlike|plans?|failed|lacks?|cannot|but)\b"
+)
+
+
 def _assess(item):
     if item.get("truncated") or item.get("conflict"):
         return _result(item, "conflict")
@@ -274,8 +367,7 @@ def _assess(item):
         return _result(item, "uncertain")
     requested = _EXCLUDES.search(objective) or _EXCLUDES.search(subject)
     subject = _EXCLUDES.sub("", subject).strip()
-    if (not subject or _NEGATIVE.search(subject) or re.search(r"\b(?:or|and)\b", subject)
-            or objective and not _pattern(subject).search(objective)):
+    if not subject or _NEGATIVE.search(subject) or re.search(r"\b(?:or|and)\b", subject):
         return _result(item)
     topic = _pattern(subject)
     evidence = fields["description"]
@@ -298,10 +390,12 @@ def _assess(item):
         return _result(item, "denied_head", "nonmatch", evidence)
     if objective:
         mention = topic.search(objective)
+        if not mention:
+            return _context(item, objective, subject, text, aligned, positive)
         prefix = objective[:mention.start()].strip()
         suffix = objective[mention.end():requested.start() if requested else None].strip(" .,!?")
         if not _inventory_frame(prefix, suffix):
-            return _result(item, "constraint")
+            return _context(item, objective, subject, text, aligned, positive)
     if requested:
         exclusion = requested[1].strip(" .!")
         if not re.fullmatch(r"[\w ]{2,100}", exclusion) or re.search(r"\b(?:or|and|except|without)\b", exclusion):
@@ -364,7 +458,7 @@ def observed(entity, row):
         if (_NEGATIVE.search(_phrase(remainder)) or _UNCERTAIN.search(_phrase(remainder))
                 or description and description not in quote):
             return _result(row, "conflict")
-    result = _assess(dict(operation=operation, requested_label=target, subject=target, objective=target,
+    result = _assess(dict(operation=operation, requested_label=target, subject=target.partition(" that ")[0], objective=target,
                         name=row["name"], description=description, label=label if label in quote else "",
                         tags=[value for value in row.get("topics", ()) if value in quote]))
     if not literal and result["prediction"] == "unknown" and _NEGATIVE.search(_phrase(description)):

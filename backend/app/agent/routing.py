@@ -104,6 +104,16 @@ def directory_intent(objective, options, has_dataset=False):
     if literal and literal[3].strip():
         operation = "exact_tag" if literal[2].lower() == "tag" else "exact_label"
         return f"{operation}:{literal[1].lower()}:{literal[3]}"
+    qualified = re.fullmatch(
+        r"(?:please )?list all ([a-z]+(?:[ -][a-z]+){1,3}) that ([a-z]+(?:[ -][a-z]+){1,5})[.]?",
+        objective.strip(), re.I,
+    )
+    if qualified:
+        subject, condition = (" ".join(words(value)) for value in qualified.groups())
+        if (subject.endswith("s") and len(subject) + len(condition) < 140
+                and not set(words(subject + " " + condition)) & (_SCOPE_MODIFIERS | {"that", "who", "which"})):
+            return f"semantic:{subject} that {condition}"
+        return None
     # Preserve literal exclusions for the evidence checker. Unrecognized
     # record types still need an exact observed directory heading.
     scoped = re.fullmatch(
@@ -134,6 +144,11 @@ def directory_intent(objective, options, has_dataset=False):
     return None
 
 
+def collection_subject(entity):
+    """Heading without the separate per-record qualification."""
+    return entity.removeprefix("semantic:").partition(" excluding ")[0].partition(" that ")[0]
+
+
 def collection_kinds(entity):
     if not entity:
         return set()
@@ -141,7 +156,7 @@ def collection_kinds(entity):
         return {entity.split(":", 2)[1]}
     if entity in _KINDS:
         return _KINDS[entity]
-    terms = words(entity.removeprefix("semantic:").partition(" excluding ")[0])
+    terms = words(collection_subject(entity))
     if entity.startswith("semantic:") and terms:
         # Software role nouns describe candidate product records, not a distinct
         # directory type. Individual capabilities must still be verified.
@@ -159,7 +174,7 @@ def collection_kinds(entity):
 def collection_topic(entity):
     if not entity.startswith("semantic:"):
         return ""
-    terms = words(entity.removeprefix("semantic:").partition(" excluding ")[0])
+    terms = words(collection_subject(entity))
     return " ".join(terms[:-1] if collection_kinds(entity) else terms)
 
 

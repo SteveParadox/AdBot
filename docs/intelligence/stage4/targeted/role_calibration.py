@@ -33,6 +33,7 @@ for path in (
     "longcatalog/development",
     "role_fit",
     "modifier_fit",
+    "context_fit",
 ):
     data = (
         Path(__file__).with_name(path + ".jsonl").read_bytes()

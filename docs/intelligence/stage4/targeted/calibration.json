@@ -1,5 +1,12 @@
 {
   "diagnostics": {
+    "context_fit": {
+      "correct": 21,
+      "incorrect_abstentions": 59,
+      "total": 80,
+      "unsupported_match": 0,
+      "unsupported_nonmatch": 0
+    },
     "longcatalog/development": {
       "correct": 53,
       "incorrect_abstentions": 337,
@@ -24,8 +31,8 @@
       "unsupported_nonmatch": 0
     },
     "reserve1/reserve": {
-      "correct": 61,
-      "incorrect_abstentions": 223,
+      "correct": 64,
+      "incorrect_abstentions": 220,
       "total": 284,
       "unsupported_match": 0,
       "unsupported_nonmatch": 0
@@ -40,8 +47,8 @@
     },
     "v1/blind": {
       "additional_correct_vs_abstain": 4,
-      "correct": 93,
-      "incorrect_abstentions": 297,
+      "correct": 95,
+      "incorrect_abstentions": 295,
       "total": 390,
       "unsupported_match": 0,
       "unsupported_nonmatch": 0
@@ -64,6 +71,7 @@
     }
   },
   "sha256": {
+    "context_fit": "d02e076338d67b173461d18f980fd01a387558e517e69bdeb52ea872c5952efe",
     "longcatalog/development": "fc01a7f3aea55f115a61b222c3bf9a6f04e34539a09bb69a2469ec0d641f602a",
     "modifier_fit": "975859fe501b08d49da50125e3f5e93fde4f7efa6471c7a6807282f4945b7c98",
     "newdev/original/development": "2784ba726c65586282a6e9278181e7d7db9ff3baa91499edf0a3d84fd0667067",
@@ -75,6 +83,11 @@
   },
   "source": "ffda589da8e6f9dc9c1a1e76b635940998506355",
   "tiers": {
+    "capability": {
+      "correct": 5,
+      "lower95": 0.5655,
+      "n": 5
+    },
     "corroborated": {
       "correct": 2,
       "lower95": 0.3424,
@@ -84,6 +97,11 @@
       "correct": 6,
       "lower95": 0.6097,
       "n": 6
+    },
+    "denied_action": {
+      "correct": 3,
+      "lower95": 0.4385,
+      "n": 3
     },
     "exact_label": {
       "correct": 124,
@@ -121,9 +139,9 @@
       "n": 6
     },
     "related": {
-      "correct": 42,
-      "lower95": 0.9162,
-      "n": 42
+      "correct": 44,
+      "lower95": 0.9197,
+      "n": 44
     }
   }
 }

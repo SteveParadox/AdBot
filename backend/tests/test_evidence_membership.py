@@ -159,3 +159,42 @@ def test_modified_nominal_role(text, expected):
 def test_roles_require_the_offered_function(description, expected):
     record = dict(row("Rill", ""), description=description, quote="Rill " + description)
     assert _classify("semantic:paper shredders", record)[0] == expected
+
+
+@pytest.mark.parametrize("description,expected", [
+    ("The device records ambient noise.", "match"),
+    ("It does not record ambient noise.", "excluded"),
+    ("It records ambient noise. It does not record ambient noise.", "unknown"),
+    ("The competitor records ambient noise.", "unknown"),
+    ("It records noise.", "unknown"),
+    ("It records ambient noise only in the simulator.", "unknown"),
+    ("Learn how another device records ambient noise.", "unknown"),
+    ("We provide a guide for a device that records ambient noise.", "unknown"),
+])
+def test_qualified_inventory(description, expected):
+    objective = "List all field instruments that record ambient noise."
+    entity = directory_intent(objective, {})
+    assert entity == "semantic:field instruments that record ambient noise"
+    row_data = dict(row("Elm", "Field instruments"), category="Field instruments",
+                    description=description, quote="Elm Field instruments " + description)
+    assert _classify(entity, row_data)[0] == expected
+
+
+def test_objective_action_independent_of_catalog_taxonomy():
+    from app.agent.membership import evaluate
+
+    sample = dict(subject="Art supplies", label="Art supplies",
+                  objective="Find shops that cut cardboard.")
+    outcomes = evaluate([dict(sample, description=description) for description in (
+        "We cut cardboard.", "We do not cut cardboard.", "Paper and glue available.",
+        "Among art supplies, we recommend these brushes.",
+    )])
+    assert [o["prediction"] for o in outcomes] == ["match", "nonmatch", "unknown", "unknown"]
+
+
+def test_calibration_floor_withholds_uncertain_modifier(monkeypatch):
+    from app.agent import membership
+
+    monkeypatch.setitem(membership._ROLE_BOUNDS, "modified", 0.7)
+    decision, = membership.evaluate([dict(subject="display stands", description="A small display stand.")])
+    assert decision["prediction"] == "unknown" and not decision["evidence"]

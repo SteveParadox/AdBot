@@ -9,7 +9,7 @@ from .classification import explicit_topic, non_prompt_excerpt, primary_chatbot_
 from ..document_status import usable_document
 from .contracts import Decision, Target
 from .membership import observed, membership_conflict
-from .routing import collection_kinds, collection_topic, directory_intent, words  # noqa: F401
+from .routing import collection_kinds, collection_subject, collection_topic, directory_intent, words  # noqa: F401
 
 _CHATBOT = re.compile(r"\b(?:ai\s+)?chatbot(?:s)?\b|\bconversational\s+ai\b", re.I)
 _NEGATIVE_TYPES = {"image generator", "video editor", "audio editor", "seo tool", "code editor", "image editor",
@@ -209,7 +209,7 @@ def directory_link(element, entity=None):
         r"(?:$|\s+(?:browse|directory|catalog|library|find|discover)\b)", name,
     )
     if entity and entity.startswith("semantic:") and not collection_kinds(entity):
-        return words(name) == words(entity.removeprefix("semantic:").partition(" excluding ")[0])
+        return words(name) == words(collection_subject(entity))
     kind = "rows" if match and match[1] == "tables" else (match[1] if match else None)
     expected = collection_kinds(entity)
     return bool(kind and (not expected or kind in expected))
@@ -222,7 +222,7 @@ def matching_collection(entity, batch):
     if expected:
         return batch.get("kind") in expected
     if entity.startswith("semantic:"):
-        return words(batch.get("label", "")) == words(entity.removeprefix("semantic:").partition(" excluding ")[0])
+        return words(batch.get("label", "")) == words(collection_subject(entity))
     return True
 
 
@@ -503,7 +503,7 @@ def directory_result(state, reason=None):
         "entity_correctness": bool(state.get("source_relevance") and all(row["classification"] != "unknown" for row in rows)),
     }
     entity = state.get("entity", "")
-    if entity.startswith(("exact_tag:", "exact_label:")) or " excluding " in entity:
+    if entity.startswith(("exact_tag:", "exact_label:")) or " excluding " in entity or " that " in entity:
         # A restored decision must still follow from its own observed
         # fields, including when "excluded" would mask a missing record.
         checks["entity_correctness"] &= all(
