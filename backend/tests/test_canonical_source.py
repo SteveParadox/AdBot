@@ -240,3 +240,24 @@ def test_pronoun_question_requires_consistent_actor_even_under_matching_title_an
     row = dict(url=REQUESTED, quote=quote, **source_scope.selection_context(memory, name, after, quote))
     assert source_scope.supported(spec, memory, [row]) is expected
     assert not source_scope.supported(spec, memory, [{**row, "heading": "North Meadow"}])
+
+
+@pytest.mark.parametrize("quote,heading,expected", [
+    ("Norwich opens in 1975.", "Clear Grove", False),
+    ("north meadow opens in 1975.", "Clear Grove", False),
+    ("Opening Year: 1975", "Clear Grove", True),
+    ("Opening Date: 8 March 1975", "Clear Grove", True),
+    ("North Meadow opening date: 1975", "Clear Grove", False),
+    ("Clear Grove opened in 1975.", "Technical Details", True),
+    ("Clear Grove was opened in 1975.", "Site Information", True),
+])
+def test_named_actor_or_bound_field_is_required(quote, heading, expected):
+    _, before, after, memory = scenario()
+    spec = memory["planning"]["specification"]
+    spec["objective"] = "Visit Clear Grove. When was it opened?"
+    name = source_scope.required_source(spec["objective"])
+    after.update(url=REQUESTED, title="Clear Grove", research_chunks=[dict(heading=heading, quote=quote)])
+    source_scope.bind_link(memory, before, after, 1, REQUESTED, name=name)
+    assert source_scope.observe(memory, name, after)
+    row = dict(url=REQUESTED, quote=quote, **source_scope.selection_context(memory, name, after, quote))
+    assert source_scope.supported(spec, memory, [row]) is expected
