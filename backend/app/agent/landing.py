@@ -12,7 +12,9 @@ from sqlalchemy import select
 from ..db import AgentStep
 from ..public_urls import sensitive_url
 from .contracts import Claim, Criterion, Decision, Verification
+from .dom_context import ACTIVE_MODAL
 from .outcomes import normalized
+from .rendering import PAINTED_LABEL
 from .review_protocol import digest
 
 
@@ -148,6 +150,23 @@ def next_step(runner, intent, observation, step_id):
         source, decision = intent.propose(observation, step_id)
         source.update(activation_step_id=rows[0].id, activation=rows[0].outcome.get("activation"))
         return source, decision
+
+
+# A DOM heading may be hidden while an unrelated paragraph repeats its
+# text. Bind the visible words to the heading node itself in one DOM read.
+_RENDERED = """([url,title,text]) => {
+    PAINTED
+    if(location.href!==url || document.title!==title || (MODAL)(document).present)return false;
+    const heads=document.querySelectorAll('h1,h2,h3,[role=heading]');
+    if(heads.length!==1)return false;
+    const h=heads[0];
+    return !h.closest('[hidden],[inert],[aria-hidden=true]') && paintedLabel(h) &&
+           h.innerText.trim().replace(/\\s+/g,' ')===text;
+}""".replace("PAINTED", PAINTED_LABEL).replace("MODAL", ACTIVE_MODAL)
+
+
+async def rendered(page, source):
+    return await page.evaluate(_RENDERED, [source["url"], source["source_title"], " ".join(source["quote"].split())])
 
 
 def confirm(runner, decision):
