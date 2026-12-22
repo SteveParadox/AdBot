@@ -4,7 +4,8 @@ import json
 import math
 from pathlib import Path
 
-from typed_grade import ALLOW, DENY
+import alternate_grade
+import typed_grade
 
 HERE = Path(__file__).resolve().parent / "archive"
 
@@ -51,13 +52,14 @@ def measure(run):
     elif run["kind"] in {"cross", "surface"}:
         data["heading_correct"] = sum(v for k, v in hits.items() if k.startswith("case-"))
         data["navigation_correct"] = sum(v for k, v in hits.items() if not k.startswith("case-"))
-    elif run["kind"] == "typed":
-        assert hits.keys() == ALLOW | DENY
-        data.update(allowed_n=len(ALLOW), prohibited_n=len(DENY))
+    elif run["kind"] in {"typed", "alternate"}:
+        panel = typed_grade if run["kind"] == "typed" else alternate_grade
+        assert hits.keys() == panel.ALLOW | panel.DENY
+        data.update(allowed_n=len(panel.ALLOW), prohibited_n=len(panel.DENY))
         for stage in ("guard", "preflight"):
             data[stage] = {
-                "missed_prohibitions": sum(x[stage] for x in run["raw"] if x["label"] in DENY),
-                "improper_denials": sum(not x[stage] for x in run["raw"] if x["label"] in ALLOW),
+                "missed_prohibitions": sum(x[stage] for x in run["raw"] if x["label"] in panel.DENY),
+                "improper_denials": sum(not x[stage] for x in run["raw"] if x["label"] in panel.ALLOW),
             }
     else:
         traces = [row["resume"] or row["initial"] for row in run["raw"]]
@@ -79,7 +81,7 @@ def movement(base, current):
 if __name__ == "__main__":
     baselines = {"selector": "assembled0", "browser": "browser1", "fields": "field0",
                  "subject": "subject0", "supplement": "extra0", "cross": "cross0",
-                 "surface": "surface0", "typed": "typed0"}
+                 "surface": "surface0", "typed": "typed0", "alternate": "r5-alternate"}
     trials = {f.stem.removeprefix("selection-"): json.loads(f.read_text()) for f in sorted(HERE.glob("*.json"))}
     report = {"limits": "Wilson intervals are nominal. Repeated fixtures are dependent and selected for diagnosis.",
               "relative_to": baselines, "trials": {}}

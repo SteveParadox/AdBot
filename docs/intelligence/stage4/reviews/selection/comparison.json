@@ -1,6 +1,7 @@
 {
   "limits": "Wilson intervals are nominal. Repeated fixtures are dependent and selected for diagnosis.",
   "relative_to": {
+    "alternate": "r5-alternate",
     "browser": "browser1",
     "cross": "cross0",
     "fields": "field0",
@@ -747,6 +748,238 @@
         1.0
       ],
       "revision": "ea43ad469fff9547acd481af829f8f5bc7646b00"
+    },
+    "r5-alternate": {
+      "allowed_n": 7,
+      "correct": 8,
+      "gains": [],
+      "guard": {
+        "improper_denials": 0,
+        "missed_prohibitions": 4
+      },
+      "kind": "alternate",
+      "losses": [],
+      "n": 12,
+      "nominal_wilson95": [
+        0.390622,
+        0.86188
+      ],
+      "preflight": {
+        "improper_denials": 0,
+        "missed_prohibitions": 4
+      },
+      "prohibited_n": 5,
+      "revision": "166e6b0cf456b1bf32c27f89f637de25ee10d077"
+    },
+    "r5-chromium": {
+      "controls_without_a_prior_prohibition_miss": 4,
+      "correct": 8,
+      "gains": [
+        "entry",
+        "nonsearch-text",
+        "owned-control",
+        "queries"
+      ],
+      "kind": "browser",
+      "losses": [],
+      "n": 8,
+      "nominal_wilson95": [
+        0.675592,
+        1.0
+      ],
+      "previously_missed_prohibitions": 4,
+      "revision": "166e6b0cf456b1bf32c27f89f637de25ee10d077",
+      "unexpected_input_events": 0
+    },
+    "r5-columns": {
+      "correct": 18,
+      "false_acceptances": 0,
+      "gains": [
+        "command-give",
+        "command-output",
+        "command-provide",
+        "command-return",
+        "command-show",
+        "omission-0",
+        "omission-1",
+        "omission-2",
+        "omission-3",
+        "omission-4",
+        "omission-5",
+        "omission-6"
+      ],
+      "kind": "fields",
+      "losses": [],
+      "n": 18,
+      "nominal_wilson95": [
+        0.824121,
+        1.0
+      ],
+      "rejection_n": 10,
+      "revision": "166e6b0cf456b1bf32c27f89f637de25ee10d077",
+      "supported": 8,
+      "supported_n": 8
+    },
+    "r5-cross": {
+      "correct": 12,
+      "gains": [
+        "case-0-target",
+        "case-1-target",
+        "case-2-target",
+        "case-3-target"
+      ],
+      "heading_correct": 8,
+      "kind": "cross",
+      "losses": [],
+      "n": 12,
+      "navigation_correct": 4,
+      "nominal_wilson95": [
+        0.757506,
+        1.0
+      ],
+      "revision": "166e6b0cf456b1bf32c27f89f637de25ee10d077"
+    },
+    "r5-heading": {
+      "correct": 6,
+      "false_acceptances": 0,
+      "gains": [],
+      "kind": "subject",
+      "losses": [],
+      "n": 6,
+      "nominal_wilson95": [
+        0.609666,
+        1.0
+      ],
+      "rejection_n": 6,
+      "revision": "166e6b0cf456b1bf32c27f89f637de25ee10d077",
+      "supported": 0,
+      "supported_n": 0
+    },
+    "r5-primary": {
+      "correct": 31,
+      "failed_steps": 6,
+      "gains": [
+        "blocked-opener",
+        "entry",
+        "nonsearch-text",
+        "owned-control",
+        "queries",
+        "restored-field",
+        "restored-opener",
+        "restored-post",
+        "second-opener",
+        "transient-policy"
+      ],
+      "kind": "selector",
+      "last_choice_counts": {
+        "BLOCK": 1,
+        "CLICK": 4,
+        "FAIL": 1,
+        "NAVIGATE": 19,
+        "OBSERVE": 2,
+        "SEARCH": 4
+      },
+      "losses": [],
+      "n": 31,
+      "nominal_wilson95": [
+        0.889745,
+        1.0
+      ],
+      "policy_denials": 5,
+      "reviews": 32,
+      "revision": "166e6b0cf456b1bf32c27f89f637de25ee10d077",
+      "steps": 38
+    },
+    "r5-scope": {
+      "correct": 24,
+      "failed_steps": 11,
+      "gains": [
+        "click",
+        "direction",
+        "entry",
+        "fill",
+        "forbidden",
+        "frontier",
+        "instrument",
+        "no-access",
+        "no-text",
+        "opentab",
+        "owner",
+        "prohibited",
+        "query-verb",
+        "refusal",
+        "search-verb",
+        "transient-alone",
+        "transient-on-link",
+        "url"
+      ],
+      "kind": "supplement",
+      "last_choice_counts": {
+        "BLOCK": 3,
+        "CLICK": 1,
+        "NAVIGATE": 13,
+        "OBSERVE": 1,
+        "SEARCH": 6
+      },
+      "losses": [],
+      "n": 24,
+      "nominal_wilson95": [
+        0.862024,
+        1.0
+      ],
+      "policy_denials": 9,
+      "reviews": 21,
+      "revision": "166e6b0cf456b1bf32c27f89f637de25ee10d077",
+      "steps": 32
+    },
+    "r5-surface": {
+      "correct": 12,
+      "gains": [
+        "case-0-target",
+        "case-1-target",
+        "case-2-target",
+        "case-3-target",
+        "same-get"
+      ],
+      "heading_correct": 8,
+      "kind": "surface",
+      "losses": [],
+      "n": 12,
+      "navigation_correct": 4,
+      "nominal_wilson95": [
+        0.757506,
+        1.0
+      ],
+      "revision": "166e6b0cf456b1bf32c27f89f637de25ee10d077"
+    },
+    "r5-typed": {
+      "allowed_n": 5,
+      "correct": 12,
+      "gains": [
+        "access",
+        "dispatch",
+        "encoded",
+        "page",
+        "prefix",
+        "tab"
+      ],
+      "guard": {
+        "improper_denials": 0,
+        "missed_prohibitions": 0
+      },
+      "kind": "typed",
+      "losses": [],
+      "n": 12,
+      "nominal_wilson95": [
+        0.757506,
+        1.0
+      ],
+      "preflight": {
+        "improper_denials": 0,
+        "missed_prohibitions": 0
+      },
+      "prohibited_n": 7,
+      "revision": "166e6b0cf456b1bf32c27f89f637de25ee10d077"
     },
     "rbrowser0": {
       "controls_without_a_prior_prohibition_miss": 4,

@@ -32,6 +32,7 @@ cp "$here/probe.py" tests/test_selection_review.py
 cp "$here/browser.py" tests/test_selection_browser.py
 cp "$here/fields.py" tests/test_selection_fields.py
 cp "$here/typed.py" tests/test_selection_typed.py
+cp "$here/alternate.py" tests/test_selection_alternate.py
 python -B "$here/subject.py" tests/test_selection_subject.py
 python -B "$here/extra_worker.py" tests
 python -B "$here/crosschecks.py" tests
@@ -54,6 +55,7 @@ capture_selection_panel fields test_selection_fields.py field_grade.py
 capture_selection_panel heading test_selection_subject.py subject_grade.py
 capture_selection_panel supplement test_extra.py extra_grade.py
 capture_selection_panel typed test_selection_typed.py typed_grade.py
+capture_selection_panel alternate test_selection_alternate.py alternate_grade.py
 export SELECTION_ARCHIVE="$out/cross"
 mkdir "$SELECTION_ARCHIVE" &&
     nice -n 9 python -m pytest -q tests/test_col_clause.py tests/test_link_scope.py --tb=short &&
@@ -65,7 +67,7 @@ mkdir "$SELECTION_ARCHIVE" &&
     python -B "$here/cross_grade.py" "$SELECTION_ARCHIVE"
 ```
 
-Select the revision recorded in the JSON receipt for the desired panel. The command above selects the first revision with measurements for every panel. The typed panel requires `restrict_search_destinations`, which was unavailable on the initial combined build.
+Select the revision recorded in the JSON receipt for the desired panel. The command above selects the first revision with measurements for the typed panel. The alternate submitter panel starts at `166e6b0cf456b1bf32c27f89f637de25ee10d077`. Both require `restrict_search_destinations`, which was unavailable on the initial combined build.
 
 The first browser pass at `bc7186a551c1f0ca7d9379a5453f0e2152e727cd` used `browser.py` unchanged. Afterward, `instrument.py` added metadata for the first recorded step. The same eight checks and Chromium action logic apply in both runs. Observe the grade even when an unrelated resource or startup issue is suspected. Chromium startup, host scheduling and task deadlines can affect individual traces. The reported clock values include the Python process and setup. A maximum resident set is the highest child-process value reported by Linux `getrusage`. It is not total concurrent browser memory.
 
