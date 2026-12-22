@@ -26,8 +26,15 @@ _PATTERNS = {
 _MUTATION = re.compile(
     r"\b(?:click|fill|submit|send|register|sign\s+up|log\s+in|login|purchase|buy|pay|"
     r"delete|remove|upload|download|install|execute|run|publish|post|edit|update|"
-    r"modify|change|schedule|book|cancel|follow|like|share|impressions?|engagement|"
-    r"credentials?|passwords?|accounts?|traffic|advertis(?:e|ing|ements?)|ads?)\b", re.I
+    r"modify|change|schedule|book|cancel|follow|like|share|"
+    r"credentials?|passwords?|accounts?)\b", re.I
+)
+# Metric names alone are ordinary research topics. Keep operational requests
+# out of the read-only budget, including instructions after a research prompt.
+_METRIC_ACTION = re.compile(
+    r"(?:^|[.,!?;:]|\b(?:please|you|and|then|also|must|now))\s*"
+    r"\b(?:generate|drive|deliver|create|boost|increase|inflate|simulate|produce)\s+"
+    r"(?:[\w,.-]+\s+){0,5}(?:impressions?|traffic|engagement)\b", re.I,
 )
 _COMPLEX = re.compile(r"\b(?:then|afterwards|finally|every|all|exhaustive|entire)\b", re.I)
 
@@ -48,4 +55,4 @@ def read_only_candidate(objective):
     """For adaptive budgets only; does not authorize browser activity."""
     # "I would like to know" is an informational idiom, not a like action.
     text = re.sub(r"\bi would like to know\b", "i want to know", objective, flags=re.I)
-    return not _MUTATION.search(text)
+    return not (_MUTATION.search(text) or _METRIC_ACTION.search(text))

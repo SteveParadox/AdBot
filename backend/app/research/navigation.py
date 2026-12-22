@@ -6,11 +6,10 @@ from urllib.parse import parse_qsl, unquote, urljoin, urlsplit
 from .policy import PublicPolicy, canonical_key
 from .search import terms
 
-# Conservative navigation: do not follow commercial actions, account routes,
-# sponsored links or arbitrary query strings, even if the method is GET.
+# Conservative navigation: do not follow commercial actions, account routes
+# or arbitrary query strings, even if the method is GET.
 UNSAFE = re.compile(
-    r"(?:^|[\W_])(ads?|advert(?:ising|isement)?|sponsored|promoted|affiliate|"
-    r"cart|basket|checkout|buy|purchase|order|payment|subscribe|unsubscribe|"
+    r"(?:^|[\W_])(cart|basket|checkout|buy|purchase|order|payment|subscribe|unsubscribe|"
     r"login|logout|signin|signout|account|admin|register|delete|remove|"
     r"update|edit|submit|download|track|pixel|redirect|share|vote)(?:$|[\W_])", re.I,
 )
@@ -46,7 +45,7 @@ def safe_link(base, href, label, rel=""):
 def static_links(tree, base):
     result = {}
     for node in tree.xpath("//main//a[@href] | //article//a[@href] | //*[@role='main']//a[@href]")[:150]:
-        if node.xpath("ancestor-or-self::*[@hidden or @aria-hidden='true' or @inert or @download or @onclick or @data-ad]"):
+        if node.xpath("ancestor-or-self::*[@hidden or @aria-hidden='true' or @inert or @download or @onclick]"):
             continue
         if node.xpath("ancestor::form | ancestor::aside"):
             continue

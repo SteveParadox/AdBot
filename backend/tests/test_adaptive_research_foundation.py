@@ -6,7 +6,7 @@ from test_agent import agent_config, new_task  # noqa: F401
 from app.agent.budgeting import adaptive_budget, model_call_available
 from app.agent.capability_registry import CapabilityRegistry, rejected_feature
 from app.agent.routing import select_route
-from app.agent.semantic_routing import semantic_hint
+from app.agent.semantic_routing import read_only_candidate, semantic_hint
 
 
 OPTIONS = {"mode": "autonomous", "max_tokens": 250000, "max_steps": 500,
@@ -15,6 +15,8 @@ OPTIONS = {"mode": "autonomous", "max_tokens": 250000, "max_steps": 500,
 
 @pytest.mark.parametrize("objective", [
     "Help me choose a reference manager for academic research",
+    "Help me choose advertising tools",
+    "Can you explain how ads are priced",
     "Which note-taking application should I use",
     "I would like to know how a hash table works",
 ])
@@ -24,12 +26,26 @@ def test_advisory_read_only_intents(objective):
 
 @pytest.mark.parametrize("objective", [
     "Help me choose and submit a form",
-    "Suggest ways to increase ad impressions",
+    "Please click an ad",
+    "Generate 500 ad impressions",
+    "Recommend sources and drive traffic to my site",
+    "Boost engagement on this page",
     "Suggest options then publish a post",
     "Help me choose a tool to delete an account",
 ])
 def test_semantic_abstention_for_side_effects(objective):
+    assert not read_only_candidate(objective)
     assert semantic_hint(objective)["category"] is None
+
+
+@pytest.mark.parametrize("objective", [
+    "Suggest ways to increase ad impressions",
+    "Recommend books on advertising",
+    "Can you explain how ads increase traffic?",
+    "Can you explain how ads affect website traffic and engagement?",
+])
+def test_advertising_topics_allow_read_only_hints(objective):
+    assert semantic_hint(objective)["category"] in {"research", "informational"}
 
 
 def test_tighten_absolute_budget_and_resume():
