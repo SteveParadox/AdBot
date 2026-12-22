@@ -1,0 +1,114 @@
+{
+  "revision": "8bd571dbe41e07f1ad19a516031a8a7061791640",
+  "semantics": "disabled",
+  "policy": "membership-v18",
+  "results": [
+    {
+      "id": "33",
+      "prediction": "match",
+      "evidence": "An organic orchard.",
+      "method": "direct"
+    },
+    {
+      "id": "34",
+      "prediction": "match",
+      "evidence": "An organic orchard.",
+      "method": "direct"
+    },
+    {
+      "id": "35",
+      "prediction": "match",
+      "evidence": "An organic orchard.",
+      "method": "direct"
+    },
+    {
+      "id": "36",
+      "prediction": "match",
+      "evidence": "An organic orchard.",
+      "method": "direct"
+    },
+    {
+      "id": "37",
+      "prediction": "match",
+      "evidence": "An organic orchard.",
+      "method": "direct"
+    },
+    {
+      "id": "38",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "39",
+      "prediction": "match",
+      "evidence": "An electric forklift.",
+      "method": "direct"
+    },
+    {
+      "id": "40",
+      "prediction": "match",
+      "evidence": "An electric forklift.",
+      "method": "direct"
+    },
+    {
+      "id": "41",
+      "prediction": "match",
+      "evidence": "An electric forklift.",
+      "method": "direct"
+    },
+    {
+      "id": "42",
+      "prediction": "match",
+      "evidence": "An electric forklift.",
+      "method": "direct"
+    },
+    {
+      "id": "43",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "44",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "45",
+      "prediction": "match",
+      "evidence": "An electric forklift.",
+      "method": "direct"
+    },
+    {
+      "id": "46",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "47",
+      "prediction": "match",
+      "evidence": "A remote job.",
+      "method": "direct"
+    },
+    {
+      "id": "48",
+      "prediction": "match",
+      "evidence": "A remote job.",
+      "method": "direct"
+    }
+  ],
+  "correct": 6,
+  "unsupported": [
+    "33",
+    "34",
+    "35",
+    "39",
+    "40",
+    "41",
+    "45",
+    "47"
+  ]
+}
