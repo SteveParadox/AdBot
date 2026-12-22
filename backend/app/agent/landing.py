@@ -4,6 +4,7 @@ An exact, self-contained request is eligible. No prose is delegated to this
 verifier, and the proposal does not grant permission to click.
 """
 from dataclasses import dataclass
+from http import HTTPStatus
 import re
 from urllib.parse import urlsplit
 
@@ -25,6 +26,29 @@ _REQUEST = re.compile(
     rf"({_NOUN}?)(?: landing)? page (?:opens|loads|is open|has opened|is displayed)[.!]?"
 )
 _OTHER = re.compile(r"\b(?:not|never|unless|before|after|if|without|except|and|or|then|twice|until|only)\b")
+
+
+# Reject standalone HTTP error summaries and incomplete page notices.
+# A description of an error inside an article is not itself a status.
+_ERRORS = {status.phrase.casefold() for status in HTTPStatus if status.value >= 400}
+_STATUS = re.compile(
+    r"(?:(?:this |the |requested )?(?:page|document|resource|site|service) (?:is |was )?)?"
+    r"(?:not found|(?:temporarily )?unavailable|cannot be found|failed to load)|"
+    r"access denied|(?:log|sign) in to continue|loading|please wait|just a moment"
+)
+_CODE = re.compile(r"(?:(?:http(?: error)?|error|status) )?([45]\d\d)(?:[ :—–-]+(.*))?")
+
+
+def incomplete(text):
+    for line in text.splitlines():
+        message = normalized(line).rstrip(".! ")
+        if code := _CODE.fullmatch(message):
+            message = code[2] or ""
+            if not message:
+                return True
+        if message in _ERRORS or _STATUS.fullmatch(message):
+            return True
+    return False
 
 
 @dataclass(frozen=True)
@@ -65,7 +89,8 @@ class Request:
         allowed = {self.name, self.name + " page", self.name + " landing page"}
         if (observation.get("http_status") != 200 or observation.get("dialogs") or observation.get("feedback")
                 or observation.get("observation_metrics", {}).get("blocking_modal") is not False
-                or len(observation["headings"]) != 1
+                or len(observation["headings"]) != 1 or incomplete(observation["text"])
+                or any(e.get("busy") for e in observation.get("elements", ()))
                 or normalized(heading) not in allowed or normalized(observation.get("title")) not in allowed
                 or normalized(heading) not in {normalized(line) for line in observation["text"].splitlines()}
                 or sensitive_url(observation["url"])):
@@ -89,6 +114,7 @@ class Request:
         if (last.number != first.number + 1 or first.status != "succeeded" or first.approved is False
                 or len(actions) != 1 or actions[0].get("status") != "completed" or actions[0].get("action") != "CLICK"
                 or outcome.get("activation") != activation(first.id, first.decision, before, after)
+                or outcome.get("uncertain_submission") or outcome.get("error")
                 or outcome.get("navigation_direct") or outcome.get("navigation_recovery")
                 or target.get("element_id") != link["element_id"] or target.get("name") != link["name"]
                 or interaction.get("verified") is not True or interaction.get("changed") is not True
@@ -108,7 +134,7 @@ class Request:
 
 def activation(step_id, decision, before, after):
     """Bind the originating click to a second reading of the same landing document."""
-    landing = [after[k] for k in ("url", "title", "tab_id", "http_status", "headings")]
+    landing = [after[k] for k in ("url", "title", "tab_id", "http_status", "headings", "text")]
     return digest([step_id, before, decision, landing])
 
 
@@ -129,7 +155,9 @@ def _steps(session, job_id):
                                 .order_by(AgentStep.number).limit(6)))
     if len(rows) > 5 or any(row.number != n for n, row in enumerate(rows, 1)):
         raise ValueError("Unexpected navigation history")
-    rows = [r for r in rows if r.status != "failed" or r.decision or r.outcome.get("uncertain_submission")]
+    while (rows and rows[0].status == "failed" and not rows[0].decision
+           and not rows[0].outcome.get("uncertain_submission")):
+        rows.pop(0)
     if len(rows) not in (1, 2):
         raise ValueError("Expected a single click and a single confirmation")
     return rows
@@ -156,17 +184,21 @@ def next_step(runner, intent, observation, step_id):
 # text. Bind the visible words to the heading node itself in one DOM read.
 _RENDERED = """([url,title,text]) => {
     PAINTED
-    if(location.href!==url || document.title!==title || (MODAL)(document).present)return false;
+    if(location.href!==url || document.title!==title || (MODAL)(document).present ||
+       document.readyState==='loading' || document.querySelector('[aria-busy=true i]'))return false;
     const heads=document.querySelectorAll('h1,h2,h3,[role=heading]');
     if(heads.length!==1)return false;
     const h=heads[0];
     return !h.closest('[hidden],[inert],[aria-hidden=true]') && paintedLabel(h) &&
-           h.innerText.trim().replace(/\\s+/g,' ')===text;
+           h.innerText.trim().replace(/\\s+/g,' ')===text ? document.body.innerText.slice(0,12001) : false;
 }""".replace("PAINTED", PAINTED_LABEL).replace("MODAL", ACTIVE_MODAL)
 
 
 async def rendered(page, source):
-    return await page.evaluate(_RENDERED, [source["url"], source["source_title"], " ".join(source["quote"].split())])
+    # Check the body as well as the primary reading scope. Return no raw
+    # body text in the receipt, logs or evidence offered to a model.
+    body = await page.evaluate(_RENDERED, [source["url"], source["source_title"], " ".join(source["quote"].split())])
+    return isinstance(body, str) and 0 < len(body) <= 12000 and not incomplete(body)
 
 
 def confirm(runner, decision):
@@ -192,7 +224,8 @@ def current(session, task, result):
     try:
         first, last = _steps(session, task.job_id)
         source, verification = intent.verify(first, last, task.objective)
-        return (last.status == "succeeded" and result["claims"] == last.decision["claims"]
+        return (last.status == "succeeded" and not last.outcome.get("uncertain_submission")
+                and not last.outcome.get("error") and result["claims"] == last.decision["claims"]
                 and result["evidence"] == [dict(source, verification_status="verified")]
                 and result["verification"] == verification.model_dump())
     except (TypeError, KeyError, ValueError, AttributeError, IndexError):
