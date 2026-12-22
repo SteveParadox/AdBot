@@ -13,16 +13,8 @@ from typing import Literal
 from pydantic import Field, model_validator
 
 from ..schemas import Strict
+from .discovery import download_forbidden
 from .routing import execution_intent, select_route
-
-_NO_DOWNLOAD = re.compile(
-    r"\b(?:do\s+not|never|must\s+not|don['’]t|mustn['’]t|avoid|without|no)\s+"
-    r"(?:(?:any|file|automatic|automatically)\s+)*download(?:s|ing)?\b", re.I,
-)
-
-
-def download_forbidden(objective, criteria):
-    return any(_NO_DOWNLOAD.search(text) for text in (objective, *criteria))
 
 
 class Ambiguity(Strict):
@@ -156,10 +148,10 @@ def specification(objective, criteria, options, domains):
         "allowed_domains": list(domains),
         "quantity": quantity_request(objective, criteria),
         "permissions": {
-            "form_input": bool(options.get("allow_form_input")) and not form_forbidden(objective, criteria),
+            "form_input": options.get("allow_form_input") is True and not form_forbidden(objective, criteria),
             **({"read_search": read_search_permission(objective, options, intent["category"], criteria)}
                if "allow_search_input" in options else {}),
-            "downloads": bool(options.get("allow_downloads")) and not download_forbidden(objective, criteria),
+            "downloads": options.get("allow_downloads") is True and not download_forbidden(objective, criteria),
             **({"approved_post_search": options["approved_post_search"]} if options.get("approved_post_search") else {}),
         },
         "output_format": requested,
@@ -622,10 +614,14 @@ def interaction_options(spec, options):
     from .discovery import form_forbidden, search_forbidden, search_navigation_limit
 
     objective, criteria = spec["objective"], spec["success_criteria"]
+    forms_blocked = form_forbidden(objective, criteria)
     return {
         **options,
-        "allow_form_input": bool(options.get("allow_form_input") and spec["permissions"]["form_input"]),
-        "block_forms": form_forbidden(objective, criteria),
+        "allow_form_input": (options.get("allow_form_input") is True and spec["permissions"]["form_input"] is True
+                             and not forms_blocked),
+        "allow_downloads": (options.get("allow_downloads") is True and spec["permissions"]["downloads"] is True
+                            and not download_forbidden(objective, criteria)),
+        "block_forms": forms_blocked,
         "block_text": form_forbidden(objective, criteria, text_entry=True),
         "block_search": search_forbidden(objective, criteria),
         "block_search_navigation": search_navigation_limit(objective, criteria),
@@ -716,13 +712,13 @@ def guard(state, decision, observation):
         raise ValueError("Requested export subtask has unfinished dependencies or an incorrect subtask ID")
     if (
         decision.decision in {"TYPE", "SEARCH", "SET_SLIDER", "SET_CHECKED", "SELECT_OPTION"}
-        and not state["specification"]["permissions"]["form_input"]
+        and state["specification"]["permissions"]["form_input"] is not True
     ):
-        if not (decision.decision == "SEARCH" and state["specification"]["permissions"].get("read_search")
+        if not (decision.decision == "SEARCH" and state["specification"]["permissions"].get("read_search") is True
                 and search_control(target, post_search)
                 and search_query_allowed(state["specification"]["objective"], decision.text)):
             raise PermissionError("Task does not authorize form input")
-    if decision.decision == "DOWNLOAD" and not state["specification"]["permissions"]["downloads"]:
+    if decision.decision == "DOWNLOAD" and state["specification"]["permissions"]["downloads"] is not True:
         raise PermissionError("Task does not authorize downloads")
     if active:
         # Migrate legacy checkpoints whose attempts counted individual actions.

@@ -24,12 +24,16 @@ _DIRECTIVE = re.compile(
     re.I,
 )
 _DENIAL = re.compile(
-    r"\b(?:read[- ]only|(?:do not|don't|must not|never|without|avoid|no|before|unless)\s+"
+    r"\b(?:read[- ]only|(?:do not|don't|(?:must|may|shall|should) not|never|without|avoid|no|before|unless)\s+"
     r"(?:(?:ever|actually|explicitly|automatically|final|any|the)\s+){0,3}"
     r"(?:submi\w*|writ\w*|modif\w*|send\w*|sent|purchas\w*|sav\w*|confirm\w*|chang\w*|"
     r"delet\w*|post\w*|publish\w*|register\w*|book\w*|buy\w*|pay\w*|click\w*|contact\w*|approv\w*)|"
     r"(?:only )?(?:if|unless|until|provided that|once (?!(?:and|only|more)\b)\w+|"
     r"(?:when|after|before) (?:I|we|you|my|our|they|the user)\b)|"
+    r"(?:sending|e-?mailing|posting|publishing|submitting) (?:is )?"
+    r"(?:forbidden|prohibited|disallowed|not (?:allowed|permitted|authori[sz]ed))|"
+    r"(?:messages?|e-?mails?|drafts?|forms?|applications?) (?:may|must|shall|should) not be "
+    r"(?:sent|posted|published|submitted)|no outgoing (?:messages?|e-?mails?)|"
     r"under no circumstances|drafts? only|(?:ask|check with) me (?:first|before)|requires? (?:my )?(?:consent|approval)|"
     r"(?:only )?(?:after|with|upon|pending|until|unless|once|if|when) (?:my |user |prior |explicit |further )*"
     r"(?:consent|confirmation|permission|approval|authorization|I (?:say|agree|approve|authorize|permit|confirm)))\b", re.I,
@@ -89,7 +93,7 @@ def requested_changes(task):
     criteria = task.options.get("success_criteria", [])
     objective = task.objective.casefold().replace("’", "'")
     if (form_forbidden(objective, criteria) or _DESCRIPTIVE.search(objective)
-            or any(_DENIAL.search(text.replace("’", "'")) for text in (objective, *criteria))):
+            or any(_DENIAL.search(" ".join(text.replace("’", "'").split())) for text in (objective, *criteria))):
         return set()
     text = " ".join(_QUOTED.sub(" ", objective).split())
     directives = set()
