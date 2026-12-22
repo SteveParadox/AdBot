@@ -1,0 +1,184 @@
+{
+  "fb88d50eef260b6bf5a3c339d826f51a872db4a5": {
+    "repeat-0": {
+      "outcome_at_minimum": "verified_complete",
+      "request": {
+        "maximum": null,
+        "minimum": 2
+      },
+      "typed": false
+    },
+    "repeat-1": {
+      "outcome_at_minimum": "verified_complete",
+      "request": {
+        "maximum": null,
+        "minimum": 2
+      },
+      "typed": false
+    },
+    "repeat-2": {
+      "outcome_at_minimum": "verified_partial",
+      "request": {
+        "maximum": null,
+        "minimum": 2,
+        "unresolved_scope": true
+      },
+      "typed": false
+    },
+    "repeat-3": {
+      "outcome_at_minimum": "verified_partial",
+      "request": {
+        "maximum": null,
+        "minimum": 2,
+        "unresolved_scope": true
+      },
+      "typed": false
+    },
+    "repeat-4": {
+      "outcome_at_minimum": "verified_partial",
+      "request": {
+        "maximum": null,
+        "minimum": 2,
+        "unresolved_scope": true
+      },
+      "typed": false
+    },
+    "repeat-5": {
+      "outcome_at_minimum": "verified_partial",
+      "request": {
+        "maximum": null,
+        "minimum": 2,
+        "unresolved_scope": true
+      },
+      "typed": false
+    },
+    "repeat-6": {
+      "outcome_at_minimum": "verified_complete",
+      "request": {
+        "maximum": null,
+        "minimum": 2
+      },
+      "typed": false
+    },
+    "repeat-7": {
+      "outcome_at_minimum": "verified_complete",
+      "request": {
+        "maximum": null,
+        "minimum": 2
+      },
+      "typed": false
+    },
+    "repeat-8": {
+      "outcome_at_minimum": "verified_partial",
+      "request": {
+        "maximum": null,
+        "minimum": 2,
+        "unresolved_scope": true
+      },
+      "typed": false
+    },
+    "repeat-9": {
+      "outcome_at_minimum": "verified_complete",
+      "request": {
+        "maximum": null,
+        "minimum": 2
+      },
+      "typed": false
+    },
+    "single-0": {
+      "outcome_at_minimum": "verified_complete",
+      "request": {
+        "maximum": null,
+        "minimum": 2
+      },
+      "typed": false
+    },
+    "single-1": {
+      "outcome_at_minimum": "verified_complete",
+      "request": {
+        "maximum": null,
+        "minimum": 2
+      },
+      "typed": false
+    },
+    "single-2": {
+      "outcome_at_minimum": "verified_complete",
+      "request": {
+        "maximum": null,
+        "minimum": 2
+      },
+      "typed": false
+    },
+    "z01": {
+      "answer_required": false,
+      "outcome_at_minimum": "verified_complete",
+      "question_gaps": [],
+      "request": {
+        "maximum": null,
+        "minimum": 2
+      },
+      "typed": true
+    },
+    "z02": {
+      "outcome_at_minimum": "verified_partial",
+      "request": {
+        "maximum": null,
+        "minimum": 3,
+        "unresolved_scope": true
+      },
+      "typed": false
+    },
+    "z03": {
+      "outcome_at_minimum": "verified_partial",
+      "request": {
+        "maximum": null,
+        "minimum": 3,
+        "unresolved_scope": true
+      },
+      "typed": false
+    },
+    "z04": {
+      "outcome_at_minimum": "verified_complete",
+      "request": {
+        "maximum": null,
+        "minimum": 3
+      },
+      "typed": false
+    },
+    "z05": {
+      "outcome_at_minimum": "verified_partial",
+      "request": {
+        "maximum": null,
+        "minimum": 2,
+        "unresolved_scope": true
+      },
+      "typed": false
+    },
+    "z06": {
+      "outcome_at_minimum": "verified_partial",
+      "request": {
+        "maximum": null,
+        "minimum": 2,
+        "unresolved_scope": true
+      },
+      "typed": false
+    },
+    "z07": {
+      "outcome_at_minimum": "verified_partial",
+      "request": {
+        "maximum": null,
+        "minimum": 2,
+        "unresolved_scope": true
+      },
+      "typed": false
+    },
+    "z08": {
+      "outcome_at_minimum": "verified_complete",
+      "request": {
+        "maximum": null,
+        "minimum": 2
+      },
+      "typed": false
+    }
+  }
+}

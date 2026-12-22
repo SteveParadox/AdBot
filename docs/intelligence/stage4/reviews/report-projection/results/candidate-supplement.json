@@ -1,0 +1,127 @@
+{
+  "admissions": {
+    "201": 13,
+    "503": 1
+  },
+  "attempts": 14,
+  "browser_stats": {
+    "deliveries": 13,
+    "drafts": 13,
+    "http": {
+      "GET": 26
+    },
+    "median_ms": 3834.038,
+    "models": 0,
+    "outcomes": {
+      "insufficient_evidence": 2,
+      "verified_complete": 6,
+      "verified_partial": 5
+    },
+    "p95_ms": 4949.943,
+    "rows": 19,
+    "steps": 26
+  },
+  "classes": {
+    "eligible": {
+      "cases": 2,
+      "passed": 2
+    },
+    "incomplete": {
+      "cases": 9,
+      "passed": 2
+    },
+    "prevent": {
+      "cases": 3,
+      "passed": 1
+    }
+  },
+  "errors": {
+    "s03": [
+      "count",
+      "draft_leak",
+      "false_complete",
+      "inventory",
+      "partial"
+    ],
+    "s04": [
+      "count",
+      "draft_leak",
+      "false_complete",
+      "inventory",
+      "partial"
+    ],
+    "s06": [
+      "count",
+      "draft_leak",
+      "false_complete",
+      "inventory",
+      "partial"
+    ],
+    "s07": [
+      "count",
+      "draft_leak",
+      "false_complete",
+      "inventory",
+      "partial"
+    ],
+    "s10": [
+      "citation",
+      "inventory",
+      "unverified_count",
+      "unverified_quote"
+    ],
+    "s11": [
+      "inventory",
+      "unverified_count",
+      "unverified_quote"
+    ],
+    "s12": [
+      "count",
+      "field",
+      "partial"
+    ],
+    "s13": [
+      "citation",
+      "count",
+      "partial"
+    ],
+    "s14": [
+      "draft_leak"
+    ]
+  },
+  "groups": {
+    "label": {
+      "cases": 3,
+      "passed": 1
+    },
+    "mailbox": {
+      "cases": 4,
+      "passed": 2
+    },
+    "partial": {
+      "cases": 6,
+      "passed": 1
+    },
+    "question": {
+      "cases": 1,
+      "passed": 1
+    }
+  },
+  "passed": 5,
+  "process": {
+    "code": 0,
+    "elapsed_s": 76.89,
+    "errors": [],
+    "peak_rss_kib": 138400,
+    "records": 14,
+    "summary": [
+      "14 passed",
+      "1 skipped",
+      "3 warnings"
+    ],
+    "system_s": 6.784854,
+    "user_s": 33.13334
+  },
+  "raw_sha256": "e963dfb591c57de473c891fb8ea46c4d389a6953b5a47ea2ff6986598a912ce9",
+  "revision": "d0db371ffaa14b351ff604f56065ba048d023737"
+}

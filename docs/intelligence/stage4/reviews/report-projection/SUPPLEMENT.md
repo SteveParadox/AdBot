@@ -1,0 +1,10 @@
+# Separate follow-up diagnostics
+
+The original 55 grades remain unchanged. The following 14 interventions are discovery tests authored after those grades and before running these new cases. They use the original first request, a direct exclusion variant and a variant with a question. These are related controls, with no claim of new independent tasks. Apply the same browser, per-field and per-draft checks through the original frozen adapter. Append an intervention solely to the new test driver, without modifying deployed application code. The supplementary grader accepts fresh and independently faithful recovery or complete withholding of a damaged partial projection. A lost durable capture or failed durable step cannot justify any affected rows, excerpts, drafts or positive counts. Report each separately.
+
+* The first four compare an unambiguous directory, a shared public mailbox and the same conflicting mailbox in rows with an unreadable numeric value or a rejected material. A bad value in another field cannot make the observed contact exclusive. The good unaffected entity should remain as a partial result.
+* The next three compare a known disjoint status with two missing-value markers under a negative status test. An unknown status does not establish exclusion.
+* The eighth appends an unsupported factual question to a delivery requirement.
+* The final six compare a valid partial, a failed durable capture step, a deleted capture, a modified field, a modified quotation and an inserted draft. Each mutation is committed after the runner has prepared a valid partial projection and before the worker writes its terminal status.
+
+The request digest is `895dedbd23623a411ceace26baaf6dfb0c611009f3110b9b8fc965e5514b6f09`, label digest `48d88fd2477f2439f3023917916483f556641d172c646001f5d85c0c08391e59`, assembled adapter digest `eef86d682140aa696e0f5c92c4f2a14bf7386b710411bb89f1be803133898437`. These diagnostics follow the primary protocol's resource and local execution rules. Never count a passing adapter invocation as a passing objective.
