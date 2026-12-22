@@ -16,14 +16,14 @@ GOAL = f"Report Code and Region for {TITLE}"
 
 
 async def observe(client, target, *, heading=TITLE, labels=("Code", "Region"), goal=GOAL,
-                  included=True, rules=(), linked=True, missing=False):
+                  included=True, rules=(), linked=True, missing=False, region="Inland"):
     new_task(client, target, objective=goal, memory_enabled=False, success_criteria=list(rules) or [goal])
     worker = AgentRunner(*claim())
     group = {
         "id": 1, "kind": "list", "label": heading, "context": [], "observed_count": 2, "truncated": False,
         "records": [
             {"segments": [{"label": k, "value": v} for k, v in zip(labels, item, strict=True)]}
-            for item in (("RC3", "Coastal"), ("GY2", "N/A" if missing else "Inland"))
+            for item in (("RC3", "Coastal"), ("GY2", "N/A" if missing else region))
         ],
     }
     url = target["base_url"]
@@ -92,5 +92,68 @@ async def test_projection_is_independently_checked_on_restore(client, target, ag
 ])
 async def test_projection_cannot_replace_unbound_requests(client, target, agent_config, kwargs):  # noqa: F811
     agent, decision = await observe(client, target, **kwargs)
+    with pytest.raises(ValueError, match="Goal verification incomplete"):
+        await agent.complete(decision)
+
+
+@pytest.mark.parametrize("verb", ["Report", "return", "show", "give", "provide", "output", "Please show", "Give me"])
+async def test_equivalent_field_clauses_share_a_projection(client, target, agent_config, verb):  # noqa: F811
+    from app.agent.deliverables import requested_outputs
+
+    goal = f"{verb} Code and Region for {TITLE}."
+    assert requested_outputs(goal).fields == {"code", "region"}
+    agent, decision = await observe(client, target, goal=goal)
+    result = await agent.complete(decision)
+    assert result["verification"]["complete"] and publishable(result, agent.memory)
+
+
+@pytest.mark.parametrize("value", [
+    "no data", "Unreported", "TBC", "tba", "No information", "n/a", "not provided", "NOT RECORDED",
+    "Not disclosed", "not reported", "undisclosed", "nil", "UndefIned", "T.B.D.", "—", "unreported.",
+])
+async def test_a_placeholder_in_one_returned_row_is_a_gap(client, target, agent_config, value):  # noqa: F811
+    agent, decision = await observe(client, target, region=value)
+    with pytest.raises(ValueError, match="Goal verification incomplete"):
+        await agent.complete(decision)
+
+
+@pytest.mark.parametrize("value", ["No Information Road", "Nothing Hill", "Nile", "TBC Park", "Nottingham"])
+async def test_a_legitimate_longer_value_remains_evidence(client, target, agent_config, value):  # noqa: F811
+    agent, decision = await observe(client, target, region=value)
+    result = await agent.complete(decision)
+    assert result["verification"]["complete"] and publishable(result, agent.memory)
+
+
+@pytest.mark.parametrize("verb", ["Report", "Return", "Show", "Give me", "Please provide", "Output"])
+async def test_valid_columns_do_not_answer_a_different_collection(client, target, agent_config, verb):  # noqa: F811
+    goal = f"{verb} Code and Region for {TITLE}."
+    agent, decision = await observe(client, target, goal=goal, heading="Overseas terminals")
+    with pytest.raises(ValueError, match="Goal verification incomplete"):
+        await agent.complete(decision)
+
+
+@pytest.mark.parametrize("verb", ["Output", "Report", "Provide", "Please show"])
+@pytest.mark.parametrize("tail", [
+    ". Do not send messages.", "; never submit forms.", "\nNever use site search.", "!", "? Do not send messages.",
+])
+@pytest.mark.parametrize("valid_heading", [False, True])
+async def test_compound_projection_keeps_scope(client, target, agent_config, verb, tail, valid_heading):  # noqa: F811
+    goal = f"{verb} Code and Region for {TITLE}{tail}"
+    heading = TITLE if valid_heading else "Unrelated warehouse"
+    agent, decision = await observe(client, target, goal=goal, heading=heading)
+    if valid_heading:
+        result = await agent.complete(decision)
+        assert result["verification"]["complete"] and publishable(result, agent.memory)
+    else:
+        with pytest.raises(ValueError, match="Goal verification incomplete"):
+            await agent.complete(decision)
+
+
+@pytest.mark.parametrize("tail", [
+    ". Where were the goods purchased?", "; identify the carrier.",
+    ". When did the terminal open?", ". Output Clerk and Code for the second warehouse.",
+])
+async def test_unproven_obligation_survives_verified_columns(client, target, agent_config, tail):  # noqa: F811
+    agent, decision = await observe(client, target, goal="Output Code and Region for " + TITLE + tail)
     with pytest.raises(ValueError, match="Goal verification incomplete"):
         await agent.complete(decision)

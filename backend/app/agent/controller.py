@@ -26,7 +26,7 @@ class Controller:
     def __init__(self, runner, context, page, memory):
         self.runner, self.context, self.page = runner, context, page
         self.observer = Observer()
-        self.documents = Documents(runner)
+        self.documents = Documents(runner, memory)
         self.observer.frame_policy = getattr(runner, "policy", None)
         self.engine = InteractionEngine(min(runner.cfg["navigation_timeout_ms"], 3000))
         self.tabs = {"t1": {"page": page, "purpose": "Initial task page", "history": []}}
@@ -97,6 +97,16 @@ class Controller:
         )
         if response is not tab.get("last_response") or tab is not self.tabs.get(self.active):
             raise ValueError("Document changed during observation")
+        # Expanded and post-action observations can be checkpointed or
+        # interrupted before the next plan. Apply the owner's current
+        # prohibitions here too, without trusting a recovered plan.
+        if hasattr(self.runner, "objective"):
+            from .policy_memory import restrict_search_destinations
+
+            restrict_search_destinations(self.memory, {
+                "objective": self.runner.objective,
+                "success_criteria": getattr(self.runner, "options", {}).get("success_criteria", ()),
+            }, data)
         # All routes, including general EXTRACT and directory traversal, use
         # the main document response. A fragment or history change cannot
         # turn a partial/error response into a fresh source.
@@ -145,7 +155,13 @@ class Controller:
         request = route.request
         issued_grant = None
         try:
+            from .policy_memory import destination_restricted
+
             self.runner.policy.check(request.url, navigation=request.is_navigation_request())
+            # Recheck actual browser traffic, including script-initiated reads
+            # and redirected requests, independently of the proposed action.
+            if destination_restricted(self.memory, request.url):
+                raise PolicyError("Known task restriction blocks browser request")
             if request.method not in {"GET", "HEAD"}:
                 scope = getattr(self, "search_scope", None)
                 if scope is not None:
@@ -251,7 +267,7 @@ class Controller:
         return False
 
     async def act(self, decision, options, approved=False, *, read_only=False, prefer_navigation=False,
-                  open_search=False):
+                  open_search=False, target_page=None):
         self.check_page()
         self.prune_tabs()
         self.engine.dispatch_started = False
@@ -286,6 +302,8 @@ class Controller:
                 _, _, current = await self.observer.resolve(decision, self.page, self.active)
                 if current is not binding:
                     raise ValueError("Target changed since observation; inspect and replan")
+                if target_page:
+                    await target_page.check_label(binding, element)
 
             async def ordinary_link():
                 if (action != "CLICK" or element.get("frame") or element.get("role") != "link"

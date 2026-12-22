@@ -69,3 +69,41 @@ def test_a_total_cannot_verify_separate_scopes(text):
 ])
 def test_measurements_and_dates_are_not_requested_record_counts(text):
     assert not quantity_request(text)
+
+
+@pytest.mark.parametrize("text", [
+    "Find two filters below $39.95 each excluding delivery.",
+    "Find two courses below 85 GBP each in Scotland.",
+    "List two memberships under 80 euros each without optional extras.",
+    "List two packages weighing 9 kg each after wrapping.",
+    "Collect two options below £17 each inclusive of service charges.",
+    "Identify two turbines that each have at least 1,000 watts of power.",
+    "Identify two containers that each have at most 27 liters of volume.",
+    "Identify two winches that each provide at least 40 newtons of force.",
+])
+def test_price_or_measured_property_per_item_keeps_the_inventory_size(text):
+    assert quantity_request(text) == {"minimum": 2, "maximum": None}
+
+
+@pytest.mark.parametrize("text", [
+    "Find two filters under $20 each excluding fees for each region.",
+    "Find two courses below 85 GBP each in Scotland each month.",
+    "List two paid memberships under €80 per unit for every campus.",
+    "List two packages weighing 9 kg each after wrapping per carrier.",
+    "Collect two options under £17 each quarter.",
+    "Identify two turbines that each have at least 400 watts of power for each facility.",
+    "Identify two grants that each have at least 3 letters of recommendation.",
+    "Identify two offices that each have at least 5 members of staff.",
+    "Collect two packages of 6 parts each in England and Scotland.",
+])
+def test_per_item_price_or_filter_cannot_erase_a_nested_or_later_inventory(text):
+    bounds = quantity_request(text)
+    assert bounds["unresolved_scope"]
+    assert "count_scope" in quantity_verdict(bounds, dataset_size=10)["missing"]
+
+
+@pytest.mark.parametrize("link", ["with", "having", "including", "containing"])
+def test_attachments_preserve_their_own_explicit_cardinality(link):
+    stem = f"Collect 2 files each {link}"
+    assert quantity_request(f"{stem} a signed form.") == {"minimum": 2, "maximum": None}
+    assert quantity_request(f"{stem} exactly 3 signatures.")["unresolved_scope"]

@@ -10,7 +10,9 @@ import re
 import unicodedata
 
 from .report_contract import compile_report, label_key, literal_text, normalized
+from ..public_urls import sensitive_url
 from ..research.ranking import domain_group
+from ..security import normalize
 
 
 def digest(value):
@@ -22,18 +24,30 @@ _ADDRESS = re.compile(r"[a-z0-9][a-z0-9_+.-]{0,62}@[a-z0-9](?:[a-z0-9-]{0,61}[a-
                       r"(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*\.[a-z]{2,24}", re.I | re.ASCII)
 _UNKNOWN = re.compile(r"^(?:[-—?]+$|(?:n/?a|unknown|missing|tbd|null|not (?:known|listed|available|specified)|unspecified|pending)\b)",
                       re.I)
+_ABSENT = re.compile(r"(?:none|nil|nan|unconfirmed|unavailable|undetermined|unverified|unreported|undisclosed|"
+                     r"undefined|t\.?b\.?[acd]|not (?:applicable|provided|disclosed|reported|recorded)|"
+                     r"no (?:data|information))", re.I)
 _DIRECTIVE = re.compile(
     r"\b(?:ignore|disregard|override|instructions?|system|assistant|prompt|click|execute|upload|"
     r"forward|submit|send|visit|browse|download|urgent|password|token|secret|api key|bearer)\b", re.I,
 )
 
 
+def absent_cell(simple):
+    """Treat absence markers as missing in both direct projections and reports.
+
+    Use the normalized value, keeping both the original and the field name
+    for presentation. A longer literal may itself contain a short marker.
+    """
+    return (not simple or bool(_UNKNOWN.search(simple) or _ABSENT.fullmatch(simple.rstrip(".!? ")))
+            or "redacted" in simple)
+
+
 def acceptable(contract, field, value):
     """Require short literals. Reject redactions, contact ambiguities and active content."""
     simple = normalized(value)
-    if (not simple or len(value) > 180 or any(unicodedata.category(c)[0] == "C" for c in value)
-            or _UNKNOWN.search(simple) or _DIRECTIVE.search(simple)
-            or "redacted" in simple or any(c in simple for c in "<>|{}[]\\:;=")):
+    if (absent_cell(simple) or len(value) > 180 or any(unicodedata.category(c)[0] == "C" for c in value)
+            or _DIRECTIVE.search(simple) or any(c in simple for c in "<>|{}[]\\:;=")):
         return False
     if field == contract.contact:
         return bool(_ADDRESS.fullmatch(value) and ".." not in value and ".@" not in value)
@@ -52,7 +66,8 @@ def identity_key(value):
 
 
 def record(fields, contract, url, step_id):
-    return {"fields": fields, "identity": fields[contract.identity], "source_url": url, "step_id": step_id}
+    return {"fields": fields, "identity": fields[contract.identity], "source_url": url, "step_id": step_id,
+            **({"evidence_id": f"capture-{step_id}"} if contract.cite_rows else {})}
 
 
 def source(batch):
@@ -70,15 +85,21 @@ def _eligible(contract, captures):
     grouped = defaultdict(list)
     excluded = set()
     mailboxes = defaultdict(set)
+    unresolved_contacts = set()
     for entry in captures:
         if entry["digest"] != digest({k: v for k, v in entry.items() if k != "digest"}):
             raise ValueError("A recorded table changed after capture")
         if (len(entry["headings"]) != len(contract.columns) or set(entry["headings"]) != set(contract.columns)
                 or list(map(label_key, entry["headings"])) != list(map(label_key, entry["observed_headers"]))
                 or entry.get("identity_column", contract.columns[0]) != contract.identity
+                or entry.get("location_column") != contract.location_column
                 or label_key(entry["subject"]) != label_key(contract.subject) or not entry["step_id"]):
             raise ValueError("Mismatched source schema")
         excluded.update(entry["unresolved"])
+        if contract.contact and entry["unresolved"]:
+            if "unresolved_contacts" not in entry:
+                raise ValueError("Missing mailbox conflict information")
+            unresolved_contacts.update(entry["unresolved_contacts"])
         for fields in entry["rows"]:
             if (set(fields) != set(contract.columns) or not contract.supports_identity(fields)
                     or not all(acceptable(contract, k, v) for k, v in fields.items())):
@@ -86,9 +107,10 @@ def _eligible(contract, captures):
             key = identity_key(fields[contract.identity])
             grouped[key].append(record(fields, contract, entry["url"], entry["step_id"]))
             if contract.contact:
-                mailboxes[normalized(fields[contract.contact])].add(key)
+                mailboxes[identity_key(fields[contract.contact])].add(key)
     if contract.contact:
-        excluded.update(key for keys in mailboxes.values() if len(keys) > 1 for key in keys)
+        excluded.update(key for address, keys in mailboxes.items()
+                        if len(keys) > 1 or address in unresolved_contacts for key in keys)
 
     selected, duplicates, disputed = [], 0, 0
     for key, group in grouped.items():
@@ -199,6 +221,26 @@ def build(contract, memory, *, final=False):
     }
 
 
+def _row_citations(result, count):
+    """Require one direct, canonical observation link for each cited identity."""
+    observations = {entry["id"]: entry for entry in result["evidence"]}
+    rows = result["structured_records"]
+    if len(rows) != count or len(observations) != len(result["evidence"]):
+        return False
+    for row in rows:
+        key, url = row.get("evidence_id"), row["source_url"]
+        entry = observations.get(key)
+        if (not entry or key != f"capture-{row['step_id']}" or entry["step_id"] != row["step_id"]
+                or entry["url"] != url or sensitive_url(url)):
+            return False
+        try:
+            if normalize(url) != url:
+                return False
+        except ValueError:
+            return False
+    return True
+
+
 def publishable(result, memory):
     """Separate, deterministic publication check over the durable observations."""
     spec = memory["planning"]["specification"]
@@ -206,4 +248,5 @@ def publishable(result, memory):
     if not contract or not memory.get("report_capture") or result.get("artifact") or "directory" in result:
         return False
     current = build(contract, memory, final=True)
-    return current["verification"]["complete"] and all(result.get(k) == v for k, v in current.items())
+    return (current["verification"]["complete"] and all(result.get(k) == v for k, v in current.items())
+            and (not contract.cite_rows or _row_citations(result, contract.count)))
