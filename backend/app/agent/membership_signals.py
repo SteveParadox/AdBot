@@ -87,7 +87,8 @@ _DATED = _pattern(
     r"(?:\w{3,}ed|was|were) (?:[\w'-]+ ){0,2}(?:in|during|until|before) [12]\d{3}"
 )
 _PROPOSED = _pattern(
-    r"on (?:[\w'-]+ ){0,2}roadmap|proposed for|under consideration|set to launch|planned for"
+    r"on (?:[\w'-]+ ){0,2}(?:roadmap|drawing board)|proposed for|under consideration|set to launch|planned for|"
+    r"(?:being developed|(?:developing|designing) [^.!?;]{1,120} for (?:next|a future|an upcoming))"
 )
 _PRESENT = _pattern(r"now|at present|currently|current|today")
 _DISTANCE = _pattern(r"(?:(?:kilo)?met(?:er|re)s?|miles?|km|mi|yds?|yards?)(?: away)? from")
@@ -619,7 +620,7 @@ def _conflicting(text, denied, mention, *, direct, secondary, subject="", audien
         # An accessory fitting a separate object and an explicit exclusion
         # of that object reinforce one another.
         return False
-    if not pair and denied and repeated and mention and not _EXCLUSIVE.search(text):
+    if not pair and denied and mention and repeated & _terms(subject) and not _EXCLUSIVE.search(text):
         # Several assertions can repeat a role without repeating a denial.
         # Require independent review of that role alongside the entire record.
         return True

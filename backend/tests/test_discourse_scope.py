@@ -290,3 +290,23 @@ def test_unsupported_relative_clause_cannot_convert_a_head_mention_to_an_exclusi
     row = item(target, claim + " A new edition is planned for September.")
     check = prepare(row)
     assert not isinstance(check, Review) and check["prediction"] == "unknown"
+
+
+@pytest.mark.parametrize("subject,description", [
+    ("swimming lessons", "We are developing swimming lessons for next year. We offer no evening program."),
+    ("bicycle racks", "Our bicycle racks are still on the drawing board. We do not sell helmets."),
+    ("language assessment", "We are designing a language assessment for a future launch. No dates are confirmed."),
+    ("welding workshops", "A plan for welding workshops is being developed. We do not provide accommodation."),
+])
+def test_a_development_proposal_cannot_become_current_because_of_a_separate_denial(subject, description):
+    row = item(subject, description)
+    assert evaluate([row], model=Supporter())[0]["prediction"] != "match"
+
+
+@pytest.mark.parametrize("subject,description", [
+    ("wheelchairs", "This printed guide is about wheelchairs. The printed guide contains no equipment."),
+    ("water heaters", "Fittings for water heaters are sold here. We do not sell other fittings."),
+])
+def test_repeated_secondary_object_does_not_create_a_conflict(subject, description):
+    row = item(subject, description)
+    assert evaluate([row], model=Supporter())[0]["prediction"] == "nonmatch"
