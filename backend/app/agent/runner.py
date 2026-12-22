@@ -1846,7 +1846,8 @@ class AgentRunner(Runner):
                         )
                     )
                     if target_page:
-                        outcome = await controller.act(decision, effective, approved, read_only=True)
+                        outcome = await controller.act(decision, effective, approved, read_only=True,
+                                                       target_page=target_page)
                     elif scoped_search:
                         outcome = await controller.act(decision, {**effective, "allow_read_search": True,
                                                                   "approved_post_search": approved_posts},

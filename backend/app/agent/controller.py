@@ -251,7 +251,7 @@ class Controller:
         return False
 
     async def act(self, decision, options, approved=False, *, read_only=False, prefer_navigation=False,
-                  open_search=False):
+                  open_search=False, target_page=None):
         self.check_page()
         self.prune_tabs()
         self.engine.dispatch_started = False
@@ -286,6 +286,8 @@ class Controller:
                 _, _, current = await self.observer.resolve(decision, self.page, self.active)
                 if current is not binding:
                     raise ValueError("Target changed since observation; inspect and replan")
+                if target_page:
+                    await target_page.check_label(binding, element)
 
             async def ordinary_link():
                 if (action != "CLICK" or element.get("frame") or element.get("role") != "link"
