@@ -10,7 +10,7 @@ def read(question, quote, *, owner="South Wharf", change=""):
     name = "South Wharf"
     objective = f"Visit {name}. {question}"
     spec = {"objective": objective, "success_criteria": [objective]}
-    chunk = {"heading": owner, "quote": quote}
+    chunk = {"heading": owner, "quote": quote, "standalone_field": True}
     if change == "record":
         chunk["record_subject"] = "Other Harbour"
     page = {"url": "https://harbour.test/main", "title": name, "http_status": 200, "research_chunks": [chunk]}
@@ -23,6 +23,8 @@ def read(question, quote, *, owner="South Wharf", change=""):
         memory["evidence"] = [{**observed, "step_id": 6}]
     if change == "missing":
         memory.pop("source_anchor")
+    if change == "dated":
+        source_scope.observe(memory, name, {**page, "research_chunks": [{"heading": owner, "quote": quote}]})
     if change == "different":
         source_scope.observe(memory, name, {**page, "research_chunks": [{**chunk, "quote": "Depth: 2 m"}]})
     if change == "conflict":
@@ -44,7 +46,7 @@ def test_exact_physical_field(quote):
     assert read(f"What is the current {label} of South Wharf?", quote) == (True, True)
 
 
-@pytest.mark.parametrize("change", ["missing", "different", "conflict", "other", "forged", "rewritten", "record"])
+@pytest.mark.parametrize("change", ["dated", "missing", "different", "conflict", "other", "forged", "rewritten", "record"])
 def test_unbound_or_disputed_field(change):
     assert read("What is the current depth of South Wharf?", "Depth: 3 m", change=change) == (False, False)
 
@@ -59,3 +61,25 @@ def test_qualified_or_incompatible(quote):
 
 def test_different_record():
     assert read("What is the current depth of South Wharf?", "Depth: 3 m", owner="Elsewhere") == (False, False)
+
+
+@pytest.mark.browser
+async def test_standalone_read_rejects_other_statements_and_temporal_metadata():
+    from playwright.async_api import async_playwright
+    from app.agent.research import READ_RESEARCH
+
+    async with async_playwright() as playwright:
+        browser = await playwright.chromium.launch(headless=True)
+        try:
+            page = await browser.new_page()
+            await page.route("**/*", lambda route: route.abort())
+            for extra in ("", "<footer>As of May 2020</footer>", "<aside>Draft</aside>",
+                          '<meta name="date" content="2015-01-01">', '<time datetime="2001-01-01"></time>',
+                          "<header>Archived data</header>", "<section>Depth: 5 m</section>"):
+                await page.set_content("<title>South Wharf</title><article><h2>South Wharf</h2>"
+                                       f"<p>Depth: 3 m</p></article>{extra}")
+                rows = await page.evaluate(READ_RESEARCH, ["depth"])
+                first = next(r for r in rows if r["quote"] == "Depth: 3 m")
+                assert bool(first.get("standalone_field")) is (not extra)
+        finally:
+            await browser.close()

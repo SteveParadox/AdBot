@@ -219,6 +219,33 @@ READ_RESEARCH = r"""(query) => {
      walk(JSON.parse(script.textContent),'$',0);
    } catch { /* Invalid metadata supplies no evidence. */ }
  }
+ // Ranking discards text outside the main content, including as-of notices.
+ // Only attest a bare field when a bounded whole-document scan confirms
+ // there are no other statements, temporal metadata or embedded records.
+ // Do not retain the additional text or forward it to a provider.
+ const standalone = field => {
+   if (!field.heading || field.row || field.method !== 'rendered_dom' ||
+       !/^[^:]{1,32}:\s+\S/.test(field.quote) || field.quote.length > 320 ||
+       field.heading !== document.title || !document.body) return false;
+   const walker = document.createTreeWalker(document, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+   let count=0, chars=0;
+   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+     if (++count > 64) return false;
+     if (node.nodeType===Node.TEXT_NODE) {
+       if ((chars += node.length) > 1024) return false;
+       continue;
+     }
+     if (node.shadowRoot || node.attributes.length > 8 ||
+         !node.matches('html,head,title,body,meta[charset],main,article,section,div,h1,h2,h3,h4,h5,h6,p,b,strong,em,span,dl,dt,dd')) return false;
+     for (const attr of node.attributes)
+       if (!['lang','dir','role','aria-level','charset'].includes(attr.name)) return false;
+   }
+   return document.body.innerText.replace(/\s+/g,' ').trim() === field.heading+' '+field.quote;
+ };
+ if (snippets.size===1) {
+   const only=snippets.values().next().value;
+   if (standalone(only)) only.standalone_field=true;
+ }
  return [...snippets.values()].sort((a,b)=>b.score-a.score).map(({score,...item})=>item);
 }"""
 

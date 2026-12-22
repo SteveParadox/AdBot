@@ -246,6 +246,10 @@ def observe(memory, name, page):
         spec = memory["planning"]["specification"]
         if _LIVE.search(" ".join((spec["objective"], *spec.get("success_criteria", ())))):
             anchor["current"] = sorted(_observed(page)) if accepted else []
+            anchor.pop("standalone_field", None)
+            chunks = page.get("research_chunks", ())
+            if accepted and len(chunks) == 1 and chunks[0].get("standalone_field") is True:
+                anchor["standalone_field"] = True
     return accepted
 
 
@@ -325,6 +329,7 @@ def supported(spec, memory, rows):
 def current_field(spec, memory, rows):
     """Attest a single fresh field to coverage, never from model-supplied row metadata."""
     if (not memory or len(rows) != 1 or len(memory.get("evidence", ())) != 1
+            or memory.get("source_anchor", {}).get("standalone_field") is not True
             or len(memory.get("source_anchor", {}).get("current", ())) != 1):
         return None
     row, = rows.values()
@@ -390,6 +395,10 @@ def confirmed(session, task, runner):
             AgentStep.job_id == task.job_id).order_by(AgentStep.number.desc()).limit(1))
         if (not latest or not _matches(name, latest, anchor, memory)
                 or not set().union(*pending.values()) <= _observed(latest)):
+            return False
+        if anchor.get("standalone_field") and not (
+                len(latest.get("research_chunks", ())) == 1
+                and latest["research_chunks"][0].get("standalone_field") is True):
             return False
     # The source of an excerpt may be the read performed by its step rather
     # than that step's starting page. Resolve both sides in one bounded query.
