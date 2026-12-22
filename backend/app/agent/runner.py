@@ -73,6 +73,7 @@ class AgentRunner(Runner):
             self.deadline = job.started_at + self.cfg["max_duration_seconds"]
             self.objective, self.mode = task.objective, task.mode
             self.memory_owner, self.memory_namespace = job.owner, job.website_id
+            self.isolated_reviews = job.execution_state.get("isolated_reviews", 0)
             self.memory = {
                 "visited_urls": [],
                 "evidence": [],
@@ -220,6 +221,14 @@ class AgentRunner(Runner):
                     provider=provider,
                     model=settings().model_providers()[provider_index][2],
                 )
+            if (reservation or {}).get("isolated_review"):
+                from .isolated_review import MAX_RECHECKS
+
+                # Debit with dispatch, independently of the last browser checkpoint.
+                used = job.execution_state.get("isolated_reviews", 0)
+                if reservation["purpose"] != "verify" or type(used) is not int or not 0 <= used < MAX_RECHECKS:
+                    raise ModelCallBudgetExceeded("Isolated claim review budget exhausted")
+                job.execution_state = {**job.execution_state, "isolated_reviews": used + 1}
             task.model_calls += 1
             metrics = list(task.memory.get("model_requests", self.memory.get("model_requests", ())))
             metrics.append({k: v for k, v in (reservation or {}).items() if k in {
@@ -288,7 +297,8 @@ class AgentRunner(Runner):
             if not model_call_available(task.memory.get("adaptive_budget"), task.model_calls, purpose):
                 raise ModelCallBudgetExceeded("No task calls remain for provider recovery")
 
-    async def ask_model(self, kind, payload, schema, observation=None, *, wait_for_provider=True, client=None):
+    async def ask_model(self, kind, payload, schema, observation=None, *, wait_for_provider=True, client=None,
+                        isolated_review=False):
         research = getattr(self, "research_mode", False)
         image = (
             settings().artifact_dir / observation["screenshot_path"]
@@ -305,6 +315,8 @@ class AgentRunner(Runner):
             nonlocal inference_admissions
             if len(args) >= 5 and args[3] and isinstance(args[4], dict):
                 args = (*args[:4], {**args[4], "purpose": kind})
+                if isolated_review:
+                    args[4]["isolated_review"] = True
             # All model purposes share one serialized admission/accounting path.
             async with self.classification_account_lock:
                 if not args[3] and hasattr(selected_client, "usage_totals"):
@@ -337,7 +349,7 @@ class AgentRunner(Runner):
                                 and self.memory.get("evidence") else 0)
                 selected_client = client or self.model
                 tier = self.memory.get("adaptive_budget", {}).get("tier")
-                attempt_limit = 4 if tier == "configured" else 3
+                attempt_limit = 1 if isolated_review else (4 if tier == "configured" else 3)
                 selected_client.provider_attempt_limit = max(0, attempt_limit - inference_admissions)
                 try:
                     return await selected_client.request(

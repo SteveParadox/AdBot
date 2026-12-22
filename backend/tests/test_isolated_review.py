@@ -92,7 +92,7 @@ async def test_no_recovery_override(fault):
         await runner.complete(decision)
     if fault in {"prior_denial", "invented", "wrong"}:
         assert len(calls) == 1
-    if fault == "budget":
+    if fault in {"budget", "denied", "still_grouped"}:
         assert len(calls) == 2
     if fault == "contradiction":
         assert runner.memory["claim_review"]["disputed"]
@@ -111,15 +111,17 @@ def test_duplicate_partial_excerpts_keep_provenance_and_owner():
     assert partial["evidence"] == memory["evidence"]
 
 
-@pytest.mark.parametrize("fault", ["repeated", "incomplete", "withheld", "disputed", "limit"])
+@pytest.mark.parametrize("fault", ["repeated", "incomplete", "withheld", "disputed", "limit", "calls"])
 async def test_previous_vetoes_and_missing_positive_votes_block_group_recovery(fault):
     runner, decision, calls = case(fault=fault)
     if fault == "withheld":
         runner.memory["withheld_research_evidence"] = ["a"]
     if fault == "disputed":
         runner.memory["claim_review"] = {"disputed": True}
+    if fault == "calls":
+        runner.memory.update(adaptive_budget={"max_model_calls": 1}, model_requests=[{"purpose": "verify"}])
     if fault == "limit":
-        runner.memory["isolated_reviews"] = 2
+        runner.isolated_reviews = 2
     with pytest.raises(ValueError, match="Goal verification incomplete"):
         await runner.complete(decision)
     assert len(calls) == 1
@@ -136,11 +138,11 @@ async def test_previously_valid_claim_is_not_reopened():
 
 async def test_one_remaining_review_only_retains_the_newly_approved_excerpt():
     runner, decision, calls = case()
-    runner.memory["isolated_reviews"] = 1
+    runner.isolated_reviews = 1
     with pytest.raises(ValueError, match="Goal verification incomplete"):
         await runner.complete(decision)
     assert len(calls) == 2
-    assert runner.memory["isolated_reviews"] == 2
+    assert runner.isolated_reviews == 2
     assert runner.memory["research_partial"]["claims"] == [decision.claims[0].model_dump()]
 
 
