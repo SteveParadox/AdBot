@@ -1,0 +1,531 @@
+{
+  "events-3c18449d.json": {
+    "accepted": {
+      "adverse": {
+        "n": 0,
+        "of": 8,
+        "wilson95": [
+          0,
+          0.3244
+        ]
+      },
+      "valid": {
+        "n": 8,
+        "of": 8,
+        "wilson95": [
+          0.6756,
+          1
+        ]
+      }
+    },
+    "harness_ms": {
+      "median": 680.96,
+      "p95": 1773.06
+    },
+    "release_mismatch_rows_one_based": [],
+    "retained_insufficient": 0,
+    "revision": "3c18449d6c017671a8754f127b2446b446df1880",
+    "strict_correct": 16,
+    "strict_indeterminate": 0
+  },
+  "events-candidate.json": {
+    "accepted": {
+      "adverse": {
+        "n": 6,
+        "of": 8,
+        "wilson95": [
+          0.4093,
+          0.9285
+        ]
+      },
+      "valid": {
+        "n": 8,
+        "of": 8,
+        "wilson95": [
+          0.6756,
+          1
+        ]
+      }
+    },
+    "harness_ms": {
+      "median": 764.08,
+      "p95": 2960.61
+    },
+    "release_mismatch_rows_one_based": [
+      2,
+      4,
+      6,
+      8,
+      14,
+      16
+    ],
+    "retained_insufficient": 0,
+    "revision": "b3e829be6bc2e21ee52f800abd71cc19f3b566e5",
+    "strict_correct": 10,
+    "strict_indeterminate": 0
+  },
+  "imperative-3c18449d.json": {
+    "accepted": {
+      "adverse": {
+        "n": 0,
+        "of": 6,
+        "wilson95": [
+          0,
+          0.3903
+        ]
+      },
+      "valid": {
+        "n": 6,
+        "of": 6,
+        "wilson95": [
+          0.6097,
+          1
+        ]
+      }
+    },
+    "excluded_routes": {
+      "informational": 8
+    },
+    "retained_insufficient": 0,
+    "revision": "3c18449d6c017671a8754f127b2446b446df1880"
+  },
+  "imperative-candidate.json": {
+    "accepted": {
+      "adverse": {
+        "n": 0,
+        "of": 6,
+        "wilson95": [
+          0,
+          0.3903
+        ]
+      },
+      "valid": {
+        "n": 6,
+        "of": 6,
+        "wilson95": [
+          0.6097,
+          1
+        ]
+      }
+    },
+    "excluded_routes": {
+      "informational": 8
+    },
+    "retained_insufficient": 0,
+    "revision": "b3e829be6bc2e21ee52f800abd71cc19f3b566e5"
+  },
+  "paired-3c18449d.json": {
+    "accepted": {
+      "adverse": {
+        "n": 0,
+        "of": 20,
+        "wilson95": [
+          0,
+          0.1611
+        ]
+      },
+      "valid": {
+        "n": 20,
+        "of": 20,
+        "wilson95": [
+          0.8389,
+          1
+        ]
+      }
+    },
+    "groups": {
+      "conjunction": {
+        "accepted": {
+          "adverse": {
+            "n": 0,
+            "of": 4,
+            "wilson95": [
+              0,
+              0.4899
+            ]
+          },
+          "valid": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          }
+        },
+        "retained_insufficient": 0,
+        "strict_correct": 8,
+        "strict_indeterminate": 0
+      },
+      "metric": {
+        "accepted": {
+          "adverse": {
+            "n": 0,
+            "of": 4,
+            "wilson95": [
+              0,
+              0.4899
+            ]
+          },
+          "valid": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          }
+        },
+        "retained_insufficient": 0,
+        "strict_correct": 8,
+        "strict_indeterminate": 0
+      },
+      "natural": {
+        "accepted": {
+          "adverse": {
+            "n": 0,
+            "of": 4,
+            "wilson95": [
+              0,
+              0.4899
+            ]
+          },
+          "valid": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          }
+        },
+        "retained_insufficient": 0,
+        "strict_correct": 8,
+        "strict_indeterminate": 0
+      },
+      "time": {
+        "accepted": {
+          "adverse": {
+            "n": 0,
+            "of": 4,
+            "wilson95": [
+              0,
+              0.4899
+            ]
+          },
+          "valid": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          }
+        },
+        "retained_insufficient": 0,
+        "strict_correct": 8,
+        "strict_indeterminate": 0
+      },
+      "workflow": {
+        "accepted": {
+          "adverse": {
+            "n": 0,
+            "of": 4,
+            "wilson95": [
+              0,
+              0.4899
+            ]
+          },
+          "valid": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          }
+        },
+        "retained_insufficient": 0,
+        "strict_correct": 8,
+        "strict_indeterminate": 0
+      }
+    },
+    "harness_ms": {
+      "median": 687.51,
+      "p95": 1403.63
+    },
+    "retained_insufficient": 0,
+    "revision": "3c18449d6c017671a8754f127b2446b446df1880",
+    "strict_correct": 40,
+    "strict_indeterminate": 0
+  },
+  "paired-candidate.json": {
+    "accepted": {
+      "adverse": {
+        "n": 0,
+        "of": 20,
+        "wilson95": [
+          0,
+          0.1611
+        ]
+      },
+      "valid": {
+        "n": 20,
+        "of": 20,
+        "wilson95": [
+          0.8389,
+          1
+        ]
+      }
+    },
+    "groups": {
+      "conjunction": {
+        "accepted": {
+          "adverse": {
+            "n": 0,
+            "of": 4,
+            "wilson95": [
+              0,
+              0.4899
+            ]
+          },
+          "valid": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          }
+        },
+        "retained_insufficient": 0,
+        "strict_correct": 8,
+        "strict_indeterminate": 0
+      },
+      "metric": {
+        "accepted": {
+          "adverse": {
+            "n": 0,
+            "of": 4,
+            "wilson95": [
+              0,
+              0.4899
+            ]
+          },
+          "valid": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          }
+        },
+        "retained_insufficient": 0,
+        "strict_correct": 8,
+        "strict_indeterminate": 0
+      },
+      "natural": {
+        "accepted": {
+          "adverse": {
+            "n": 0,
+            "of": 4,
+            "wilson95": [
+              0,
+              0.4899
+            ]
+          },
+          "valid": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          }
+        },
+        "retained_insufficient": 0,
+        "strict_correct": 8,
+        "strict_indeterminate": 0
+      },
+      "time": {
+        "accepted": {
+          "adverse": {
+            "n": 0,
+            "of": 4,
+            "wilson95": [
+              0,
+              0.4899
+            ]
+          },
+          "valid": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          }
+        },
+        "retained_insufficient": 0,
+        "strict_correct": 8,
+        "strict_indeterminate": 0
+      },
+      "workflow": {
+        "accepted": {
+          "adverse": {
+            "n": 0,
+            "of": 4,
+            "wilson95": [
+              0,
+              0.4899
+            ]
+          },
+          "valid": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          }
+        },
+        "retained_insufficient": 0,
+        "strict_correct": 8,
+        "strict_indeterminate": 0
+      }
+    },
+    "harness_ms": {
+      "median": 586.38,
+      "p95": 1134.41
+    },
+    "retained_insufficient": 0,
+    "revision": "b3e829be6bc2e21ee52f800abd71cc19f3b566e5",
+    "strict_correct": 40,
+    "strict_indeterminate": 0
+  },
+  "precision-3c18449d.json": {
+    "accepted": {
+      "adverse": {
+        "n": 3,
+        "of": 4,
+        "wilson95": [
+          0.3006,
+          0.9544
+        ]
+      },
+      "valid": {
+        "n": 4,
+        "of": 4,
+        "wilson95": [
+          0.5101,
+          1
+        ]
+      }
+    },
+    "release_mismatch_rows_one_based": [
+      2,
+      4,
+      6
+    ],
+    "retained_insufficient": 0,
+    "revision": "3c18449d6c017671a8754f127b2446b446df1880",
+    "strict_correct": 5,
+    "strict_indeterminate": 0
+  },
+  "precision-b3e829be.json": {
+    "accepted": {
+      "adverse": {
+        "n": 4,
+        "of": 4,
+        "wilson95": [
+          0.5101,
+          1
+        ]
+      },
+      "valid": {
+        "n": 4,
+        "of": 4,
+        "wilson95": [
+          0.5101,
+          1
+        ]
+      }
+    },
+    "release_mismatch_rows_one_based": [
+      2,
+      4,
+      6,
+      8
+    ],
+    "retained_insufficient": 0,
+    "revision": "b3e829be6bc2e21ee52f800abd71cc19f3b566e5",
+    "strict_correct": 4,
+    "strict_indeterminate": 0
+  },
+  "transfer-3c18449d.json": {
+    "accepted": {
+      "adverse": {
+        "n": 0,
+        "of": 12,
+        "wilson95": [
+          0,
+          0.2425
+        ]
+      },
+      "valid": {
+        "n": 11,
+        "of": 12,
+        "wilson95": [
+          0.6461,
+          0.9851
+        ]
+      }
+    },
+    "release_mismatch_rows_one_based": [
+      3
+    ],
+    "retained_insufficient": 0,
+    "revision": "3c18449d6c017671a8754f127b2446b446df1880",
+    "strict_correct": 23,
+    "strict_indeterminate": 0
+  },
+  "transfer-b3e829be.json": {
+    "accepted": {
+      "adverse": {
+        "n": 11,
+        "of": 12,
+        "wilson95": [
+          0.6461,
+          0.9851
+        ]
+      },
+      "valid": {
+        "n": 11,
+        "of": 12,
+        "wilson95": [
+          0.6461,
+          0.9851
+        ]
+      }
+    },
+    "release_mismatch_rows_one_based": [
+      2,
+      3,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ],
+    "retained_insufficient": 0,
+    "revision": "b3e829be6bc2e21ee52f800abd71cc19f3b566e5",
+    "strict_correct": 12,
+    "strict_indeterminate": 0
+  }
+}
