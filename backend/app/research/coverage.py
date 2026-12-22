@@ -11,7 +11,7 @@ import re
 
 from . import rosters
 from .comparison import RELATION, supported_dimensions
-from .event_scope import event_bound
+from .event_scope import PLACE_PHRASE, event_bound
 from .field_values import (
     RULE_NOUNS, answer_values, counted, event_time, measured_clauses, measured_field, measurement,
     price_terms, priced, stated_policy, supplied_by,
@@ -32,9 +32,6 @@ _CONDITION = re.compile(r"\b(?:if|once|upon|after|before|during|whenever|when|un
 _REASON = re.compile(r"\b(?:because|due to|owing to|caused by|as a result of|on account of)\s+\w", re.I)
 _TENTATIVE = re.compile(r"\b(?:if|unless|might|could|subject to|possibly|potentially|pending|proposed|scheduled|"
                         r"may(?= [a-z])|plans? to|planned to|expected to|hopes? to|used to|formerly|previously)\b", re.I)
-_WHERE = re.compile(r"(?i:\b(?:at|in|near|from|on|inside|within|outside|across)\s+(?:the\s+)?)"
-                    r"([A-Z][^\W\d_]+(?:[- ][A-Z][^\W\d_]+){0,4}|"
-                    r"(?i:(?:north|south|east|west)(?:east|west)?(?:ern)?\s+[^\W\d_]+))")
 _FIELD = re.compile(r"^[^:]{1,60}:\s+\S")
 _UNKNOWN = re.compile(r"\b(?:unknown|unconfirmed|unspecified|undisclosed|not (?:yet )?(?:known|confirmed|stated|given|specified))\b"
                       r"|:\s*(?:n/?a|tb[da]|pending|unavailable|not applicable)[.!]?\s*$", re.I)
@@ -310,7 +307,7 @@ def _parts(text, field=None, record_subject="", field_owner=(), *, current_read=
                        bool(_CONDITION.search(part)), values, terms(NUMBER.sub(" ", part)) if money else None,
                        bool(DENIAL.search(part) or NEGATION.search(part) or re.search(r"\b(?:never|no longer)\b", part, re.I)),
                        bool(_REASON.search(part)), bool(_TENTATIVE.search(part)),
-                       any(not event_time(m[1]) for m in _WHERE.finditer(part)), field, owner,
+                       any(not event_time(m[1]) for m in PLACE_PHRASE.finditer(part)), field, owner,
                        field_owner if _FIELD.match(part) else (), current_read and text == part)
 
 
