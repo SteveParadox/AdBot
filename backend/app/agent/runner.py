@@ -18,6 +18,7 @@ from ..document_status import usable_document
 from ..jobs import owned_job
 from . import qualification, source_scope
 from .adaptation import limited_recovery, observed_frontier, read_issue, record_read, retired_sources
+from .click_evidence import click_evidence, requested_click
 from .contracts import AnswerDraft, Decision, ExcerptSelection, Verification
 from .controller import Controller, NavigationFailed
 from .directory import DirectoryCollection, directory_link, directory_result, matching_collection
@@ -526,6 +527,22 @@ class AgentRunner(Runner):
             return {**item, **({"summary": text} if text != item["quote"] else {})}
         return {"passages": list(result.values()), "evidence_ids": list(result)}
 
+    def checked_clicks(self, evidence):
+        receipts = {}
+        with transaction() as session:
+            owned_job(session, self.id, self.token)
+            for item in evidence.values():
+                if item.get("extraction_method") != "browser_action":
+                    continue
+                step = session.get(AgentStep, item["step_id"])
+                if not step or step.job_id != self.id or step.status != "succeeded":
+                    raise ValueError("No successful browser step for the cited action")
+                receipt = click_evidence(step.id, step.decision, step.observation, step.outcome)
+                if not receipt or any(item.get(k) != v for k, v in receipt.items()):
+                    raise ValueError("Click evidence does not match the recorded browser action")
+                receipts[receipt["id"]] = receipt
+        return receipts
+
     async def complete(self, decision):
         from .planning import can_reconcile_read_denial, evaluate
 
@@ -547,6 +564,13 @@ class AgentRunner(Runner):
             qualification.require_current(self.objective, self.memory)
         research = getattr(self, "research_mode", False)
         criteria = self.research_criteria() if research else self.verification_criteria()
+        clicks = {}
+        if not research and not enumeration and requested_click(getattr(self, "objective", "")):
+            clicks = await database_call(self.checked_clicks, evidence)
+            if not clicks:
+                raise ValueError("An explicit click requires a verified browser action, not page text alone")
+            if self.objective not in criteria:
+                criteria = [self.objective, *criteria]
         objective_criteria = list(criteria)
         claim_checks = {}
         planning = self.memory.get("planning")
@@ -631,6 +655,9 @@ class AgentRunner(Runner):
                 "claims": [c.model_dump() for c in decision.claims],
                 "evidence": (self.verification_evidence(evidence, decision.claims) if research else list(evidence.values())),
                 "artifact": artifact_context,
+                **({"instructions": "Verify that the observed click target matches the requested control. "
+                                    "Cite its browser_action ID. A click alone cannot prove a further requested result."}
+                   if clicks else {}),
                 **({"instructions": "Check the original objective and each claim against its cited excerpts. "
                                     "Copy each supplied criterion exactly. For Claim criteria use only the IDs "
                                     "attached to that claim; mark unmet if they do not support the entire claim. "
@@ -664,6 +691,9 @@ class AgentRunner(Runner):
         from .claim_review import review
 
         problems = verification_failures(verification, criteria, verification_ids, claim_checks)
+        if clicks and not any(check.criterion == self.objective and check.met
+                              and clicks.keys() & set(check.evidence_ids) for check in checks):
+            problems.append("The verifier did not cite a confirmed click for the requested control")
         offered = list(qualified.values()) if enumeration else [
             row for row in (structured or {}).get("records", {}).values() if row.get("classification", "match") == "match"
         ]
@@ -1846,6 +1876,18 @@ class AgentRunner(Runner):
                 after = (observation if no_browser_action or deterministic else await controller.observe(
                     **observe_options, **(structure_options if research or enumeration else {}),
                 ))
+                if (decision.decision == "CLICK" and not deterministic and not research and not enumeration
+                        and requested_click(self.objective)):
+                    outcome.update(after_url=after["url"], after_http_status=after.get("http_status"),
+                                   content_changed=after["text"] != observation["text"])
+                    receipt = click_evidence(step_id, decision.model_dump(), observation,
+                                             controller.observer.sanitize(outcome))
+                    if receipt is None:
+                        raise ValueError("Click outcome unconfirmed. Inspect the browser state before retrying")
+                    if len(self.memory["evidence"]) >= settings().agent_max_evidence_records:
+                        raise ValueError("Evidence budget exhausted")
+                else:
+                    receipt = None
                 if controller.effect_key:
                     from .effect_policy import confirmation_digest
                     proof = confirmation_digest(controller.effect_operation, observation, after, objective=self.objective)
@@ -1853,6 +1895,8 @@ class AgentRunner(Runner):
                         raise ValueError("External outcome not affirmatively confirmed by the new page state")
                     outcome["interaction"]["confirmation_digest"] = proof
                     outcome["interaction"]["confirmed_operation"] = controller.effect_operation
+                if receipt:
+                    self.memory["evidence"].append(receipt)
                 if research and not no_browser_action:
                     self.rank_research(after)
                     if decision is requested_read:
