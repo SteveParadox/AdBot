@@ -97,6 +97,16 @@ class Controller:
         )
         if response is not tab.get("last_response") or tab is not self.tabs.get(self.active):
             raise ValueError("Document changed during observation")
+        # Expanded and post-action observations can be checkpointed or
+        # interrupted before the next plan. Apply the owner's current
+        # prohibitions here too, without trusting a recovered plan.
+        if hasattr(self.runner, "objective"):
+            from .policy_memory import restrict_search_destinations
+
+            restrict_search_destinations(self.memory, {
+                "objective": self.runner.objective,
+                "success_criteria": getattr(self.runner, "options", {}).get("success_criteria", ()),
+            }, data)
         # All routes, including general EXTRACT and directory traversal, use
         # the main document response. A fragment or history change cannot
         # turn a partial/error response into a fresh source.

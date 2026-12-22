@@ -149,3 +149,23 @@ def test_nested_frame_owners_and_registry_bounds():
     with pytest.raises(PolicyError, match="registry exhausted"):
         restrict_search_destinations(memory, spec, {"search_query_keys": excess})
     assert memory["search_query_keys"] == keys
+
+
+@pytest.mark.browser
+async def test_observation_registers_restrictions_before_next_plan_or_checkpoint(lab):  # noqa: F811
+    # Post-action and expanded observations may be checkpointed before
+    # prepare_plan runs. Use today's owner instructions, not a previous plan.
+    lab.runner.objective = "Find routes."
+    lab.runner.options = {"success_criteria": [RULE]}
+    lab.runner.screenshot = AsyncMock(return_value=None)
+    lab.memory["planning"] = {"specification": {"objective": "Search all listings.", "success_criteria": []}}
+    url = BASE + "?district%2Bcode=west"
+    lab.memory["discovery_frontier"] = {url: {"url": url}}
+    await lab.page.set_content(DOC)
+    await lab.observe()
+    restored = json.loads(json.dumps(lab.memory))
+    assert not restored["discovery_frontier"]
+    transport = AsyncMock()
+    with pytest.raises(PolicyError):
+        await preflight(restored, url, transport)
+    transport.assert_not_called()
