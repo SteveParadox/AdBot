@@ -165,3 +165,14 @@ def test_precision_cannot_be_borrowed_from_a_more_detailed_time_elsewhere(questi
 def test_a_contiguous_calendar_expression_can_combine_date_day_and_time(question, statement):
     claims, rows = fixture(statement)
     assert not coverage_gaps(question, [], claims, rows)
+
+
+@pytest.mark.parametrize("value,expected", [
+    ("1975", True), ("8 March 1975", True), ("1975 (North Meadow)", False),
+    ("1975 or 1980", False), ("1975 for the annex", False),
+])
+def test_calendar_field_cannot_inherit_another_actors_date(value, expected):
+    from app.research.event_scope import _field
+
+    facet, = facets("When was Clear Grove opened?")
+    assert _field("Clear Grove", "opened", value, facet) is expected

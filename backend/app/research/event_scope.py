@@ -79,7 +79,7 @@ def _field(owner, label, value, facet):
     # sentence inside the value could assert an event about someone else.
     if not _owner(owner, facet) or terms(_ATTRIBUTE.sub("", label)) - terms(facet.kind) != facet.predicate:
         return False
-    return _attached(value, facet.kind) and _asserted(value, facet)
+    return standalone_calendar(value, facet.kind) and _asserted(value, facet)
 
 
 # Preterites are relevant only to the event verb in a past question.
