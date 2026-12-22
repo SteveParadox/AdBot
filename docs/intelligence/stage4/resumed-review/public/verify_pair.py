@@ -10,6 +10,7 @@ DOC_HASH = "b1e5e9dad42257fa73c0ba50983b04e2e93689a1e02442a5d6677b690efe16e0"
 REVISIONS = {
     "main": "037d7f37781b2b7fd56c224950f774dfc787840e",
     "assembled": "e03739f3812fbe0a86094e0fba3651fa480826e0",
+    "redirect": "99ea4796a085b3a9801422b547eb379d2f700600",
 }
 
 

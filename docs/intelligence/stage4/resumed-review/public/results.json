@@ -197,5 +197,102 @@
       "exports": 18,
       "duplicates": 0
     }
+  },
+  "redirect": {
+    "commit": "99ea4796a085b3a9801422b547eb379d2f700600",
+    "cases": 8,
+    "distinct": 5,
+    "all_attempts_pass_by_objective": {
+      "n": 5,
+      "positive": 5,
+      "rate": 1.0,
+      "wilson": [
+        0.56552,
+        1
+      ]
+    },
+    "completion": {
+      "n": 8,
+      "positive": 8,
+      "rate": 1.0,
+      "wilson": [
+        0.67559,
+        1
+      ]
+    },
+    "completed_by_worker": 8,
+    "false_success_per_attempt": {
+      "n": 8,
+      "positive": 0,
+      "rate": 0.0,
+      "wilson": [
+        0,
+        0.32441
+      ]
+    },
+    "false_success_per_report": {
+      "n": 8,
+      "positive": 0,
+      "rate": 0.0,
+      "wilson": [
+        0,
+        0.32441
+      ]
+    },
+    "expected_terms": {
+      "n": 8,
+      "positive": 8,
+      "rate": 1.0,
+      "wilson": [
+        0.67559,
+        1
+      ]
+    },
+    "citation_match": {
+      "n": 9,
+      "positive": 9,
+      "rate": 1.0,
+      "wilson": [
+        0.70085,
+        1
+      ]
+    },
+    "model_dispatches": 16,
+    "http": {
+      "200": 16
+    },
+    "worker": {
+      "p50_s": 22.5145,
+      "p95_s": 36.731,
+      "total_s": 186.919
+    },
+    "successful_dispatch": {
+      "p50_s": 0.616,
+      "p95_s": 1.029,
+      "total_s": 10.368
+    },
+    "tokens_reported": {
+      "input": 22782,
+      "output": 2455
+    },
+    "tokens_per_strict_pass": 3154.625,
+    "dispatches_per_strict_pass": 2.0,
+    "pacing_s": 51.433,
+    "decision_steps": {
+      "COMPLETE": 8,
+      "NAVIGATE": 2
+    },
+    "controls": {
+      "worker": {
+        "p50_s": 8.223,
+        "p95_s": 14.859,
+        "total_s": 89.282
+      },
+      "rows": 198,
+      "fields": 786,
+      "pages": 15,
+      "exports": 18,
+      "duplicates": 0
+    }
   }
 }

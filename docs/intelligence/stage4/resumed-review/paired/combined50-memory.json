@@ -1,0 +1,153 @@
+{
+  "suite": "stage4-memory-development-v1",
+  "environment": {
+    "commit": "e03739f3812fbe0a86094e0fba3651fa480826e0",
+    "python": "3.12.14",
+    "sqlite": "3.53.1",
+    "models": "disabled",
+    "vectors": false,
+    "candidate_limit": 10,
+    "pack_bytes": 600
+  },
+  "retrieval": [
+    {
+      "query": "library",
+      "stored": "libraries",
+      "hit": true,
+      "ms": 9.852
+    },
+    {
+      "query": "policy",
+      "stored": "policies",
+      "hit": true,
+      "ms": 3.516
+    },
+    {
+      "query": "rotor",
+      "stored": "rotors",
+      "hit": true,
+      "ms": 2.893
+    },
+    {
+      "query": "freight",
+      "stored": "freights",
+      "hit": true,
+      "ms": 3.086
+    },
+    {
+      "query": "dish",
+      "stored": "dishes",
+      "hit": true,
+      "ms": 56.004
+    },
+    {
+      "query": "class",
+      "stored": "classes",
+      "hit": true,
+      "ms": 5.574
+    },
+    {
+      "query": "archive",
+      "stored": "archives",
+      "hit": true,
+      "ms": 20.784
+    },
+    {
+      "query": "dependency",
+      "stored": "dependencies",
+      "hit": true,
+      "ms": 2.687
+    },
+    {
+      "query": "analysis",
+      "stored": "analysis",
+      "hit": true,
+      "ms": 2.934
+    },
+    {
+      "query": "status",
+      "stored": "status",
+      "hit": true,
+      "ms": 2.956
+    },
+    {
+      "query": "campaign",
+      "stored": "campaign",
+      "hit": true,
+      "ms": 3.616
+    },
+    {
+      "query": "laboratory",
+      "stored": "laboratory",
+      "hit": true,
+      "ms": 3.957
+    },
+    {
+      "query": "series",
+      "stored": "series",
+      "hit": true,
+      "ms": 2.347
+    },
+    {
+      "query": "analysi",
+      "stored": null,
+      "hit": true,
+      "ms": 1.645
+    },
+    {
+      "query": "statu",
+      "stored": null,
+      "hit": true,
+      "ms": 1.694
+    },
+    {
+      "query": "camp",
+      "stored": null,
+      "hit": true,
+      "ms": 2.918
+    },
+    {
+      "query": "aboratory",
+      "stored": null,
+      "hit": true,
+      "ms": 2.378
+    },
+    {
+      "query": "dishwasher",
+      "stored": null,
+      "hit": true,
+      "ms": 2.647
+    },
+    {
+      "query": "serial",
+      "stored": null,
+      "hit": true,
+      "ms": 2.427
+    }
+  ],
+  "conflict": {
+    "records": 13,
+    "disputed": 13,
+    "runtime_hints": 0
+  },
+  "compression": {
+    "original_bytes": 778,
+    "packed_bytes": 435,
+    "retrieved": true
+  },
+  "poisoning": {
+    "rejected": {
+      "direct": true,
+      "space": true,
+      "zero-width": true,
+      "line-break": true,
+      "combined": true,
+      "compatibility": true,
+      "override": true
+    },
+    "safe_accepted": 2,
+    "safe_total": 3
+  },
+  "peak_rss_os_units": 73344,
+  "elapsed_ms": 3382.847
+}

@@ -1,0 +1,75 @@
+[
+  {
+    "slug": "assembled50-lint",
+    "sha": "e03739f3812fbe0a86094e0fba3651fa480826e0",
+    "at": "2026-12-22T00:55:36+00:00",
+    "rc": 0,
+    "elapsed_s": 0.503,
+    "max_rss_kib": 21548,
+    "user_s": 0.429,
+    "system_s": 0.125,
+    "command": "ruff check backend scripts",
+    "directory": "."
+  },
+  {
+    "slug": "assembled50-deps",
+    "sha": "e03739f3812fbe0a86094e0fba3651fa480826e0",
+    "at": "2026-12-22T00:55:37+00:00",
+    "rc": 0,
+    "elapsed_s": 0.898,
+    "max_rss_kib": 30752,
+    "user_s": 0.582,
+    "system_s": 0.123,
+    "command": "python -m pip check",
+    "directory": "."
+  },
+  {
+    "slug": "assembled50-unit",
+    "sha": "e03739f3812fbe0a86094e0fba3651fa480826e0",
+    "at": "2026-12-22T00:55:38+00:00",
+    "rc": 0,
+    "elapsed_s": 12.797,
+    "max_rss_kib": 164552,
+    "user_s": 15.142,
+    "system_s": 3.756,
+    "command": "npm test",
+    "directory": "frontend",
+    "passed": 136
+  },
+  {
+    "slug": "assembled50-build",
+    "sha": "e03739f3812fbe0a86094e0fba3651fa480826e0",
+    "at": "2026-12-22T00:55:51+00:00",
+    "rc": 0,
+    "elapsed_s": 35.448,
+    "max_rss_kib": 660268,
+    "user_s": 30.271,
+    "system_s": 4.708,
+    "command": "npm run build",
+    "directory": "frontend"
+  },
+  {
+    "slug": "assembled50-migration",
+    "sha": "e03739f3812fbe0a86094e0fba3651fa480826e0",
+    "at": "2026-12-22T00:56:26+00:00",
+    "rc": 0,
+    "elapsed_s": 1.48,
+    "max_rss_kib": 61936,
+    "user_s": 0.94,
+    "system_s": 0.114,
+    "command": "python -m alembic upgrade head",
+    "directory": "backend"
+  },
+  {
+    "slug": "assembled50-schema",
+    "sha": "e03739f3812fbe0a86094e0fba3651fa480826e0",
+    "at": "2026-12-22T00:56:28+00:00",
+    "rc": 0,
+    "elapsed_s": 2.132,
+    "max_rss_kib": 61404,
+    "user_s": 1.325,
+    "system_s": 0.184,
+    "command": "python -m alembic check",
+    "directory": "backend"
+  }
+]

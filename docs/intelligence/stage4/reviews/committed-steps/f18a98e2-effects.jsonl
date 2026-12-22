@@ -1,0 +1,4 @@
+{"after_next_attempt": {"blocked_duplicates": 1, "confirmed": 1, "uncertain": 0}, "cancel": false, "rollback": false, "status": "queued", "step": "succeeded", "summary": {"blocked_duplicates": 0, "confirmed": 1, "uncertain": 0}}
+{"cancel": true, "rollback": false, "status": "cancelled", "step": "succeeded", "summary": {"blocked_duplicates": 0, "confirmed": 1, "uncertain": 0}}
+{"cancel": false, "rollback": true, "status": "failed", "step": "interrupted", "summary": {"blocked_duplicates": 0, "confirmed": 0, "uncertain": 1}}
+{"cancel": true, "rollback": true, "status": "cancelled", "step": "interrupted", "summary": {"blocked_duplicates": 0, "confirmed": 0, "uncertain": 1}}
