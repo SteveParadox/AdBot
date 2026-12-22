@@ -6,6 +6,14 @@ from app.research.requirements import facets
 from test_factual_obligations import fixture
 
 
+@pytest.mark.parametrize("qualifier", ["cancelled", "canceled", "postponed", "provisional", "approximate"])
+def test_withdrawn_or_approximate_time_cannot_confirm_a_clock(qualifier):
+    question = "What time does Gold Hall open?"
+    claims, rows = fixture(f"Gold Hall opens at 09:00 ({qualifier}).")
+    assert not answers_time(question, claims)
+    assert not facet_hits(facets(question)[0], passages(rows))
+
+
 @pytest.mark.parametrize("question,valid,other", [
     ("Give the opening time of Birch Centre.", "Birch Centre opens at 09:30.",
      "The shop opposite Birch Centre opens at 09:30."),

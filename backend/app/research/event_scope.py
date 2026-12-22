@@ -17,6 +17,7 @@ _LINK = re.compile(
 _UNCERTAIN = re.compile(
     r"\b(?:unless|pending|might|could|would|possibly|potentially|probably|likely|perhaps|"
     r"subject to|proposed|expected|anticipated|estimated|tentative(?:ly)?|plans? to|planned to|hopes? to|"
+    r"cancelled|canceled|postponed|provisional(?:ly)?|unconfirmed|approximate(?:ly)?|"
     r"used to|formerly|previously|if)\b"
 )
 _ATTRIBUTE = re.compile(r"^(?:dates?|days?|times?|months?|years?)\b *")
