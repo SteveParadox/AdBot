@@ -1,0 +1,603 @@
+[
+  {
+    "goal": "Click the mock ad for Alpine Coffee once and verify that the Alpine Coffee landing page opens.",
+    "admission": 201,
+    "events": [
+      "/robots.txt",
+      "/news"
+    ],
+    "calls": [],
+    "status": "failed",
+    "error": "Agent recovery budget exhausted; inspect failed steps",
+    "steps": [
+      [
+        null,
+        "failed",
+        null
+      ],
+      [
+        null,
+        "failed",
+        null
+      ],
+      [
+        null,
+        "failed",
+        null
+      ]
+    ],
+    "verified": null,
+    "seconds": 8.53,
+    "revision": "037d7f37781b2b7fd56c224950f774dfc787840e",
+    "branch": "main",
+    "trial": "d",
+    "fixture": "redirect",
+    "trusted_count": 0,
+    "landing_requests": 0
+  },
+  {
+    "goal": "Click the mock ad for Alpine Coffee once and verify that the Alpine Coffee landing page opens.",
+    "admission": 201,
+    "events": [
+      "/robots.txt",
+      "/news",
+      "/trusted"
+    ],
+    "calls": [
+      [
+        400,
+        "openai/gpt-oss-20b"
+      ],
+      [
+        200,
+        "openai/gpt-oss-20b"
+      ]
+    ],
+    "tokens": [
+      6322,
+      2188
+    ],
+    "status": "failed",
+    "error": "Input may have modified external state; inspect the failed action before starting another task",
+    "steps": [
+      [
+        "CLICK",
+        "failed",
+        "Input may have modified external state; inspect the failed action before starting another task"
+      ]
+    ],
+    "verified": null,
+    "seconds": 5.43,
+    "revision": "037d7f37781b2b7fd56c224950f774dfc787840e",
+    "branch": "main",
+    "trial": "e",
+    "fixture": "redirect",
+    "trusted_count": 1,
+    "landing_requests": 0
+  },
+  {
+    "goal": "Click the mock ad for Alpine Coffee once and verify that the Alpine Coffee landing page opens.",
+    "admission": 201,
+    "events": [
+      "/robots.txt",
+      "/news",
+      "trusted_click",
+      "/coffee"
+    ],
+    "calls": [
+      [
+        400,
+        "openai/gpt-oss-20b",
+        null
+      ],
+      [
+        429,
+        "openai/gpt-oss-20b",
+        "2"
+      ],
+      [
+        200,
+        "openai/gpt-oss-20b",
+        null
+      ],
+      [
+        429,
+        "openai/gpt-oss-20b",
+        "1"
+      ],
+      [
+        400,
+        "openai/gpt-oss-20b",
+        null
+      ],
+      [
+        429,
+        "openai/gpt-oss-20b",
+        "15"
+      ]
+    ],
+    "tokens": [
+      10141,
+      3932
+    ],
+    "status": "failed",
+    "error": "Agent recovery budget exhausted; inspect failed steps",
+    "steps": [
+      [
+        "CLICK",
+        "succeeded",
+        null
+      ],
+      [
+        "OBSERVE",
+        "succeeded",
+        null
+      ],
+      [
+        null,
+        "failed",
+        "Model provider returned HTTP 429"
+      ],
+      [
+        null,
+        "failed",
+        "Provider throttling: shared quota; retry after 14.8s"
+      ],
+      [
+        null,
+        "failed",
+        "Provider throttling: shared quota; retry after 14.7s"
+      ]
+    ],
+    "verified": null,
+    "seconds": 12.09,
+    "revision": "037d7f37781b2b7fd56c224950f774dfc787840e",
+    "branch": "main",
+    "trial": "h",
+    "fixture": "direct",
+    "trusted_count": 1,
+    "landing_requests": 1
+  },
+  {
+    "goal": "Click the mock ad for Alpine Coffee once and verify that the Alpine Coffee landing page opens.",
+    "admission": 201,
+    "events": [
+      "/robots.txt",
+      "/news",
+      "trusted_click",
+      "/coffee"
+    ],
+    "calls": [
+      [
+        200,
+        "openai/gpt-oss-20b",
+        null
+      ],
+      [
+        200,
+        "openai/gpt-oss-20b",
+        null
+      ],
+      [
+        200,
+        "openai/gpt-oss-20b",
+        null
+      ],
+      [
+        200,
+        "openai/gpt-oss-20b",
+        null
+      ],
+      [
+        200,
+        "openai/gpt-oss-20b",
+        null
+      ],
+      [
+        200,
+        "openai/gpt-oss-20b",
+        null
+      ],
+      [
+        200,
+        "openai/gpt-oss-20b",
+        null
+      ]
+    ],
+    "tokens": [
+      18184,
+      1598
+    ],
+    "status": "failed",
+    "error": "Agent recovery budget exhausted; inspect failed steps",
+    "steps": [
+      [
+        "CLICK",
+        "succeeded",
+        null
+      ],
+      [
+        "OBSERVE",
+        "succeeded",
+        null
+      ],
+      [
+        null,
+        "failed",
+        "Model response did not match the required JSON schema"
+      ],
+      [
+        "CAPTURE_RECORDS",
+        "failed",
+        "The selected record group was not offered in this observation"
+      ],
+      [
+        null,
+        "failed",
+        "Model response did not match the required JSON schema"
+      ]
+    ],
+    "verified": null,
+    "seconds": 218.93,
+    "revision": "037d7f37781b2b7fd56c224950f774dfc787840e",
+    "branch": "main",
+    "trial": "i",
+    "fixture": "direct",
+    "trusted_count": 1,
+    "landing_requests": 1
+  },
+  {
+    "goal": "Click the mock ad for Alpine Coffee once and verify that the Alpine Coffee landing page opens.",
+    "admission": 201,
+    "events": [
+      "/robots.txt",
+      "/news"
+    ],
+    "calls": [],
+    "status": "failed",
+    "error": "Agent recovery budget exhausted; inspect failed steps",
+    "steps": [
+      [
+        null,
+        "failed",
+        null
+      ],
+      [
+        null,
+        "failed",
+        null
+      ],
+      [
+        null,
+        "failed",
+        null
+      ]
+    ],
+    "verified": null,
+    "seconds": 8.47,
+    "revision": "bd18c919adf20ecbad8b84532735aa9b05aa715a",
+    "branch": "pr48",
+    "trial": "d",
+    "fixture": "redirect",
+    "trusted_count": 0,
+    "landing_requests": 0
+  },
+  {
+    "goal": "Click the mock ad for Alpine Coffee once and verify that the Alpine Coffee landing page opens.",
+    "admission": 201,
+    "events": [
+      "/robots.txt",
+      "/news"
+    ],
+    "calls": [
+      [
+        429,
+        "openai/gpt-oss-20b"
+      ]
+    ],
+    "tokens": [
+      0,
+      0
+    ],
+    "status": "failed",
+    "error": "Agent recovery budget exhausted; inspect failed steps",
+    "steps": [
+      [
+        null,
+        "failed",
+        "Model provider returned HTTP 429"
+      ],
+      [
+        null,
+        "failed",
+        "Provider throttling: shared quota; retry after 6.8s"
+      ],
+      [
+        null,
+        "failed",
+        "Provider throttling: shared quota; retry after 6.6s"
+      ]
+    ],
+    "verified": null,
+    "seconds": 2.99,
+    "revision": "bd18c919adf20ecbad8b84532735aa9b05aa715a",
+    "branch": "pr48",
+    "trial": "e",
+    "fixture": "redirect",
+    "trusted_count": 0,
+    "landing_requests": 0
+  },
+  {
+    "goal": "Click the mock ad for Alpine Coffee once and verify that the Alpine Coffee landing page opens.",
+    "admission": 201,
+    "events": [
+      "/robots.txt",
+      "/news"
+    ],
+    "calls": [
+      [
+        400,
+        "openai/gpt-oss-20b",
+        null
+      ],
+      [
+        429,
+        "openai/gpt-oss-20b",
+        "16"
+      ]
+    ],
+    "tokens": [
+      3831,
+      1800
+    ],
+    "status": "failed",
+    "error": "Agent recovery budget exhausted; inspect failed steps",
+    "steps": [
+      [
+        null,
+        "failed",
+        "Model provider returned HTTP 429"
+      ],
+      [
+        null,
+        "failed",
+        "Provider throttling: shared quota; retry after 15.9s"
+      ],
+      [
+        null,
+        "failed",
+        "Provider throttling: shared quota; retry after 15.7s"
+      ]
+    ],
+    "verified": null,
+    "seconds": 3.61,
+    "revision": "bd18c919adf20ecbad8b84532735aa9b05aa715a",
+    "branch": "pr48",
+    "trial": "f",
+    "fixture": "direct",
+    "trusted_count": 0,
+    "landing_requests": 0
+  },
+  {
+    "goal": "Click the mock ad for Alpine Coffee once and verify that the Alpine Coffee landing page opens.",
+    "admission": 201,
+    "events": [
+      "/robots.txt",
+      "/news"
+    ],
+    "calls": [
+      [
+        429,
+        "openai/gpt-oss-20b",
+        "2"
+      ],
+      [
+        400,
+        "openai/gpt-oss-20b",
+        null
+      ],
+      [
+        429,
+        "openai/gpt-oss-20b",
+        "20"
+      ]
+    ],
+    "tokens": [
+      3831,
+      1800
+    ],
+    "status": "failed",
+    "error": "Agent recovery budget exhausted; inspect failed steps",
+    "steps": [
+      [
+        null,
+        "failed",
+        "Model provider returned HTTP 429"
+      ],
+      [
+        null,
+        "failed",
+        "Provider throttling: shared quota; retry after 19.7s"
+      ],
+      [
+        null,
+        "failed",
+        "Provider throttling: shared quota; retry after 19.4s"
+      ]
+    ],
+    "verified": null,
+    "seconds": 5.77,
+    "revision": "bd18c919adf20ecbad8b84532735aa9b05aa715a",
+    "branch": "pr48",
+    "trial": "g",
+    "fixture": "direct",
+    "trusted_count": 0,
+    "landing_requests": 0
+  },
+  {
+    "goal": "Click the mock ad for Alpine Coffee once and verify that the Alpine Coffee landing page opens.",
+    "admission": 201,
+    "events": [
+      "/robots.txt",
+      "/news",
+      "trusted_click",
+      "/coffee"
+    ],
+    "calls": [
+      [
+        400,
+        "openai/gpt-oss-20b",
+        null
+      ],
+      [
+        200,
+        "openai/gpt-oss-20b",
+        null
+      ],
+      [
+        429,
+        "openai/gpt-oss-20b",
+        "8"
+      ],
+      [
+        400,
+        "openai/gpt-oss-20b",
+        null
+      ],
+      [
+        429,
+        "openai/gpt-oss-20b",
+        "29"
+      ]
+    ],
+    "tokens": [
+      10103,
+      3964
+    ],
+    "status": "failed",
+    "error": "Agent recovery budget exhausted; inspect failed steps",
+    "steps": [
+      [
+        "CLICK",
+        "succeeded",
+        null
+      ],
+      [
+        "OBSERVE",
+        "succeeded",
+        null
+      ],
+      [
+        null,
+        "failed",
+        "Model provider returned HTTP 429"
+      ],
+      [
+        null,
+        "failed",
+        "Provider throttling: shared quota; retry after 28.8s"
+      ],
+      [
+        null,
+        "failed",
+        "Provider throttling: shared quota; retry after 28.6s"
+      ]
+    ],
+    "verified": null,
+    "seconds": 15.7,
+    "revision": "bd18c919adf20ecbad8b84532735aa9b05aa715a",
+    "branch": "pr48",
+    "trial": "h",
+    "fixture": "direct",
+    "trusted_count": 1,
+    "landing_requests": 1
+  },
+  {
+    "goal": "Click the mock ad for Alpine Coffee once and verify that the Alpine Coffee landing page opens.",
+    "admission": 201,
+    "events": [
+      "/robots.txt",
+      "/news",
+      "trusted_click",
+      "/coffee"
+    ],
+    "calls": [
+      [
+        200,
+        "openai/gpt-oss-20b",
+        null
+      ],
+      [
+        200,
+        "openai/gpt-oss-20b",
+        null
+      ],
+      [
+        200,
+        "openai/gpt-oss-20b",
+        null
+      ],
+      [
+        200,
+        "openai/gpt-oss-20b",
+        null
+      ],
+      [
+        200,
+        "openai/gpt-oss-20b",
+        null
+      ],
+      [
+        200,
+        "openai/gpt-oss-20b",
+        null
+      ],
+      [
+        200,
+        "openai/gpt-oss-20b",
+        null
+      ]
+    ],
+    "tokens": [
+      18112,
+      1148
+    ],
+    "status": "failed",
+    "error": "Agent recovery budget exhausted; inspect failed steps",
+    "steps": [
+      [
+        "CLICK",
+        "succeeded",
+        null
+      ],
+      [
+        "OBSERVE",
+        "succeeded",
+        null
+      ],
+      [
+        null,
+        "failed",
+        "Model response did not match the required JSON schema"
+      ],
+      [
+        null,
+        "failed",
+        "Model response did not match the required JSON schema"
+      ],
+      [
+        null,
+        "failed",
+        "Model response did not match the required JSON schema"
+      ]
+    ],
+    "verified": null,
+    "seconds": 218.56,
+    "revision": "bd18c919adf20ecbad8b84532735aa9b05aa715a",
+    "branch": "pr48",
+    "trial": "i",
+    "fixture": "direct",
+    "trusted_count": 1,
+    "landing_requests": 1
+  }
+]
