@@ -1,0 +1,116 @@
+{
+  "revision": "b90ba022822a91b3667522e6907db333ff698245",
+  "pytest_s": 71.473,
+  "selected": {
+    "pass": 734
+  },
+  "by_module": {
+    "test_research": {
+      "pass": 60
+    },
+    "test_research_attribution": {
+      "pass": 30
+    },
+    "test_research_boundaries": {
+      "pass": 28
+    },
+    "test_research_breadth": {
+      "pass": 46
+    },
+    "test_research_clause_scope": {
+      "pass": 49
+    },
+    "test_research_comparisons": {
+      "pass": 21
+    },
+    "test_research_completion_quality": {
+      "pass": 5
+    },
+    "test_research_direct": {
+      "pass": 6
+    },
+    "test_research_gaps": {
+      "pass": 7
+    },
+    "test_research_graph": {
+      "pass": 68
+    },
+    "test_research_integrity": {
+      "pass": 14
+    },
+    "test_research_measurements": {
+      "pass": 9
+    },
+    "test_research_measures": {
+      "pass": 47
+    },
+    "test_research_memory": {
+      "pass": 10
+    },
+    "test_research_modifier_scope": {
+      "pass": 7
+    },
+    "test_research_objective": {
+      "pass": 25
+    },
+    "test_research_observations": {
+      "pass": 1
+    },
+    "test_research_ordering": {
+      "pass": 16
+    },
+    "test_research_origins": {
+      "pass": 10
+    },
+    "test_research_pdf": {
+      "pass": 11
+    },
+    "test_research_pipeline": {
+      "pass": 5
+    },
+    "test_research_predicates": {
+      "pass": 60
+    },
+    "test_research_publication": {
+      "pass": 40
+    },
+    "test_research_ranking": {
+      "pass": 8
+    },
+    "test_research_rate_operators": {
+      "pass": 8
+    },
+    "test_research_recovery": {
+      "pass": 6
+    },
+    "test_research_reopen": {
+      "pass": 9
+    },
+    "test_research_scope": {
+      "pass": 30
+    },
+    "test_research_shopping": {
+      "pass": 24
+    },
+    "test_research_statements": {
+      "pass": 32
+    },
+    "test_research_synthesis": {
+      "pass": 10
+    },
+    "test_research_table_navigation": {
+      "pass": 16
+    },
+    "test_research_tables": {
+      "pass": 16
+    }
+  },
+  "process": {
+    "at": "2026-12-22T00:00:07+00:00",
+    "elapsed_s": 76.535,
+    "max_rss_kib": 185980,
+    "user_s": 46.602,
+    "system_s": 3.801,
+    "rc": 0
+  }
+}
