@@ -306,7 +306,10 @@ def export(job_id, token, stop=None):
         request = _request(job, artifact, dataset)
         if job.execution_state.get("export_request", request) != request:
             raise ValueError("Interrupted export no longer matches its original selection")
-        filename = uid() + "." + kind
+        # A missing older file can still have a live database receipt. Bind
+        # each attempt to its job without putting a job ID in the pathname.
+        name = hashlib.sha256(f"{job.id}\0{uid()}".encode()).hexdigest()
+        filename = name + "." + kind
         _admit(session, job)
         job.execution_state = {**job.execution_state, "export_filename": filename, "export_request": request}
 
@@ -501,14 +504,6 @@ def cleanup(session):
     from ..db import Dataset, DataChange, ExtractionIssue
 
     now = time.time()
-    for row in session.scalars(
-        select(DatasetExport)
-        .join(Job, Job.id == DatasetExport.job_id)
-        .where(DatasetExport.expires_at < now, Job.status.in_(["completed", "failed", "cancelled"]))
-    ):
-        if row.filename:
-            (settings().artifact_dir / "exports" / row.filename).unlink(missing_ok=True)
-            row.filename = None
     active_files = {
         job.execution_state.get("export_filename")
         for job in session.scalars(
@@ -521,6 +516,17 @@ def cleanup(session):
         DatasetExport.filename.is_not(None), DatasetExport.expires_at >= now,
     )))
     root = settings().artifact_dir / "exports"
+    for row in session.scalars(
+        select(DatasetExport)
+        .join(Job, Job.id == DatasetExport.job_id)
+        .where(DatasetExport.expires_at < now, Job.status.in_(["completed", "failed", "cancelled"]))
+    ):
+        if row.filename:
+            # Legacy rows may share a path with another live delivery.
+            path = root / row.filename
+            if row.filename == path.name and row.filename not in active_files:
+                path.unlink(missing_ok=True)
+            row.filename = None
     if root.exists():
         for path in root.iterdir():
             if path.is_file() and path.suffix in {".json", ".csv"} and path.name not in active_files:
