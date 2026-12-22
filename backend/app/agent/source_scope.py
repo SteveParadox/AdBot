@@ -271,6 +271,7 @@ def _explicit_actor(text, full, short):
 def _consistent_actor(name, rows, question, anchor):
     """Only a bound field or pronoun may inherit the destination's identity."""
     from ..research.coverage import attributed_event
+    from ..research.event_scope import standalone_calendar
     from ..research.requirements import facets, terms
     from ..research.statements import statements
 
@@ -292,11 +293,17 @@ def _consistent_actor(name, rows, question, anchor):
             if different:
                 return False
             if pronoun := re.match(r"^(?:he|she|it|they)\b", part, re.I):
+                reference = {"he": "his", "she": "her", "it": "its", "they": "their"}
+                actor = pronoun[0].casefold()
+                if not re.search(rf"\b(?:{actor}|{reference[actor]})\b", question, re.I):
+                    return False
                 if events and not attributed_event(part, events, name, (pronoun[0],)):
                     return False
                 continue
             label, sep, value = part.partition(":")
             if not sep or not value.strip() or len(label) > 60:
+                return False
+            if any(not standalone_calendar(value, facet.kind) for facet in events):
                 return False
             # Date granularity can be explicit in the label and implicit
             # in a when-question. Never drop a foreign actor from a label.
