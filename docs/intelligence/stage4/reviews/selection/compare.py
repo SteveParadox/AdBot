@@ -61,6 +61,11 @@ def measure(run):
                 "missed_prohibitions": sum(x[stage] for x in run["raw"] if x["label"] in panel.DENY),
                 "improper_denials": sum(not x[stage] for x in run["raw"] if x["label"] in panel.ALLOW),
             }
+    elif run["kind"] == "checkpoint":
+        row, = run["raw"]
+        data["query_allowed"] = row["query_allowed"]
+        data["query_retained"] = row["query_retained"]
+        data["ordinary_read_preserved"] = row["pagination_allowed"] and row["pagination_retained"]
     else:
         traces = [row["resume"] or row["initial"] for row in run["raw"]]
         data.update(reviews=sum(row["review_count"] for row in traces) + sum(bool(x["resume"]) for x in run["raw"]),
@@ -81,10 +86,11 @@ def movement(base, current):
 if __name__ == "__main__":
     baselines = {"selector": "assembled0", "browser": "browser1", "fields": "field0",
                  "subject": "subject0", "supplement": "extra0", "cross": "cross0",
-                 "surface": "surface0", "typed": "typed0", "alternate": "r5-alternate"}
+                 "surface": "surface0", "typed": "typed0", "alternate": "r5-alternate",
+                 "checkpoint": "r6-checkpoint"}
     trials = {f.stem.removeprefix("selection-"): json.loads(f.read_text()) for f in sorted(HERE.glob("*.json"))}
     report = {"limits": "Wilson intervals are nominal. Repeated fixtures are dependent and selected for diagnosis.",
-              "relative_to": baselines, "trials": {}}
+              "relative_to": {kind: ref for kind, ref in baselines.items() if ref in trials}, "trials": {}}
     for key, run in trials.items():
         prior = trials[baselines[run["kind"]]]
         report["trials"][key] = {**measure(run), **movement(prior, run)}
