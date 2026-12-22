@@ -8,6 +8,7 @@ from urllib.parse import parse_qsl, urlsplit
 from .classification import explicit_topic, non_prompt_excerpt, primary_chatbot_role
 from ..document_status import usable_document
 from .contracts import Decision, Target
+from .membership import observed, membership_conflict
 from .routing import collection_kinds, collection_topic, directory_intent, words  # noqa: F401
 
 _CHATBOT = re.compile(r"\b(?:ai\s+)?chatbot(?:s)?\b|\bconversational\s+ai\b", re.I)
@@ -168,11 +169,17 @@ READ_DIRECTORY = r"""({limit=250, table=false}={}) => {
 
 
 def _classify(entity, row):
-    if collection_kinds(entity) == {"prompts"}:
+    if not entity.startswith("exact_") and collection_kinds(entity) == {"prompts"}:
         quote = non_prompt_excerpt(row)
         if quote:
             return "excluded", quote
-    if entity.startswith("semantic:"):
+    if entity.startswith(("semantic:", "exact_label:", "exact_tag:")):
+        result = observed(entity, row)
+        if result["prediction"] != "unknown":
+            return ("match" if result["prediction"] == "match" else "excluded"), result["evidence"]
+        if (not collection_kinds(entity) or not entity.startswith("semantic:")
+                or result["method"] != "insufficient"):
+            return "unknown", None
         return explicit_topic(row, collection_topic(entity))
     if not entity.startswith("ai chatbot"):
         return "match", None
@@ -201,7 +208,7 @@ def directory_link(element, entity=None):
         r"(?:$|\s+(?:browse|directory|catalog|library|find|discover)\b)", name,
     )
     if entity and entity.startswith("semantic:") and not collection_kinds(entity):
-        return words(name) == words(entity.removeprefix("semantic:"))
+        return words(name) == words(entity.removeprefix("semantic:").partition(" excluding ")[0])
     kind = "rows" if match and match[1] == "tables" else (match[1] if match else None)
     expected = collection_kinds(entity)
     return bool(kind and (not expected or kind in expected))
@@ -214,7 +221,7 @@ def matching_collection(entity, batch):
     if expected:
         return batch.get("kind") in expected
     if entity.startswith("semantic:"):
-        return words(batch.get("label", "")) == words(entity.removeprefix("semantic:"))
+        return words(batch.get("label", "")) == words(entity.removeprefix("semantic:").partition(" excluding ")[0])
     return True
 
 
@@ -324,6 +331,9 @@ class DirectoryCollection:
             record_ids.add(key)
             observed, classification_quote = _classify(self.entity, row)
             entry = {key: row[key] for key in ("name", "category", "description", "quote")}
+            if (observed == "unknown" and self.entity.startswith("semantic:")
+                    and membership_conflict(self.entity, row)):
+                entry["classification_conflict"] = True
             if row.get("topics"):
                 entry["topics"] = row["topics"]
             if self.entity == "table rows":
@@ -491,6 +501,14 @@ def directory_result(state, reason=None):
         "extraction_complete": bool(state.get("pages") and not state.get("truncated") and not state.get("resource_limit")),
         "entity_correctness": bool(state.get("source_relevance") and all(row["classification"] != "unknown" for row in rows)),
     }
+    entity = state.get("entity", "")
+    if entity.startswith(("exact_tag:", "exact_label:")) or " excluding " in entity:
+        # A restored decision must still follow from its own observed
+        # fields, including when "excluded" would mask a missing record.
+        checks["entity_correctness"] &= all(
+            _classify(entity, row) == (row["classification"], row.get("classification_quote"))
+            for row in rows
+        )
     complete = reason is None and all(checks.values())
     name = "prompt catalog" if state.get("collection_kind") == "prompts" else "visible directory"
     explanation = (reason or "The requested collection could not be verified" if not complete else

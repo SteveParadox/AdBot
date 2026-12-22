@@ -1158,7 +1158,8 @@ class AgentRunner(Runner):
 
         config = settings()
         state = directory.state
-        if config.ai_provider == "disabled" or not config.agent_classification_max_calls:
+        if (config.ai_provider == "disabled" or not config.agent_classification_max_calls
+                or directory.entity.startswith(("exact_label:", "exact_tag:")) or " excluding " in directory.entity):
             return
         store = directory.save_classification
 
