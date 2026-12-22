@@ -13,7 +13,7 @@ GOAL = "Click the new exhibit for Harbor Glass once and verify that the Harbor G
 @pytest.mark.browser
 @pytest.mark.parametrize("case", [
     "plain", "event", "retry", "wrong", "modal", "redirect", "stale", "unavailable", "concealed", "switch",
-    "blocked", "ready", "busy", "subheading",
+    "blocked", "ready", "busy", "subheading", "aria_conflict", "aria_duplicate",
 ])
 async def test_after_click_provider_failure(client, agent_config, monkeypatch, case):  # noqa: F811
     visits = []
@@ -28,6 +28,10 @@ async def test_after_click_provider_failure(client, agent_config, monkeypatch, c
         <a href="/exhibit" onclick="if(event.isTrusted) document.cookie='clicked=yes; SameSite=Strict'">
         River Books — Mock Ad</a></aside>"""
         landing = "<title>River Books</title><h1>River Books landing page</h1><p>Welcome to River Books.</p>"
+    elif case == "aria_conflict":
+        link = '<a href="/exhibit" aria-label="Harbor Glass — New Exhibit">Another Exhibit</a>'
+    elif case == "aria_duplicate":
+        link += '<a href="/other" aria-label="Another Exhibit">Harbor Glass — New Exhibit</a>'
     elif case == "blocked":
         landing += "<p>404 Page not found</p>"
     elif case == "subheading":
@@ -100,6 +104,10 @@ async def test_after_click_provider_failure(client, agent_config, monkeypatch, c
     base = "/api/agent/tasks/" + task["id"]
     state = client.get(base).json()
     steps = client.get(base + "/steps").json()["items"]
+    if case.startswith("aria_"):
+        assert "/exhibit" not in visits and "/other" not in visits
+        assert state["status"] == "failed" and not state.get("result")
+        return
     assert visits.count("/exhibit") == 1, (visits, calls, state.get("error_message"))
     if case == "event":
         assert visits.count("trusted_click") == 1
