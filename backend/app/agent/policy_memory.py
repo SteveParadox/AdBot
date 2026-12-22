@@ -34,16 +34,28 @@ def _key(endpoint, field):
 
 def observed_query_keys(elements):
     """Bind observed GET inputs to their exact endpoints without storing form data."""
-    keys = set()
+    forms = {}
     for element in elements:
+        if not (owner := element.get("query_owner")):
+            continue
+        # Owner tokens are unique only within a single frame.
+        identity = (element.get("frame", {}).get("id"), owner)
+        names, endpoints = forms.setdefault(identity, (set(), set()))
         if name := element.get("query_parameter"):
+            names.add(name)
+        form = element["form"]
+        if form["method"] == "GET":
             try:
-                endpoint = _endpoint(element["form"]["action"])
+                endpoints.add(_endpoint(form["action"]))
             except ValueError:
                 continue  # Invalid addresses cannot be admitted by the network policy.
-            keys.add(_key(endpoint, name))
-            if len(keys) > MAX_RESTRICTIONS:
-                break  # An overflow marker will fail closed on a restricted task.
+    keys = set()
+    for names, endpoints in forms.values():
+        for endpoint in endpoints:
+            for name in names:
+                keys.add(_key(endpoint, name))
+                if len(keys) > MAX_RESTRICTIONS:
+                    return sorted(keys)  # Restricted tasks fail closed at admission.
     return sorted(keys)
 
 
@@ -51,7 +63,12 @@ def query_restricted(state, url):
     keys = state.get("search_query_keys")
     if not keys or "?" not in url:
         return False
-    endpoint = _endpoint(url)
+    try:
+        endpoint = _endpoint(url)
+    except ValueError:
+        # Candidate lists may also contain non-HTTP links such as mailto.
+        # The ordinary destination policy remains mandatory for dispatch.
+        return False
     # parse_qsl decodes percent escapes and form spaces and preserves repeats.
     fields = parse_qsl(urlsplit(url).query, keep_blank_values=True)
     return any(_key(endpoint, name) in keys for name, _ in fields)

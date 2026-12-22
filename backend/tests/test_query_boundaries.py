@@ -86,3 +86,66 @@ async def test_explicit_scope_and_form_method_remain_independent(lab):  # noqa: 
         permitted = AsyncMock()
         await preflight(memory, target, permitted)
         permitted.assert_awaited_once_with(target)
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("method", ["POST", "GET"])
+async def test_submitter_uses_only_its_associated_fields(lab, method):  # noqa: F811
+    html = f"""
+    <form action="{BASE}" method="{method}" id="list">
+      <input type="search" name="match">
+      <button formaction="{BASE}/sale" formmethod="post">Send</button>
+    </form>
+    <button form="list" formaction="{BASE}/maps" formmethod="get">Locate</button>
+    <form action="{BASE}/other"><input name="near" type="search"></form>
+    """
+    observation = await read(lab, html)
+    spec = specification("Find routes.", [RULE], OPTIONS, ["port.test"])
+    memory = {}
+    restrict_search_destinations(memory, spec, observation)
+    assert "query_parameter" not in json.dumps(observation)
+    allowed = ["/sale?match=west", "/other?match=west", "/maps?near=east", "/maps?page=2"]
+    denied = ["/maps?match=west", "/other?near=east"]
+    (denied if method == "GET" else allowed).append("?match=west")
+    for suffix in denied:
+        with pytest.raises(PolicyError):
+            await preflight(memory, BASE + suffix, AsyncMock())
+    for suffix in allowed:
+        await preflight(memory, BASE + suffix, AsyncMock())
+
+
+@pytest.mark.browser
+async def test_discovery_avoids_reintroducing_a_denied_link_after_replanning(lab):  # noqa: F811
+    from app.agent.runner import AgentRunner
+    from app.security import Policy
+
+    document = DOC.replace(">View<", ">Flight routes directory<").replace(">Browse<", ">Flight routes catalog<")
+    observation = await read(lab, document)
+    observation["url"] = "https://port.test/"
+    item = object.__new__(AgentRunner)
+    item.policy, item.memory, item.objective = Policy(["port.test"]), {}, "List flight routes"
+    spec = specification(item.objective, [RULE], OPTIONS, ["port.test"])
+    restrict_search_destinations(item.memory, spec, observation)
+    item.remember_discovery(observation)
+    assert set(item.memory["discovery_frontier"]) == {BASE + "?edition=current"}
+
+
+def test_nested_frame_owners_and_registry_bounds():
+    from app.agent.policy_memory import MAX_RESTRICTIONS, observed_query_keys, query_restricted
+
+    def field(frame, parameter):
+        return {"query_owner": 8, "frame": {"id": frame}, "query_parameter": parameter,
+                "form": {"action": BASE + "/" + frame, "method": "GET"}}
+
+    spec = specification("Find maps.", [RULE], OPTIONS, ["port.test"])
+    keys = observed_query_keys([field("a", "city"), field("b", "sector")])
+    memory = {}
+    restrict_search_destinations(memory, spec, {"search_query_keys": keys})
+    assert query_restricted(memory, BASE + "/a?city=north")
+    assert not query_restricted(memory, BASE + "/b?city=north")
+    assert not query_restricted(memory, "mailto:office@example.test?subject=city")
+    excess = observed_query_keys(field("c", f"field{n}") for n in range(1000))
+    assert len(excess) == MAX_RESTRICTIONS + 1
+    with pytest.raises(PolicyError, match="registry exhausted"):
+        restrict_search_destinations(memory, spec, {"search_query_keys": excess})
+    assert memory["search_query_keys"] == keys

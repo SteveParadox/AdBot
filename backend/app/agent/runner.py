@@ -1425,12 +1425,12 @@ class AgentRunner(Runner):
                             await self.checkpoint(controller)
                     if self.title_lookup_mode and not self.memory["evidence"]:
                         decision = title_navigation_candidate(observation, self.objective, self.policy,
-                                                              self.discovery_exclusions())
+                                                              self.discovery_exclusions(observation))
                     if requested_read:
                         decision = requested_read
                     if general_discovery and decision is None and not self.memory["evidence"]:
                         decision, opener_key = reads.general(
-                            observation, self.memory.get("discovery_frontier", {}), self.discovery_exclusions,
+                            observation, self.memory.get("discovery_frontier", {}), lambda: self.discovery_exclusions(observation),
                         )
                     if research and decision is None:
                         decision_origin = "evidence_acquisition"
@@ -2176,7 +2176,7 @@ class AgentRunner(Runner):
         if getattr(self, "factual_destination", None):
             return None
         return frontier_candidate(observed_frontier(self.memory), observation, self.policy,
-                                  self.discovery_exclusions())
+                                  self.discovery_exclusions(observation))
 
     def discovery_context(self, observation):
         return {
@@ -2192,8 +2192,14 @@ class AgentRunner(Runner):
         }
 
     def discovery_exclusions(self, observation=None):
+        from .policy_memory import query_restricted
+
+        # Avoid reintroducing a form-derived link after the restored frontier
+        # was pruned. Keep its parameters out of persisted policy state.
+        pending = {destination_key(e["href"]) for e in (observation or {}).get("elements", [])
+                   if e.get("href") and query_restricted(self.memory, e["href"])}
         retired = retired_sources(self.memory, observation or {}) if getattr(self, "factual_lookup", False) else set()
-        return retired | {destination_key(url) for url in self.memory.get("visited_urls", [])} | set(
+        return pending | retired | {destination_key(url) for url in self.memory.get("visited_urls", [])} | set(
             self.memory.get("rejected_collection_sources", [])
         ) | set(self.memory.get("policy_restrictions", {}))
 
@@ -2252,7 +2258,7 @@ class AgentRunner(Runner):
             if self.memory.get("planning", {}).get("specification", {}).get("permissions", {}).get("read_search"):
                 return None
             catalog = navigation_candidate(
-                observation, self.objective, self.policy, excluded=self.discovery_exclusions(),
+                observation, self.objective, self.policy, excluded=self.discovery_exclusions(observation),
                 minimum=8, catalog_only=True,
             )
             if catalog is not None:
@@ -2379,7 +2385,7 @@ class AgentRunner(Runner):
             len(evidence) == 1 and len(evidence[0].get("quote", "")) < 160 or any(
             not ids for ids in coverage(evidence, [], self.verification_criteria())["criteria"].values()
         )):
-            candidate = navigation_candidate(observation, self.objective, self.policy, excluded=self.discovery_exclusions())
+            candidate = navigation_candidate(observation, self.objective, self.policy, excluded=self.discovery_exclusions(observation))
             if candidate is not None:
                 return candidate
         if not self.comparison_mode:
@@ -2414,7 +2420,7 @@ class AgentRunner(Runner):
                     sources[destination_key(href)] = element.get("name", "")[:200]
             while len(sources) > 100:
                 sources.pop(next(iter(sources)))
-            excluded = self.discovery_exclusions()
+            excluded = self.discovery_exclusions(observation)
             for href, name in sources.items():
                 if href in excluded:
                     continue

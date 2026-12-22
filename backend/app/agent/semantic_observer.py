@@ -363,6 +363,13 @@ class Observer:
         self.secrets = secrets
 
         all_elements = data.pop("elements")
+        # Keep restrictions from the bounded scan even if a different window
+        # of controls is selected for interaction. Never publish raw wire names.
+        from .policy_memory import observed_query_keys
+        if keys := observed_query_keys(all_elements):
+            data["search_query_keys"] = keys
+        for element in all_elements:
+            element.pop("query_owner", None)
         def node_key(e):
             return f"{self.generation}:{e.get('frame', {}).get('id', 'top')}:{e['identity']}"
 
@@ -486,11 +493,6 @@ class Observer:
             self.expanded_nodes.update(item[0]["node_token"] for item in inspected)
             expansion.update(expansion="matched" if inspected else "exhausted",
                              matching_remaining=len(eligible) - len(inspected))
-        # Keep restrictions from the bounded scan even if a different window
-        # of controls is selected for interaction. Never publish raw wire names.
-        from .policy_memory import observed_query_keys
-        if keys := observed_query_keys(all_elements):
-            data["search_query_keys"] = keys
         data["elements"] = [
             {k: v for k, v in item.items() if k not in {"association", "identity", "query_parameter"}} for item, _, _ in inspected
         ]
