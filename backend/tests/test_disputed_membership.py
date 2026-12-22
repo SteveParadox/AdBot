@@ -236,3 +236,33 @@ def test_detached_background_does_not_supply_evidence_of_a_role(subject, activit
     for scores in itertools.product((.05, .1, .2, .4), (.05, .1, .35, .8, .9), (.05, .1, .35, .8)):
         if decision(activity, Model(*scores), subject=subject)["prediction"] != "match":
             assert decision(combined, Model(*scores), subject=subject)["prediction"] != "match"
+
+
+@pytest.mark.parametrize("subject,topic", [
+    ("remote instruction", "remote eligibility"),
+    ("certified lumber", "certified status"),
+    ("private offices", "private versus shared occupancy"),
+    ("evening care", "whether this runs in the mornings"),
+    ("electric tools", "battery vs petrol operation"),
+    ("summer jobs", "mandatory attendance during winter"),
+])
+def test_dispute_with_an_unresolved_property_cannot_be_cleared_by_different_head(subject, topic):
+    claim = f"We offer {subject}. Both accounts are in conflict about {topic}."
+    assert decision(claim, subject=subject)["prediction"] == "unknown"
+
+
+@pytest.mark.parametrize("subject,detail", [
+    ("electric engine", "the energy source"),
+    ("wooden cupboard", "materials"),
+])
+def test_bare_descriptions_cannot_resolve_an_unattributed_property(subject, detail):
+    text = f"A {subject}. Both reports contradict each other about {detail}."
+    assert decision(text, subject=subject)["prediction"] == "unknown"
+
+
+@pytest.mark.parametrize("claim", [
+    "We offer a solar charger.", "This is a solar charger.", "A solar charger. In stock.",
+])
+def test_unresolved_attribute_cannot_be_lost_when_identity_is_in_a_sentence(claim):
+    text = claim + " Both accounts about the energy supply are in conflict."
+    assert decision(text, subject="solar charger")["prediction"] == "unknown"

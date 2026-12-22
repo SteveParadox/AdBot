@@ -78,6 +78,13 @@ _REFERS_BACK = re.compile(
     r"them|it|do(?:es|ing)? so|(?:this|that|these|those|they) (?:is|are|was|were|can|will|remain|still)|"
     r"(?:whether|if) (?:they|we|you|i|he|she) (?:[\w'-]+ ){0,3}(?:do|does|can|will|any|one|some)$)\b"
 )
+# Contrast, obligation and attestation can change a qualifying property
+# without repeating the head noun. A demonstrative after "whether" may
+# refer to the listing even when followed by a lexical verb.
+_UNSETTLED = re.compile(
+    rf"\b(?:versus|vs|instead|rather than|mandatory|required|compulsory|"
+    rf"(?:whether|if) (?:this|that|these|those)|{_STATUS}|certification|eligibility)\b"
+)
 _NO_DISPUTE = re.compile(
     rf"{_ACCOUNT} do not (?:contradict (?:each other|one another)|disagree)[.!;]?"
 )
@@ -93,7 +100,7 @@ def _disputes(text):
 
 def _relevant(topic, subject, name):
     """A shortened reference can veto a decision. It cannot establish one."""
-    if not topic or _REFERS_BACK.search(topic):
+    if not topic or _REFERS_BACK.search(topic) or _UNSETTLED.search(topic):
         return True
     from .membership_signals import _stem, _terms
 
@@ -242,8 +249,21 @@ def qualified_text(text, subject, *, header="", name=""):
     Table headings are separately observed. A card can print the same pair
     inline. Check every bounded field, even after a full-length claim.
     """
-    if any(_relevant(topic, subject, name) for topic, _, _ in _disputes(" ".join(text.casefold().split()))):
-        return None
+    normalized = " ".join(text.casefold().split())
+    for topic, start, end in _disputes(normalized):
+        if _relevant(topic, subject, name):
+            return None
+        # A disputed attribute of an individually identified object
+        # need not repeat the name or modifier. Extra status sentences
+        # cannot resolve it. Check each assertion on either side.
+        from .membership_signals import _noun
+        noun = _noun(subject)
+        for clause in re.split(r"[.!?;|]", normalized[:start] + "." + normalized[end:]):
+            clause = clause.strip()
+            hit = noun.search(clause)
+            if hit and (not clause[:hit.start()] and hit.end() == len(clause)
+                        or re.search(r"\b(?:an?|the) $", clause[:hit.start()])):
+                return None
     if header:
         effect = _field(header, text, subject, name)
         if effect is not None:

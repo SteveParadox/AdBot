@@ -310,3 +310,19 @@ def test_a_development_proposal_cannot_become_current_because_of_a_separate_deni
 def test_repeated_secondary_object_does_not_create_a_conflict(subject, description):
     row = item(subject, description)
     assert evaluate([row], model=Supporter())[0]["prediction"] == "nonmatch"
+
+
+@pytest.mark.parametrize("notice", [
+    "A portable projector is being developed.",
+    "It is being developed.",
+    "A working prototype of it is being developed.",
+    "Only the projector is being developed.",
+    "Only a prototype is being developed.",
+    "A new projection unit is being developed.",
+    "A working version is planned for spring.",
+    "We are designing a portable projector for next season.",
+    "We are developing a new version of it for next season.",
+])
+def test_ambiguous_time_or_reference_cannot_establish_presence(notice):
+    row = item("portable projectors", f"A portable projector. {notice}")
+    assert evaluate([row], model=Supporter())[0]["prediction"] != "match"
