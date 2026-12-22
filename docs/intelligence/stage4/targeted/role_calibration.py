@@ -34,6 +34,7 @@ for path in (
     "role_fit",
     "modifier_fit",
     "context_fit",
+    "scope_fit",
 ):
     data = (
         Path(__file__).with_name(path + ".jsonl").read_bytes()

@@ -281,9 +281,54 @@ def _content(text):
     return [_stem(word) for word in re.findall(r"\w+", text) if word not in _FRAME_WORDS]
 
 
+def _qualified_clause(objective, subject, text):
+    """Match the complete qualification, including negative operators.
+
+    Metadata identifies the subject. One observed clause must supply all
+    remaining terms in order. A companion, add-on or alternate plan cannot
+    supply a missing condition. This is narrower than semantic entailment.
+    """
+    mention = _pattern(subject).search(objective)
+    if not mention or not _inventory_frame(objective[:mention.start()].strip(), ""):
+        return False
+    tail = objective[mention.end():].strip(" .?!")
+    scope = re.fullmatch(
+        r"(?:(?:that|which|who) (?:let |allow |support )?|with |offering |providing |allowing )(.+)", tail,
+    )
+    if not scope or re.search(r"\b(?:or|unless|instead|excluding|except|before|after|under|over|than)\b|[\d$%<>]", tail):
+        return False
+    # Keep relational words such as 'to', 'from' and 'without'. Swapping
+    # their roles can reverse an otherwise identical request.
+    def sequence(value):
+        from ..research.requirements import _stem
+        return [_stem(w) for w in re.findall(r"\w+", value) if w not in {"a", "an", "the"}]
+
+    expected = sequence(scope[1])
+    if len(set(_content(scope[1]))) < 3 or len(expected) > 12:
+        return False
+    for part in _CLAUSE.split(text):
+        phrase = part.strip()
+        if not phrase:
+            continue
+        if (_SCOPE_REPORT.search(phrase) or re.search(
+                r"\b(?:another|separate|different|previous|next|former|companion|add on|competitor|"
+                r"premium|upgrade|beta|trial|example|advertised|promised|rumoured|pretend)\b", phrase)):
+            continue
+        tokens = sequence(phrase)
+        # Restrict leading context to the actor, not a different product.
+        if any(tokens == lead + expected for lead in ([], ["we"], ["it"], ["we", "offer"], sequence(subject))):
+            others = text.replace(phrase, "", 1)
+            if not (set(_content(others)) & set(_content(scope[1])) or _NEGATIVE.search(others)
+                    or re.search(r"\b(?:however|except|instead|but|actually|unless|requires?)\b", others)):
+                return True
+    return False
+
+
 def _context(item, objective, subject, text, aligned, positive):
     """Resolve a bounded, explicitly evidenced capability or its denial."""
     evidence = item.get("description", "")
+    if aligned and _qualified_clause(objective, subject, text):
+        return _result(item, "explicit_condition", "match", evidence)
     main = _EXCLUDES.split(objective, maxsplit=1)[0]
     tokens = _content(main)
     needed = set(tokens)

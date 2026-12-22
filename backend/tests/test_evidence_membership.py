@@ -198,3 +198,19 @@ def test_calibration_floor_withholds_uncertain_modifier(monkeypatch):
     monkeypatch.setitem(membership._ROLE_BOUNDS, "modified", 0.7)
     decision, = membership.evaluate([dict(subject="display stands", description="A small display stand.")])
     assert decision["prediction"] == "unknown" and not decision["evidence"]
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("Record lecture notes without a subscription.", "match"),
+    ("A companion app can record lecture notes without a subscription.", "unknown"),
+    ("Record lecture notes without a subscription. Actually registration is required.", "unknown"),
+    ("Record lecture notes.", "unknown"),
+    ("View lecture notes without a subscription.", "unknown"),
+])
+def test_bound_negative_operator(text, expected):
+    from app.agent.membership import evaluate
+
+    decision, = evaluate([dict(subject="Note taking tools", label="Note taking tools",
+                               objective="Find note taking tools that record lecture notes without a subscription.",
+                               description=text)])
+    assert decision["prediction"] == expected

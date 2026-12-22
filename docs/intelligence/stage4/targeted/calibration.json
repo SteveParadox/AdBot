@@ -45,6 +45,13 @@
       "unsupported_match": 0,
       "unsupported_nonmatch": 0
     },
+    "scope_fit": {
+      "correct": 20,
+      "incorrect_abstentions": 60,
+      "total": 80,
+      "unsupported_match": 0,
+      "unsupported_nonmatch": 0
+    },
     "v1/blind": {
       "additional_correct_vs_abstain": 4,
       "correct": 95,
@@ -77,6 +84,7 @@
     "newdev/original/development": "2784ba726c65586282a6e9278181e7d7db9ff3baa91499edf0a3d84fd0667067",
     "reserve1/reserve": "422d97a9ae3c19ab64ebfc505e16ef37576f00e34c7a3772d6067dcef0f5b0ad",
     "role_fit": "6dfa51160df3e47ddd816f53b84e02faace7d9c97ddb1299f413291b1ca30a76",
+    "scope_fit": "5627b6207dc30875fbce6c4f9118b0b45bd65292e20a327e92199fab8ef91621",
     "v1/blind": "5f18fea9328ba6ee245a635fbe73097f5bd5690b78a9237dfc6be8edda0b8c1f",
     "v1/controls": "270f42f4d58f5c268600ef63731fd69570529999cc23b28e31d1784cadda005b",
     "v1/development": "eb926302846cc2696e501a4d106e58233654482b0e94afcaa8f16c6a2b0f3e0f"
@@ -122,6 +130,11 @@
       "correct": 2,
       "lower95": 0.3424,
       "n": 2
+    },
+    "explicit_condition": {
+      "correct": 4,
+      "lower95": 0.5101,
+      "n": 4
     },
     "identity": {
       "correct": 52,
