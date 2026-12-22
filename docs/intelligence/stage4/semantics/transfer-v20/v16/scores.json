@@ -1,0 +1,2928 @@
+{
+  "holdout": {
+    "before": {
+      "rows": 120,
+      "correct": 76,
+      "confusion": {
+        "match": {
+          "match": 24,
+          "nonmatch": 18,
+          "unknown": 6
+        },
+        "nonmatch": {
+          "match": 2,
+          "nonmatch": 38,
+          "unknown": 8
+        },
+        "unknown": {
+          "match": 1,
+          "nonmatch": 9,
+          "unknown": 14
+        }
+      },
+      "balanced_f1": 0.6308321308321307,
+      "three_class_f1": 0.5946288279621613,
+      "worst_three_class_f1": 0.22857142857142856,
+      "false_matches": 3,
+      "false_nonmatches": 27,
+      "match": {
+        "precision": 0.8888888888888888,
+        "recall": 0.5,
+        "f1": 0.64
+      },
+      "unknown": {
+        "precision": 0.5,
+        "recall": 0.5833333333333334,
+        "f1": 0.5384615384615384
+      },
+      "paraphrases": [
+        14,
+        24
+      ],
+      "abstentions": [
+        28,
+        0.23333333333333334
+      ],
+      "missed_known": [
+        14,
+        0.14583333333333334
+      ],
+      "known_correct": 0.6458333333333334,
+      "class_means": {
+        "match": {
+          "precision": 0.7569444444444444,
+          "recall": 0.5,
+          "f1": 0.5839285714285714,
+          "gap_from_target": -0.31607142857142867
+        },
+        "nonmatch": {
+          "precision": 0.604563492063492,
+          "recall": 0.7916666666666666,
+          "f1": 0.6777356902356902,
+          "gap_from_target": -0.22226430976430978
+        },
+        "unknown": {
+          "precision": 0.5069444444444444,
+          "recall": 0.5833333333333334,
+          "f1": 0.5222222222222223
+        }
+      },
+      "objective_scores": {
+        "List all pet sitters.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6666666666666666
+          },
+          "nonmatch": {
+            "precision": 0.75,
+            "recall": 0.75,
+            "f1": 0.75
+          },
+          "unknown": {
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6666666666666666
+          }
+        },
+        "List all subtitle editors.": {
+          "match": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "nonmatch": {
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6666666666666666
+          },
+          "unknown": {
+            "precision": 0.5,
+            "recall": 0.5,
+            "f1": 0.5
+          }
+        },
+        "List all moving companies.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.75,
+            "f1": 0.8571428571428571
+          },
+          "nonmatch": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "unknown": {
+            "precision": 0.6666666666666666,
+            "recall": 1.0,
+            "f1": 0.8
+          }
+        },
+        "List all bird feeders.": {
+          "match": {
+            "precision": 0.3333333333333333,
+            "recall": 0.25,
+            "f1": 0.2857142857142857
+          },
+          "nonmatch": {
+            "precision": 0.3333333333333333,
+            "recall": 0.5,
+            "f1": 0.4
+          },
+          "unknown": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "List all bicycle pumps.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.25,
+            "f1": 0.4
+          },
+          "nonmatch": {
+            "precision": 0.4,
+            "recall": 0.5,
+            "f1": 0.4444444444444444
+          },
+          "unknown": {
+            "precision": 0.25,
+            "recall": 0.5,
+            "f1": 0.3333333333333333
+          }
+        },
+        "List all luggage scales.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.75,
+            "f1": 0.8571428571428571
+          },
+          "nonmatch": {
+            "precision": 0.8,
+            "recall": 1.0,
+            "f1": 0.8888888888888888
+          },
+          "unknown": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "List all vending machines.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6666666666666666
+          },
+          "nonmatch": {
+            "precision": 0.5,
+            "recall": 0.75,
+            "f1": 0.6
+          },
+          "unknown": {
+            "precision": 0.5,
+            "recall": 0.5,
+            "f1": 0.5
+          }
+        },
+        "List all escape rooms.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.75,
+            "f1": 0.8571428571428571
+          },
+          "nonmatch": {
+            "precision": 0.8,
+            "recall": 1.0,
+            "f1": 0.8888888888888888
+          },
+          "unknown": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "List all expense trackers.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "nonmatch": {
+            "precision": 0.5,
+            "recall": 0.5,
+            "f1": 0.5
+          },
+          "unknown": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "List all film festivals.": {
+          "match": {
+            "precision": 0.75,
+            "recall": 0.75,
+            "f1": 0.75
+          },
+          "nonmatch": {
+            "precision": 0.6,
+            "recall": 0.75,
+            "f1": 0.6666666666666666
+          },
+          "unknown": {
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6666666666666666
+          }
+        },
+        "List all book clubs.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6666666666666666
+          },
+          "nonmatch": {
+            "precision": 0.5,
+            "recall": 0.75,
+            "f1": 0.6
+          },
+          "unknown": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "List all rain barrels.": {
+          "match": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "nonmatch": {
+            "precision": 0.5714285714285714,
+            "recall": 1.0,
+            "f1": 0.7272727272727273
+          },
+          "unknown": {
+            "precision": 0.6666666666666666,
+            "recall": 1.0,
+            "f1": 0.8
+          }
+        }
+      },
+      "resources": {
+        "missing_or_nonlocal_quotes": 0,
+        "latency_median_ms": 213.5065,
+        "p95_ms": 692.383,
+        "pairs": 366,
+        "tokens": 20880,
+        "hits": 0
+      }
+    },
+    "after": {
+      "rows": 120,
+      "correct": 73,
+      "confusion": {
+        "match": {
+          "match": 27,
+          "nonmatch": 17,
+          "unknown": 4
+        },
+        "nonmatch": {
+          "match": 2,
+          "nonmatch": 32,
+          "unknown": 14
+        },
+        "unknown": {
+          "match": 1,
+          "nonmatch": 9,
+          "unknown": 14
+        }
+      },
+      "balanced_f1": 0.6287127224627225,
+      "three_class_f1": 0.5784010742344076,
+      "worst_three_class_f1": 0.3148148148148148,
+      "false_matches": 3,
+      "false_nonmatches": 26,
+      "match": {
+        "precision": 0.9,
+        "recall": 0.5625,
+        "f1": 0.6923076923076923
+      },
+      "unknown": {
+        "precision": 0.4375,
+        "recall": 0.5833333333333334,
+        "f1": 0.5
+      },
+      "paraphrases": [
+        14,
+        24
+      ],
+      "abstentions": [
+        32,
+        0.26666666666666666
+      ],
+      "missed_known": [
+        18,
+        0.1875
+      ],
+      "known_correct": 0.6145833333333334,
+      "class_means": {
+        "match": {
+          "precision": 0.8541666666666666,
+          "recall": 0.5625,
+          "f1": 0.6509920634920635,
+          "gap_from_target": -0.2490079365079365
+        },
+        "nonmatch": {
+          "precision": 0.5718253968253968,
+          "recall": 0.6666666666666666,
+          "f1": 0.6064333814333814,
+          "gap_from_target": -0.2935666185666186
+        },
+        "unknown": {
+          "precision": 0.4375,
+          "recall": 0.5833333333333334,
+          "f1": 0.4777777777777778
+        }
+      },
+      "objective_scores": {
+        "List all pet sitters.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6666666666666666
+          },
+          "nonmatch": {
+            "precision": 0.75,
+            "recall": 0.75,
+            "f1": 0.75
+          },
+          "unknown": {
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6666666666666666
+          }
+        },
+        "List all subtitle editors.": {
+          "match": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "nonmatch": {
+            "precision": 0.42857142857142855,
+            "recall": 0.75,
+            "f1": 0.5454545454545454
+          },
+          "unknown": {
+            "precision": 0.3333333333333333,
+            "recall": 0.5,
+            "f1": 0.4
+          }
+        },
+        "List all moving companies.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.75,
+            "f1": 0.8571428571428571
+          },
+          "nonmatch": {
+            "precision": 1.0,
+            "recall": 0.75,
+            "f1": 0.8571428571428571
+          },
+          "unknown": {
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6666666666666666
+          }
+        },
+        "List all bird feeders.": {
+          "match": {
+            "precision": 0.5,
+            "recall": 0.5,
+            "f1": 0.5
+          },
+          "nonmatch": {
+            "precision": 0.4,
+            "recall": 0.5,
+            "f1": 0.4444444444444444
+          },
+          "unknown": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "List all bicycle pumps.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.25,
+            "f1": 0.4
+          },
+          "nonmatch": {
+            "precision": 0.4,
+            "recall": 0.5,
+            "f1": 0.4444444444444444
+          },
+          "unknown": {
+            "precision": 0.25,
+            "recall": 0.5,
+            "f1": 0.3333333333333333
+          }
+        },
+        "List all luggage scales.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.75,
+            "f1": 0.8571428571428571
+          },
+          "nonmatch": {
+            "precision": 0.8,
+            "recall": 1.0,
+            "f1": 0.8888888888888888
+          },
+          "unknown": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "List all vending machines.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6666666666666666
+          },
+          "nonmatch": {
+            "precision": 0.4,
+            "recall": 0.5,
+            "f1": 0.4444444444444444
+          },
+          "unknown": {
+            "precision": 0.3333333333333333,
+            "recall": 0.5,
+            "f1": 0.4
+          }
+        },
+        "List all escape rooms.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.75,
+            "f1": 0.8571428571428571
+          },
+          "nonmatch": {
+            "precision": 0.75,
+            "recall": 0.75,
+            "f1": 0.75
+          },
+          "unknown": {
+            "precision": 0.6666666666666666,
+            "recall": 1.0,
+            "f1": 0.8
+          }
+        },
+        "List all expense trackers.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "nonmatch": {
+            "precision": 0.3333333333333333,
+            "recall": 0.25,
+            "f1": 0.2857142857142857
+          },
+          "unknown": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "List all film festivals.": {
+          "match": {
+            "precision": 0.75,
+            "recall": 0.75,
+            "f1": 0.75
+          },
+          "nonmatch": {
+            "precision": 0.6,
+            "recall": 0.75,
+            "f1": 0.6666666666666666
+          },
+          "unknown": {
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6666666666666666
+          }
+        },
+        "List all book clubs.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.75,
+            "f1": 0.8571428571428571
+          },
+          "nonmatch": {
+            "precision": 0.5,
+            "recall": 0.75,
+            "f1": 0.6
+          },
+          "unknown": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "List all rain barrels.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.25,
+            "f1": 0.4
+          },
+          "nonmatch": {
+            "precision": 0.5,
+            "recall": 0.75,
+            "f1": 0.6
+          },
+          "unknown": {
+            "precision": 0.6666666666666666,
+            "recall": 1.0,
+            "f1": 0.8
+          }
+        }
+      },
+      "resources": {
+        "missing_or_nonlocal_quotes": 0,
+        "latency_median_ms": 638.6275,
+        "p95_ms": 3500.416,
+        "pairs": 394,
+        "tokens": 22179,
+        "hits": 0
+      }
+    },
+    "changed_decisions": 9
+  },
+  "challenge": {
+    "before": {
+      "rows": 96,
+      "correct": 67,
+      "confusion": {
+        "match": {
+          "match": 23,
+          "nonmatch": 7,
+          "unknown": 10
+        },
+        "nonmatch": {
+          "match": 0,
+          "nonmatch": 32,
+          "unknown": 8
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 4,
+          "unknown": 12
+        }
+      },
+      "balanced_f1": 0.7178571428571429,
+      "three_class_f1": 0.6674603174603174,
+      "worst_three_class_f1": 0.35555555555555557,
+      "false_matches": 0,
+      "false_nonmatches": 11,
+      "match": {
+        "precision": 1.0,
+        "recall": 0.575,
+        "f1": 0.7301587301587301
+      },
+      "unknown": {
+        "precision": 0.4,
+        "recall": 0.75,
+        "f1": 0.5217391304347826
+      },
+      "paraphrases": [
+        5,
+        12
+      ],
+      "abstentions": [
+        30,
+        0.3125
+      ],
+      "missed_known": [
+        18,
+        0.225
+      ],
+      "known_correct": 0.6875,
+      "class_means": {
+        "match": {
+          "precision": 0.9375,
+          "recall": 0.5729166666666666,
+          "f1": 0.6833333333333333,
+          "gap_from_target": -0.21666666666666667
+        },
+        "nonmatch": {
+          "precision": 0.765625,
+          "recall": 0.7916666666666666,
+          "f1": 0.7523809523809524,
+          "gap_from_target": -0.14761904761904765
+        },
+        "unknown": {
+          "precision": 0.4947916666666667,
+          "recall": 0.75,
+          "f1": 0.5666666666666667
+        }
+      },
+      "objective_scores": {
+        "List all well drilling services.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6666666666666666
+          },
+          "nonmatch": {
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1": 0.8571428571428571
+          },
+          "unknown": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "List all film development services.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.3333333333333333,
+            "f1": 0.5
+          },
+          "nonmatch": {
+            "precision": 0.6666666666666666,
+            "recall": 1.0,
+            "f1": 0.8
+          },
+          "unknown": {
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6666666666666666
+          }
+        },
+        "List all negative scanning services.": {
+          "match": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "nonmatch": {
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1": 0.8571428571428571
+          },
+          "unknown": {
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6666666666666666
+          }
+        },
+        "List all dog walking services.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6666666666666666
+          },
+          "nonmatch": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "unknown": {
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6666666666666666
+          }
+        },
+        "List all audio transcription services.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6666666666666666
+          },
+          "nonmatch": {
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1": 0.8571428571428571
+          },
+          "unknown": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "List all water testing services.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.6666666666666666,
+            "f1": 0.8
+          },
+          "nonmatch": {
+            "precision": 0.6666666666666666,
+            "recall": 1.0,
+            "f1": 0.8
+          },
+          "unknown": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "List all bicycle repair services.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6666666666666666
+          },
+          "nonmatch": {
+            "precision": 1.0,
+            "recall": 0.6666666666666666,
+            "f1": 0.8
+          },
+          "unknown": {
+            "precision": 0.3333333333333333,
+            "recall": 1.0,
+            "f1": 0.5
+          }
+        },
+        "List all boat storage services.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6666666666666666
+          },
+          "nonmatch": {
+            "precision": 0.5,
+            "recall": 0.3333333333333333,
+            "f1": 0.4
+          },
+          "unknown": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "List all document translation services.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "nonmatch": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "unknown": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "List all wedding catering services.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "nonmatch": {
+            "precision": 0.6666666666666666,
+            "recall": 0.6666666666666666,
+            "f1": 0.6666666666666666
+          },
+          "unknown": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "List all piano moving services.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "nonmatch": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "unknown": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "List all dog grooming services.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "nonmatch": {
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6666666666666666
+          },
+          "unknown": {
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6666666666666666
+          }
+        },
+        "List all bicycle rental services.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.3333333333333333,
+            "f1": 0.5
+          },
+          "nonmatch": {
+            "precision": 0.5,
+            "recall": 0.5,
+            "f1": 0.5
+          },
+          "unknown": {
+            "precision": 0.3333333333333333,
+            "recall": 1.0,
+            "f1": 0.5
+          }
+        },
+        "List all boat transport services.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.6666666666666666,
+            "f1": 0.8
+          },
+          "nonmatch": {
+            "precision": 0.5,
+            "recall": 0.5,
+            "f1": 0.5
+          },
+          "unknown": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "List all piano tuning services.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.3333333333333333,
+            "f1": 0.5
+          },
+          "nonmatch": {
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6666666666666666
+          },
+          "unknown": {
+            "precision": 0.25,
+            "recall": 1.0,
+            "f1": 0.4
+          }
+        },
+        "List all wedding photography services.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.3333333333333333,
+            "f1": 0.5
+          },
+          "nonmatch": {
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6666666666666666
+          },
+          "unknown": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        }
+      },
+      "resources": {
+        "missing_or_nonlocal_quotes": 0,
+        "latency_median_ms": 392.36,
+        "p95_ms": 668.921,
+        "pairs": 366,
+        "tokens": 17767,
+        "hits": 0
+      },
+      "both": [
+        29,
+        48,
+        0.6041666666666666
+      ],
+      "both_changed": [
+        10,
+        24,
+        0.4166666666666667
+      ]
+    },
+    "after": {
+      "rows": 96,
+      "correct": 67,
+      "confusion": {
+        "match": {
+          "match": 23,
+          "nonmatch": 7,
+          "unknown": 10
+        },
+        "nonmatch": {
+          "match": 0,
+          "nonmatch": 32,
+          "unknown": 8
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 4,
+          "unknown": 12
+        }
+      },
+      "balanced_f1": 0.7178571428571429,
+      "three_class_f1": 0.6674603174603174,
+      "worst_three_class_f1": 0.35555555555555557,
+      "false_matches": 0,
+      "false_nonmatches": 11,
+      "match": {
+        "precision": 1.0,
+        "recall": 0.575,
+        "f1": 0.7301587301587301
+      },
+      "unknown": {
+        "precision": 0.4,
+        "recall": 0.75,
+        "f1": 0.5217391304347826
+      },
+      "paraphrases": [
+        5,
+        12
+      ],
+      "abstentions": [
+        30,
+        0.3125
+      ],
+      "missed_known": [
+        18,
+        0.225
+      ],
+      "known_correct": 0.6875,
+      "class_means": {
+        "match": {
+          "precision": 0.9375,
+          "recall": 0.5729166666666666,
+          "f1": 0.6833333333333333,
+          "gap_from_target": -0.21666666666666667
+        },
+        "nonmatch": {
+          "precision": 0.765625,
+          "recall": 0.7916666666666666,
+          "f1": 0.7523809523809524,
+          "gap_from_target": -0.14761904761904765
+        },
+        "unknown": {
+          "precision": 0.4947916666666667,
+          "recall": 0.75,
+          "f1": 0.5666666666666667
+        }
+      },
+      "objective_scores": {
+        "List all well drilling services.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6666666666666666
+          },
+          "nonmatch": {
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1": 0.8571428571428571
+          },
+          "unknown": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "List all film development services.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.3333333333333333,
+            "f1": 0.5
+          },
+          "nonmatch": {
+            "precision": 0.6666666666666666,
+            "recall": 1.0,
+            "f1": 0.8
+          },
+          "unknown": {
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6666666666666666
+          }
+        },
+        "List all negative scanning services.": {
+          "match": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "nonmatch": {
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1": 0.8571428571428571
+          },
+          "unknown": {
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6666666666666666
+          }
+        },
+        "List all dog walking services.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6666666666666666
+          },
+          "nonmatch": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "unknown": {
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6666666666666666
+          }
+        },
+        "List all audio transcription services.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6666666666666666
+          },
+          "nonmatch": {
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1": 0.8571428571428571
+          },
+          "unknown": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "List all water testing services.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.6666666666666666,
+            "f1": 0.8
+          },
+          "nonmatch": {
+            "precision": 0.6666666666666666,
+            "recall": 1.0,
+            "f1": 0.8
+          },
+          "unknown": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "List all bicycle repair services.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6666666666666666
+          },
+          "nonmatch": {
+            "precision": 1.0,
+            "recall": 0.6666666666666666,
+            "f1": 0.8
+          },
+          "unknown": {
+            "precision": 0.3333333333333333,
+            "recall": 1.0,
+            "f1": 0.5
+          }
+        },
+        "List all boat storage services.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6666666666666666
+          },
+          "nonmatch": {
+            "precision": 0.5,
+            "recall": 0.3333333333333333,
+            "f1": 0.4
+          },
+          "unknown": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "List all document translation services.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "nonmatch": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "unknown": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "List all wedding catering services.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "nonmatch": {
+            "precision": 0.6666666666666666,
+            "recall": 0.6666666666666666,
+            "f1": 0.6666666666666666
+          },
+          "unknown": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "List all piano moving services.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "nonmatch": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "unknown": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "List all dog grooming services.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "nonmatch": {
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6666666666666666
+          },
+          "unknown": {
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6666666666666666
+          }
+        },
+        "List all bicycle rental services.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.3333333333333333,
+            "f1": 0.5
+          },
+          "nonmatch": {
+            "precision": 0.5,
+            "recall": 0.5,
+            "f1": 0.5
+          },
+          "unknown": {
+            "precision": 0.3333333333333333,
+            "recall": 1.0,
+            "f1": 0.5
+          }
+        },
+        "List all boat transport services.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.6666666666666666,
+            "f1": 0.8
+          },
+          "nonmatch": {
+            "precision": 0.5,
+            "recall": 0.5,
+            "f1": 0.5
+          },
+          "unknown": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "List all piano tuning services.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.3333333333333333,
+            "f1": 0.5
+          },
+          "nonmatch": {
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6666666666666666
+          },
+          "unknown": {
+            "precision": 0.25,
+            "recall": 1.0,
+            "f1": 0.4
+          }
+        },
+        "List all wedding photography services.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.3333333333333333,
+            "f1": 0.5
+          },
+          "nonmatch": {
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6666666666666666
+          },
+          "unknown": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        }
+      },
+      "resources": {
+        "missing_or_nonlocal_quotes": 0,
+        "latency_median_ms": 1013.3915,
+        "p95_ms": 7452.193,
+        "pairs": 370,
+        "tokens": 17859,
+        "hits": 0
+      },
+      "both": [
+        29,
+        48,
+        0.6041666666666666
+      ],
+      "both_changed": [
+        10,
+        24,
+        0.4166666666666667
+      ]
+    },
+    "changed_decisions": 0
+  },
+  "replica": {
+    "before": {
+      "rows": 72,
+      "correct": 41,
+      "confusion": {
+        "match": {
+          "match": 12,
+          "nonmatch": 9,
+          "unknown": 7
+        },
+        "nonmatch": {
+          "match": 2,
+          "nonmatch": 24,
+          "unknown": 6
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 7,
+          "unknown": 5
+        }
+      },
+      "balanced_f1": 0.5881944444444445,
+      "three_class_f1": 0.47268518518518515,
+      "worst_three_class_f1": 0.2222222222222222,
+      "false_matches": 2,
+      "false_nonmatches": 16,
+      "match": {
+        "precision": 0.8571428571428571,
+        "recall": 0.42857142857142855,
+        "f1": 0.5714285714285714
+      },
+      "unknown": {
+        "precision": 0.2777777777777778,
+        "recall": 0.4166666666666667,
+        "f1": 0.3333333333333333
+      },
+      "paraphrases": [
+        4,
+        12
+      ],
+      "abstentions": [
+        18,
+        0.25
+      ],
+      "missed_known": [
+        13,
+        0.21666666666666667
+      ],
+      "known_correct": 0.6,
+      "class_means": {
+        "match": {
+          "precision": 0.7916666666666666,
+          "recall": 0.4444444444444444,
+          "f1": 0.5277777777777778,
+          "gap_from_target": -0.37222222222222223
+        },
+        "nonmatch": {
+          "precision": 0.5944444444444444,
+          "recall": 0.7638888888888888,
+          "f1": 0.6486111111111111,
+          "gap_from_target": -0.2513888888888889
+        },
+        "unknown": {
+          "precision": 0.1736111111111111,
+          "recall": 0.4166666666666667,
+          "f1": 0.24166666666666667
+        }
+      },
+      "objective_scores": {
+        "List all performances with open captions.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6666666666666666
+          },
+          "nonmatch": {
+            "precision": 0.6666666666666666,
+            "recall": 0.6666666666666666,
+            "f1": 0.6666666666666666
+          },
+          "unknown": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "List all marine services that tow disabled boats.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.3333333333333333,
+            "f1": 0.5
+          },
+          "nonmatch": {
+            "precision": 0.3333333333333333,
+            "recall": 0.5,
+            "f1": 0.4
+          },
+          "unknown": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "List all marine services that deliver fuel to boats on the water.": {
+          "match": {
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6666666666666666
+          },
+          "nonmatch": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "unknown": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "List all orchards that press customers\u2019 apples into juice.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6666666666666666
+          },
+          "nonmatch": {
+            "precision": 0.6,
+            "recall": 1.0,
+            "f1": 0.75
+          },
+          "unknown": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "List all museums that display real meteorites.": {
+          "match": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "nonmatch": {
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6666666666666666
+          },
+          "unknown": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "List all performances with audio description.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "nonmatch": {
+            "precision": 1.0,
+            "recall": 0.6666666666666666,
+            "f1": 0.8
+          },
+          "unknown": {
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6666666666666666
+          }
+        },
+        "List all orchards that let visitors pick apples.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6666666666666666
+          },
+          "nonmatch": {
+            "precision": 0.6,
+            "recall": 1.0,
+            "f1": 0.75
+          },
+          "unknown": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "List all businesses that scan photographic negatives.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.3333333333333333,
+            "f1": 0.5
+          },
+          "nonmatch": {
+            "precision": 0.6666666666666666,
+            "recall": 1.0,
+            "f1": 0.8
+          },
+          "unknown": {
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6666666666666666
+          }
+        },
+        "List all businesses that develop photographic film.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.3333333333333333,
+            "f1": 0.5
+          },
+          "nonmatch": {
+            "precision": 0.6666666666666666,
+            "recall": 1.0,
+            "f1": 0.8
+          },
+          "unknown": {
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6666666666666666
+          }
+        },
+        "List all museums that display real dinosaur fossils.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6666666666666666
+          },
+          "nonmatch": {
+            "precision": 0.6,
+            "recall": 1.0,
+            "f1": 0.75
+          },
+          "unknown": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "List all workshops that reupholster chairs.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.3333333333333333,
+            "f1": 0.5
+          },
+          "nonmatch": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "unknown": {
+            "precision": 0.3333333333333333,
+            "recall": 1.0,
+            "f1": 0.5
+          }
+        },
+        "List all workshops that replace woven cane chair seats.": {
+          "match": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "nonmatch": {
+            "precision": 0.5,
+            "recall": 0.3333333333333333,
+            "f1": 0.4
+          },
+          "unknown": {
+            "precision": 0.25,
+            "recall": 1.0,
+            "f1": 0.4
+          }
+        }
+      },
+      "resources": {
+        "missing_or_nonlocal_quotes": 0,
+        "latency_median_ms": 481.143,
+        "p95_ms": 1083.637,
+        "pairs": 338,
+        "tokens": 16829,
+        "hits": 0
+      },
+      "both": [
+        11,
+        36,
+        0.3055555555555556
+      ],
+      "both_changed": [
+        2,
+        24,
+        0.08333333333333333
+      ]
+    },
+    "after": {
+      "rows": 72,
+      "correct": 41,
+      "confusion": {
+        "match": {
+          "match": 12,
+          "nonmatch": 9,
+          "unknown": 7
+        },
+        "nonmatch": {
+          "match": 2,
+          "nonmatch": 24,
+          "unknown": 6
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 7,
+          "unknown": 5
+        }
+      },
+      "balanced_f1": 0.5881944444444445,
+      "three_class_f1": 0.47268518518518515,
+      "worst_three_class_f1": 0.2222222222222222,
+      "false_matches": 2,
+      "false_nonmatches": 16,
+      "match": {
+        "precision": 0.8571428571428571,
+        "recall": 0.42857142857142855,
+        "f1": 0.5714285714285714
+      },
+      "unknown": {
+        "precision": 0.2777777777777778,
+        "recall": 0.4166666666666667,
+        "f1": 0.3333333333333333
+      },
+      "paraphrases": [
+        4,
+        12
+      ],
+      "abstentions": [
+        18,
+        0.25
+      ],
+      "missed_known": [
+        13,
+        0.21666666666666667
+      ],
+      "known_correct": 0.6,
+      "class_means": {
+        "match": {
+          "precision": 0.7916666666666666,
+          "recall": 0.4444444444444444,
+          "f1": 0.5277777777777778,
+          "gap_from_target": -0.37222222222222223
+        },
+        "nonmatch": {
+          "precision": 0.5944444444444444,
+          "recall": 0.7638888888888888,
+          "f1": 0.6486111111111111,
+          "gap_from_target": -0.2513888888888889
+        },
+        "unknown": {
+          "precision": 0.1736111111111111,
+          "recall": 0.4166666666666667,
+          "f1": 0.24166666666666667
+        }
+      },
+      "objective_scores": {
+        "List all performances with open captions.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6666666666666666
+          },
+          "nonmatch": {
+            "precision": 0.6666666666666666,
+            "recall": 0.6666666666666666,
+            "f1": 0.6666666666666666
+          },
+          "unknown": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "List all marine services that tow disabled boats.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.3333333333333333,
+            "f1": 0.5
+          },
+          "nonmatch": {
+            "precision": 0.3333333333333333,
+            "recall": 0.5,
+            "f1": 0.4
+          },
+          "unknown": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "List all marine services that deliver fuel to boats on the water.": {
+          "match": {
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6666666666666666
+          },
+          "nonmatch": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "unknown": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "List all orchards that press customers\u2019 apples into juice.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6666666666666666
+          },
+          "nonmatch": {
+            "precision": 0.6,
+            "recall": 1.0,
+            "f1": 0.75
+          },
+          "unknown": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "List all museums that display real meteorites.": {
+          "match": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "nonmatch": {
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6666666666666666
+          },
+          "unknown": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "List all performances with audio description.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "nonmatch": {
+            "precision": 1.0,
+            "recall": 0.6666666666666666,
+            "f1": 0.8
+          },
+          "unknown": {
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6666666666666666
+          }
+        },
+        "List all orchards that let visitors pick apples.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6666666666666666
+          },
+          "nonmatch": {
+            "precision": 0.6,
+            "recall": 1.0,
+            "f1": 0.75
+          },
+          "unknown": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "List all businesses that scan photographic negatives.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.3333333333333333,
+            "f1": 0.5
+          },
+          "nonmatch": {
+            "precision": 0.6666666666666666,
+            "recall": 1.0,
+            "f1": 0.8
+          },
+          "unknown": {
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6666666666666666
+          }
+        },
+        "List all businesses that develop photographic film.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.3333333333333333,
+            "f1": 0.5
+          },
+          "nonmatch": {
+            "precision": 0.6666666666666666,
+            "recall": 1.0,
+            "f1": 0.8
+          },
+          "unknown": {
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6666666666666666
+          }
+        },
+        "List all museums that display real dinosaur fossils.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6666666666666666
+          },
+          "nonmatch": {
+            "precision": 0.6,
+            "recall": 1.0,
+            "f1": 0.75
+          },
+          "unknown": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "List all workshops that reupholster chairs.": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.3333333333333333,
+            "f1": 0.5
+          },
+          "nonmatch": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "unknown": {
+            "precision": 0.3333333333333333,
+            "recall": 1.0,
+            "f1": 0.5
+          }
+        },
+        "List all workshops that replace woven cane chair seats.": {
+          "match": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "nonmatch": {
+            "precision": 0.5,
+            "recall": 0.3333333333333333,
+            "f1": 0.4
+          },
+          "unknown": {
+            "precision": 0.25,
+            "recall": 1.0,
+            "f1": 0.4
+          }
+        }
+      },
+      "resources": {
+        "missing_or_nonlocal_quotes": 0,
+        "latency_median_ms": 2173.9165,
+        "p95_ms": 7117.766,
+        "pairs": 338,
+        "tokens": 16829,
+        "hits": 0
+      },
+      "both": [
+        11,
+        36,
+        0.3055555555555556
+      ],
+      "both_changed": [
+        2,
+        24,
+        0.08333333333333333
+      ]
+    },
+    "changed_decisions": 0
+  },
+  "long": {
+    "before": {
+      "rows": 390,
+      "correct": 246,
+      "confusion": {
+        "match": {
+          "match": 52,
+          "nonmatch": 48,
+          "unknown": 50
+        },
+        "nonmatch": {
+          "match": 10,
+          "nonmatch": 154,
+          "unknown": 24
+        },
+        "unknown": {
+          "match": 5,
+          "nonmatch": 7,
+          "unknown": 40
+        }
+      },
+      "balanced_f1": 0.6067961324748655,
+      "three_class_f1": 0.5681809936334823,
+      "worst_three_class_f1": 0.23529411764705885,
+      "false_matches": 15,
+      "false_nonmatches": 55,
+      "match": {
+        "precision": 0.7761194029850746,
+        "recall": 0.3466666666666667,
+        "f1": 0.4792626728110599
+      },
+      "unknown": {
+        "precision": 0.3508771929824561,
+        "recall": 0.7692307692307693,
+        "f1": 0.4819277108433735
+      },
+      "paraphrases": [
+        9,
+        50
+      ],
+      "abstentions": [
+        114,
+        0.2923076923076923
+      ],
+      "missed_known": [
+        74,
+        0.21893491124260356
+      ],
+      "known_correct": 0.6094674556213018,
+      "class_means": {
+        "match": {
+          "precision": 0.7756410256410257,
+          "recall": 0.34326923076923077,
+          "f1": 0.44273781773781773,
+          "gap_from_target": -0.4572621822621823
+        },
+        "nonmatch": {
+          "precision": 0.7466658341658342,
+          "recall": 0.8257783882783882,
+          "f1": 0.7708544472119133,
+          "gap_from_target": -0.1291455527880867
+        },
+        "unknown": {
+          "precision": 0.3978021978021978,
+          "recall": 0.782051282051282,
+          "f1": 0.49095071595071593
+        }
+      },
+      "objective_scores": {
+        "fcd0efbcfe0cc74e9c8766b7ef9fc206": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.2,
+            "f1": 0.3333333333333333
+          },
+          "nonmatch": {
+            "precision": 0.7777777777777778,
+            "recall": 0.875,
+            "f1": 0.8235294117647058
+          },
+          "unknown": {
+            "precision": 0.2,
+            "recall": 0.5,
+            "f1": 0.2857142857142857
+          }
+        },
+        "0ca98fec0e1ed2c8d4f67100fca992f2": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.2,
+            "f1": 0.3333333333333333
+          },
+          "nonmatch": {
+            "precision": 0.7777777777777778,
+            "recall": 0.875,
+            "f1": 0.8235294117647058
+          },
+          "unknown": {
+            "precision": 0.2,
+            "recall": 0.5,
+            "f1": 0.2857142857142857
+          }
+        },
+        "0b45b9872ced4c108158fb65641f7315": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.25,
+            "f1": 0.4
+          },
+          "nonmatch": {
+            "precision": 0.7777777777777778,
+            "recall": 0.875,
+            "f1": 0.8235294117647058
+          },
+          "unknown": {
+            "precision": 0.6,
+            "recall": 1.0,
+            "f1": 0.75
+          }
+        },
+        "5b3509723070e9428400f626c7f8a78f": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.42857142857142855,
+            "f1": 0.6
+          },
+          "nonmatch": {
+            "precision": 0.7777777777777778,
+            "recall": 1.0,
+            "f1": 0.875
+          },
+          "unknown": {
+            "precision": 0.3333333333333333,
+            "recall": 1.0,
+            "f1": 0.5
+          }
+        },
+        "099462352a906166072e93997b978a32": {
+          "match": {
+            "precision": 0.75,
+            "recall": 0.5,
+            "f1": 0.6
+          },
+          "nonmatch": {
+            "precision": 0.625,
+            "recall": 0.7142857142857143,
+            "f1": 0.6666666666666666
+          },
+          "unknown": {
+            "precision": 0.3333333333333333,
+            "recall": 0.5,
+            "f1": 0.4
+          }
+        },
+        "958af4154479dd35314d4431c9726bdd": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.1,
+            "f1": 0.18181818181818182
+          },
+          "nonmatch": {
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6666666666666666
+          },
+          "unknown": {
+            "precision": 0.16666666666666666,
+            "recall": 1.0,
+            "f1": 0.2857142857142857
+          }
+        },
+        "70e24d9d669063e8d9bfe5d90d5d744c": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.16666666666666666,
+            "f1": 0.2857142857142857
+          },
+          "nonmatch": {
+            "precision": 0.5454545454545454,
+            "recall": 0.8571428571428571,
+            "f1": 0.6666666666666666
+          },
+          "unknown": {
+            "precision": 0.6666666666666666,
+            "recall": 1.0,
+            "f1": 0.8
+          }
+        },
+        "5aa64b7b3a63a8a4c6d6973ca695741a": {
+          "match": {
+            "precision": 0.5,
+            "recall": 0.4,
+            "f1": 0.4444444444444444
+          },
+          "nonmatch": {
+            "precision": 0.6666666666666666,
+            "recall": 0.75,
+            "f1": 0.7058823529411765
+          },
+          "unknown": {
+            "precision": 0.5,
+            "recall": 0.5,
+            "f1": 0.5
+          }
+        },
+        "bfac691c3fb80f4187190999360f2083": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.6666666666666666,
+            "f1": 0.8
+          },
+          "nonmatch": {
+            "precision": 0.875,
+            "recall": 1.0,
+            "f1": 0.9333333333333333
+          },
+          "unknown": {
+            "precision": 0.6666666666666666,
+            "recall": 1.0,
+            "f1": 0.8
+          }
+        },
+        "b891a5fc7dd3c6ae194d91941df62bac": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6666666666666666
+          },
+          "nonmatch": {
+            "precision": 0.6666666666666666,
+            "recall": 0.8571428571428571,
+            "f1": 0.75
+          },
+          "unknown": {
+            "precision": 0.6666666666666666,
+            "recall": 1.0,
+            "f1": 0.8
+          }
+        },
+        "51fba458d7c2e9d5941e04b74d363ef6": {
+          "match": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "nonmatch": {
+            "precision": 0.75,
+            "recall": 0.3333333333333333,
+            "f1": 0.46153846153846156
+          },
+          "unknown": {
+            "precision": 0.375,
+            "recall": 1.0,
+            "f1": 0.5454545454545454
+          }
+        },
+        "2cf2f49f6880248bf8381451664eab78": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.6,
+            "f1": 0.75
+          },
+          "nonmatch": {
+            "precision": 0.7142857142857143,
+            "recall": 0.625,
+            "f1": 0.6666666666666666
+          },
+          "unknown": {
+            "precision": 0.2,
+            "recall": 0.5,
+            "f1": 0.2857142857142857
+          }
+        },
+        "a277f03ce1f25d7bd0ee5efa53793039": {
+          "match": {
+            "precision": 0.8,
+            "recall": 0.6666666666666666,
+            "f1": 0.7272727272727273
+          },
+          "nonmatch": {
+            "precision": 0.7777777777777778,
+            "recall": 1.0,
+            "f1": 0.875
+          },
+          "unknown": {
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6666666666666666
+          }
+        },
+        "c66548e3080ef2e5784a1b0b6c906d63": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.16666666666666666,
+            "f1": 0.2857142857142857
+          },
+          "nonmatch": {
+            "precision": 0.7,
+            "recall": 1.0,
+            "f1": 0.8235294117647058
+          },
+          "unknown": {
+            "precision": 0.25,
+            "recall": 0.5,
+            "f1": 0.3333333333333333
+          }
+        },
+        "1ebd2742361561b03345c5143be02b9f": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.5714285714285714,
+            "f1": 0.7272727272727273
+          },
+          "nonmatch": {
+            "precision": 0.8571428571428571,
+            "recall": 0.8571428571428571,
+            "f1": 0.8571428571428571
+          },
+          "unknown": {
+            "precision": 0.25,
+            "recall": 1.0,
+            "f1": 0.4
+          }
+        },
+        "90326f92e2f36274e400515594a4109e": {
+          "match": {
+            "precision": 0.6666666666666666,
+            "recall": 0.3333333333333333,
+            "f1": 0.4444444444444444
+          },
+          "nonmatch": {
+            "precision": 0.8571428571428571,
+            "recall": 0.8571428571428571,
+            "f1": 0.8571428571428571
+          },
+          "unknown": {
+            "precision": 0.4,
+            "recall": 1.0,
+            "f1": 0.5714285714285714
+          }
+        },
+        "079c14c7fff4e171594f500e24c07e9f": {
+          "match": {
+            "precision": 0.6,
+            "recall": 0.5,
+            "f1": 0.5454545454545454
+          },
+          "nonmatch": {
+            "precision": 0.8,
+            "recall": 0.6666666666666666,
+            "f1": 0.7272727272727273
+          },
+          "unknown": {
+            "precision": 0.6,
+            "recall": 1.0,
+            "f1": 0.75
+          }
+        },
+        "7175c42e060e783d931537e7fa4e6766": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6666666666666666
+          },
+          "nonmatch": {
+            "precision": 0.8571428571428571,
+            "recall": 0.8571428571428571,
+            "f1": 0.8571428571428571
+          },
+          "unknown": {
+            "precision": 0.4,
+            "recall": 1.0,
+            "f1": 0.5714285714285714
+          }
+        },
+        "bee5401585e309b48590de1182dad928": {
+          "match": {
+            "precision": 0.6,
+            "recall": 0.6,
+            "f1": 0.6
+          },
+          "nonmatch": {
+            "precision": 0.875,
+            "recall": 1.0,
+            "f1": 0.9333333333333333
+          },
+          "unknown": {
+            "precision": 0.5,
+            "recall": 0.3333333333333333,
+            "f1": 0.4
+          }
+        },
+        "ba32bc6a603eb4237e7250a027172221": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.16666666666666666,
+            "f1": 0.2857142857142857
+          },
+          "nonmatch": {
+            "precision": 0.7777777777777778,
+            "recall": 0.875,
+            "f1": 0.8235294117647058
+          },
+          "unknown": {
+            "precision": 0.2,
+            "recall": 1.0,
+            "f1": 0.3333333333333333
+          }
+        },
+        "f2ec62a715049f744a7c286f0d4002fd": {
+          "match": {
+            "precision": 0.5,
+            "recall": 0.5,
+            "f1": 0.5
+          },
+          "nonmatch": {
+            "precision": 0.8571428571428571,
+            "recall": 0.6666666666666666,
+            "f1": 0.75
+          },
+          "unknown": {
+            "precision": 0.25,
+            "recall": 0.5,
+            "f1": 0.3333333333333333
+          }
+        },
+        "b62b9910807f1b26c516e6f693f8d24b": {
+          "match": {
+            "precision": 0.75,
+            "recall": 0.375,
+            "f1": 0.5
+          },
+          "nonmatch": {
+            "precision": 0.75,
+            "recall": 0.5,
+            "f1": 0.6
+          },
+          "unknown": {
+            "precision": 0.14285714285714285,
+            "recall": 1.0,
+            "f1": 0.25
+          }
+        },
+        "2713d58a0d9435dec8260d77bb4e74b4": {
+          "match": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "nonmatch": {
+            "precision": 0.6,
+            "recall": 0.8571428571428571,
+            "f1": 0.7058823529411765
+          },
+          "unknown": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "a02efc1e0390e92c08a2693541b24f11": {
+          "match": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "nonmatch": {
+            "precision": 0.6666666666666666,
+            "recall": 1.0,
+            "f1": 0.8
+          },
+          "unknown": {
+            "precision": 0.6666666666666666,
+            "recall": 1.0,
+            "f1": 0.8
+          }
+        },
+        "d7cc18e7cd26863b71c5910fe538192d": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.3333333333333333,
+            "f1": 0.5
+          },
+          "nonmatch": {
+            "precision": 0.75,
+            "recall": 0.8571428571428571,
+            "f1": 0.8
+          },
+          "unknown": {
+            "precision": 0.4,
+            "recall": 1.0,
+            "f1": 0.5714285714285714
+          }
+        },
+        "1d145862a57a901d9b4aeb5322a71cdf": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.2,
+            "f1": 0.3333333333333333
+          },
+          "nonmatch": {
+            "precision": 0.8333333333333334,
+            "recall": 0.7142857142857143,
+            "f1": 0.7692307692307693
+          },
+          "unknown": {
+            "precision": 0.375,
+            "recall": 1.0,
+            "f1": 0.5454545454545454
+          }
+        }
+      },
+      "literal": [
+        120,
+        120
+      ],
+      "resources": {
+        "pairs": 1680,
+        "tokens": 105405,
+        "cpu_ms": 184682,
+        "cache_hits": 2,
+        "elapsed_seconds": 232.38
+      }
+    },
+    "after": {
+      "rows": 390,
+      "correct": 247,
+      "confusion": {
+        "match": {
+          "match": 53,
+          "nonmatch": 45,
+          "unknown": 52
+        },
+        "nonmatch": {
+          "match": 10,
+          "nonmatch": 152,
+          "unknown": 26
+        },
+        "unknown": {
+          "match": 3,
+          "nonmatch": 7,
+          "unknown": 42
+        }
+      },
+      "balanced_f1": 0.6132816310135315,
+      "three_class_f1": 0.5761066129278799,
+      "worst_three_class_f1": 0.25,
+      "false_matches": 13,
+      "false_nonmatches": 52,
+      "match": {
+        "precision": 0.803030303030303,
+        "recall": 0.35333333333333333,
+        "f1": 0.49074074074074076
+      },
+      "unknown": {
+        "precision": 0.35,
+        "recall": 0.8076923076923077,
+        "f1": 0.4883720930232558
+      },
+      "paraphrases": [
+        9,
+        50
+      ],
+      "abstentions": [
+        120,
+        0.3076923076923077
+      ],
+      "missed_known": [
+        78,
+        0.23076923076923078
+      ],
+      "known_correct": 0.606508875739645,
+      "class_means": {
+        "match": {
+          "precision": 0.7878205128205128,
+          "recall": 0.34967948717948716,
+          "f1": 0.4556804306804307,
+          "gap_from_target": -0.44431956931956934
+        },
+        "nonmatch": {
+          "precision": 0.754471916971917,
+          "recall": 0.8147893772893773,
+          "f1": 0.7708828313466323,
+          "gap_from_target": -0.12911716865336775
+        },
+        "unknown": {
+          "precision": 0.3984432234432234,
+          "recall": 0.8141025641025641,
+          "f1": 0.5017565767565767
+        }
+      },
+      "objective_scores": {
+        "fcd0efbcfe0cc74e9c8766b7ef9fc206": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.2,
+            "f1": 0.3333333333333333
+          },
+          "nonmatch": {
+            "precision": 0.7777777777777778,
+            "recall": 0.875,
+            "f1": 0.8235294117647058
+          },
+          "unknown": {
+            "precision": 0.2,
+            "recall": 0.5,
+            "f1": 0.2857142857142857
+          }
+        },
+        "0ca98fec0e1ed2c8d4f67100fca992f2": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.2,
+            "f1": 0.3333333333333333
+          },
+          "nonmatch": {
+            "precision": 0.7777777777777778,
+            "recall": 0.875,
+            "f1": 0.8235294117647058
+          },
+          "unknown": {
+            "precision": 0.2,
+            "recall": 0.5,
+            "f1": 0.2857142857142857
+          }
+        },
+        "0b45b9872ced4c108158fb65641f7315": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.25,
+            "f1": 0.4
+          },
+          "nonmatch": {
+            "precision": 0.7777777777777778,
+            "recall": 0.875,
+            "f1": 0.8235294117647058
+          },
+          "unknown": {
+            "precision": 0.6,
+            "recall": 1.0,
+            "f1": 0.75
+          }
+        },
+        "5b3509723070e9428400f626c7f8a78f": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.42857142857142855,
+            "f1": 0.6
+          },
+          "nonmatch": {
+            "precision": 0.75,
+            "recall": 0.8571428571428571,
+            "f1": 0.8
+          },
+          "unknown": {
+            "precision": 0.25,
+            "recall": 1.0,
+            "f1": 0.4
+          }
+        },
+        "099462352a906166072e93997b978a32": {
+          "match": {
+            "precision": 0.75,
+            "recall": 0.5,
+            "f1": 0.6
+          },
+          "nonmatch": {
+            "precision": 0.625,
+            "recall": 0.7142857142857143,
+            "f1": 0.6666666666666666
+          },
+          "unknown": {
+            "precision": 0.3333333333333333,
+            "recall": 0.5,
+            "f1": 0.4
+          }
+        },
+        "958af4154479dd35314d4431c9726bdd": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.1,
+            "f1": 0.18181818181818182
+          },
+          "nonmatch": {
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6666666666666666
+          },
+          "unknown": {
+            "precision": 0.16666666666666666,
+            "recall": 1.0,
+            "f1": 0.2857142857142857
+          }
+        },
+        "70e24d9d669063e8d9bfe5d90d5d744c": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.16666666666666666,
+            "f1": 0.2857142857142857
+          },
+          "nonmatch": {
+            "precision": 0.6,
+            "recall": 0.8571428571428571,
+            "f1": 0.7058823529411765
+          },
+          "unknown": {
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6666666666666666
+          }
+        },
+        "5aa64b7b3a63a8a4c6d6973ca695741a": {
+          "match": {
+            "precision": 0.6666666666666666,
+            "recall": 0.4,
+            "f1": 0.5
+          },
+          "nonmatch": {
+            "precision": 0.6666666666666666,
+            "recall": 0.75,
+            "f1": 0.7058823529411765
+          },
+          "unknown": {
+            "precision": 0.6666666666666666,
+            "recall": 1.0,
+            "f1": 0.8
+          }
+        },
+        "bfac691c3fb80f4187190999360f2083": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.6666666666666666,
+            "f1": 0.8
+          },
+          "nonmatch": {
+            "precision": 0.875,
+            "recall": 1.0,
+            "f1": 0.9333333333333333
+          },
+          "unknown": {
+            "precision": 0.6666666666666666,
+            "recall": 1.0,
+            "f1": 0.8
+          }
+        },
+        "b891a5fc7dd3c6ae194d91941df62bac": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6666666666666666
+          },
+          "nonmatch": {
+            "precision": 0.6666666666666666,
+            "recall": 0.8571428571428571,
+            "f1": 0.75
+          },
+          "unknown": {
+            "precision": 0.6666666666666666,
+            "recall": 1.0,
+            "f1": 0.8
+          }
+        },
+        "51fba458d7c2e9d5941e04b74d363ef6": {
+          "match": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "nonmatch": {
+            "precision": 0.75,
+            "recall": 0.3333333333333333,
+            "f1": 0.46153846153846156
+          },
+          "unknown": {
+            "precision": 0.375,
+            "recall": 1.0,
+            "f1": 0.5454545454545454
+          }
+        },
+        "2cf2f49f6880248bf8381451664eab78": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.6,
+            "f1": 0.75
+          },
+          "nonmatch": {
+            "precision": 0.7142857142857143,
+            "recall": 0.625,
+            "f1": 0.6666666666666666
+          },
+          "unknown": {
+            "precision": 0.2,
+            "recall": 0.5,
+            "f1": 0.2857142857142857
+          }
+        },
+        "a277f03ce1f25d7bd0ee5efa53793039": {
+          "match": {
+            "precision": 0.8,
+            "recall": 0.6666666666666666,
+            "f1": 0.7272727272727273
+          },
+          "nonmatch": {
+            "precision": 0.7777777777777778,
+            "recall": 1.0,
+            "f1": 0.875
+          },
+          "unknown": {
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6666666666666666
+          }
+        },
+        "c66548e3080ef2e5784a1b0b6c906d63": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.16666666666666666,
+            "f1": 0.2857142857142857
+          },
+          "nonmatch": {
+            "precision": 0.6666666666666666,
+            "recall": 0.8571428571428571,
+            "f1": 0.75
+          },
+          "unknown": {
+            "precision": 0.2,
+            "recall": 0.5,
+            "f1": 0.2857142857142857
+          }
+        },
+        "1ebd2742361561b03345c5143be02b9f": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.5714285714285714,
+            "f1": 0.7272727272727273
+          },
+          "nonmatch": {
+            "precision": 0.8571428571428571,
+            "recall": 0.8571428571428571,
+            "f1": 0.8571428571428571
+          },
+          "unknown": {
+            "precision": 0.25,
+            "recall": 1.0,
+            "f1": 0.4
+          }
+        },
+        "90326f92e2f36274e400515594a4109e": {
+          "match": {
+            "precision": 0.6666666666666666,
+            "recall": 0.3333333333333333,
+            "f1": 0.4444444444444444
+          },
+          "nonmatch": {
+            "precision": 0.8571428571428571,
+            "recall": 0.8571428571428571,
+            "f1": 0.8571428571428571
+          },
+          "unknown": {
+            "precision": 0.4,
+            "recall": 1.0,
+            "f1": 0.5714285714285714
+          }
+        },
+        "079c14c7fff4e171594f500e24c07e9f": {
+          "match": {
+            "precision": 0.6,
+            "recall": 0.5,
+            "f1": 0.5454545454545454
+          },
+          "nonmatch": {
+            "precision": 0.8,
+            "recall": 0.6666666666666666,
+            "f1": 0.7272727272727273
+          },
+          "unknown": {
+            "precision": 0.6,
+            "recall": 1.0,
+            "f1": 0.75
+          }
+        },
+        "7175c42e060e783d931537e7fa4e6766": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6666666666666666
+          },
+          "nonmatch": {
+            "precision": 1.0,
+            "recall": 0.8571428571428571,
+            "f1": 0.9230769230769231
+          },
+          "unknown": {
+            "precision": 0.3333333333333333,
+            "recall": 1.0,
+            "f1": 0.5
+          }
+        },
+        "bee5401585e309b48590de1182dad928": {
+          "match": {
+            "precision": 0.75,
+            "recall": 0.6,
+            "f1": 0.6666666666666666
+          },
+          "nonmatch": {
+            "precision": 0.875,
+            "recall": 1.0,
+            "f1": 0.9333333333333333
+          },
+          "unknown": {
+            "precision": 0.6666666666666666,
+            "recall": 0.6666666666666666,
+            "f1": 0.6666666666666666
+          }
+        },
+        "ba32bc6a603eb4237e7250a027172221": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.3333333333333333,
+            "f1": 0.5
+          },
+          "nonmatch": {
+            "precision": 0.7777777777777778,
+            "recall": 0.875,
+            "f1": 0.8235294117647058
+          },
+          "unknown": {
+            "precision": 0.25,
+            "recall": 1.0,
+            "f1": 0.4
+          }
+        },
+        "f2ec62a715049f744a7c286f0d4002fd": {
+          "match": {
+            "precision": 0.5,
+            "recall": 0.5,
+            "f1": 0.5
+          },
+          "nonmatch": {
+            "precision": 0.8571428571428571,
+            "recall": 0.6666666666666666,
+            "f1": 0.75
+          },
+          "unknown": {
+            "precision": 0.25,
+            "recall": 0.5,
+            "f1": 0.3333333333333333
+          }
+        },
+        "b62b9910807f1b26c516e6f693f8d24b": {
+          "match": {
+            "precision": 0.75,
+            "recall": 0.375,
+            "f1": 0.5
+          },
+          "nonmatch": {
+            "precision": 0.75,
+            "recall": 0.5,
+            "f1": 0.6
+          },
+          "unknown": {
+            "precision": 0.14285714285714285,
+            "recall": 1.0,
+            "f1": 0.25
+          }
+        },
+        "2713d58a0d9435dec8260d77bb4e74b4": {
+          "match": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "nonmatch": {
+            "precision": 0.6666666666666666,
+            "recall": 0.8571428571428571,
+            "f1": 0.75
+          },
+          "unknown": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "a02efc1e0390e92c08a2693541b24f11": {
+          "match": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "nonmatch": {
+            "precision": 0.6666666666666666,
+            "recall": 1.0,
+            "f1": 0.8
+          },
+          "unknown": {
+            "precision": 0.6666666666666666,
+            "recall": 1.0,
+            "f1": 0.8
+          }
+        },
+        "d7cc18e7cd26863b71c5910fe538192d": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.3333333333333333,
+            "f1": 0.5
+          },
+          "nonmatch": {
+            "precision": 0.75,
+            "recall": 0.8571428571428571,
+            "f1": 0.8
+          },
+          "unknown": {
+            "precision": 0.4,
+            "recall": 1.0,
+            "f1": 0.5714285714285714
+          }
+        },
+        "1d145862a57a901d9b4aeb5322a71cdf": {
+          "match": {
+            "precision": 1.0,
+            "recall": 0.2,
+            "f1": 0.3333333333333333
+          },
+          "nonmatch": {
+            "precision": 0.8333333333333334,
+            "recall": 0.7142857142857143,
+            "f1": 0.7692307692307693
+          },
+          "unknown": {
+            "precision": 0.375,
+            "recall": 1.0,
+            "f1": 0.5454545454545454
+          }
+        }
+      },
+      "literal": [
+        120,
+        120
+      ],
+      "resources": {
+        "pairs": 1672,
+        "tokens": 104492,
+        "cpu_ms": 188266,
+        "cache_hits": 2,
+        "elapsed_seconds": 381.3
+      }
+    },
+    "changed_decisions": null
+  }
+}
