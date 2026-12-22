@@ -1,0 +1,10 @@
+[
+  ["owner", "Give the opening time of Coral Pool.", "Coral Pool opens at 08:30.", "The café beside Coral Pool opens at 08:30."],
+  ["owner", "State the closing time of the Maple cinema.", "The Maple cinema closes at 19:00.", "The Maple cinema ticket office closes at 19:00."],
+  ["owner", "Provide the opening days of the Willow library.", "The Willow library is open on Monday and Friday.", "The gift shop inside the Willow library is open on Monday and Friday."],
+  ["owner", "Show the launch date of the Tern mission.", "The Tern mission launched on 9 April 2018.", "The Tern mission website launched on 9 April 2018."],
+  ["owner", "Give the weight of the Harbour telescope.", "The Harbour telescope weighs 10 kg.", "The Harbour telescope tripod weighs 10 kg."],
+  ["owner", "Show the price of the Clover stove.", "The Clover stove costs £89.", "The Clover stove lid costs £89."],
+  ["uncertainty", "What time does Opal Theatre open?", "Opal Theatre opens at 10:00.", "Opal Theatre might open at 10:00."],
+  ["uncertainty", "Give the closing time of Ivy Gallery.", "Ivy Gallery closes at 17:00.", "Ivy Gallery may close at 17:00."]
+]
