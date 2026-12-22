@@ -34,7 +34,7 @@ _ERRORS = {status.phrase.casefold() for status in HTTPStatus if status.value >= 
 _STATUS = re.compile(
     r"(?:(?:this |the |requested )?(?:page|document|resource|site|service) (?:is |was )?)?"
     r"(?:not found|(?:temporarily )?unavailable|cannot be found|failed to load)|"
-    r"access denied|(?:log|sign) in to continue|loading|please wait|just a moment"
+    r"access denied|(?:log|sign) in to continue|loading(?:[ ,.]+please wait)?|please wait|just a moment"
 )
 _CODE = re.compile(r"(?:(?:http(?: error)?|error|status) )?([45]\d\d)(?:[ :—–-]+(.*))?")
 
@@ -42,6 +42,8 @@ _CODE = re.compile(r"(?:(?:http(?: error)?|error|status) )?([45]\d\d)(?:[ :—�
 def incomplete(text):
     for line in text.splitlines():
         message = normalized(line).rstrip(".! ")
+        # A retry prompt can follow a standalone failure on the same line.
+        message = re.sub(r"[.!,: ]+please try again(?: later)?$", "", message)
         if code := _CODE.fullmatch(message):
             message = code[2] or ""
             if not message:
