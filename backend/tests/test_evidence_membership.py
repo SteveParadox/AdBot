@@ -119,3 +119,27 @@ def test_record_identity_does_not_clear_unproven_requirements(objective, descrip
 
     decision, = evaluate([dict(subject="survey tools", objective=objective, description=description)])
     assert decision["prediction"] == "unknown"
+
+
+@pytest.mark.parametrize("suffix", [
+    "This item isn't included.", "We cannot supply this item.",
+    "Actually just a mockup.", "Included only as an example.",
+])
+def test_retraction_outweighs_role(suffix):
+    text = "A survey tool. " + suffix
+    record = dict(row("Elm", ""), description=text, quote="Elm " + text)
+    assert _classify("semantic:survey tools", record) == ("unknown", None)
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("A compact hydraulic compressor.", "match"),
+    ("A proposed hydraulic compressor.", "unknown"),
+    ("A simulated hydraulic compressor.", "unknown"),
+    ("The buyer needs a hydraulic compressor.", "unknown"),
+    ("An imitation hydraulic compressor.", "unknown"),
+    ("A catalog lists hydraulic compressors.", "unknown"),
+    ("A portable hydraulic compressor. Not a hydraulic compressor.", "unknown"),
+])
+def test_modified_nominal_role(text, expected):
+    record = dict(row("Rill", ""), description=text, quote="Rill " + text)
+    assert _classify("semantic:hydraulic compressors", record)[0] == expected
