@@ -71,5 +71,28 @@
     "system_s": 0.286,
     "command": "python -m alembic check",
     "directory": "backend"
+  },
+  {
+    "slug": "resume037-backend",
+    "sha": "037d7f37781b2b7fd56c224950f774dfc787840e",
+    "at": "2026-12-22T00:36:55+00:00",
+    "rc": 0,
+    "elapsed_s": 1118.968,
+    "max_rss_kib": 273284,
+    "user_s": 575.997,
+    "system_s": 48.045,
+    "command": "python -m pytest -q -m 'not browser' -rs --tb=short --junitxml=resume037-unit.xml",
+    "directory": "backend",
+    "passed": 4757,
+    "deselected": 371,
+    "skipped": 4,
+    "warnings": 8,
+    "collected_in_partition": 4761,
+    "excluded_or_failed": [
+      "tests.test_concurrency_audit.test_real_redis_atomic_rate_counter_across_clients",
+      "tests.test_memory_pgvector.test_pgvector_semantic_space_revision_and_owner_fencing",
+      "tests.test_memory_pgvector.test_concurrent_corrections_have_single_winner",
+      "tests.test_memory_pgvector.test_pg_fts_and_ann_index_builds"
+    ]
   }
 ]
