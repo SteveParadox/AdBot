@@ -1996,41 +1996,6 @@ class AgentRunner(Runner):
                         )
 
                 await database_call(record_success)
-                consecutive_failures = 0
-                if decision.decision == "COMPLETE":
-                    self.verified_result = outcome
-                    return
-                if research:
-                    # Browser movement alone is not research progress. Keep the
-                    # counter in checkpointed task state, including deterministic
-                    # actions, so scrolling and navigation cannot reset it.
-                    from .progress import record_evidence_progress
-
-                    stagnant_actions = record_evidence_progress(self.memory, len_before, len(self.memory["evidence"]))
-                    if stagnant_actions == 6:
-                        self.memory["recover_with_navigation"] = True
-                    await self.checkpoint(controller)
-                    if stagnant_actions >= 10:
-                        raise RuntimeError("Research stopped after repeated actions without new evidence")
-                    # Research has its own durable counter. The generic local
-                    # five-action counter otherwise terminates before recovery.
-                    continue
-                if deterministic and not general_discovery:
-                    continue
-                from .planning import track_progress
-
-                if not research:
-                    track_progress(self.memory["planning"], decision, after, len(self.memory["evidence"]))
-                progress = (
-                    None if research else after["fingerprint"],
-                    len(self.memory["evidence"]),
-                    0 if research else len(self.memory.get("summary", [])),
-                    len(self.memory["answers"]),
-                )
-                stagnant = stagnant + 1 if progress == last_fingerprint else 0
-                last_fingerprint = progress
-                if stagnant >= 5:
-                    raise RuntimeError("Agent stopped after repeated actions without observable progress")
             except (ModelContextExceeded, ModelDeadlineExceeded, ModelProvidersUnavailable,
                     ModelRefusal, ModelUnclearRejection):
                 raise
@@ -2108,11 +2073,16 @@ class AgentRunner(Runner):
                 def record_failure():
                     with transaction() as session:
                         job = owned_job(session, self.id, self.token, write=True)
+                        step = session.get(AgentStep, step_id)
+                        # The commit may have succeeded even when its
+                        # acknowledgement did not reach the runner.
+                        if (not step or step.job_id != self.id
+                                or step.status not in {"observed", "waiting_user", "executing"}):
+                            return False
                         if ambiguous_write:
                             job.execution_state = {**job.execution_state, "uncertain_effect": True}
                         task = session.get(AgentTask, self.id)
                         task.pending_step_id = None
-                        step = session.get(AgentStep, step_id)
                         if isinstance(decision_data, Decision) and not step.decision:
                             step.decision = controller.observer.sanitize(decision_data.model_dump())
                         step.status, step.outcome = (
@@ -2131,8 +2101,10 @@ class AgentRunner(Runner):
                         )
                         emit(session, self.id, "agent_action_failed" if ambiguous_write else "agent_replanning",
                              safe_error[:500], step_id=step_id)
+                        return True
 
-                await database_call(record_failure)
+                if not await database_call(record_failure):
+                    raise
                 if ambiguous_write:
                     raise RuntimeError(str(exc)) from exc
                 try:
@@ -2159,6 +2131,45 @@ class AgentRunner(Runner):
                     if enumeration:
                         raise RuntimeError("Insufficient qualifying source evidence after bounded discovery; inspect mapping diagnostics and failed actions") from exc
                     raise RuntimeError("Agent recovery budget exhausted; inspect failed steps") from exc
+            else:
+                # The action receipt and completion event have committed.
+                # Errors updating progress now belong to the worker. They
+                # cannot justify another dispatch or a failed action.
+                consecutive_failures = 0
+                if decision.decision == "COMPLETE":
+                    self.verified_result = outcome
+                    return
+                if research:
+                    # Browser movement alone is not research progress. Keep the
+                    # counter in checkpointed task state, including deterministic
+                    # actions, so scrolling and navigation cannot reset it.
+                    from .progress import record_evidence_progress
+
+                    stagnant_actions = record_evidence_progress(self.memory, len_before, len(self.memory["evidence"]))
+                    if stagnant_actions == 6:
+                        self.memory["recover_with_navigation"] = True
+                    await self.checkpoint(controller)
+                    if stagnant_actions >= 10:
+                        raise RuntimeError("Research stopped after repeated actions without new evidence")
+                    # Research has its own durable counter. The generic local
+                    # five-action counter otherwise terminates before recovery.
+                    continue
+                if deterministic and not general_discovery:
+                    continue
+                from .planning import track_progress
+
+                if not research:
+                    track_progress(self.memory["planning"], decision, after, len(self.memory["evidence"]))
+                progress = (
+                    None if research else after["fingerprint"],
+                    len(self.memory["evidence"]),
+                    0 if research else len(self.memory.get("summary", [])),
+                    len(self.memory["answers"]),
+                )
+                stagnant = stagnant + 1 if progress == last_fingerprint else 0
+                last_fingerprint = progress
+                if stagnant >= 5:
+                    raise RuntimeError("Agent stopped after repeated actions without observable progress")
         raise RuntimeError("Agent step budget exhausted before verified completion")
 
     def rank_research(self, observation):
