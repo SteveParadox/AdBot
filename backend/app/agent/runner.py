@@ -657,6 +657,8 @@ class AgentRunner(Runner):
         }
         if confirm_navigation:
             verification = await database_call(landing.confirm, self, decision)
+            if not await landing.rendered(self.controller.page, self.memory["evidence"][0]):
+                raise ValueError("The named landing heading is hidden or has changed")
         elif research and not structured:
             verification = await self.verify_research(verification_payload, claim_checks)
         else:

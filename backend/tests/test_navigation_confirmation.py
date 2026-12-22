@@ -11,7 +11,7 @@ GOAL = "Click the new exhibit for Harbor Glass once and verify that the Harbor G
 
 
 @pytest.mark.browser
-@pytest.mark.parametrize("case", ["plain", "event", "wrong", "modal", "redirect", "stale", "unavailable"])
+@pytest.mark.parametrize("case", ["plain", "event", "retry", "wrong", "modal", "redirect", "stale", "unavailable", "concealed", "switch"])
 async def test_after_click_provider_failure(client, agent_config, monkeypatch, case):  # noqa: F811
     visits = []
     calls = []
@@ -29,6 +29,11 @@ async def test_after_click_provider_failure(client, agent_config, monkeypatch, c
         landing = "<title>Harbor Glass</title><h1>Glass Harbor</h1>"
     elif case == "modal":
         landing += "<dialog><h1>Harbor Glass landing page</h1></dialog><script>document.querySelector('dialog').showModal()</script>"
+    elif case == "concealed":
+        landing = ("<title>Harbor Glass</title><h1 hidden>Harbor Glass landing page</h1>"
+                   "<p>Harbor Glass landing page</p><p>Document not found</p>")
+    elif case == "switch":
+        landing += "<script>setTimeout(()=>document.title='Error',1)</script>"
     elif case == "stale":
         landing += "<h1>Content withdrawn</h1>"
 
@@ -56,7 +61,9 @@ async def test_after_click_provider_failure(client, agent_config, monkeypatch, c
 
     async def predict(self, kind, payload, schema, *args, **kwargs):
         calls.append(kind)
-        if calls == ["decide"]:
+        if case == "retry" and len(calls) == 1:
+            raise ModelError("Temporary failure before any interaction")
+        if calls == ["decide"] * (2 if case == "retry" else 1):
             target = next(e for e in payload["current_page"]["elements"] if e["role"] == "link" and e["name"] != "Weather")
             return schema(decision="CLICK", target={"element_id": target["element_id"]}, confidence=1,
                           observation="Exhibit link", reason="Inspect exhibit", expected_result="Open the exhibit")
@@ -85,13 +92,13 @@ async def test_after_click_provider_failure(client, agent_config, monkeypatch, c
     assert visits.count("/exhibit") == 1, (visits, calls, state.get("error_message"))
     if case == "event":
         assert visits.count("trusted_click") == 1
-    if case not in {"plain", "event"}:
+    if case not in {"plain", "event", "retry"}:
         assert state["status"] == "failed" and not state.get("result")
         assert calls == ["decide"]
         return
     assert state["status"] == "completed", (calls, state.get("error_message"))
-    assert calls == ["decide"]
-    assert [step["decision"]["decision"] for step in steps] == ["CLICK", "COMPLETE"]
+    assert calls == ["decide"] * (2 if case == "retry" else 1)
+    assert [step["decision"]["decision"] for step in steps if step["decision"]] == ["CLICK", "COMPLETE"]
 
 
 @pytest.mark.parametrize(("instruction", "label"), [
