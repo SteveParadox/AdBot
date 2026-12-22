@@ -1,0 +1,744 @@
+{
+  "adapter_sha256": "28f07aedba88a593efb313f205a3ad9c329552119de209f7d9432ac7fc078e8e",
+  "answers": [
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Electric cargo bikes",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Digital pianos",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Tenant legal aid clinics",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Glass recycling services",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Digital pianos",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Pet insurance policies",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Pet insurance policies",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Mobile libraries",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Youth hostels",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Concrete mixers",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Aquarium heaters",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Piano tuning services",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Smoke alarms",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Waterproof hiking boots",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Concrete mixers",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Piano tuning services",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Youth hostels",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Mobile libraries",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Smoke alarms",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Commercial ice makers",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Commercial ice makers",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Electric cargo bikes",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Solar telescopes",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Offline hiking maps",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Aquarium heaters",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    }
+  ],
+  "by_role": {
+    "contrary": 0,
+    "direct": 15,
+    "excluded": 0,
+    "functional": 0,
+    "insufficient": 15
+  },
+  "errors": 0,
+  "exact": 30,
+  "harness": "548ae065ed0a9be1a24e8e4b38a046db2239014b",
+  "panel_sha256": "fe2176462b205ab719ec6f9bd43acd293ec9d85ede79a0cce8cdc9370a550d59",
+  "revision": "548ae065ed0a9be1a24e8e4b38a046db2239014b",
+  "semantic": {
+    "bootstrap95": [
+      0.3337041156840934,
+      0.3410059676044331
+    ],
+    "incorrect_abstention": {
+      "rate": 0.583333,
+      "successes": 35,
+      "total": 60,
+      "wilson95": [
+        0.457281,
+        0.699357
+      ]
+    },
+    "macro_f1": 0.3356643356643357,
+    "matrix": {
+      "match": {
+        "match": 15,
+        "missing": 0,
+        "nonmatch": 0,
+        "unknown": 15
+      },
+      "nonmatch": {
+        "match": 10,
+        "missing": 0,
+        "nonmatch": 0,
+        "unknown": 20
+      },
+      "unknown": {
+        "match": 0,
+        "missing": 0,
+        "nonmatch": 0,
+        "unknown": 15
+      }
+    },
+    "n": 75,
+    "per_class_f1": {
+      "match": 0.5454545454545454,
+      "nonmatch": 0.0,
+      "unknown": 0.46153846153846156
+    },
+    "subjects": 15,
+    "unknown_recall": {
+      "rate": 1.0,
+      "successes": 15,
+      "total": 15,
+      "wilson95": [
+        0.796117,
+        1
+      ]
+    }
+  }
+}

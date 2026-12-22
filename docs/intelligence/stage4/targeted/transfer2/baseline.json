@@ -1,0 +1,744 @@
+{
+  "adapter_sha256": "28f07aedba88a593efb313f205a3ad9c329552119de209f7d9432ac7fc078e8e",
+  "answers": [
+    {
+      "actual": [
+        {
+          "evidence": "Adult swimming lessons",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Adult swimming lessons",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Indoor plant care",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Airport transfers",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Gluten-free bread",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Window glass replacement",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Gluten-free bread",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Refillable pens",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Overnight lodging",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Film development",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Bicycle rentals",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Film development",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Large print books",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Hand coffee grinders",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Piano tuning",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Large print books",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Window glass replacement",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Refillable pens",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Furniture removal",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Overnight dog boarding",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Indoor plant care",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Hand coffee grinders",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Overnight dog boarding",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Airport transfers",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Piano tuning",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Clothing alterations",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Clothing alterations",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Overnight lodging",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Bicycle rentals",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Furniture removal",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    }
+  ],
+  "by_role": {
+    "contrary": 0,
+    "direct": 15,
+    "excluded": 0,
+    "functional": 0,
+    "insufficient": 15
+  },
+  "errors": 0,
+  "exact": 30,
+  "harness": "548ae065ed0a9be1a24e8e4b38a046db2239014b",
+  "panel_sha256": "7789cd24f923de382101ed1e0a81bdb3e8cc1cb0443bb7bbb6c2b45f9dc496fe",
+  "revision": "548ae065ed0a9be1a24e8e4b38a046db2239014b",
+  "semantic": {
+    "bootstrap95": [
+      0.3333333333333333,
+      0.3333333333333333
+    ],
+    "incorrect_abstention": {
+      "rate": 0.5,
+      "successes": 30,
+      "total": 60,
+      "wilson95": [
+        0.37735,
+        0.62265
+      ]
+    },
+    "macro_f1": 0.3333333333333333,
+    "matrix": {
+      "match": {
+        "match": 15,
+        "missing": 0,
+        "nonmatch": 0,
+        "unknown": 15
+      },
+      "nonmatch": {
+        "match": 15,
+        "missing": 0,
+        "nonmatch": 0,
+        "unknown": 15
+      },
+      "unknown": {
+        "match": 0,
+        "missing": 0,
+        "nonmatch": 0,
+        "unknown": 15
+      }
+    },
+    "n": 75,
+    "per_class_f1": {
+      "match": 0.5,
+      "nonmatch": 0.0,
+      "unknown": 0.5
+    },
+    "subjects": 15,
+    "unknown_recall": {
+      "rate": 1.0,
+      "successes": 15,
+      "total": 15,
+      "wilson95": [
+        0.796117,
+        1
+      ]
+    }
+  }
+}

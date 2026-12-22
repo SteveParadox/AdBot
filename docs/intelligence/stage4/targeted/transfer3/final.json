@@ -1,0 +1,744 @@
+{
+  "adapter_sha256": "28f07aedba88a593efb313f205a3ad9c329552119de209f7d9432ac7fc078e8e",
+  "answers": [
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "uncertain",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Captions are available only on individual receivers. No text appears on the cinema screen.",
+          "method": "denied_action",
+          "prediction": "nonmatch"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Learn mushroom identification with our self-guided woodland trail. No guide accompanies walkers.",
+          "method": "denied_action",
+          "prediction": "nonmatch"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "",
+          "method": "constraint",
+          "prediction": "unknown"
+        }
+      ]
+    }
+  ],
+  "by_role": {
+    "contrary": 2,
+    "direct": 0,
+    "excluded": 0,
+    "functional": 0,
+    "insufficient": 15
+  },
+  "errors": 0,
+  "exact": 17,
+  "harness": "548ae065ed0a9be1a24e8e4b38a046db2239014b",
+  "panel_sha256": "d0a73f79383dd34d6ec68fc92a45c10cacbf81db096a8b4bf221e34260025843",
+  "revision": "21825b3aba37d871be3580f5d5662de38a56e972",
+  "semantic": {
+    "bootstrap95": [
+      0.1111111111111111,
+      0.21288515406162464
+    ],
+    "incorrect_abstention": {
+      "rate": 0.966667,
+      "successes": 58,
+      "total": 60,
+      "wilson95": [
+        0.886362,
+        0.990811
+      ]
+    },
+    "macro_f1": 0.1553030303030303,
+    "matrix": {
+      "match": {
+        "match": 0,
+        "missing": 0,
+        "nonmatch": 0,
+        "unknown": 30
+      },
+      "nonmatch": {
+        "match": 0,
+        "missing": 0,
+        "nonmatch": 2,
+        "unknown": 28
+      },
+      "unknown": {
+        "match": 0,
+        "missing": 0,
+        "nonmatch": 0,
+        "unknown": 15
+      }
+    },
+    "n": 75,
+    "per_class_f1": {
+      "match": 0.0,
+      "nonmatch": 0.125,
+      "unknown": 0.3409090909090909
+    },
+    "subjects": 15,
+    "unknown_recall": {
+      "rate": 1.0,
+      "successes": 15,
+      "total": 15,
+      "wilson95": [
+        0.796117,
+        1
+      ]
+    }
+  }
+}

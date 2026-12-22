@@ -1,0 +1,744 @@
+{
+  "adapter_sha256": "28f07aedba88a593efb313f205a3ad9c329552119de209f7d9432ac7fc078e8e",
+  "answers": [
+    {
+      "actual": [
+        {
+          "evidence": "Waterproof hiking jackets",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Waterproof hiking jackets",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Mushroom walks",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Bicycle-friendly trains",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Yard waste pickup",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Waterproof hiking jackets",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Guesthouses",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Subtitle editors",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Podcast transcription",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Emergency veterinarians",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Podcast transcription",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Refillable fountain pens",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Unsweetened oat milk",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Violin bow rehairing",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Open-captioned screenings",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Guesthouses",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Kiln firing services",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Mobile EV charging",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Unsweetened oat milk",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Yard waste pickup",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Open-captioned screenings",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Kiln firing services",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Violin bow rehairing",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Refillable fountain pens",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Bicycle-friendly trains",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Mushroom walks",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Mobile EV charging",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Canoe rentals",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Canoe rentals",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Subtitle editors",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Subtitle editors",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Emergency veterinarians",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": "Guesthouses",
+          "method": "legacy_row_predicate",
+          "prediction": "match"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    },
+    {
+      "actual": [
+        {
+          "evidence": null,
+          "method": "legacy_row_predicate",
+          "prediction": "unknown"
+        }
+      ]
+    }
+  ],
+  "by_role": {
+    "contrary": 0,
+    "direct": 15,
+    "excluded": 0,
+    "functional": 0,
+    "insufficient": 12
+  },
+  "errors": 0,
+  "exact": 27,
+  "harness": "548ae065ed0a9be1a24e8e4b38a046db2239014b",
+  "panel_sha256": "d0a73f79383dd34d6ec68fc92a45c10cacbf81db096a8b4bf221e34260025843",
+  "revision": "548ae065ed0a9be1a24e8e4b38a046db2239014b",
+  "semantic": {
+    "bootstrap95": [
+      0.2626262626262626,
+      0.3333333333333333
+    ],
+    "incorrect_abstention": {
+      "rate": 0.5,
+      "successes": 30,
+      "total": 60,
+      "wilson95": [
+        0.37735,
+        0.62265
+      ]
+    },
+    "macro_f1": 0.29908103592314117,
+    "matrix": {
+      "match": {
+        "match": 15,
+        "missing": 0,
+        "nonmatch": 0,
+        "unknown": 15
+      },
+      "nonmatch": {
+        "match": 15,
+        "missing": 0,
+        "nonmatch": 0,
+        "unknown": 15
+      },
+      "unknown": {
+        "match": 3,
+        "missing": 0,
+        "nonmatch": 0,
+        "unknown": 12
+      }
+    },
+    "n": 75,
+    "per_class_f1": {
+      "match": 0.47619047619047616,
+      "nonmatch": 0.0,
+      "unknown": 0.42105263157894735
+    },
+    "subjects": 15,
+    "unknown_recall": {
+      "rate": 0.8,
+      "successes": 12,
+      "total": 15,
+      "wilson95": [
+        0.548146,
+        0.929525
+      ]
+    }
+  }
+}
