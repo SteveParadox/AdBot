@@ -12,12 +12,14 @@ HERE = Path(__file__).resolve().parent
 DATA = HERE
 BEFORE = "2649b5c2aee6506b517ee066173e5b4e7f41775c"
 FIRST = "3de8d6082ae10d8dabf72ce6873545b840569431"
-SECOND = "970bb4e16d773b82befc9cb15d011b321f139191"
+EXISTS = "970bb4e16d773b82befc9cb15d011b321f139191"
+SECOND = "78634d457bb0b86b59f6b344a7575fb92762059e"
 TREES = {BEFORE: "4af52b9c6972f7eb82d3df9e81133ecdeaa2a50b",
          FIRST: "67e9c21513e4c122d40f6c996be5319b9407aa5c",
-         SECOND: "c9c15254740c58c41be0b3d14128dceca64a1f18"}
+         EXISTS: "c9c15254740c58c41be0b3d14128dceca64a1f18",
+         SECOND: "dd57c506956e53b8534c1a6af5ab1a44a08cae97"}
 VARIANTS = {"pair1": FIRST, "pair2": SECOND}
-PROBES = {"sqlwork1": SECOND}
+PROBES = {"sqlwork1": EXISTS, "sqlwork2": SECOND}
 FILES = ("initial", *PROBES, *(f"{v}-{m}" for v in VARIANTS for m in ("paired", "interruptions", "queues")))
 EXPECTED = {
     **{(n, "json", "all"): n for n in (0, 1, 99, 100, 101, 200, 201, 2000)},
@@ -105,6 +107,7 @@ def loss(tag):
 
 
 def queues(tag):
+    from grade import assess, interval
     from traces import report
 
     metadata, *raw = read(tag + "-queues")
@@ -126,7 +129,14 @@ def queues(tag):
                 "duplicate_rows", "duplicate_starts", "owner_read_exceptions", "worker_errors", "writes", "model_calls",
                 "tokens"))
         assert all(len(s["checks"]) == 2 and all(all(c.values()) for c in s["checks"]) for s in faults)
-        result[key] = dict(total_sql=sum(s["sql"] for s in bursts),
+        trials = [r for r in raw if r["sha"] == key and r["profile"] == "burst"]
+        times = [t for trial in trials for t in assess(trial)["times"].values()]
+        assert len(times) == 128
+        calls = [sum(sum(w["sql"].values()) for w in trial["costs"]["meters"]) for trial in trials]
+        assert sum(calls) == sum(s["sql"] for s in bursts)
+        result[key] = dict(total_sql=sum(calls), trial_sql=calls,
+                           verified_per_s=round(len(times) / sum(t["costs"]["drain_s"] for t in trials), 4),
+                           service_s=interval([t[1] for t in times]), total_s=interval([t[2] for t in times]),
                            worker_cpu_s=round(sum(s["worker_cpu_s"] for s in bursts), 4),
                            peak_workers_mib=max(s["peak_workers_mib"] for s in bursts),
                            burst=bursts, recovery=faults)
