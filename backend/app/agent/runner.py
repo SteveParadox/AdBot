@@ -784,7 +784,7 @@ class AgentRunner(Runner):
         if gaps:
             valid = False
             problems.append("Requested outputs are missing or unsupported: " + ", ".join(gaps))
-            if "source_authorization" in gaps:
+            if "source_authorization" in gaps or "excluded_fields" in gaps:
                 retainable = False
             if enumeration or dataset:
                 count = dataset.count if dataset else len(offered)
@@ -965,8 +965,9 @@ class AgentRunner(Runner):
         if not usable_document(observation.get("http_status")):
             raise ValueError("A failed response or partial document cannot establish a qualifying collection")
         capture = decision.capture
-        from .deliverables import requested_outputs
-        exhaustive = requested_outputs(self.objective, self.options.get("success_criteria", ())).exhaustive
+        from .deliverables import requested_outputs, restrict_capture
+        outputs = requested_outputs(self.objective, self.options.get("success_criteria", ()))
+        exhaustive = outputs.exhaustive
         if getattr(self, "enumeration_mode", False):
             qualification.require_current(self.objective, self.memory)
             if any(proof.get("id") == f"capture-{step_id}" for proof in self.memory["evidence"]):
@@ -984,6 +985,7 @@ class AgentRunner(Runner):
             raise ValueError("Evidence budget exhausted")
         self.policy.check(observation["url"])
         cfg = settings()
+        group, capture = restrict_capture(outputs, group, capture)
         state = add_capture(
             self.memory.get("structured_capture", {}), group, capture, observation, step_id,
             max_rows=cfg.agent_collection_max_rows, max_bytes=cfg.agent_collection_max_bytes,
@@ -1421,6 +1423,18 @@ class AgentRunner(Runner):
             strategy = decide_strategy(self.memory, observation, research=research, step=number,
                                        maximum=self.options["max_steps"], history_items=len(self.hints),
                                        read_failure=issue)
+            if (research and self.informational_mode and self.mode == "autonomous" and not self.factual_destination
+                    and not self.options["allow_form_input"] and not issue and strategy.remaining_steps > 1
+                    and strategy.method in {"synthesize", "discover", "alternative_source"}
+                    and strategy.stagnant < 4 and len(self.memory["evidence"]) < settings().agent_max_evidence_records):
+                from .research_focus import focused_read
+
+                alternative_read = focused_read(self.memory, observation, self.policy,
+                                                 self.discovery_exclusions(observation))
+                if alternative_read:
+                    strategy = replace(strategy, method="alternative_source",
+                                       reason="Inspect an observed source for missing or disputed support",
+                                       alternatives=("synthesize", "partial"))
             remember_strategy(self.memory["planning"], strategy)
             if strategy.method == "stop":
                 await self.checkpoint(controller)
@@ -1563,8 +1577,15 @@ class AgentRunner(Runner):
                             decision_origin = "model"
                             if self.options.get("memory_enabled") and settings().memory_enabled:
                                 from ..cognition.memory.embeddings import recall
+                                from ..cognition.memory.route_context import choices
+
+                                observed_choices = None
+                                if (number == 1 and self.factual_lookup and not self.factual_destination
+                                        and not self.options["allow_form_input"] and self.mode == "autonomous"):
+                                    observed_choices = choices(observation, self.memory, self.policy)
                                 recalled = await recall(self.memory_owner, self.memory_namespace, self.objective,
-                                                        self.id, cache=self.embedding_cache, lease_token=self.token)
+                                                        self.id, cache=self.embedding_cache, lease_token=self.token,
+                                                        observed_choices=observed_choices)
                                 self.hints = recalled["items"]
                             elif self.options.get("memory_enabled") and self.hints:
                                 # A workspace may have revoked or erased history since the previous turn.
@@ -2609,7 +2630,8 @@ class AgentRunner(Runner):
         from .context import retrieve_evidence
 
         ranked = retrieve_evidence(list(evidence.values()), self.objective, {}, limit=12, exact=True)
-        for identifier in [*prioritized, *[row["id"] for row in ranked], *evidence]:
+        from .research_focus import disputed_ids
+        for identifier in [*disputed_ids(self.memory), *prioritized, *[row["id"] for row in ranked], *evidence]:
             if len(selected) >= 12:
                 break
             if identifier in evidence and evidence[identifier] not in selected:
@@ -2887,9 +2909,7 @@ class AgentRunner(Runner):
             }
         state["complex_plan"] = needs_model_plan(expected)
         if not state.get("initialized"):
-            if deterministic and getattr(self, "research_mode", False):
-                from .planning import decompose_collection
-                decompose_collection(state)
+            proposed = False
             if not deterministic and state["complex_plan"]:
                 try:
                     draft = await self.ask_model(
@@ -2914,12 +2934,16 @@ class AgentRunner(Runner):
                         TaskPlan,
                     )
                     accept_model_plan(state, draft, self.options["max_steps"])
+                    proposed = True
                 except (ModelDeadlineExceeded, ModelProvidersUnavailable):
                     raise
                 except (ValueError, ModelError):
                     state["warnings"].append(
                         "Model decomposition unavailable or invalid; using disclosed conservative phases, not inferred task facts"
                     )
+            if not proposed and getattr(self, "research_mode", False):
+                from .planning import decompose_collection
+                decompose_collection(state)
             state["initialized"] = True
         inventory = deterministic and not getattr(self, "research_mode", False)
         count = await database_call(self.dataset_count)

@@ -13,16 +13,8 @@ from typing import Literal
 from pydantic import Field, model_validator
 
 from ..schemas import Strict
+from .discovery import download_forbidden
 from .routing import execution_intent, select_route
-
-_NO_DOWNLOAD = re.compile(
-    r"\b(?:do\s+not|never|must\s+not|don['’]t|mustn['’]t|avoid|without|no)\s+"
-    r"(?:(?:any|file|automatic|automatically)\s+)*download(?:s|ing)?\b", re.I,
-)
-
-
-def download_forbidden(objective, criteria):
-    return any(_NO_DOWNLOAD.search(text) for text in (objective, *criteria))
 
 
 class Ambiguity(Strict):
@@ -156,10 +148,10 @@ def specification(objective, criteria, options, domains):
         "allowed_domains": list(domains),
         "quantity": quantity_request(objective, criteria),
         "permissions": {
-            "form_input": bool(options.get("allow_form_input")) and not form_forbidden(objective, criteria),
+            "form_input": options.get("allow_form_input") is True and not form_forbidden(objective, criteria),
             **({"read_search": read_search_permission(objective, options, intent["category"], criteria)}
                if "allow_search_input" in options else {}),
-            "downloads": bool(options.get("allow_downloads")) and not download_forbidden(objective, criteria),
+            "downloads": options.get("allow_downloads") is True and not download_forbidden(objective, criteria),
             **({"approved_post_search": options["approved_post_search"]} if options.get("approved_post_search") else {}),
         },
         "output_format": requested,
@@ -313,7 +305,7 @@ def restore_contract(state, expected, maximum):
     for node in draft.subtasks:
         node.status, node.actions, node.attempts, node.outcome, node.evidence_ids = "pending", 0, 0, "", []
     validated = {"specification": expected}
-    accept_model_plan(validated, draft, maximum)
+    accept_model_plan(validated, draft, maximum, restoring=True)
     restored_criteria = {item["id"]: item["criteria"] for item in validated["plan"]["subtasks"]}
     for node in saved.subtasks:
         node.criteria = restored_criteria[node.id]
@@ -360,15 +352,22 @@ def reconcile_observations(state, evidence, *, dataset_count=0, artifact=False):
     sources = _checked_sources(state, evidence)
     nodes = {node["id"]: node for node in state["plan"]["subtasks"]}
     completed, reopened = set(), []
-    requirements = state.get("research_requirements")
+    scope, requirements, _ = _collection_scope(state)
     if requirements is not None:
         from .answer_scope import observed_coverage
-        current = observed_coverage(state["specification"], evidence, **requirements)
+        current = observed_coverage(scope, evidence, **requirements)
     for key in TopologicalSorter({k: n["dependencies"] for k, n in nodes.items()}).static_order():
         node = nodes[key]
         if node["status"] != "completed":
             continue
         kind, required = node["kind"], node["evidence_ids"]
+        if (kind == "research" and not node["dependencies"] and requirements is not None
+                and not requirements["entities"] and any(not sources.get(k) for k in required)):
+            # A missing sibling must not discard a surviving, independently
+            # bound observation. Only a root read can use this narrower proof.
+            retained = [k for k in required if sources.get(k)]
+            if any(set(retained).intersection(ids) for ids in current["criteria"].values()):
+                node["evidence_ids"] = required = retained
         supported = (
             kind in {"research", "collect"} and bool(required)
             and all(sources.get(k) for k in required)
@@ -380,7 +379,7 @@ def reconcile_observations(state, evidence, *, dataset_count=0, artifact=False):
             # checkpoint is bound only to its own prior citations.
             retained = set(required)
             proof = current if retained == sources.keys() else observed_coverage(
-                state["specification"], [row for row in evidence if row["id"] in retained], **requirements,
+                scope, [row for row in evidence if row["id"] in retained], **requirements,
             )
             supported = all(proof["criteria"].get(c) for c in node["criteria"])
         if supported and set(node["dependencies"]) <= completed:
@@ -394,21 +393,60 @@ def reconcile_observations(state, evidence, *, dataset_count=0, artifact=False):
     return reopened
 
 
+def _question_units(spec):
+    """Only split standalone questions with explicit subjects, never an inferred workflow."""
+    objective = spec["objective"]
+    if spec["success_criteria"] != [objective] or not 2 <= objective.count("?") <= 8:
+        return []
+    from ..research.requirements import facets
+
+    units = re.split(r"(?<=\?)\s+", objective.strip())
+    if len(set(units)) != len(units) or len(units) != objective.count("?"):
+        return []
+    for unit in units:
+        if not re.fullmatch(r"(?:what|who|when|where|how|which) [^?;]+\?", unit, re.I):
+            return []
+        topics = facets(unit)
+        if not topics or any(not f.subject or not f.predicate for f in topics):
+            return []
+    return units
+
+
+def _collection_scope(state):
+    """Recover the subquestions from the task and require the original final check."""
+    spec = state["specification"]
+    requirements = state.get("research_requirements")
+    if requirements is not None and not requirements["entities"]:
+        units = _question_units(spec)
+        if units and {c for n in state["plan"]["subtasks"] if n["kind"] == "collect"
+                      for c in n["criteria"]} == set(units):
+            return ({**spec, "success_criteria": units}, {**requirements, "criteria": units}, True)
+    return spec, requirements, False
+
+
 def decompose_collection(state):
     """Split independent criteria without generating or multiplying tool grants."""
     nodes = state["plan"]["subtasks"]
-    criteria = list(dict.fromkeys(state["specification"]["success_criteria"]))
-    if not 2 <= len(criteria) <= 8 or [n["kind"] for n in nodes] != ["research", "collect", "verify"]:
+    spec = state["specification"]
+    criteria = list(dict.fromkeys(spec["success_criteria"]))
+    if not state.get("research_requirements", {}).get("entities"):
+        criteria = _question_units(spec) or criteria
+    if (not 2 <= len(criteria) <= 20 or [n["id"] for n in nodes] != ["research", "collect", "verify"]
+            or [n["kind"] for n in nodes] != ["research", "collect", "verify"]
+            or any(n["status"] != "pending" or n["actions"] or n["attempts"] for n in nodes)):
         return
     root, collect, barrier = nodes
-    branches = [{**collect, "id": f"collect_{index}", "criteria": [criterion],
-                 "description": f"Collect observed support for requirement {index + 1}",
-                 "parent_id": root["id"], "evidence_ids": []} for index, criterion in enumerate(criteria)]
+    # Reserve space for recovery nodes within the existing graph limit.
+    width = (len(criteria) + 7) // 8
+    groups = [criteria[i:i + width] for i in range(0, len(criteria), width)]
+    branches = [{**collect, "id": f"collect_{index}", "criteria": group,
+                 "description": ("Collect observed support for " + " / ".join(group))[:500],
+                 "parent_id": root["id"], "evidence_ids": []} for index, group in enumerate(groups)]
     barrier["dependencies"] = [node["id"] for node in branches]
     state["plan"]["subtasks"] = [root, *branches, barrier]
 
 
-def accept_model_plan(state, draft, max_steps):
+def accept_model_plan(state, draft, max_steps, *, restoring=False):
     if not isinstance(draft, TaskPlan):
         raise ValueError("Planner returned the wrong structured contract")
     spec = state["specification"]
@@ -436,7 +474,9 @@ def accept_model_plan(state, draft, max_steps):
     barrier = set(sinks[0].criteria)
     # Criteria were optional on older plan drafts. Apply the complete task
     # contract to an unspecified phase. Never accept an explicit subset.
-    if selected and selected != required_criteria:
+    # Only a persisted deterministic decomposition can carry derived
+    # questions. A model must still return the original literal criteria.
+    if selected and selected != required_criteria and not (restoring and selected == set(_question_units(spec))):
         raise ValueError("Collection criteria must cover exactly the original task")
     if barrier and barrier != required_criteria:
         raise ValueError("Verification criteria must cover exactly the original task")
@@ -515,12 +555,18 @@ def evaluate(state, observation, evidence, dataset_count=0, artifact=False, veri
     sources = _checked_sources(state, evidence)
     research_ids = collect_ids = None
     research_ready = collect_ready = True
-    requirements = state.get("research_requirements")
+    scope, requirements, split = _collection_scope(state)
     if requirements is not None:
         from .answer_scope import observed_coverage
 
         entities, criteria = requirements["entities"], requirements["criteria"]
-        hints = observed_coverage(state["specification"], evidence, entities, criteria)
+        hints = observed_coverage(scope, evidence, entities, criteria)
+        if split and verified:
+            # Subtasks cannot borrow unrelated observations or an aggregate
+            # vote. Recompute coverage on the parent's approved citations.
+            approved = set((verified_criteria or {}).get(scope["objective"], ()))
+            narrowed = observed_coverage(scope, [r for r in evidence if r["id"] in approved], entities, criteria)
+            verified_criteria = {**(verified_criteria or {}), **narrowed["criteria"]}
         by_entity = hints["entities"]
         by_criterion = hints["criteria"]
         research_ready = bool(evidence) and all(by_entity.values()) and (
@@ -619,13 +665,18 @@ def _select_ready(state, preferred=None):
 
 def interaction_options(spec, options):
     """Narrow execution options without mutating the submitted task or checkpoint."""
-    from .discovery import form_forbidden, search_forbidden, search_navigation_limit
+    from .discovery import form_forbidden, search_forbidden, search_navigation_limit, submission_forbidden
 
     objective, criteria = spec["objective"], spec["success_criteria"]
+    forms_blocked = form_forbidden(objective, criteria)
     return {
         **options,
-        "allow_form_input": bool(options.get("allow_form_input") and spec["permissions"]["form_input"]),
-        "block_forms": form_forbidden(objective, criteria),
+        "allow_form_input": (options.get("allow_form_input") is True and spec["permissions"]["form_input"] is True
+                             and not forms_blocked),
+        "allow_downloads": (options.get("allow_downloads") is True and spec["permissions"]["downloads"] is True
+                            and not download_forbidden(objective, criteria)),
+        "block_forms": forms_blocked,
+        "block_submission": submission_forbidden(objective, criteria),
         "block_text": form_forbidden(objective, criteria, text_entry=True),
         "block_search": search_forbidden(objective, criteria),
         "block_search_navigation": search_navigation_limit(objective, criteria),
@@ -648,6 +699,9 @@ def check_input_restrictions(decision, target, options):
     if ((options.get("block_search") and (action == "SEARCH" or search))
             or (options.get("block_search_navigation", options.get("block_search")) and opens_search(target))):
         raise PermissionError("Explicit task prohibition blocks site search")
+    if (options.get("block_submission") and (action == "CLICK" or key_edit and decision.key in {"Enter", "Space"})
+            and (form or target.get("type") == "submit" or role == "button" or not target.get("href"))):
+        raise PermissionError("Explicit task prohibition blocks submission")
     if options.get("block_forms") and (form or value_edit or text_role or role in {
         "checkbox", "radio", "switch", "option", "slider", "listbox",
     }):
@@ -716,13 +770,13 @@ def guard(state, decision, observation):
         raise ValueError("Requested export subtask has unfinished dependencies or an incorrect subtask ID")
     if (
         decision.decision in {"TYPE", "SEARCH", "SET_SLIDER", "SET_CHECKED", "SELECT_OPTION"}
-        and not state["specification"]["permissions"]["form_input"]
+        and state["specification"]["permissions"]["form_input"] is not True
     ):
-        if not (decision.decision == "SEARCH" and state["specification"]["permissions"].get("read_search")
+        if not (decision.decision == "SEARCH" and state["specification"]["permissions"].get("read_search") is True
                 and search_control(target, post_search)
                 and search_query_allowed(state["specification"]["objective"], decision.text)):
             raise PermissionError("Task does not authorize form input")
-    if decision.decision == "DOWNLOAD" and not state["specification"]["permissions"]["downloads"]:
+    if decision.decision == "DOWNLOAD" and state["specification"]["permissions"]["downloads"] is not True:
         raise PermissionError("Task does not authorize downloads")
     if active:
         # Migrate legacy checkpoints whose attempts counted individual actions.
