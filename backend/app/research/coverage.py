@@ -64,6 +64,7 @@ class Part:
     field: TableField | None = None
     record_subject: str = ""
     field_owner: tuple[str, ...] = ()
+    current_read: bool = False
 
     @cached_property
     def measures(self):
@@ -106,8 +107,16 @@ class Part:
         return owner, ordered_subject(label), compatible
 
     def exact_property(self, facet):
-        return (self.literal is not None and bool(facet.property_order)
-                and self.literal[:2] == (facet.subject_order, facet.property_order))
+        if self.literal is None or not facet.property_order or self.literal[0] != facet.subject_order:
+            return False
+        label = self.literal[1]
+        if label == facet.property_order:
+            return True
+        # A live named document can supply the freshness qualifier only
+        # for an exact, unqualified physical scalar with matching units.
+        return (self.current_read and self.literal[2] is True and not facet.period
+                and facet.auxiliary == "is" and len(label) == 1 and label[0] in _PHYSICAL
+                and facet.property_order == ("current", *label))
 
     @cached_property
     def status(self):
@@ -272,7 +281,7 @@ class Part:
         return False
 
 
-def _parts(text, field=None, record_subject="", field_owner=()):
+def _parts(text, field=None, record_subject="", field_owner=(), *, current_read=False):
     # Do not split at a period inside a parenthesized field qualifier.
     # The exact two-cell shape still has to pass the field-specific guard.
     clauses = [text] if field else (part for s in statements(join_initials(text)) for part in measured_clauses(s))
@@ -289,7 +298,7 @@ def _parts(text, field=None, record_subject="", field_owner=()):
                        bool(DENIAL.search(part) or NEGATION.search(part) or re.search(r"\b(?:never|no longer)\b", part, re.I)),
                        bool(_REASON.search(part)), bool(_TENTATIVE.search(part)),
                        any(not event_time(m[1]) for m in _WHERE.finditer(part)), field, owner,
-                       field_owner if _FIELD.match(part) else ())
+                       field_owner if _FIELD.match(part) else (), current_read and text == part)
 
 
 def _context(row):
@@ -306,7 +315,7 @@ def _context(row):
     return frozenset()
 
 
-def passages(evidence):
+def passages(evidence, *, current=None):
     """Parse once per bounded evidence window, independent of the number of criteria."""
     result = {}
     for key, row in evidence.items():
@@ -316,7 +325,8 @@ def passages(evidence):
         owned = (subject and row.get("extraction_method") == "rendered_dom"
                  and subject == row.get("heading") and not row.get("row"))
         heading = ordered_subject(row.get("heading") or row.get("source_title") or "") if context else ()
-        result[key] = context, tuple(_parts(row["quote"], field, subject if owned else "", heading))
+        result[key] = context, tuple(_parts(row["quote"], field, subject if owned else "", heading,
+                                            current_read=current is not None and current == key))
     return result
 
 
@@ -340,10 +350,10 @@ def answers_time(objective, claims):
     return all(any(part.answers(facet, frozenset()) for part in parts) for facet in needed)
 
 
-def _pairs(claims, evidence):
+def _pairs(claims, evidence, *, current=None):
     """Group each answer with only its approved citations, with no placeholder IDs."""
     cited = {key for claim in claims for key in claim.get("evidence_ids", []) if key in evidence}
-    excerpts = passages({key: evidence[key] for key in cited})
+    excerpts = passages({key: evidence[key] for key in cited}, current=current)
     for claim in claims:
         refs = set(claim.get("evidence_ids", []))
         if not refs or not refs <= excerpts.keys():
@@ -587,7 +597,8 @@ def _compared(cells, pairs, evidence):
     return False
 
 
-def coverage_gaps(objective, criteria, claims, evidence, *, lineages=None, audit=None, observations=None):
+def coverage_gaps(objective, criteria, claims, evidence, *, lineages=None, audit=None, observations=None,
+                  current=None):
     """Return stable missing-requirement codes without exposing user or source text."""
     instructions = dict.fromkeys((objective, *criteria))
     requirements = facets(objective)
@@ -604,7 +615,7 @@ def coverage_gaps(objective, criteria, claims, evidence, *, lineages=None, audit
     obligations = len(requirements) + len(counts) + len(comparisons) + (len(ranking.subjects) if ranking else 0)
     if obligations > _MAX_REQUIREMENTS:
         return ["coverage_limit"]
-    pairs = list(_pairs(claims, evidence))
+    pairs = list(_pairs(claims, evidence, current=current))
     if not _within_budget(pairs, obligations):
         return ["coverage_limit"]
     if any(map(rosters.quantified, requirements)):

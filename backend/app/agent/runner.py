@@ -688,7 +688,7 @@ class AgentRunner(Runner):
             from .answer_scope import approved_claims, research_gaps
             answer = approved_claims(decision.claims, checks, claim_checks)
             contract = {"objective": self.objective, "success_criteria": self.options.get("success_criteria", [])}
-            gaps = research_gaps(contract, [c.model_dump() for c in checks], evidence.values(), answer)
+            gaps = research_gaps(contract, [c.model_dump() for c in checks], evidence.values(), answer, memory=self.memory)
             problems.extend("Missing evidence for requested topic: " + gap[:160] for gap in gaps)
             problems.extend("Insufficient subject coverage: " + check.criterion[:160]
                             for check in checks if check.criterion not in claim_checks
@@ -2607,7 +2607,8 @@ class AgentRunner(Runner):
         entities = comparison_entities(self.objective, self.memory["planning"]["plan"]["intent"].get("entities", []))
         evidence = self.memory["evidence"]
         from .answer_scope import requirement_supported
-        if not requirement_supported(self.memory["planning"].get("specification", {}), check.criterion, cited, evidence):
+        if not requirement_supported(self.memory["planning"].get("specification", {}), check.criterion, cited,
+                                     evidence, memory=self.memory):
             return False
         for dimension in self.research_dimensions():
             if check.criterion == f"Compare the requested subjects on {dimension}":
