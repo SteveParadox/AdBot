@@ -358,7 +358,8 @@ def _parse(clause, previous):
     if question in {"what", "which"}:
         event = re.fullmatch(rf"(year|month|date|time|day(?: of (?:the )?week)?) ({_AUX}) (.+) (\w+)", body)
         if event:
-            return [_facet(terms(event[3]), event[4] + " " + event[1].split()[0], question, event[2])]
+            field = _facet(terms(event[3]), event[4] + " " + event[1].split()[0], question, event[2])
+            return [_with_name(field, event[3])]
     if question == "how many":
         count = re.match(r"(.+?) (?:do|does|did|are|is|were|was) (.+)$", body)
         if count:
@@ -390,7 +391,9 @@ def _parse(clause, previous):
         entity, _, event = remaining.rpartition(" ")
         event = " ".join([event, *_TEMPORAL.findall(entity)])
         auxiliary = re.match(rf"^{question} ({_AUX})\b", text)
-        return [_facet(terms(_TEMPORAL.sub("", entity)), event, question, auxiliary[1] if auxiliary else "")]
+        entity = _TEMPORAL.sub("", entity).strip()
+        field = _facet(terms(entity), event, question, auxiliary[1] if auxiliary else "")
+        return [_with_name(field, entity) if field.temporal else field]
     return [_facet(terms(body), "", question)]
 
 

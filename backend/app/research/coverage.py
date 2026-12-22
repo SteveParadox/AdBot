@@ -11,6 +11,7 @@ import re
 
 from . import rosters
 from .comparison import RELATION, supported_dimensions
+from .event_scope import event_bound
 from .field_values import (
     RULE_NOUNS, answer_values, counted, event_time, measured_clauses, measured_field, measurement,
     price_terms, priced, stated_policy, supplied_by,
@@ -136,7 +137,10 @@ class Part:
     def about(self, facet, context):
         if facet.kind == "unresolved" or not facet.subject <= self.words | context:
             return False
-        if facet.subject_order and facet.kind == "detail" and facet.predicate:
+        if facet.temporal:
+            if not event_bound(self, facet):
+                return False
+        elif facet.subject_order and facet.kind == "detail" and facet.predicate:
             if facet.period is None or (facet.period and facet.period != self.window[0]):
                 return False
             if facet.predicate & _DIMENSIONS:
@@ -200,7 +204,9 @@ class Part:
             if self.tentative or facet.temporal or dimensions != terms(self.measured.dimension):
                 return False
             required -= dimensions
-        if not required <= self.words:
+        # event_bound has checked the complete predicate of a named
+        # event, including past-tense forms that differ from the question.
+        if not required <= self.words and not (facet.temporal and facet.subject and facet.predicate):
             return (facet.kind == "detail" and not (facet.temporal or facet.numeric or self.tentative)
                     and supplied_by(self.text, facet.subject, facet.predicate, context))
         if facet.kind == "reason" and (not self.reason or self.tentative):
@@ -212,8 +218,6 @@ class Part:
         if facet.kind == "location" and not self.location:
             return False
         if facet.temporal:
-            if facet.auxiliary in {"did", "was", "were"} and self.tentative:
-                return False
             if not (self.temporal or facet.conditional and self.condition):
                 return False
             if not event_precision(self.text, facet.kind):
