@@ -236,6 +236,16 @@ def _consistent_actor(name, rows):
                 if words and words not in actors:
                     return False
             else:
+                # Irregular verbs and possessive fields also introduce
+                # subjects. Treat an initial proper name as a unit, so a
+                # shared first word cannot transfer evidence between actors.
+                leading = []
+                for word in re.findall(r"[^\W_]+", part):
+                    if not word[0].isupper():
+                        break
+                    leading.append(word)
+                if len(leading) >= 2 and source_names(" ".join(leading))[0] not in actors:
+                    return False
                 # A leading proper name with a simple past predicate.
                 actor = re.match(r"(.{1,160}?)\s+[a-z]+ed\b", part)
                 if actor and actor[1][0].isupper() and source_names(actor[1])[0] not in actors:
