@@ -1,0 +1,190 @@
+{
+  "scope": "Navigation development regressions. Simulated provider. Wall times include startup and variable contention.",
+  "live_inference_calls": 0,
+  "runs": [
+    {
+      "backend": "037d7f37781b2b7fd56c224950f774dfc787840e",
+      "command": [
+        "python",
+        "-m",
+        "pytest",
+        "-q",
+        "--tb=short",
+        "--show-capture=no",
+        "tests/test_navigation_confirmation.py"
+      ],
+      "exit_code": 1,
+      "wall_seconds": 12.05,
+      "test_source": "development working copy",
+      "failed_cases": [
+        "tests/test_navigation_confirmation.py::test_after_click_provider_failure"
+      ],
+      "counts": {
+        "failed": 1,
+        "warnings": 3
+      }
+    },
+    {
+      "backend": "703708a1a27ae31f4e09f54aecda8c3ae608c4be",
+      "command": [
+        "python",
+        "-m",
+        "pytest",
+        "-q",
+        "--tb=short",
+        "--show-capture=no",
+        "tests/test_navigation_confirmation.py",
+        "-k",
+        "concealed or retry or switch"
+      ],
+      "exit_code": 1,
+      "wall_seconds": 33.982,
+      "test_source": "development working copy",
+      "failed_cases": [
+        "tests/test_navigation_confirmation.py::test_after_click_provider_failure[concealed]"
+      ],
+      "counts": {
+        "failed": 1,
+        "passed": 2,
+        "deselected": 43,
+        "warnings": 3
+      }
+    },
+    {
+      "backend": "f2f642cdfc5847c8c33027b3b5c7cba1998f3f45",
+      "command": [
+        "python",
+        "-m",
+        "pytest",
+        "-q",
+        "--tb=short",
+        "--show-capture=no",
+        "tests/test_navigation_confirmation.py",
+        "-k",
+        "readiness"
+      ],
+      "exit_code": 1,
+      "wall_seconds": 12.939,
+      "test_source": "development working copy",
+      "failed_cases": [
+        "tests/test_navigation_confirmation.py::test_page_readiness_requires_more_than_http_success[404 Page not found-True]",
+        "tests/test_navigation_confirmation.py::test_page_readiness_requires_more_than_http_success[Service temporarily unavailable-True]",
+        "tests/test_navigation_confirmation.py::test_page_readiness_requires_more_than_http_success[403 Forbidden-True]",
+        "tests/test_navigation_confirmation.py::test_page_readiness_requires_more_than_http_success[Access denied-True]",
+        "tests/test_navigation_confirmation.py::test_page_readiness_requires_more_than_http_success[Sign in to continue-True]",
+        "tests/test_navigation_confirmation.py::test_page_readiness_requires_more_than_http_success[Error 502: Bad gateway-True]",
+        "tests/test_navigation_confirmation.py::test_page_readiness_requires_more_than_http_success[Loading\\u2026-True]",
+        "tests/test_navigation_confirmation.py::test_page_readiness_requires_more_than_http_success[This page is unavailable.-True]"
+      ],
+      "counts": {
+        "failed": 8,
+        "passed": 4,
+        "deselected": 50,
+        "warnings": 3
+      }
+    },
+    {
+      "backend": "f2f642cdfc5847c8c33027b3b5c7cba1998f3f45",
+      "command": [
+        "python",
+        "-m",
+        "pytest",
+        "-q",
+        "--tb=short",
+        "--show-capture=no",
+        "tests/test_navigation_confirmation.py",
+        "-k",
+        "uncertain or post_error"
+      ],
+      "exit_code": 1,
+      "wall_seconds": 14.24,
+      "test_source": "development working copy",
+      "failed_cases": [
+        "tests/test_navigation_confirmation.py::test_worker_revalidates_the_original_action_and_next_document[uncertain]",
+        "tests/test_navigation_confirmation.py::test_worker_revalidates_the_original_action_and_next_document[post_error]"
+      ],
+      "counts": {
+        "failed": 2,
+        "deselected": 62,
+        "warnings": 3
+      }
+    },
+    {
+      "backend": "55d7696833eb7d091cc2643722a7b2f68751b342",
+      "command": [
+        "python",
+        "-m",
+        "pytest",
+        "-q",
+        "--tb=short",
+        "--show-capture=no",
+        "tests/test_navigation_confirmation.py",
+        "-k",
+        "aria"
+      ],
+      "exit_code": 1,
+      "wall_seconds": 18.005,
+      "test_source": "development working copy",
+      "failed_cases": [
+        "tests/test_navigation_confirmation.py::test_after_click_provider_failure[aria_conflict]",
+        "tests/test_navigation_confirmation.py::test_after_click_provider_failure[aria_duplicate]"
+      ],
+      "counts": {
+        "failed": 2,
+        "deselected": 64,
+        "warnings": 3
+      }
+    },
+    {
+      "backend": "2bc92d439ba3a7e7bf1e2a736d109ccd62cdc4c5",
+      "command": [
+        "python",
+        "-m",
+        "pytest",
+        "-q",
+        "--tb=short",
+        "--show-capture=no",
+        "tests/test_navigation_confirmation.py",
+        "tests/test_navigation_scope.py",
+        "tests/test_effect_receipts.py",
+        "tests/test_publication_authority.py",
+        "tests/test_agent.py",
+        "tests/test_planning.py",
+        "-m",
+        "not browser"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 65.777,
+      "test_source": "checked in at backend revision",
+      "failed_cases": [],
+      "counts": {
+        "passed": 243,
+        "deselected": 44,
+        "warnings": 3
+      }
+    },
+    {
+      "backend": "2bc92d439ba3a7e7bf1e2a736d109ccd62cdc4c5",
+      "command": [
+        "python",
+        "-m",
+        "pytest",
+        "-q",
+        "--tb=short",
+        "--show-capture=no",
+        "tests/test_navigation_confirmation.py",
+        "-m",
+        "browser"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 111.577,
+      "test_source": "checked in at backend revision",
+      "failed_cases": [],
+      "counts": {
+        "passed": 16,
+        "deselected": 50,
+        "warnings": 3
+      }
+    }
+  ]
+}
