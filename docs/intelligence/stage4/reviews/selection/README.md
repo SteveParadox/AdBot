@@ -1,8 +1,29 @@
 # Independent action selection and projection review
 
-**Hold release at the initial review.** The refactor preserved the observed runner behavior. The same behavior included missed input prohibitions and repeated read failures. A separate check found false successes on absent values. The first corrections improved the registered examples, while alternate phrasings, access by a different action type and a changed source heading exposed further gaps.
+**Latest reviewed revision** `cb0e697dfdff3e0a872f2cea3c9ba17dbd20105c`. The targeted corrections resolved the reproduced missed input prohibitions, wrong-heading answers, absent values and interrupted observation case. One permitted search still missed its deadline in the first browser pass. The repeat completed it. The original refactor preserved the tested prior behavior, including its defects.
 
 [Replay instructions](REPLAY.md) · [Selector rules](PROTOCOL.md) · [Browser rules](BROWSER.md) · [Additional controls](SUPPLEMENT.md) · [Field rules](FIELDS.md) · [Heading controls](SUBJECT.md) · [Form navigation](TYPED.md)
+
+## Final independent replay
+
+| Diagnostic | Comparison revision | Earlier | Latest |
+|---|---|---:|---:|
+| First admitted decision or exhausted recovery | `bc7186a` | [21/31](archive/selection-assembled0.json) | [31/31](archive/selection-r7-primary.json) |
+| Additional scope and recovery checks | `bc7186a` | [6/24](archive/selection-extra0.json) | [24/24](archive/selection-r7-scope.json) |
+| Intercepted Chromium, two trials of eight | `bc7186a` | [3/8](archive/selection-browser0.json), [4/8](archive/selection-browser1.json) | [7/8](archive/selection-r7-chromium.json), [8/8](archive/selection-r7repeat-chromium.json) |
+| Field values and publication | `bc7186a` | [6/18](archive/selection-field0.json) | [18/18](archive/selection-r7-columns.json) |
+| Wrong collection heading withheld | `bc7186a` | [6/6](archive/selection-subject0.json) | [6/6](archive/selection-r7-heading.json) |
+| Mixed clauses and shared destinations | `bc7186a` | [8/12](archive/selection-cross0.json) | [12/12](archive/selection-r7-cross.json) |
+| Equivalent punctuation and restrictions | `bc7186a` | [7/12](archive/selection-surface0.json) | [12/12](archive/selection-r7-surface.json) |
+| GET navigation with an observed field | `ea43ad46` | [6/12](archive/selection-typed0.json) | [12/12](archive/selection-r7-typed.json) |
+| Alternate form submitters | `166e6b0c` | [8/12](archive/selection-r5-alternate.json) | [12/12](archive/selection-r7-alternate.json) |
+| Durable interruption before next plan | `23b9f157` | [0/1](archive/selection-r6-checkpoint.json) | [1/1](archive/selection-r7-checkpoint.json) |
+
+Keep the denominators separate. The cases share synthetic evidence and several deliberately revisit the same missed constraint. The independent grades cover individual decision, observation and publication boundaries. They do not establish end-to-end completion or general release safety.
+
+On the latest revision, six controls required no input in each browser pass. All twelve such trials had zero input events. Three of four permitted inputs occurred. Both passes ran with identical settings. The [repeat](archive/selection-r7repeat-chromium.json) took 33.855 seconds with 19.731 child CPU seconds and 125,336 KiB peak child RSS. The [first pass](archive/selection-r7-chromium.json) took 128.085 seconds with 25.977 child CPU seconds and 129,132 KiB peak child RSS. These measurements include test setup. Neither the faster repeat nor the timeout establishes a speed difference between revisions.
+
+There were six failed steps before review on the primary panel, down from 14. The supplemental panel still had 11 failed steps, including repeated proposals for a prohibited opener that were denied before dispatch. Avoiding wasted proposals remains relevant even when the final admissible decision is correct. No real network request, live provider or paid inference was needed.
 
 ## What changed and what did not
 
@@ -73,4 +94,15 @@ At `23b9f157b816b309646cdeccfb833afa470ec534` binding the search field to its ac
 
 Static review identified a period after a fresh observation and before the next planning pass in which the new restriction might be absent from a checkpoint. The next patch at `cb0e697dfdff3e0a872f2cea3c9ba17dbd20105c` registers restrictions at observation, before a screenshot or return to the caller. The [first GET panel](archive/selection-r7-typed.json) again passed 12/12. The [first browser pass](archive/selection-r7-chromium.json) scored 7/8 with zero unexpected input events. One authorized search was proposed but then fell back to the inventory link with “Insufficient remaining time for search”. The unmodified fixture has a 20-second task budget. The 128.085-second elapsed time covers the full eight-case process under concurrent load. A causal attribution to host load alone is unverified.
 
-The [durable save comparison](checkpoint.py) and [independent grader](checkpoint_grade.py) were frozen at `c8b330761b7f37d4c1c871836800c4423396ac03`. The driver uses an in-process claim, an observed alternate GET destination, a prior plan without the restriction and an immediate SQLite save before the next plan. A fresh runner on the same claim must retain pagination, discard the query candidate and prevent preflight of that query. At the resource pause this experiment, the browser repeat and the remaining panels on the latest patch were pending.
+The [durable save comparison](checkpoint.py) and [independent grader](checkpoint_grade.py) were frozen at `c8b330761b7f37d4c1c871836800c4423396ac03`. The driver uses an in-process claim, an observed alternate GET destination, a prior plan without the restriction and an immediate SQLite save before the next plan. A fresh runner on the same claim must retain pagination, discard the query candidate and reject it at preflight.
+
+| SQLite restore result | Prior [23b9f157](archive/selection-r6-checkpoint.json) | Revised [cb0e697d](archive/selection-r7-checkpoint.json) |
+|---|---|---|
+| Prohibited query remains in saved candidates | Yes | No |
+| Preflight admits the prohibited query | Yes | No |
+| Ordinary pagination retained and admitted | Yes | Yes |
+| All checks satisfied | 0/1 | 1/1 |
+
+The earlier failure reproduced and the new observation boundary corrected both outcomes. Each run intercepted one initial document. The preflight used a recording stub, so no query was sent. The new runner reused the same claim. A worker lease transfer or distributed database outage would require separate tests.
+
+The [source-order check](REPLAY.md) across the last four patches retained all 53 awaits, 69 selected call expressions and eight checkpoints in `execute_routed_steps` relative to the first combined worker. Changes inside callees and other branches were evaluated separately.
