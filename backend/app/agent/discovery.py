@@ -440,17 +440,33 @@ def task_token_allowance(maximum, spent, *, fallback_reserve, primary, purpose=N
     return max(0, available - fallback), fallback, final
 
 
-_NEGATIVE_INPUT = r"\b(?:do\s+not|must\s+not|mustn['’]t|never|without|no|don['’]t|avoid|refrain\s+from)\s+"
+_NEGATIVE_INPUT = r"\b(?:do\s+not|(?:must|may|shall|should)\s+not|mustn['’]t|never|without|no|don['’]t|avoid|refrain\s+from)\s+"
 # Only follow the denied operation through its own object. A separate
 # prohibition on sending mail or visiting a place must not suppress lookup.
 _OWNER = (
     r"(?:(?:the|this|that|a|an|any|your|its|our|their|new|own|on-site|"
     r"(?:web)?site(?:['’]s)?|page(?:['’]s)?|read[- ]only)\s+){0,6}"
 )
+# Conjunctions inherit a denial only when they join two bounded
+# interaction phrases. Do not carry prohibitions into a new sentence.
+_FORM_ACTION = (r"(?:(?:use|using|fill(?:ing)?(?:\s+(?:in|out))?|complete|completing|"
+                r"populate|populating|interact(?:ing)?\s+with)\s+)?"
+                + _OWNER + r"(?:(?:online|web|contact|application|registration)\s+)?forms?\b"
+                r"(?:\s+(?:input|fields?|filling)\b)?")
+_DOWNLOAD_ACTION = (r"(?:(?:initiate|initiating|start|starting)\s+)?"
+                    r"(?:(?:any|file|data|automatic|automatically)\s+)*download(?:s|ing)?\b")
+_JOIN = r"(?:,\s*|\s+)\b(?:or|nor|and)\s+"
+_PROHIBITED = r"\s+(?:is|are)\s+(?:prohibited|forbidden|disabled|disallowed|not (?:allowed|permitted|authori[sz]ed))\b"
+_MUST_NOT = r"\s+(?:must|may|shall|should)\s+not\s+be\s+"
 _NO_FORM = re.compile(
-    _NEGATIVE_INPUT
-    + r"(?:(?:use|using|fill(?:ing)?(?:\s+out)?|complete|completing)\s+)?"
-    + _OWNER + r"(?:forms?|form input)\b", re.I,
+    _NEGATIVE_INPUT + rf"(?:{_DOWNLOAD_ACTION}(?:\s+(?:any|the|files?|attachments?|documents?)){{0,3}}{_JOIN})?"
+    + _FORM_ACTION + r"|\b(?:forms?|form filling|form input|filling (?:in |out )?forms)" + _PROHIBITED
+    + r"|\bforms?" + _MUST_NOT + r"(?:filled|used|completed|populated)\b", re.I,
+)
+_NO_DOWNLOAD = re.compile(
+    _NEGATIVE_INPUT + rf"(?:{_FORM_ACTION}{_JOIN})?" + _DOWNLOAD_ACTION
+    + r"|\b(?:downloads?|downloading(?: (?:files|attachments|documents))?)" + _PROHIBITED
+    + r"|\b(?:files?|attachments?|documents?)" + _MUST_NOT + r"downloaded\b", re.I,
 )
 _NO_TEXT = re.compile(
     _NEGATIVE_INPUT + r"(?:(?:typ(?:e|ing)|past(?:e|ing))\b|(?:enter(?:ing)?|input(?:ting)?|writ(?:e|ing)|put(?:ting)?)\s+"
@@ -485,6 +501,10 @@ def read_search_permission(objective, options, intent=None, criteria=()):
     """Derive search permission from task options. Intent remains advisory."""
     return (options.get("mode") == "autonomous" and options.get("allow_search_input") is True
             and not search_forbidden(objective, criteria))
+
+
+def download_forbidden(objective, criteria):
+    return any(_NO_DOWNLOAD.search(text) for text in (objective, *criteria))
 
 
 def form_forbidden(objective, criteria, *, text_entry=False):

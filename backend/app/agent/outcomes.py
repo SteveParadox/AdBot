@@ -39,16 +39,18 @@ def _verified_rows(records, evidence, required_fields):
         if not normalized(identifier) or identifier in observations:
             raise ValueError("Missing or duplicate observation ID")
         observations[identifier] = (
-            row.get("verified") is True and bool(normalized(row.get("source"))) and bool(normalized(row.get("quote")))
+            row.get("verified") is True and not row.get("conflicts")
+            and bool(normalized(row.get("source"))) and bool(normalized(row.get("quote")))
         )
     grouped = defaultdict(list)
     for record in records:
         identifier = normalized(record.get("id"))
-        if not identifier:
-            raise ValueError("Missing record identity")
+        if not identifier or type(record.get("eligible")) is not bool:
+            raise ValueError("Missing identity or eligibility decision")
         grouped[identifier].append(record)
     verified = set()
     disputed = set()
+    unsupported = False
     for identifier, copies in grouped.items():
         values = {}
         for record in copies:
@@ -63,12 +65,16 @@ def _verified_rows(records, evidence, required_fields):
                     disputed.add(identifier)
                 values[field] = text
             refs = _identifiers(record["evidence_ids"])
-            if (refs and all(observations.get(key) for key in refs)
-                    and record.get("eligible") is True and all(_present(fields.get(key)) for key in required_fields)):
-                verified.add(identifier)
+            if record.get("eligible") is True:
+                if (refs and all(observations.get(key) for key in refs)
+                        and (not fields or any(_present(value) for value in fields.values()))
+                        and all(_present(fields.get(key)) for key in required_fields)):
+                    verified.add(identifier)
+                else:
+                    unsupported = True
         if identifier in verified and any(r.get("eligible") is False for r in copies):
             disputed.add(identifier)
-    return verified - disputed, len(records) - len(grouped), disputed
+    return verified - disputed, len(records) - len(grouped), disputed, unsupported
 
 
 def _effect_requirement(external):
@@ -98,12 +104,27 @@ def assess(params):
         if type(count) is not int or count < 1:
             raise ValueError("Invalid completion requirements")
         requested, effect = _effect_requirement(external)
-        verified, duplicates, disputed = _verified_rows(
+        # A new requirement or a damaged checkpoint must not be treated
+        # as an empty obligation just because its value is falsey.
+        if (params.keys() - {"records", "evidence", "required_count", "required_fields", "required_ids",
+                             "constraints", "verified_constraints", "required_artifacts", "verified_artifacts",
+                             "pending_dependencies", "contradictions", "failed", "external"}
+                or type(params.get("failed", False)) is not bool
+                or not all(isinstance(params.get(key, []), list)
+                           for key in ("records", "evidence", "pending_dependencies", "contradictions"))):
+            raise ValueError("Inconsistent completion requirements")
+        verified, duplicates, disputed, unsupported = _verified_rows(
             params.get("records", []), params.get("evidence", []), _identifiers(params.get("required_fields", [])),
         )
         required_ids = {normalized(k) for k in _identifiers(params.get("required_ids", []))}
         if len(verified) < count:
             missing.append("record_count")
+        # Extra proposed records still belong to the delivered result.
+        # Reaching a minimum cannot excuse a duplicate or unsupported row.
+        if duplicates:
+            missing.append("duplicate_identity")
+        if unsupported:
+            missing.append("unsupported_records")
         if not required_ids <= verified:
             missing.append("required_records")
         for need, met in (("constraints", "verified_constraints"), ("required_artifacts", "verified_artifacts")):
@@ -209,8 +230,6 @@ def collection_outcome(requirement, rows, evidence, supported, bindings, *, pend
         state["missing"].append("count_scope")
     if unsupported:
         state["missing"].append("source_binding")
-    if state["duplicate_count"]:
-        state["missing"].append("duplicate_identity")
     upper = requirement["maximum"]
     if upper is not None and len(records) > upper:
         state["missing"].append("maximum_count")
@@ -323,6 +342,13 @@ def _adjudicate(task, job, result, *, publishable):
             count, unit = dataset.count, "records"
             if required:
                 outputs.extend(quantity_verdict(required, dataset_size=count)["missing"])
+        # The caller's positive signal cannot override explicit negative
+        # review results, including when replaying receipts for learning.
+        review = result.get("verification", {})
+        if (result.get("partial") or review.get("complete", True) is not True
+                or any(check.get("met") is not True for check in review.get("checks", []))
+                or not (dataset or "directory" in result or result.get("claims") or result.get("structured_records"))):
+            outputs.append("verification")
         if outputs:
             missing = list(dict.fromkeys([*missing, *outputs]))
             outcome = "unresolved"
