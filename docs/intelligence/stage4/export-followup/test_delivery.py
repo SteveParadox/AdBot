@@ -184,13 +184,22 @@ def test_late_replacement_is_never_deleted_or_published(monkeypatch, location):
 
 def test_existing_name_is_never_truncated(monkeypatch):
     pair = prepare(101)
-    root().mkdir()
-    first = root() / "reserved.json"
-    first.write_bytes(b"first writer")
-    monkeypatch.setattr(exporter, "uid", lambda: "reserved")
+    opening = Path.open
+    existing = []
+
+    def reserve(path, mode="r", *args, **kwargs):
+        if mode == "xb" and path.parent == root():
+            assert not existing and not path.exists()
+            with opening(path, "xb") as first:
+                first.write(b"first writer")
+            existing.append(path)
+        return opening(path, mode, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "open", reserve)
     with pytest.raises(FileExistsError):
         exporter.export(*pair)
-    assert first.read_bytes() == b"first writer"
+    assert len(existing) == 1 and list(root().iterdir()) == existing
+    assert existing[0].read_bytes() == b"first writer"
     no_receipt(pair)
 
 
@@ -470,7 +479,9 @@ async def test_prior_name_cannot_lose_new_delivery_on_expiration(monkeypatch):
     from types import SimpleNamespace
 
     first = prepare(1, start=False)
+    repeated = "00000000-0000-4000-8000-000000000001"
     with monkeypatch.context() as early:
+        early.setattr(exporter, "uid", lambda: repeated)
         early.setattr(settings(), "extraction_export_ttl_seconds", 30)
         await worker.execute(*first)
     assert_final(first, "completed")
@@ -482,7 +493,7 @@ async def test_prior_name_cannot_lose_new_delivery_on_expiration(monkeypatch):
     second = jobs.claim()
     assert second and second[0] == second_id
     with monkeypatch.context() as delivery:
-        names = iter([old_path.stem, "different"])
+        names = iter([repeated, "00000000-0000-4000-8000-000000000002"])
         delivery.setattr(exporter, "uid", lambda: next(names))
         delivery.setattr(settings(), "extraction_export_ttl_seconds", 600)
         await worker.execute(*second)
@@ -503,3 +514,60 @@ async def test_prior_name_cannot_lose_new_delivery_on_expiration(monkeypatch):
             exporter.cleanup(db)
     assert new_path.is_file(), "prior expiry removed the newer committed delivery"
     assert verify(second, range(1)) == new_path and new_path != old_path
+
+
+async def test_expired_legacy_alias_cannot_remove_live_bytes():
+    """Pre-existing duplicate names still need safe expiry after the generator changes."""
+    first = prepare(1, start=False)
+    await worker.execute(*first)
+    assert_final(first, "completed")
+    old_path = verify(first, range(1))
+    second_id = api.start_export("a", api.ExportInput(query={"limit": 1}), OWNER)["job_id"]
+    second = jobs.claim()
+    assert second and second[0] == second_id
+    await worker.execute(*second)
+    assert_final(second, "completed")
+    new_path = verify(second, range(1))
+    assert new_path != old_path
+    old_path.unlink()
+    with transaction() as db:
+        old = db.get(DatasetExport, first[0])
+        old.filename, old.expires_at = new_path.name, time.time() - 1
+    with transaction() as db:
+        exporter.cleanup(db)
+    with transaction() as db:
+        assert db.get(DatasetExport, first[0]).filename is None
+    assert new_path.is_file() and verify(second, range(1)) == new_path
+
+
+@pytest.mark.parametrize("revisions", [False, True])
+def test_lookahead_rechecked_after_progress(monkeypatch, revisions):
+    size = 2 if revisions else 101
+    pair = prepare(size, revisions=revisions, neighbors=2 * size)
+    with transaction() as db:
+        job = db.get(Job, pair[0])
+        item = db.get(DatasetExport, pair[0])
+        scope = {f"{i:06}a": str(i) for i in range(size)}
+        item.options = {**item.options, "source_record_hashes": scope}
+        exporter.bind_intent(job, item)
+    seen = []
+
+    @contextmanager
+    def interrupt():
+        with transaction() as db:
+            yield db
+        if not seen:
+            with transaction() as db:
+                item = db.get(DatasetExport, pair[0])
+                if item.bytes and item.rows and not item.filename:
+                    seen.append(item.rows)
+                    # Isolate rereading the lookahead from the dataset version check.
+                    tail = db.get(ExtractedRecord, f"{size - 1:06}a")
+                    tail.content_hash = "changed-after-progress"
+
+    monkeypatch.setattr(exporter, "transaction", interrupt)
+    with pytest.raises(ValueError, match="Task records changed"):
+        exporter.export(*pair)
+    assert seen == [size - 1]
+    no_receipt(pair)
+    assert not list(root().iterdir())
