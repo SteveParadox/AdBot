@@ -72,6 +72,7 @@ _OPEN_DISPUTE = re.compile(
 _TOPIC = re.compile(rf" {_DISPUTE_PREP} ([^.!?;|]+)")
 _FRONTED = re.compile(rf"(?:^|[.!?;|] )(?:{_DISPUTE_PREP}) ([^,.!?;|]{{1,160}}), $")
 _REFERS_BACK = re.compile(
+    r"\b(?:such|that|this|the) (?:kind of |type of |form of )?(?:work|task|activity|operation|service|arrangement)\b|"
     r"\b(?:(?:this|that|the|our|its) (?:very |actual |advertised |same )?"
     r"(?:assertion|statement|claim|offer(?:ing)?|item|product|service|listing)|"
     r"them|it|do(?:es|ing)? so|(?:this|that|these|those|they) (?:is|are|was|were|can|will|remain|still)|"
@@ -107,6 +108,19 @@ def _relevant(topic, subject, name):
             return True
     named = " ".join((name or "").casefold().split())
     return bool(named and re.search(rf"(?<!\w){re.escape(named)}(?!\w)", topic))
+
+
+def disputed_claim(text, subject, predicate):
+    """Retain unexplained contradictions outside a resolved or unrelated report."""
+    for clause in re.split(r"(?<=[.!?;])\s+", text):
+        if agreement_only(clause):
+            continue
+        spans = [(start, end) for topic, start, end in _disputes(clause)
+                 if not _relevant(topic, subject, "")]
+        for match in predicate.finditer(clause):
+            if not any(start <= match.start() and match.end() <= end for start, end in spans):
+                return True
+    return False
 
 
 def independent_status(clause, subject, name):

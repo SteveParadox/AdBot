@@ -570,7 +570,9 @@ def _conflicting(text, denied, mention, *, direct, secondary, subject="", audien
     incompatible = _INCOMPATIBLE.search(second)
     opposed = _opposed_clauses(text, subject, audiences)
     if _DISPUTE.search(text):
-        return True
+        from .qualifiers import disputed_claim
+        if disputed_claim(text, subject, _DISPUTE):
+            return True
     for clause in _CLAUSES.split(text):
         if _WITHDRAWN.fullmatch(clause.strip()):
             return True
@@ -617,6 +619,10 @@ def _conflicting(text, denied, mention, *, direct, secondary, subject="", audien
         # An accessory fitting a separate object and an explicit exclusion
         # of that object reinforce one another.
         return False
+    if not pair and denied and repeated and mention and not _EXCLUSIVE.search(text):
+        # Several assertions can repeat a role without repeating a denial.
+        # Require independent review of that role alongside the entire record.
+        return True
     if pair and not mention and denied and repeated and not _EXCLUSIVE.search(text):
         # Both clauses can name the same function using words absent
         # from the request. Keep disputes about paraphrases unresolved.

@@ -192,6 +192,12 @@ def test_changing_dispute_topic_position_preserves_scope(topic, outcome, syntax)
 
 
 @pytest.mark.parametrize(("subject", "topic", "expected"), [
+    ("commercial kitchen inspections", "whether we actually carry out the work", "unknown"),
+    ("driving lessons", "whether such work is available", "unknown"),
+    ("private consultations", "whether this kind of service is still available", "unknown"),
+    ("night deliveries", "whether we still perform that task", "unknown"),
+    ("metal casting", "whether the art work is on display", "match"),
+    ("architectural services", "whether gardening work has begun", "match"),
     ("electric motor repairs", "whether we do so", "unknown"),
     ("evening language courses", "whether we actually provide them", "unknown"),
     ("wooden dining tables", "whether this is accurate", "unknown"),
