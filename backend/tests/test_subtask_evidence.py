@@ -194,3 +194,27 @@ async def test_publication_applies_column_exclusions_against_an_earlier_positive
     agent.options["success_criteria"] = ["Include Name, excluding public email."]
     receipt = adjudicate(agent, result)
     assert receipt["outcome"] != "verified_complete" and "excluded_fields" in receipt["missing"]
+
+
+@pytest.mark.parametrize("instruction", [
+    "Return Name. Show Postal Code for each tutor.", "Return Name. Show Fee per tutor.",
+    "Show Postal Code per tutor.", "Return Name. Show Fee per teaching professional.",
+])
+async def test_per_subject_projection_with_explicit_scope_rejects_missing_values(instruction):
+    agent = await observe(instruction)
+    with pytest.raises(ValueError, match="required_fields"):
+        await finish(agent, 9)
+
+
+@pytest.mark.parametrize("criterion", [
+    "Return Name. Do not include Fee or Public email.", "Include Name, excluding Fee, Public email.",
+    "Include Name, excluding Fee, or Public email.",
+])
+async def test_coordinated_exclusions_preserve_only_the_allowed_columns(criterion):
+    outputs = requested_outputs(criterion)
+    assert outputs.fields == {"name"} and outputs.excluded == {"fee", "public email"}
+    agent = await observe(criterion, selected=(1, 3, 4))
+    result = await finish(agent, 9)
+    assert adjudicate(agent, result)["outcome"] == "verified_complete"
+    assert all(set(row["fields"]) == {"Name"} for row in result["structured_records"])
+    assert "@" not in json.dumps(result["structured_records"] + result["evidence"])

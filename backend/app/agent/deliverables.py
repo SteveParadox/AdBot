@@ -44,7 +44,7 @@ _COMMAND = r"(?:please )?(?:return|show|provide|give|output|report) (?:me )?(?:t
 _RETURN = re.compile(r"(?:^|\band )" + _COMMAND + r"(.+)")
 _SCOPED_FIELDS = re.compile(_COMMAND + r"([^.!?;\n]+?) for ([^.!?;\n]+)[.!?]*", re.I)
 _FIELD_END = re.compile(r"(?:,? (?:and )?|\s+)(?:prepare|draft|generate|send|write|recheck|check again|"
-                        r"verify|then|do not|never|excluding|except|without|for (?:each|every)|per (?:record|row)|from |across )\b")
+                        r"verify|then|do not|never|excluding|except|without|for (?:each|every)|per (?=[\w-]+)|from |across )\b")
 _INDEPENDENT = re.compile(r"\bindependent(?:ly)?\b.{0,50}\b(?:sources?|references?|corroborat\w+|citations?)\b")
 _LABEL = re.compile(r"[\w][\w '’/%°()-]{0,79}")
 
@@ -79,8 +79,8 @@ def _requested_names(text, *, repeated=False):
             start = fields.start(1)
         elif alternative and not re.match(COUNT_PATTERN, alternative[1]) and (
                 re.search(r"\b(?:names?|e-?mails?|address(?:es)?)\b|,| and ", alternative[1])
-                or (repeated or re.search(r" for (?:each|every)\b", alternative[1]))
-                and re.fullmatch(r"[\w-]+", _FIELD_END.split(alternative[1], 1)[0])):
+                or re.search(r" (?:for (?:each|every)\b|per [\w-]+)", alternative[1])
+                or repeated and re.fullmatch(r"[\w-]+", _FIELD_END.split(alternative[1], 1)[0])):
             start = alternative.start(1)
         elif " with " in clause.casefold() and " and " in clause.casefold().split(" with ")[-1]:
             start = clause.casefold().rindex(" with ") + 6
@@ -144,7 +144,7 @@ _EXCLUSIONS = re.compile(
 def _excluded_columns(instruction):
     for match in _EXCLUSIONS.finditer(instruction):
         labels = _FIELD_END.split(match[1], 1)[0]
-        for token in re.split(r", *(?:and )?| and | & ", labels, flags=re.I):
+        for token in re.split(r", *(?:(?:and|or) )?| (?:and|or|&) ", labels, flags=re.I):
             if _LABEL.fullmatch(token.strip()):
                 yield field_key(token.strip())
 
@@ -156,10 +156,13 @@ def requested_outputs(objective, criteria=()):
     # Treat a bare single label as a field only within a series of projections.
     repeated = len(re.findall(r"(?:^|[.!?;,]\s*)(?:" + _COMMAND + r"|include )", text)) > 1
     fields = {name for part in instructions for name in _requested_names(part, repeated=repeated)}
-    if _positive(text, _CONTACT):
+    # Contact mentions may appear after commas inside a negative field
+    # list. Exclude that span, preserving positive requests elsewhere.
+    contact_text = _EXCLUSIONS.sub(" ", text)
+    if _positive(contact_text, _CONTACT):
         fields.add("public contact")
-    for match in _MAIL.finditer(text):
-        if match[1] and not _NEGATED.search(text[max(0, match.start()-120):match.start()]):
+    for match in _MAIL.finditer(contact_text):
+        if match[1] and not _NEGATED.search(contact_text[max(0, match.start()-120):match.start()]):
             fields.add("public email")
     # "Return <entity> names" may refer back to a counted subject. Keep
     # qualifiers such as "legal name" intact when they are not that subject.
@@ -353,7 +356,7 @@ def missing_outputs(objective, criteria, result, memory, *, policy=None, dataset
         # deliverable remains required even if a route returned prose only.
         count = quantity_request(objective, criteria)
         per_record = (request.drafts or request.report or request.fields) and any(
-            re.search(r"\b(?:(?:for|to) (?:each|every)|per (?:record|row|item))\b", part, re.I)
+            re.search(r"\b(?:(?:for|to) (?:each|every)|per [\w-]+)\b", part, re.I)
             for part in (objective, *criteria)
         )
         if (not per_record and (not count or count.get("unit") == "claims")
