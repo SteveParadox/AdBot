@@ -17,10 +17,10 @@ FLAGS = {"allow_form_input": True, "allow_downloads": True, "allow_search_input"
     ("Forms and downloads are prohibited.", False, False),
     ("Downloads and forms are prohibited.", False, False),
     ("Do not enter data into forms or download files.", False, False),
-    ("Do not submit forms or download files.", False, False),
+    ("Do not submit forms or download files.", True, False),
     ("Never download reports or fill the form.", False, False),
     ("Do not fill forms, download files, or submit payments.", False, False),
-    ("Do not download or submit forms.", False, False),
+    ("Do not download or submit forms.", True, False),
     ("Forms and downloads are forbidden.", False, False),
     ("Submitting applications is prohibited. Download the report.", True, True),
     ("Enter the address and download the form.", True, True),
@@ -131,3 +131,24 @@ def test_identity_only_request_remains_distinct_from_missing_requested_field():
     assert assess(data)["outcome"] != "verified_complete"
     data["required_fields"] = []
     assert assess(data)["outcome"] == "verified_complete"
+
+@pytest.mark.parametrize("constraint", [
+    "Do not submit forms or download files.", "Do not download or submit forms.",
+    "You mustn’t submit forms.", "Forms cannot be submitted.", "Submitting forms is prohibited.",
+])
+def test_deny_submission_without_forbidding_unrelated_notes(constraint):
+    from app.agent.effect_policy import requested_changes
+    from app.agent.planning import check_input_restrictions
+
+    task = SimpleNamespace(objective="Submit the registration form.", options={"success_criteria": [constraint]})
+    assert not requested_changes(task)
+    spec = specification(task.objective, [constraint], FLAGS, ["example.org"])
+    options = interaction_options(spec, FLAGS)
+    assert options["block_submission"] and options["block_search"]
+    assert options["allow_form_input"]
+    check_input_restrictions(decision("TYPE", target={"element_id": "n"}, text="Draft"),
+                             {"role": "textbox", "name": "Notes"}, options)
+    for operation, args in [("CLICK", {}), ("PRESS_KEY", {"key": "Enter"}), ("PRESS_KEY", {"key": "Space"})]:
+        with pytest.raises(PermissionError, match="blocks submission"):
+            check_input_restrictions(decision(operation, target={"element_id": "s"}, **args),
+                                     {"role": "button", "type": "submit"}, options)
