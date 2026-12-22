@@ -117,7 +117,8 @@ def _may_embed(scope, lease_token):
         return _may_recall(session, scope, lease_token) and policy(session, scope.owner).enabled
 
 
-async def recall(owner, namespace, objective, task_id=None, budget=None, *, cache=None, lease_token=None):
+async def recall(owner, namespace, objective, task_id=None, budget=None, *, cache=None, lease_token=None,
+                 observed_choices=None):
     cfg = settings()
     if not cfg.memory_enabled or not cfg.memory_context_tokens or (budget is not None and budget <= 0):
         return {"items": [], "tokens_upper_bound": 0}
@@ -149,7 +150,8 @@ async def recall(owner, namespace, objective, task_id=None, budget=None, *, cach
         # Embedding I/O can outlive the permission checked before dispatch.
         # This also covers lexical-only recall and the provider failure path.
         if _may_recall(session, scope, lease_token):
-            return context(session, scope, objective, budget, embedding=values, model=model)
+            return context(session, scope, objective, budget, embedding=values, model=model,
+                           observed_choices=observed_choices)
 
     def read():
         with transaction() as session:
