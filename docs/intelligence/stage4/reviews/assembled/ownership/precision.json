@@ -1,0 +1,6 @@
+[
+  ["clock", "Give the closing time of Rain Hall.", "Rain Hall closes on Thursday at 19:00.", "Rain Hall closes on Thursday, with the last train leaving at 19:00."],
+  ["day", "State the opening days of the Amber library.", "The Amber library opens at 09:00 on Saturdays.", "The Amber library opens at 09:00, with guided tours on Saturdays."],
+  ["date", "Give the launch date of the Maya probe.", "The Maya probe launched on 14 June 2018.", "The Maya probe launched in June 2018, reaching orbit on 14 June 2018."],
+  ["modality", "Show the closing time of the Dune market.", "The Dune market closes at 18:00.", "The Dune market closes at 18:00 only if the manager approves."]
+]
