@@ -531,7 +531,7 @@ def retrieve(session, scope, query, *, embedding=None, model=None, for_context=F
             "candidates": len(by_id), "vector_used": vector_used, "cache_hit": False, "reformulated": bool(terms.aliases)}}
 
 
-def context(session, scope, objective, budget=None, *, embedding=None, model=None):
+def context(session, scope, objective, budget=None, *, embedding=None, model=None, observed_choices=None):
     cfg = settings()
     if (not cfg.memory_enabled or not cfg.memory_context_tokens
             or (budget is not None and budget <= 0) or len(tokens(objective[:2000])) < 3):
@@ -546,7 +546,15 @@ def context(session, scope, objective, budget=None, *, embedding=None, model=Non
     # UTF-8 bytes conservatively bound tokenizer usage; final native model request
     # still enforces its own schema/prompt/context ceiling.
     limit = min(cfg.memory_context_tokens, cfg.memory_context_tokens if budget is None else max(0, budget))
-    items = pack(result["items"], limit, query=objective)
+    rows = result["items"]
+    items = pack(rows, limit, query=objective)
+    if (observed_choices and len(items) == 1 and items[0]["id"] == rows[0]["id"]
+            and items[0].get("subject")):
+        from .route_context import prioritize
+
+        ordered = prioritize(session, scope, objective, rows, observed_choices)
+        if ordered is not rows:
+            items = pack(ordered, limit, query=objective)
     return {"items": items, "tokens_upper_bound": len(json.dumps(items, ensure_ascii=False).encode()) if items else 0,
             **result["metrics"]}
 
