@@ -12,7 +12,7 @@ from ..document_status import usable_document
 from .discovery import requested_link, source_identity, source_names, source_suffix
 from .policy_memory import destination_restricted
 from .research import destination_key, rendered_context
-from .review_protocol import digest, observed_context
+from .review_protocol import digest, observed_context, provenance
 from .routing import QUESTION_PREFIX, factual_question
 
 _REFERENCE = re.compile(
@@ -246,6 +246,10 @@ def observe(memory, name, page):
         spec = memory["planning"]["specification"]
         if _LIVE.search(" ".join((spec["objective"], *spec.get("success_criteria", ())))):
             anchor["current"] = sorted(_observed(page)) if accepted else []
+            anchor.pop("standalone_field", None)
+            chunks = page.get("research_chunks", ())
+            if accepted and len(chunks) == 1 and chunks[0].get("standalone_field") is True:
+                anchor["standalone_field"] = True
     return accepted
 
 
@@ -322,6 +326,28 @@ def supported(spec, memory, rows):
     ) for row in rows)
 
 
+def current_field(spec, memory, rows):
+    """Attest a single fresh field to coverage, never from model-supplied row metadata."""
+    if (not memory or len(rows) != 1 or len(memory.get("evidence", ())) != 1
+            or memory.get("source_anchor", {}).get("standalone_field") is not True
+            or len(memory.get("source_anchor", {}).get("current", ())) != 1):
+        return None
+    row, = rows.values()
+    stored, = memory["evidence"]
+    if (row.get("id") != stored.get("id") or provenance(row) != provenance(stored)
+            or row.get("extraction_method") != "rendered_dom" or not row.get("step_id")
+            or row.get("row") or "table_header" in row or "table_owner" in row
+            or row.get("record_subject") or row.get("item_name") or row.get("collection_item")
+            or not row.get("heading") or row.get("heading") != row.get("source_title")
+            or memory["source_anchor"]["current"] != [_fingerprint(row)]
+            or not supported(spec, memory, [row])):
+        return None
+    name = required_source(spec["objective"], spec.get("success_criteria", ()))
+    if not name or source_names(row["heading"])[0] != source_names(name)[0]:
+        return None
+    return row["id"]
+
+
 def confirmed(session, task, runner):
     """Reconstruct named-source identity from this job's durable steps."""
     from sqlalchemy import select
@@ -369,6 +395,10 @@ def confirmed(session, task, runner):
             AgentStep.job_id == task.job_id).order_by(AgentStep.number.desc()).limit(1))
         if (not latest or not _matches(name, latest, anchor, memory)
                 or not set().union(*pending.values()) <= _observed(latest)):
+            return False
+        if anchor.get("standalone_field") and not (
+                len(latest.get("research_chunks", ())) == 1
+                and latest["research_chunks"][0].get("standalone_field") is True):
             return False
     # The source of an excerpt may be the read performed by its step rather
     # than that step's starting page. Resolve both sides in one bounded query.

@@ -6,6 +6,7 @@ The agent additionally requires named verification checks and durable steps.
 
 from ..research.coverage import answers_time, count_distinct, coverage_gaps, facet_hits, fact_audit, passages
 from ..research.requirements import answer_required, fact_limits, facets, source_limit
+from .source_scope import current_field
 from .research import STOP, coverage, ranking_gap, research_terms
 
 
@@ -137,7 +138,7 @@ def observed_coverage(spec, evidence, entities, criteria):
     return progress
 
 
-def requirement_supported(spec, criterion, citations, evidence, claims=None):
+def requirement_supported(spec, criterion, citations, evidence, claims=None, *, memory=None):
     """Check the criterion's own citations before any aggregate decision."""
     requested = _requested(spec, criterion)
     rows = {row["id"]: row for row in evidence if row["id"] in citations}
@@ -145,7 +146,7 @@ def requirement_supported(spec, criterion, citations, evidence, claims=None):
     if bounded is not None:
         return bounded
     if requested:
-        return bool(_matching(requested, passages(rows)))
+        return bool(_matching(requested, passages(rows, current=current_field(spec, memory, rows))))
     distinct = distinguishing_terms(spec, criterion)
     if not distinct:
         return True
@@ -170,7 +171,7 @@ def approved_claims(claims, checks, claim_checks):
     return answer
 
 
-def research_gaps(spec, checks, evidence, claims):
+def research_gaps(spec, checks, evidence, claims, *, memory=None):
     """Enforce both the whole objective and each named criterion.
 
     Only a selected assertion can fill a gap. A real but unselected quote
@@ -189,7 +190,7 @@ def research_gaps(spec, checks, evidence, claims):
         # The sole criterion is the full request. Evaluate once and report
         # the exact gap, using only the verified citation intersection.
         return coverage_gaps(objective, (), claims, {key: row for key, row in rows.items() if key in assigned},
-                             observations=observations)
+                             observations=observations, current=current_field(spec, memory, rows))
     missing = [key for key in rules if key not in by_criterion
                or not requirement_supported(spec, key, by_criterion[key], rows.values(), claims)]
     if missing:
