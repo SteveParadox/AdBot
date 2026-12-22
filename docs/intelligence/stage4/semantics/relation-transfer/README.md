@@ -47,3 +47,22 @@ python -B grade.py "$OUTPUT"/augmented.json "$OUTPUT"/joint.json > "$OUTPUT/expa
 ```
 
 Only exact regrading of archived files should match every byte. New runs have different resource measurements and may vary numerically between CPU builds.
+
+## Expanded training results
+
+The [second protocol](SECOND_STUDY.md) retained 3,405 training judgments after disputed descriptions were removed. The corpus, validation rule and two encodings were fixed before measurement. The [raw augmented](raw/augmented.json) and [joint](raw/joint.json) receipts support [regrading](expanded.json) and the [fixed abstention comparison](calibration/augmented-joint.json). Validation determined the selected epoch. The transfer and control catalogs were previously released. No fresh acceptance data were used.
+
+| Model input | Epoch | Validation F1 (567) | Long F1 (390) | Long correct | Correct / predicted matches | Paraphrase recall | Control F1 (232) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Original request | 4 | .8228 | .7688 | 299 | 130/178 | 42/50 | .8258 |
+| Request with more training examples | 2 | .8387 | .7906 | 310 | 130/176 | 41/50 | .8208 |
+| Request plus role gloss with more training examples | 4 | .8480 | .7380 | 284 | 134/199 | 42/50 | .7853 |
+
+Adding training examples gained eleven correct long judgments and removed two unsupported matches. The joint encoding won validation but produced 65 unsupported matches on long descriptions, versus 46 with the augmented request. Catalog bootstrap 95% intervals for long F1 were .7385–.8406 and .6775–.7923 respectively for augmented and joint. The data do not justify promotion. The frozen selective policy brought unsupported matches down to eight for augmented and 26 for joint. It withheld 118 and 61 correct determinate decisions respectively. Long F1 fell to .5719 and .6650 with that policy.
+
+The augmented run consumed 2,975.09 CPU seconds, 5,283.70 elapsed seconds and 2,772,552 KiB peak RSS. Joint consumed 3,266.72 CPU seconds, 4,685.84 elapsed seconds and 2,913,228 KiB. Both ran with one CPU thread on shared hardware and overlapped. An attempted duplicate joint launch stopped at the existing-checkpoint guard. It produced no additional trial. Weights remain outside the repository and application. Regrade from this directory with the study dependencies installed.
+
+```sh
+python -B grade.py raw/augmented.json raw/joint.json | diff - expanded.json
+(cd calibration && python -IB selective.py ../raw/augmented.json ../raw/joint.json | diff - augmented-joint.json)
+```
