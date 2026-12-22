@@ -199,3 +199,34 @@ def test_duplicate_card_changing_only_markup_preserves_full_visible_evidence():
 def test_short_exclusion_requires_bound_actor():
     assert read("A driller. No subscriptions.", "without subscriptions").prediction == "match"
     assert read("A driller. OtherCo supplies parts. No subscriptions.", "without subscriptions").prediction == "unknown"
+
+
+@pytest.mark.parametrize(
+    "objective,expected",
+    [
+        ("List all note tools that support PDF export.", "answer"),
+        ("List all note tools that offer CSV export.", "answer"),
+        ("List all note tools that support CSV export and export JSON.", "json"),
+        ("List all note tools that offer export. Then export the list.", "json"),
+        ("List all note tools, export CSV.", "csv"),
+        ("List all note tools that export the results to CSV.", "csv"),
+    ],
+)
+def test_capability_noun_does_not_schedule_an_unrequested_artifact(objective, expected):
+    from app.agent.planning import specification
+
+    spec = specification(objective, [], {}, [])
+    assert spec["objective"] == objective
+    assert spec["output_format"] == expected
+    assert specification(objective, [], {"output_format": "json"}, [])["output_format"] == "json"
+
+
+def test_lost_summary_keeps_prior_proof_only_while_full_body_is_identical():
+    d, page = inventory("A cable tool. It offers lasers.")
+    row = page["directory"]["rows"][0]
+    row["description"] = ""
+    d.advance(page, 2, Policy(["example.test"]))
+    assert directory_result(d.state)["verification"]["complete"]
+    row["quote"] += " It no longer offers lasers."
+    d.advance(page, 3, Policy(["example.test"]))
+    assert directory_result(d.state)["partial"]

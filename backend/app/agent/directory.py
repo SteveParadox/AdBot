@@ -405,6 +405,12 @@ class DirectoryCollection:
                 if (reviewed or self.entity == "ai chatbots") and changed:
                     prior.update(classification="unknown", classification_conflict=True)
                     prior.pop("classification_quote", None)
+                elif (reviewed and prior["method"] == "visible_directory"
+                      and prior.get("description") and not entry["description"]
+                      and observed == "unknown" and judgment.method in {"insufficient", "missing_context"}):
+                    # The original summary is still a literal part of the same
+                    # full observation. Publication rechecks that proof.
+                    continue
                 elif prior["method"] == "semantic_directory":
                     if (observed != "unknown" and observed != prior["classification"]) or prior["classification_quote"] not in row["quote"]:
                         prior.update(classification="unknown", classification_conflict=True, method="visible_directory")
