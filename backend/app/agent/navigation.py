@@ -14,6 +14,7 @@ import httpx
 from playwright.async_api import Error as BrowserError
 
 from ..security import PolicyError, normalize
+from .policy_memory import destination_restricted
 from .interaction import VISIBLE_TEXT
 
 _RESOURCE_LIMIT = 8 * 1024 * 1024
@@ -238,8 +239,9 @@ class _Activation:
 
 
 class Documents:
-    def __init__(self, runner):
+    def __init__(self, runner, memory=None):
         self.runner = runner
+        self.memory = memory
         self.pending = {}
         self.active = {}
         self.assets = asyncio.Semaphore(4)
@@ -268,6 +270,10 @@ class Documents:
         if not proxy or method not in {"GET", "HEAD"}:
             raise PolicyError("Only proxied read requests can be continued")
         url = self.runner.policy.check(address, navigation=False)
+        # Chromium may deliver a follow-up directly through the redirect
+        # owner. Such requests do not pass through Controller.route again.
+        if self.memory and destination_restricted(self.memory, url):
+            raise PolicyError("Known task restriction blocks browser request")
         if any(fnmatchcase(url, pattern) for pattern in self.runner.cfg.get("excluded_patterns", ())):
             raise PolicyError("Background resource excluded by target patterns")
         timeout = _remaining(read.deadline) if read else self.runner.cfg["navigation_timeout_ms"]
@@ -410,6 +416,8 @@ class Documents:
                     raise PolicyError("Unowned browser redirect")
                 target = redirect_target(request.url, response.headers["location"])
                 target = await self.runner.permitted(target)
+                if self.memory and destination_restricted(self.memory, target):
+                    raise PolicyError("Known task restriction blocks document redirect")
                 _remaining(deadline)
                 if chain:
                     if self.pending.get(frame) is not chain:

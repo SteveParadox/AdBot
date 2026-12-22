@@ -486,8 +486,13 @@ class Observer:
             self.expanded_nodes.update(item[0]["node_token"] for item in inspected)
             expansion.update(expansion="matched" if inspected else "exhausted",
                              matching_remaining=len(eligible) - len(inspected))
+        # Keep restrictions from the bounded scan even if a different window
+        # of controls is selected for interaction. Never publish raw wire names.
+        from .policy_memory import observed_query_keys
+        if keys := observed_query_keys(all_elements):
+            data["search_query_keys"] = keys
         data["elements"] = [
-            {k: v for k, v in item.items() if k not in {"association", "identity"}} for item, _, _ in inspected
+            {k: v for k, v in item.items() if k not in {"association", "identity", "query_parameter"}} for item, _, _ in inspected
         ]
         data["url"], data["tab_id"] = source_url, tab_id
         data["form_state"] = hashlib.sha256(
@@ -697,7 +702,8 @@ class Observer:
         handle, (current, binding) = await self.bound_control(locator, document, element)
         if self.observed_url != page.url or self.private_targets.get(decision.target.element_id) is not element:
             raise ValueError("Target changed or detached since observation; reobserve")
-        if binding != element["association"]:
+        if (binding != element["association"]
+                or current.get("query_parameter") != element.get("query_parameter")):
             raise ValueError("Target relationships changed since observation; reobserve")
         role, name, _ = native_semantics(aria, current)
         keys = ("type", "safe", "disabled", "readonly", "href", "form", "expanded", "checked", "selected", "value", "blocked_by_modal",
