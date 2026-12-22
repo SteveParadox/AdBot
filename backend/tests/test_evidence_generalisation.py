@@ -235,6 +235,11 @@ def test_lost_summary_keeps_prior_proof_only_while_full_body_is_identical():
 @pytest.mark.parametrize(
     "text,allowed",
     [
+        ("West is one of the bicycle makers’ suppliers.", False),
+        ("Among bicycle makers, West's rival East focuses on tandem frames.", False),
+        ("Among bicycle makers, West Coast Ltd focuses on tandem frames.", False),
+        ("Among bicycle makers, West-Coast focuses on tandem frames.", False),
+        ("Among bicycle makers, West is a well-known supplier.", False),
         ("West compares bicycle makers from other countries.", False),
         ("Among bicycle makers, West recommends another team.", False),
         ("Among bicycle makers, East focuses on tandem frames.", False),
