@@ -1,0 +1,2 @@
+{"receipt": {"missing": ["authorization"], "outcome": "blocked_by_authorization", "required_count": null, "unit": "claims", "verified_count": 0, "version": 1}, "request_write": false, "saved": "requires_authorization"}
+{"receipt": {"missing": ["receipt"], "outcome": "insufficient_evidence", "required_count": null, "unit": "claims", "verified_count": 0, "version": 1}, "request_write": true, "saved": "requires_authorization"}

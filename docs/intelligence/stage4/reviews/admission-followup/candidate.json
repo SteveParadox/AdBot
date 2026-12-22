@@ -1,0 +1,321 @@
+{
+  "counts": {
+    "website": 7,
+    "public_link": 6,
+    "memory": 6,
+    "candidate_operation": 5,
+    "terminal_summary": 6,
+    "assess": 14
+  },
+  "passed": 44,
+  "rows": [
+    {
+      "group": "website",
+      "case": "public",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "group": "website",
+      "case": "excluded",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "group": "website",
+      "case": "outside collection",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "group": "website",
+      "case": "outside website",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "group": "website",
+      "case": "outside operator",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "group": "website",
+      "case": "operator wildcard root",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "group": "website",
+      "case": "nested domain",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "group": "public_link",
+      "case": "article",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "group": "public_link",
+      "case": "next",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "group": "public_link",
+      "case": "sponsored",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "group": "public_link",
+      "case": "different origin",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "group": "public_link",
+      "case": "action",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "group": "public_link",
+      "case": "same article",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "group": "memory",
+      "case": "workspace preference",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "group": "memory",
+      "case": "private preference",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "group": "memory",
+      "case": "private missing agent",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "group": "memory",
+      "case": "worker-only provenance",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "group": "memory",
+      "case": "inconsistent provenance",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "group": "memory",
+      "case": "missing provenance",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "group": "candidate_operation",
+      "case": "matching",
+      "expected": "register",
+      "actual": "register",
+      "passed": true
+    },
+    {
+      "group": "candidate_operation",
+      "case": "different",
+      "expected": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "group": "candidate_operation",
+      "case": "read only",
+      "expected": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "group": "candidate_operation",
+      "case": "withheld",
+      "expected": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "group": "candidate_operation",
+      "case": "draft",
+      "expected": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "group": "terminal_summary",
+      "case": "read blocked",
+      "expected": "blocked_by_authorization",
+      "actual": "blocked_by_authorization",
+      "passed": true
+    },
+    {
+      "group": "terminal_summary",
+      "case": "write blocked",
+      "expected": "blocked_by_authorization",
+      "actual": "blocked_by_authorization",
+      "passed": true
+    },
+    {
+      "group": "terminal_summary",
+      "case": "policy blocked",
+      "expected": "blocked_by_authorization",
+      "actual": "blocked_by_authorization",
+      "passed": true
+    },
+    {
+      "group": "terminal_summary",
+      "case": "restriction",
+      "expected": "blocked_by_authorization",
+      "actual": "blocked_by_authorization",
+      "passed": true
+    },
+    {
+      "group": "terminal_summary",
+      "case": "unknown over blocked",
+      "expected": "external_outcome_unknown",
+      "actual": "external_outcome_unknown",
+      "passed": true
+    },
+    {
+      "group": "terminal_summary",
+      "case": "receipt absent",
+      "expected": "insufficient_evidence",
+      "actual": "insufficient_evidence",
+      "passed": true
+    },
+    {
+      "group": "assess",
+      "case": "only requested record",
+      "expected": "verified_complete",
+      "actual": "verified_complete",
+      "passed": true
+    },
+    {
+      "group": "assess",
+      "case": "one of three",
+      "expected": "verified_partial",
+      "actual": "verified_partial",
+      "passed": true
+    },
+    {
+      "group": "assess",
+      "case": "no evidence",
+      "expected": "insufficient_evidence",
+      "actual": "insufficient_evidence",
+      "passed": true
+    },
+    {
+      "group": "assess",
+      "case": "duplicate shortage",
+      "expected": "verified_partial",
+      "actual": "verified_partial",
+      "passed": true
+    },
+    {
+      "group": "assess",
+      "case": "conflicting observations",
+      "expected": "unresolved",
+      "actual": "unresolved",
+      "passed": true
+    },
+    {
+      "group": "assess",
+      "case": "unmet requirement",
+      "expected": "verified_partial",
+      "actual": "verified_partial",
+      "passed": true
+    },
+    {
+      "group": "assess",
+      "case": "artifact pending",
+      "expected": "verified_partial",
+      "actual": "verified_partial",
+      "passed": true
+    },
+    {
+      "group": "assess",
+      "case": "blocked",
+      "expected": "blocked_by_authorization",
+      "actual": "blocked_by_authorization",
+      "passed": true
+    },
+    {
+      "group": "assess",
+      "case": "approved",
+      "expected": "verified_partial",
+      "actual": "verified_partial",
+      "passed": true
+    },
+    {
+      "group": "assess",
+      "case": "pending receipt",
+      "expected": "external_outcome_unknown",
+      "actual": "external_outcome_unknown",
+      "passed": true
+    },
+    {
+      "group": "assess",
+      "case": "verified receipt",
+      "expected": "verified_complete",
+      "actual": "verified_complete",
+      "passed": true
+    },
+    {
+      "group": "assess",
+      "case": "unrequested confirmation",
+      "expected": "unresolved",
+      "actual": "unresolved",
+      "passed": true
+    },
+    {
+      "group": "assess",
+      "case": "malformed requirement",
+      "expected": "unresolved",
+      "actual": "unresolved",
+      "passed": true
+    },
+    {
+      "group": "assess",
+      "case": "invalid envelope",
+      "expected": "unresolved",
+      "actual": "unresolved",
+      "passed": true
+    }
+  ]
+}

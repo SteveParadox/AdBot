@@ -1,0 +1,93 @@
+[
+  {
+    "case": "confirmed",
+    "expected": "verified_complete",
+    "outcome": "verified_complete",
+    "accepted": true,
+    "passed": true
+  },
+  {
+    "case": "authorization refusal",
+    "expected": "blocked_by_authorization",
+    "outcome": "blocked_by_authorization",
+    "accepted": false,
+    "passed": true
+  },
+  {
+    "case": "uncertainty over refusal",
+    "expected": "external_outcome_unknown",
+    "outcome": "external_outcome_unknown",
+    "accepted": false,
+    "passed": true
+  },
+  {
+    "case": "uncertainty over prior confirmation",
+    "expected": "external_outcome_unknown",
+    "outcome": "external_outcome_unknown",
+    "accepted": false,
+    "passed": true
+  },
+  {
+    "case": "duplicate confirmation",
+    "expected": "insufficient_evidence",
+    "outcome": "insufficient_evidence",
+    "accepted": false,
+    "passed": true
+  },
+  {
+    "case": "second operation missing",
+    "expected": "insufficient_evidence",
+    "outcome": "insufficient_evidence",
+    "accepted": false,
+    "passed": true
+  },
+  {
+    "case": "two operations same step",
+    "expected": "insufficient_evidence",
+    "outcome": "insufficient_evidence",
+    "accepted": false,
+    "passed": true
+  },
+  {
+    "case": "earlier reservation",
+    "expected": "external_outcome_unknown",
+    "outcome": "external_outcome_unknown",
+    "accepted": false,
+    "passed": true
+  },
+  {
+    "case": "earlier dispatch",
+    "expected": "external_outcome_unknown",
+    "outcome": "external_outcome_unknown",
+    "accepted": false,
+    "passed": true
+  },
+  {
+    "case": "approval pending response",
+    "expected": "external_outcome_unknown",
+    "outcome": "external_outcome_unknown",
+    "accepted": false,
+    "passed": true
+  },
+  {
+    "case": "missing operation",
+    "expected": "insufficient_evidence",
+    "outcome": "insufficient_evidence",
+    "accepted": false,
+    "passed": true
+  },
+  {
+    "case": "malformed step",
+    "expected": "external_outcome_unknown",
+    "outcome": "external_outcome_unknown",
+    "accepted": false,
+    "passed": true
+  },
+  {
+    "case": "confirmation restored",
+    "expected": "verified_complete",
+    "outcome": "verified_complete",
+    "accepted": true,
+    "passed": true
+  }
+]
