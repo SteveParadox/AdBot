@@ -1,0 +1,228 @@
+{
+  "by_domain": {
+    "choir tuition": {
+      "rate": 0.125,
+      "successes": 1,
+      "total": 8,
+      "wilson95": [
+        0.022417,
+        0.470888
+      ]
+    },
+    "freight storage": {
+      "rate": 0.375,
+      "successes": 3,
+      "total": 8,
+      "wilson95": [
+        0.136844,
+        0.694258
+      ]
+    },
+    "hearing care": {
+      "rate": 0.25,
+      "successes": 2,
+      "total": 8,
+      "wilson95": [
+        0.071479,
+        0.590725
+      ]
+    },
+    "pottery equipment": {
+      "rate": 0.25,
+      "successes": 2,
+      "total": 8,
+      "wilson95": [
+        0.071479,
+        0.590725
+      ]
+    },
+    "window care": {
+      "rate": 0.25,
+      "successes": 2,
+      "total": 8,
+      "wilson95": [
+        0.071479,
+        0.590725
+      ]
+    }
+  },
+  "coverage": {
+    "rate": 0.0,
+    "successes": 0,
+    "total": 40,
+    "wilson95": [
+      0,
+      0.087622
+    ]
+  },
+  "explicit_exclusion_error": {
+    "rate": null,
+    "successes": 0,
+    "total": 0,
+    "wilson95": null
+  },
+  "false_negative": {
+    "rate": 1.0,
+    "successes": 16,
+    "total": 16,
+    "wilson95": [
+      0.806392,
+      1
+    ]
+  },
+  "false_positive": {
+    "rate": 0.0,
+    "successes": 0,
+    "total": 24,
+    "wilson95": [
+      0.0,
+      0.137976
+    ]
+  },
+  "gym": {
+    "rate": 0.25,
+    "successes": 10,
+    "total": 40,
+    "wilson95": [
+      0.141871,
+      0.40194
+    ]
+  },
+  "match_precision": {
+    "rate": null,
+    "successes": 0,
+    "total": 0,
+    "wilson95": null
+  },
+  "match_recall": {
+    "rate": 0.0,
+    "successes": 0,
+    "total": 16,
+    "wilson95": [
+      0,
+      0.193608
+    ]
+  },
+  "mixed_truth_groups": 0,
+  "multi": {
+    "rate": 0.307692,
+    "successes": 4,
+    "total": 13,
+    "wilson95": [
+      0.126807,
+      0.576307
+    ]
+  },
+  "ordered_payload_verified": true,
+  "paraphrase": {
+    "rate": 1.0,
+    "successes": 5,
+    "total": 5,
+    "wilson95": [
+      0.565518,
+      1
+    ]
+  },
+  "selective_accuracy": {
+    "rate": null,
+    "successes": 0,
+    "total": 0,
+    "wilson95": null
+  },
+  "selective_supported": {
+    "rate": null,
+    "successes": 0,
+    "total": 0,
+    "wilson95": null
+  },
+  "semantic": {
+    "bootstrap95": [
+      0.1111111111111111,
+      0.16352201257861634
+    ],
+    "incorrect_abstention": {
+      "rate": 1.0,
+      "successes": 30,
+      "total": 30,
+      "wilson95": [
+        0.886487,
+        1.0
+      ]
+    },
+    "macro_f1": 0.13333333333333333,
+    "matrix": {
+      "match": {
+        "match": 0,
+        "missing": 0,
+        "nonmatch": 0,
+        "unknown": 16
+      },
+      "nonmatch": {
+        "match": 0,
+        "missing": 0,
+        "nonmatch": 0,
+        "unknown": 14
+      },
+      "unknown": {
+        "match": 0,
+        "missing": 0,
+        "nonmatch": 0,
+        "unknown": 10
+      }
+    },
+    "n": 40,
+    "per_class_f1": {
+      "match": 0.0,
+      "nonmatch": 0.0,
+      "unknown": 0.4
+    },
+    "subjects": 5,
+    "unknown_recall": {
+      "rate": 1.0,
+      "successes": 10,
+      "total": 10,
+      "wilson95": [
+        0.722467,
+        1.0
+      ]
+    }
+  },
+  "stable_and_correct": {
+    "rate": 0.4,
+    "successes": 2,
+    "total": 5,
+    "wilson95": [
+      0.117621,
+      0.769276
+    ]
+  },
+  "supported_precision": {
+    "rate": null,
+    "successes": 0,
+    "total": 0,
+    "wilson95": null
+  },
+  "time": {
+    "median_ms": 0.031,
+    "n": 40,
+    "p95_ms": 0.234
+  },
+  "unsupported": {
+    "rate": null,
+    "successes": 0,
+    "total": 0,
+    "wilson95": null
+  },
+  "unsupported_label": {
+    "rate": null,
+    "successes": 0,
+    "total": 0,
+    "wilson95": null
+  },
+  "witness": {
+    "rate": null,
+    "successes": 0,
+    "total": 0,
+    "wilson95": null
+  }
+}

@@ -51,3 +51,15 @@ python -IB "$HARNESS" --app "$APP" --engines firefox --out matrix-app-firefox.js
 ```
 
 The four JSON reports include revisions, module fingerprints, per-case labels, results, timings and the canonical fixture digest `ec89e749a82f1270c84669c461bdb85ee85438116b6465ffcb62a4e506e34f8a`. One interim candidate run was discarded because source changed during measurement. All reported revisions passed the source consistency check.
+
+## Final revision check
+
+The same 79 cases were rerun with identical harness and corpus digests on clean revision `149747db945e43835e24fa10d44bae5e61c7f04c`. Use the candidate commands above with that checkout and outputs `matrix-final.json` and `matrix-final-firefox.json`. All three engines reproduced every prior per-case value except elapsed time, including 64/79 exact passes, 28/42 correct complete and 0/28 false complete. This collector-level path does not execute the planner. The separate worker diagnostic tests planner changes.
+
+| Engine | Median / p95 ms |
+|---|---:|
+| Chromium | 22.7 / 129.2 |
+| WebKit | 37.1 / 135.6 |
+| Firefox | 46.1 / 264.0 |
+
+Python peak RSS was 65,652 KiB in the two-engine process and 65,140 KiB in the Firefox process. Runtime variability across these same-task reruns reinforces the limits of interpreting latency on this shared host.
