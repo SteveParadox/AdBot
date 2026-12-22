@@ -1,6 +1,6 @@
 # AdBot autonomous intelligence studies
 
-**Decision at this checkpoint — hold the release.** Main and the original offline-classification PR have reproducible baselines. The Stage 4 work is a stack of review candidates. The integrated worker still needs fresh, independent end-to-end evaluation. The offline classifier has a separate generalization gate. No Stage 4 deployment is proposed.
+**Hold the release.** [The reliability follow-up](resumed-review/README.md) compares main including #43 through #47 against #50. The [independent held-out pair](evaluation-follow50.md) found 224/300 exact outcomes on each revision. [New adverse cases](reviews/assembled/README.md) exposed unsupported event claims. The offline classification branch has its own unresolved generalization gate.
 
 ## Start here
 
@@ -9,7 +9,7 @@
 3. [AdBotGym protocol](evaluation.md) specifies eligibility, grading, ablations and statistical limits. [Evaluation ledger](evaluation-ledger.md) records development and validation trials. [Long-horizon protocol](acceptance-horizon/PROTOCOL.md) treats a full job as the unit of analysis.
 4. [Independent review](reviews/README.md) links original adverse tests and replays. [Delivery review](reviews/delivery-retest/README.md) includes a retained expectation disagreement. A damaged modern receipt is withheld. Genuine legacy receipts have separate controls.
 
-The current evidence snapshot joins `0a93c38de96347ea5606547115b609f124e3b6cc` to evaluation PR #46 at `b7c56931ad05e6cca44c53132b33c9d9db861363`. These two trees agree on the runtime, dashboard and evaluation code. The application represented here has the same backend as `d7cb67e918f18be61bfae74b57ad8fef2dd1a3a7`. Individual experiments cover different historical revisions. Use the SHA on each report when replaying it.
+The earlier evidence snapshot joins `0a93c38de96347ea5606547115b609f124e3b6cc` to evaluation PR #46 at `b7c56931ad05e6cca44c53132b33c9d9db861363`. These two trees agree on the runtime, dashboard and evaluation code. The application represented here has the same backend as `d7cb67e918f18be61bfae74b57ad8fef2dd1a3a7`. Individual experiments cover different historical revisions. Use the SHA on each report when replaying it.
 
 ## Review by question
 
