@@ -201,6 +201,7 @@ def test_publication_replays_redirect_against_job_owned_visit_and_observed_step(
 
 @pytest.mark.parametrize("redirected", [False, True])
 @pytest.mark.parametrize("title,heading", [("North Meadow", "North Meadow"), ("Archive", "North Meadow"),
+                                           ("Clear Grove", "North Meadow"),
                                            ("North Meadow", ""), ("Archive", "")])
 def test_requested_slug_without_rendered_identity_is_not_a_source(redirected, title, heading):
     name, before, after, memory = scenario()

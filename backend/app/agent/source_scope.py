@@ -104,6 +104,16 @@ def _matches(name, page, anchor):
         return False
     full, short = source_names(name)
     chunks = page.get("research_chunks", ())
+    # A matching title does not override a different named record
+    # governing every available excerpt. Check before candidate capture.
+    headings = {chunk.get("heading") or "" for chunk in chunks}
+    if len(headings) == 1:
+        heading = next(iter(headings))
+        words = heading.split()
+        if (len(words) >= 2 and all(word[0].isupper() for word in words)
+                and source_names(heading)[0] not in (full, short)
+                and source_names(title)[0] in (full, short)):
+            return False
     # A literal path can identify a link, but cannot make an unrelated
     # document's text evidence for that source. Require a rendered name
     # or corroborating edition. An index can still share an opaque linked
