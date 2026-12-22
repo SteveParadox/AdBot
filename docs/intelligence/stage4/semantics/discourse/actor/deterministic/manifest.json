@@ -1,0 +1,44 @@
+{
+  "baseline": "ea935f26d8305fb79a41953ed89af756f8b0af19",
+  "candidate": "aab59c0ddb2b8eaa13f649740beab13fcdade656",
+  "data": "5a236b5e0a866c1079ea64d2d91985d45333783054ec2beac118e4c6177a4b46",
+  "changed": {
+    "62f6877886ba2be5975c7c246bd512bb": {
+      "key": "neutral/644c7b402ca59f25d3c1",
+      "truth": "unknown"
+    },
+    "eb201be5c7ec90b6fd89c7490726a2da": {
+      "key": "neutral/68144448791599905948",
+      "truth": "match"
+    },
+    "ca6503c3326ab5a0b06fbab9db22a41c": {
+      "key": "neutral/d90b6fada418166b8b20",
+      "truth": "nonmatch"
+    },
+    "4f5e1fac10be5978ebf797e8394b066e": {
+      "key": "neutral/4d812bb275c0ad9dbfa5",
+      "truth": "nonmatch"
+    },
+    "5b2097eb55bb1dbbbe16b0a7b3d9726d": {
+      "key": "neutral/759c08fc81626df52d83",
+      "truth": "match"
+    },
+    "776848c9c444fa709fcb188746b2f914": {
+      "key": "neutral/b998eb48e5a2d5c091f2",
+      "truth": "unknown"
+    },
+    "23472ddf6c0d6335711346fa8d9c3c1e": {
+      "key": "neutral/c6fb453a809ecd49d1645019",
+      "truth": "nonmatch"
+    },
+    "1203aa233044febe14de0c8e14100a53": {
+      "key": "neutral/379609f8dacf64e15539",
+      "truth": "nonmatch"
+    },
+    "92df6222dc5c67acddc6e5f446fee5ea": {
+      "key": "neutral/bdf078063dfa1754bf5df988",
+      "truth": "unknown"
+    }
+  },
+  "strategy": "A provisional full-text match would change when only attributed detail is counted."
+}

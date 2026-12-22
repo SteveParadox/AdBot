@@ -82,6 +82,14 @@ def result():
     before, after = original(), gym("r11-gym.json")
     assert after["harness"] == before["harness"]
     assert after["candidate"] == RUNTIME and after["passed_selected_checks"]
+    plain = gym("r11plain-gym.json")
+    assert plain["candidate"] == RUNTIME and plain["harness"] == before["harness"]
+    assert not plain["passed_selected_checks"]
+    missed = [r for r in plain["loopback"]["candidate"]["cases"] if not r["passed"]]
+    assert {r["id"] for r in missed} == {
+        r["id"] for r in before["loopback"]["candidate"]["cases"] if not r["passed"]
+    }
+    assert len(missed) == 4 and all(r["failure"] == "fixture_assertion" for r in missed)
     local, tests = receipts("r11")
     assert local["source_trees"][RUNTIME] == local["source_trees"][STUDY]
     assert Counter(tests["r11-backend"].values()) == {"passed": 2067, "skipped": 4}

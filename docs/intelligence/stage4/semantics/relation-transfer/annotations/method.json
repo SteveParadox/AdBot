@@ -1,0 +1,106 @@
+{
+  "purpose": "Offline review of synthetic training annotations only. No held-out data, evaluation scores, or threshold selection.",
+  "reviewer": "Separate language-model agent. No human adjudication or external models.",
+  "commit": "271dc9f38277f89ad8385d461b7527717808ee52",
+  "path": "docs/intelligence/stage4/semantics/relations-training2/training.jsonl",
+  "training_sha256": "7079bda377d77bbabec930994c6a96b0a8ff73e74f77126719f171d8492ed5da",
+  "method": [
+    "Read the training README, including its label definitions and class totals. Display objective and description only for semantic decisions. Use identifiers and catalog names for grouping.",
+    "Sort catalogs ascending by the SHA-256 hex digest of the UTF-8 seed concatenated with the catalog name. The seed ends with a newline.",
+    "Within each catalog, view all three requests together against each of 16 descriptions in ID order. Record match, nonmatch or unknown for each pairing without displaying its source label or stratum.",
+    "Compare the first 12 catalogs with source labels after recording all 576 judgments. Record the remaining 28 catalogs blind to those rows’ labels, then compare the complete mapping. The first 576 judgments remain unchanged.",
+    "Review differences against the README. Suggested wording is advisory. The review mapping records the original judgments before comparison."
+  ],
+  "seed": "course-review-v1\n",
+  "catalog_order": [
+    "string-counter",
+    "wedding-blooms",
+    "desk-key",
+    "wireless-set",
+    "bell-tower",
+    "stone-club",
+    "kiln-yard",
+    "marsh-birds",
+    "river-boats",
+    "supper-club",
+    "film-lab",
+    "night-sky",
+    "market-tables",
+    "newcomer-circle",
+    "valley-bus",
+    "weekend-print",
+    "play-library",
+    "cat-inn",
+    "bright-pool",
+    "indoor-court",
+    "scrap-heap",
+    "shore-sauna",
+    "dance-fund",
+    "portrait-hour",
+    "apiary",
+    "chess-house",
+    "trail-night",
+    "wardrobe",
+    "fungi",
+    "chapbook",
+    "storm-panels",
+    "curtain-call",
+    "career-room",
+    "cycle-bay",
+    "bean-counter",
+    "harvest-share",
+    "refill-shop",
+    "bag-room",
+    "oral-memory",
+    "fresh-loaf"
+  ],
+  "first_batch": {
+    "decisions": 576,
+    "catalogs": 12,
+    "agreements": 573,
+    "source_rows_reviewer_columns": {
+      "match": {
+        "match": 205,
+        "nonmatch": 0,
+        "unknown": 0
+      },
+      "nonmatch": {
+        "match": 0,
+        "nonmatch": 293,
+        "unknown": 0
+      },
+      "unknown": {
+        "match": 0,
+        "nonmatch": 3,
+        "unknown": 75
+      }
+    }
+  },
+  "complete_review": {
+    "decisions": 1920,
+    "catalogs": 40,
+    "agreements": 1914,
+    "source_rows_reviewer_columns": {
+      "match": {
+        "match": 684,
+        "nonmatch": 0,
+        "unknown": 2
+      },
+      "nonmatch": {
+        "match": 0,
+        "nonmatch": 942,
+        "unknown": 1
+      },
+      "unknown": {
+        "match": 0,
+        "nonmatch": 3,
+        "unknown": 288
+      }
+    }
+  },
+  "sha256": {
+    "review-576.json": "1a7758f9a0ca4a1fa27bf85ffd811842604dae876d6ba77d385618b677bb2cad",
+    "review-1920.json": "3447d4e4bf3801cf0c8f5f66f8069f8c8f3e050ccfa195162f6efb57c4530e44",
+    "rationale.json": "4b985c083a2aad2ed4be7a6666151b78f7a227a5d4e13554f4ec6136c0010056"
+  }
+}
