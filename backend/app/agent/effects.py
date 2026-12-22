@@ -102,7 +102,9 @@ def summary(state):
         ledger = _ledger(state)
         confirmed = sum(e["status"] == "confirmed" for e in ledger.values())
         pending = len(ledger) - confirmed
-        blocked = int(state.get("blocked_duplicate_effects", 0))
+        blocked = state.get("blocked_duplicate_effects", 0)
+        if type(blocked) is not int or blocked < 0:
+            raise ValueError("Invalid duplicate effect count")
         pending = max(pending, int(bool(state.get("uncertain_effect"))))
     except (AttributeError, ValueError, TypeError):
         confirmed, pending, blocked = 0, 1, 0

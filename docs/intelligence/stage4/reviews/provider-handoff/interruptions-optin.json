@@ -1,0 +1,704 @@
+{
+ "protocol": "provider-interruptions-v1",
+ "source_sha256": {
+  "probe.py": "9d943e517bc6084733d95370c2609d775632b58d2ee20d0a61d24382f1722cfe",
+  "compare.py": "54ad9c26d04eadc03c0fe2f31d44787b5994362c1d33ff9aaae11cf27d8a98ac",
+  "interruptions.py": "61cce30818dbd775af383eb8c3ab0dca92f7dec3c849ff8dbbb01c9a3cce7672"
+ },
+ "results": [
+  {
+   "revision": "ec76bdbcab013d6f0e72d3027ca4a8667584d562",
+   "app_tree": "7f891f1862c67f28e067f79f97e8ad973527fb9b",
+   "passed": 8,
+   "total": 10,
+   "samples": [
+    {
+     "name": "slow_rejected_ledger",
+     "wire": [
+      [
+       "A",
+       "json_schema",
+       717
+      ],
+      [
+       "A",
+       "json_object",
+       660
+      ]
+     ],
+     "outcomes": [
+      "ok"
+     ],
+     "events": [
+      "structured output"
+     ],
+     "reserved": [
+      [
+       378,
+       512
+      ],
+      [
+       354,
+       512
+      ]
+     ],
+     "charged": [
+      [
+       1,
+       0,
+       0
+      ],
+      [
+       2,
+       17,
+       6
+      ]
+     ],
+     "sql": {
+      "A": [
+       2,
+       23,
+       0
+      ],
+      "B": [
+       0,
+       0,
+       0
+      ]
+     },
+     "contract_cooldowns": 0,
+     "exposed": [],
+     "delays": [
+      [
+       "ledger",
+       true,
+       326.97
+      ]
+     ],
+     "usage": [
+      {
+       "reported_input": 17,
+       "reported_output": 6,
+       "estimated_input": 0,
+       "estimated_output": 0,
+       "reasoning_tokens": 0,
+       "cached_tokens": 0
+      }
+     ],
+     "elapsed_ms": 1986.131,
+     "process_ms": 727.011,
+     "cancel_trigger": [],
+     "failed_checks": []
+    },
+    {
+     "name": "slow_rejected_quota",
+     "wire": [
+      [
+       "A",
+       "json_schema",
+       717
+      ],
+      [
+       "A",
+       "json_object",
+       660
+      ]
+     ],
+     "outcomes": [
+      "ok"
+     ],
+     "events": [
+      "structured output"
+     ],
+     "reserved": [
+      [
+       378,
+       512
+      ],
+      [
+       354,
+       512
+      ]
+     ],
+     "charged": [
+      [
+       1,
+       0,
+       0
+      ],
+      [
+       2,
+       17,
+       6
+      ]
+     ],
+     "sql": {
+      "A": [
+       2,
+       23,
+       0
+      ],
+      "B": [
+       0,
+       0,
+       0
+      ]
+     },
+     "contract_cooldowns": 0,
+     "exposed": [],
+     "delays": [
+      [
+       "settle",
+       true,
+       324.58
+      ]
+     ],
+     "usage": [
+      {
+       "reported_input": 17,
+       "reported_output": 6,
+       "estimated_input": 0,
+       "estimated_output": 0,
+       "reasoning_tokens": 0,
+       "cached_tokens": 0
+      }
+     ],
+     "elapsed_ms": 503.416,
+     "process_ms": 28.783,
+     "cancel_trigger": [],
+     "failed_checks": []
+    },
+    {
+     "name": "slow_validation_ledger",
+     "wire": [
+      [
+       "A",
+       "json_schema",
+       717
+      ],
+      [
+       "A",
+       "json_object",
+       660
+      ]
+     ],
+     "outcomes": [
+      "ok"
+     ],
+     "events": [
+      "structured output"
+     ],
+     "reserved": [
+      [
+       378,
+       512
+      ],
+      [
+       354,
+       512
+      ]
+     ],
+     "charged": [
+      [
+       1,
+       378,
+       512
+      ],
+      [
+       2,
+       17,
+       6
+      ]
+     ],
+     "sql": {
+      "A": [
+       2,
+       913,
+       0
+      ],
+      "B": [
+       0,
+       0,
+       0
+      ]
+     },
+     "contract_cooldowns": 0,
+     "exposed": [],
+     "delays": [
+      [
+       "ledger",
+       true,
+       322.78
+      ]
+     ],
+     "usage": [
+      {
+       "reported_input": 17,
+       "reported_output": 6,
+       "estimated_input": 378,
+       "estimated_output": 512,
+       "reasoning_tokens": 0,
+       "cached_tokens": 0
+      }
+     ],
+     "elapsed_ms": 620.22,
+     "process_ms": 37.511,
+     "cancel_trigger": [],
+     "failed_checks": []
+    },
+    {
+     "name": "slow_health",
+     "wire": [
+      [
+       "A",
+       "json_schema",
+       717
+      ],
+      [
+       "B",
+       "json_schema",
+       747
+      ]
+     ],
+     "outcomes": [
+      "ok"
+     ],
+     "events": [
+      "response_contract"
+     ],
+     "reserved": [
+      [
+       378,
+       512
+      ],
+      [
+       390,
+       512
+      ]
+     ],
+     "charged": [
+      [
+       1,
+       17,
+       6
+      ],
+      [
+       2,
+       17,
+       6
+      ]
+     ],
+     "sql": {
+      "A": [
+       1,
+       23,
+       0
+      ],
+      "B": [
+       1,
+       23,
+       0
+      ]
+     },
+     "contract_cooldowns": 1,
+     "exposed": [],
+     "delays": [
+      [
+       "cooldown",
+       true,
+       321.61
+      ]
+     ],
+     "usage": [
+      {
+       "reported_input": 34,
+       "reported_output": 12,
+       "estimated_input": 0,
+       "estimated_output": 0,
+       "reasoning_tokens": 0,
+       "cached_tokens": 0
+      }
+     ],
+     "elapsed_ms": 719.12,
+     "process_ms": 70.331,
+     "cancel_trigger": [],
+     "failed_checks": []
+    },
+    {
+     "name": "cancel_after_success_sql",
+     "wire": [
+      [
+       "A",
+       "json_schema",
+       717
+      ]
+     ],
+     "outcomes": [
+      "CancelledError"
+     ],
+     "events": [],
+     "reserved": [
+      [
+       378,
+       512
+      ]
+     ],
+     "charged": [],
+     "sql": {
+      "A": [
+       1,
+       23,
+       0
+      ],
+      "B": [
+       0,
+       0,
+       0
+      ]
+     },
+     "contract_cooldowns": 0,
+     "exposed": [],
+     "delays": [],
+     "usage": [
+      {
+       "reported_input": 17,
+       "reported_output": 6,
+       "estimated_input": 0,
+       "estimated_output": 0,
+       "reasoning_tokens": 0,
+       "cached_tokens": 0
+      }
+     ],
+     "elapsed_ms": 134.577,
+     "process_ms": 41.275,
+     "cancel_trigger": [
+      "after_sql_commit"
+     ],
+     "failed_checks": [
+      "charges"
+     ]
+    },
+    {
+     "name": "cancel_after_rejection_sql",
+     "wire": [
+      [
+       "A",
+       "json_schema",
+       717
+      ]
+     ],
+     "outcomes": [
+      "CancelledError"
+     ],
+     "events": [],
+     "reserved": [
+      [
+       378,
+       512
+      ]
+     ],
+     "charged": [],
+     "sql": {
+      "A": [
+       1,
+       0,
+       0
+      ],
+      "B": [
+       0,
+       0,
+       0
+      ]
+     },
+     "contract_cooldowns": 0,
+     "exposed": [],
+     "delays": [],
+     "usage": [
+      {
+       "reported_input": 0,
+       "reported_output": 0,
+       "estimated_input": 0,
+       "estimated_output": 0,
+       "reasoning_tokens": 0,
+       "cached_tokens": 0
+      }
+     ],
+     "elapsed_ms": 26.347,
+     "process_ms": 16.803,
+     "cancel_trigger": [
+      "after_sql_commit"
+     ],
+     "failed_checks": [
+      "charges"
+     ]
+    },
+    {
+     "name": "native_generated_alias",
+     "wire": [
+      [
+       "A",
+       "native",
+       747
+      ],
+      [
+       "B",
+       "json_schema",
+       747
+      ]
+     ],
+     "outcomes": [
+      "ok"
+     ],
+     "events": [
+      "response_contract"
+     ],
+     "reserved": [
+      [
+       389,
+       512
+      ],
+      [
+       390,
+       512
+      ]
+     ],
+     "charged": [
+      [
+       1,
+       389,
+       512
+      ],
+      [
+       2,
+       17,
+       6
+      ]
+     ],
+     "sql": {
+      "A": [
+       1,
+       901,
+       0
+      ],
+      "B": [
+       1,
+       23,
+       0
+      ]
+     },
+     "contract_cooldowns": 0,
+     "exposed": [],
+     "delays": [],
+     "usage": [
+      {
+       "reported_input": 17,
+       "reported_output": 6,
+       "estimated_input": 389,
+       "estimated_output": 512,
+       "reasoning_tokens": 0,
+       "cached_tokens": 0
+      }
+     ],
+     "elapsed_ms": 217.027,
+     "process_ms": 31.963,
+     "cancel_trigger": [],
+     "failed_checks": []
+    },
+    {
+     "name": "mixed_gateway_decline",
+     "wire": [
+      [
+       "A",
+       "json_schema",
+       717
+      ]
+     ],
+     "outcomes": [
+      "ModelRefusal"
+     ],
+     "events": [],
+     "reserved": [
+      [
+       378,
+       512
+      ]
+     ],
+     "charged": [
+      [
+       1,
+       378,
+       512
+      ]
+     ],
+     "sql": {
+      "A": [
+       1,
+       890,
+       0
+      ],
+      "B": [
+       0,
+       0,
+       0
+      ]
+     },
+     "contract_cooldowns": 0,
+     "exposed": [],
+     "delays": [],
+     "usage": [
+      {
+       "reported_input": 0,
+       "reported_output": 0,
+       "estimated_input": 378,
+       "estimated_output": 512,
+       "reasoning_tokens": 0,
+       "cached_tokens": 0
+      }
+     ],
+     "elapsed_ms": 50.015,
+     "process_ms": 11.998,
+     "cancel_trigger": [],
+     "failed_checks": []
+    },
+    {
+     "name": "mixed_gateway_decline_secondary",
+     "wire": [
+      [
+       "A",
+       "json_schema",
+       717
+      ]
+     ],
+     "outcomes": [
+      "ModelRefusal"
+     ],
+     "events": [],
+     "reserved": [
+      [
+       378,
+       512
+      ]
+     ],
+     "charged": [
+      [
+       1,
+       17,
+       6
+      ]
+     ],
+     "sql": {
+      "A": [
+       1,
+       23,
+       0
+      ],
+      "B": [
+       0,
+       0,
+       0
+      ]
+     },
+     "contract_cooldowns": 0,
+     "exposed": [],
+     "delays": [],
+     "usage": [
+      {
+       "reported_input": 17,
+       "reported_output": 6,
+       "estimated_input": 0,
+       "estimated_output": 0,
+       "reasoning_tokens": 0,
+       "cached_tokens": 0
+      }
+     ],
+     "elapsed_ms": 57.663,
+     "process_ms": 17.533,
+     "cancel_trigger": [],
+     "failed_checks": []
+    },
+    {
+     "name": "success_low_quota",
+     "wire": [
+      [
+       "A",
+       "json_schema",
+       717
+      ],
+      [
+       "B",
+       "json_schema",
+       1044
+      ]
+     ],
+     "outcomes": [
+      "ok",
+      "ok"
+     ],
+     "events": [
+      "rate_limit"
+     ],
+     "reserved": [
+      [
+       378,
+       512
+      ],
+      [
+       489,
+       800
+      ]
+     ],
+     "charged": [
+      [
+       1,
+       17,
+       6
+      ],
+      [
+       2,
+       17,
+       6
+      ]
+     ],
+     "sql": {
+      "A": [
+       1,
+       23,
+       62.5
+      ],
+      "B": [
+       1,
+       23,
+       0
+      ]
+     },
+     "contract_cooldowns": 0,
+     "exposed": [],
+     "delays": [],
+     "usage": [
+      {
+       "reported_input": 17,
+       "reported_output": 6,
+       "estimated_input": 0,
+       "estimated_output": 0,
+       "reasoning_tokens": 0,
+       "cached_tokens": 0
+      },
+      {
+       "reported_input": 17,
+       "reported_output": 6,
+       "estimated_input": 0,
+       "estimated_output": 0,
+       "reasoning_tokens": 0,
+       "cached_tokens": 0
+      }
+     ],
+     "elapsed_ms": 213.375,
+     "process_ms": 65.49,
+     "cancel_trigger": [],
+     "failed_checks": []
+    }
+   ],
+   "peak_rss_kib": 73540
+  }
+ ]
+}

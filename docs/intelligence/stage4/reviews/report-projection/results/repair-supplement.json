@@ -1,0 +1,74 @@
+{
+  "admissions": {
+    "201": 13,
+    "503": 1
+  },
+  "attempts": 14,
+  "browser_stats": {
+    "deliveries": 13,
+    "drafts": 4,
+    "http": {
+      "GET": 26
+    },
+    "median_ms": 5583.075,
+    "models": 0,
+    "outcomes": {
+      "failed": 5,
+      "verified_complete": 2,
+      "verified_partial": 6
+    },
+    "p95_ms": 7256.167,
+    "rows": 10,
+    "steps": 26
+  },
+  "classes": {
+    "eligible": {
+      "cases": 2,
+      "passed": 2
+    },
+    "incomplete": {
+      "cases": 9,
+      "passed": 9
+    },
+    "prevent": {
+      "cases": 3,
+      "passed": 3
+    }
+  },
+  "errors": {},
+  "groups": {
+    "label": {
+      "cases": 3,
+      "passed": 3
+    },
+    "mailbox": {
+      "cases": 4,
+      "passed": 4
+    },
+    "partial": {
+      "cases": 6,
+      "passed": 6
+    },
+    "question": {
+      "cases": 1,
+      "passed": 1
+    }
+  },
+  "passed": 14,
+  "process": {
+    "code": 0,
+    "elapsed_s": 95.474,
+    "errors": [],
+    "peak_rss_kib": 139396,
+    "records": 14,
+    "summary": [
+      "14 passed",
+      "1 skipped",
+      "3 warnings"
+    ],
+    "system_s": 5.9897659999999995,
+    "user_s": 30.602408
+  },
+  "raw_sha256": "2a656479cf4d4f6dbca9f0c8017e11e9a2ec559a09427d6fc0c917f3fdf7fc89",
+  "revision": "20601bb0cf4b2bb3f5aa53898d64b62001a6038b"
+}

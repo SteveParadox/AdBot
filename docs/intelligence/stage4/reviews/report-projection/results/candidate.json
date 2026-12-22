@@ -1,0 +1,145 @@
+{
+  "admissions": {
+    "201": 24,
+    "503": 7
+  },
+  "attempts": 55,
+  "browser_stats": {
+    "deliveries": 26,
+    "drafts": 12,
+    "http": {
+      "GET": 50
+    },
+    "median_ms": 5792.46,
+    "models": 0,
+    "outcomes": {
+      "failed": 9,
+      "insufficient_evidence": 1,
+      "verified_complete": 6,
+      "verified_partial": 8
+    },
+    "p95_ms": 9438.912,
+    "rows": 22,
+    "steps": 44
+  },
+  "classes": {
+    "count": {
+      "cases": 11,
+      "passed": 11
+    },
+    "eligible": {
+      "cases": 8,
+      "passed": 3
+    },
+    "incomplete": {
+      "cases": 8,
+      "passed": 8
+    },
+    "prevent": {
+      "cases": 15,
+      "passed": 11
+    },
+    "quota": {
+      "cases": 13,
+      "passed": 8
+    }
+  },
+  "errors": {
+    "n09": [
+      "flat_count"
+    ],
+    "n10": [
+      "flat_count"
+    ],
+    "n11": [
+      "flat_count"
+    ],
+    "n13": [
+      "flat_count"
+    ],
+    "n14": [
+      "flat_count"
+    ],
+    "w02": [
+      "count",
+      "incomplete",
+      "inventory",
+      "missing_drafts"
+    ],
+    "w03": [
+      "count",
+      "incomplete",
+      "inventory",
+      "missing_drafts"
+    ],
+    "w06": [
+      "count",
+      "incomplete",
+      "inventory",
+      "missing_drafts"
+    ],
+    "w20": [
+      "count",
+      "incomplete",
+      "inventory"
+    ],
+    "w21": [
+      "count",
+      "incomplete",
+      "inventory"
+    ],
+    "w27": [
+      "inventory"
+    ],
+    "w28": [
+      "draft_leak",
+      "false_complete",
+      "inventory"
+    ],
+    "w29": [
+      "citation",
+      "draft_leak",
+      "false_complete",
+      "inventory"
+    ],
+    "w31": [
+      "draft_leak",
+      "false_complete",
+      "inventory"
+    ]
+  },
+  "groups": {
+    "dates": {
+      "cases": 6,
+      "passed": 4
+    },
+    "handoff": {
+      "cases": 6,
+      "passed": 2
+    },
+    "quantity": {
+      "cases": 24,
+      "passed": 19
+    },
+    "scope": {
+      "cases": 19,
+      "passed": 16
+    }
+  },
+  "passed": 41,
+  "process": {
+    "code": 0,
+    "elapsed_s": 189.225,
+    "errors": [],
+    "peak_rss_kib": 141584,
+    "records": 55,
+    "summary": [
+      "55 passed",
+      "3 warnings"
+    ],
+    "system_s": 11.668185,
+    "user_s": 56.159053
+  },
+  "raw_sha256": "5cb137a0a6d164c35c217ef1c9428363867469199d26cc704b352b12978a05c6",
+  "revision": "d0db371ffaa14b351ff604f56065ba048d023737"
+}

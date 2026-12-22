@@ -1,0 +1,98 @@
+[
+  {
+    "revision": "037d7f37781b2b7fd56c224950f774dfc787840e",
+    "slug": "resume037",
+    "command": "python -m alembic upgrade head",
+    "exit_code": 0,
+    "elapsed_s": 2.179
+  },
+  {
+    "revision": "037d7f37781b2b7fd56c224950f774dfc787840e",
+    "slug": "resume037",
+    "command": "python -m alembic check",
+    "exit_code": 0,
+    "elapsed_s": 3.282
+  },
+  {
+    "revision": "037d7f37781b2b7fd56c224950f774dfc787840e",
+    "slug": "resume037",
+    "command": "python -m pytest -q -m 'not browser' --tb=short tests/test_memory_pgvector.py tests/test_concurrency_audit.py::test_real_redis_atomic_rate_counter_across_clients tests/test_provider_reliability.py tests/test_effect_receipts.py tests/test_worker_admission.py tests/test_stage4_lease_coordination.py tests/test_stage4_assignment_recovery.py tests/test_stage4_redelivery.py tests/test_review_coordination.py tests/test_stage4_skill_mapping.py tests/test_durable_review.py tests/test_queue_contention.py tests/test_worker_refill.py tests/test_worker_shutdown.py tests/test_export_recovery.py tests/test_agent_export_authority.py tests/test_review_window.py tests/test_publication_authority.py tests/test_captured_answers.py",
+    "exit_code": 0,
+    "elapsed_s": 384.57,
+    "passed": 483,
+    "deselected": 1,
+    "warnings": 3
+  },
+  {
+    "revision": "b3e829be6bc2e21ee52f800abd71cc19f3b566e5",
+    "slug": "resume50d",
+    "command": "python -m alembic upgrade head",
+    "exit_code": 0,
+    "elapsed_s": 4.298
+  },
+  {
+    "revision": "b3e829be6bc2e21ee52f800abd71cc19f3b566e5",
+    "slug": "resume50d",
+    "command": "python -m alembic check",
+    "exit_code": 0,
+    "elapsed_s": 3.378
+  },
+  {
+    "revision": "b3e829be6bc2e21ee52f800abd71cc19f3b566e5",
+    "slug": "resume50d",
+    "command": "python -m pytest -q -m 'not browser' --tb=short tests/test_memory_pgvector.py tests/test_concurrency_audit.py::test_real_redis_atomic_rate_counter_across_clients tests/test_provider_reliability.py tests/test_effect_receipts.py tests/test_worker_admission.py tests/test_stage4_lease_coordination.py tests/test_stage4_assignment_recovery.py tests/test_stage4_redelivery.py tests/test_review_coordination.py tests/test_stage4_skill_mapping.py tests/test_durable_review.py tests/test_queue_contention.py tests/test_worker_refill.py tests/test_worker_shutdown.py tests/test_export_recovery.py tests/test_agent_export_authority.py tests/test_review_window.py tests/test_publication_authority.py tests/test_captured_answers.py",
+    "exit_code": 0,
+    "elapsed_s": 711.339,
+    "passed": 566,
+    "deselected": 1,
+    "warnings": 3
+  },
+  {
+    "revision": "e03739f3812fbe0a86094e0fba3651fa480826e0",
+    "slug": "assembled50",
+    "command": "python -m alembic upgrade head",
+    "exit_code": 0,
+    "elapsed_s": 1.572
+  },
+  {
+    "revision": "e03739f3812fbe0a86094e0fba3651fa480826e0",
+    "slug": "assembled50",
+    "command": "python -m alembic check",
+    "exit_code": 0,
+    "elapsed_s": 2.696
+  },
+  {
+    "revision": "e03739f3812fbe0a86094e0fba3651fa480826e0",
+    "slug": "assembled50",
+    "command": "python -m pytest -q -m 'not browser' --tb=short tests/test_memory_pgvector.py tests/test_concurrency_audit.py::test_real_redis_atomic_rate_counter_across_clients tests/test_provider_reliability.py tests/test_effect_receipts.py tests/test_worker_admission.py tests/test_stage4_lease_coordination.py tests/test_stage4_assignment_recovery.py tests/test_stage4_redelivery.py tests/test_review_coordination.py tests/test_stage4_skill_mapping.py tests/test_durable_review.py tests/test_queue_contention.py tests/test_worker_refill.py tests/test_worker_shutdown.py tests/test_export_recovery.py tests/test_agent_export_authority.py tests/test_review_window.py tests/test_publication_authority.py tests/test_captured_answers.py",
+    "exit_code": 0,
+    "elapsed_s": 547.622,
+    "passed": 567,
+    "deselected": 1,
+    "warnings": 3
+  },
+  {
+    "revision": "cdc9824583ea1c4d73d3f61a9973cce23fc16c55",
+    "slug": "final59",
+    "command": "python -m alembic upgrade head",
+    "exit_code": 0,
+    "elapsed_s": 2.303
+  },
+  {
+    "revision": "cdc9824583ea1c4d73d3f61a9973cce23fc16c55",
+    "slug": "final59",
+    "command": "python -m alembic check",
+    "exit_code": 0,
+    "elapsed_s": 2.474
+  },
+  {
+    "revision": "cdc9824583ea1c4d73d3f61a9973cce23fc16c55",
+    "slug": "final59",
+    "command": "python -m pytest -q -m 'not browser' --tb=short tests/test_memory_pgvector.py tests/test_concurrency_audit.py::test_real_redis_atomic_rate_counter_across_clients tests/test_provider_reliability.py tests/test_effect_receipts.py tests/test_worker_admission.py tests/test_stage4_lease_coordination.py tests/test_stage4_assignment_recovery.py tests/test_stage4_redelivery.py tests/test_review_coordination.py tests/test_stage4_skill_mapping.py tests/test_durable_review.py tests/test_queue_contention.py tests/test_worker_refill.py tests/test_worker_shutdown.py tests/test_export_recovery.py tests/test_agent_export_authority.py tests/test_review_window.py tests/test_publication_authority.py tests/test_captured_answers.py",
+    "exit_code": 0,
+    "elapsed_s": 433.816,
+    "passed": 568,
+    "deselected": 1,
+    "warnings": 3
+  }
+]

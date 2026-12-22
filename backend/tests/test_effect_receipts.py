@@ -446,3 +446,10 @@ def test_duplicate_operation_receipts_cannot_verify_a_single_request(live):
         assert not effects.check_receipts(session, job, task)
         result = receipt_for(task, job, {"claims": []}, publishable=True)
         assert result["outcome"] != "verified_complete" and "receipt" in result["missing"]
+
+
+@pytest.mark.parametrize("count", [-1, True, 0.5, float("inf"), "3"])
+def test_invalid_duplicate_count_requires_reconciliation(count):
+    assert effects.summary({"blocked_duplicate_effects": count}) == {
+        "confirmed": 0, "uncertain": 1, "blocked_duplicates": 0,
+    }

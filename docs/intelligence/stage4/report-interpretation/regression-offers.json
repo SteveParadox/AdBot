@@ -1,0 +1,56 @@
+{
+  "revision": "b90ba022822a91b3667522e6907db333ff698245",
+  "pytest_s": 116.82,
+  "selected": {
+    "pass": 627
+  },
+  "by_module": {
+    "test_offer_compound_name": {
+      "pass": 14
+    },
+    "test_offer_constraints": {
+      "pass": 39
+    },
+    "test_offer_coordination": {
+      "pass": 31
+    },
+    "test_offer_costs": {
+      "pass": 59
+    },
+    "test_offer_identity": {
+      "pass": 23
+    },
+    "test_offer_merchants": {
+      "pass": 25
+    },
+    "test_offer_observations": {
+      "pass": 87
+    },
+    "test_offer_polarity": {
+      "pass": 55
+    },
+    "test_offer_subject": {
+      "pass": 55
+    },
+    "test_shopping_inventory": {
+      "pass": 61
+    },
+    "test_shopping_price_limits": {
+      "pass": 104
+    },
+    "test_shopping_publication": {
+      "pass": 10
+    },
+    "test_shopping_verification": {
+      "pass": 64
+    }
+  },
+  "process": {
+    "at": "2026-12-21T23:58:07+00:00",
+    "elapsed_s": 119.652,
+    "max_rss_kib": 149600,
+    "user_s": 96.955,
+    "system_s": 7.483,
+    "rc": 0
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "admissions": {
+    "201": 24,
+    "503": 7
+  },
+  "attempts": 55,
+  "browser_stats": {
+    "deliveries": 26,
+    "drafts": 12,
+    "http": {
+      "GET": 50
+    },
+    "median_ms": 8802.61,
+    "models": 0,
+    "outcomes": {
+      "failed": 8,
+      "insufficient_evidence": 1,
+      "verified_complete": 8,
+      "verified_partial": 7
+    },
+    "p95_ms": 18613.772,
+    "rows": 24,
+    "steps": 44
+  },
+  "classes": {
+    "count": {
+      "cases": 11,
+      "passed": 11
+    },
+    "eligible": {
+      "cases": 8,
+      "passed": 8
+    },
+    "incomplete": {
+      "cases": 8,
+      "passed": 8
+    },
+    "prevent": {
+      "cases": 15,
+      "passed": 15
+    },
+    "quota": {
+      "cases": 13,
+      "passed": 13
+    }
+  },
+  "errors": {},
+  "groups": {
+    "dates": {
+      "cases": 6,
+      "passed": 6
+    },
+    "handoff": {
+      "cases": 6,
+      "passed": 6
+    },
+    "quantity": {
+      "cases": 24,
+      "passed": 24
+    },
+    "scope": {
+      "cases": 19,
+      "passed": 19
+    }
+  },
+  "passed": 55,
+  "process": {
+    "code": 0,
+    "elapsed_s": 282.085,
+    "errors": [],
+    "peak_rss_kib": 141572,
+    "records": 55,
+    "summary": [
+      "55 passed",
+      "3 warnings"
+    ],
+    "system_s": 17.855203,
+    "user_s": 90.238448
+  },
+  "raw_sha256": "5a5c995d8889104b83e0c95c0c343269cff256b1bb686e91b44de6b925c7e521",
+  "revision": "fb88d50eef260b6bf5a3c339d826f51a872db4a5"
+}
