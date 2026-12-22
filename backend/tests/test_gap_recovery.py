@@ -159,3 +159,25 @@ def test_focus_survives_checkpoint_but_never_grants_authority(denial):
         assert choice and choice.url == destination
     else:
         assert choice is None
+
+
+def test_joint_subject_and_property_disambiguate_shared_terms():
+    from app.agent.discovery import update_frontier
+    from app.agent.research_focus import focused_read
+    from app.security import Policy
+
+    policy = Policy(["records.test"])
+    source = "https://records.test/"
+    objective = "What are the width and height of Silver Dam? What are the width and height of Oak Dam?"
+    page = {"url": source, "elements": [
+        dict(href=source + path, visible=True, ordinary_link=True, role="link", actionable=True, name=name)
+        for path, name in [("a", "Silver Dam width"), ("b", "Oak Dam height")]]}
+    memory = {"planning": {"specification": {"objective": objective, "success_criteria": [objective]}},
+              "discovery_frontier": update_frontier({}, page, objective, policy, ()),
+              "visited_urls": [source], "evidence": [
+                  {"id": str(i), "quote": prop + ": 15 m", "heading": dam, "source_title": dam,
+                   "extraction_method": "rendered_dom"}
+                  for i, (prop, dam) in enumerate([("Width", "Silver Dam"), ("Height", "Silver Dam"),
+                                                   ("Width", "Oak Dam")])]}
+    choice = focused_read(memory, page, policy, ())
+    assert choice and choice.url == source + "b"
