@@ -1,0 +1,17 @@
+id	target	expected	description
+33	organic orchard	unknown	An organic orchard. Both accounts are in conflict about organic status.
+34	organic orchard	unknown	An organic orchard. Both accounts contradict each other about organic status.
+35	organic orchard	unknown	An organic orchard. Both accounts about organic certification are in conflict.
+36	organic orchard	match	An organic orchard. Both accounts are in conflict about visitor parking.
+37	organic orchard	match	An organic orchard. Both accounts contradict each other about visitor parking.
+38	organic orchard	unknown	An organic orchard. Both accounts contradict each other.
+39	electric forklift	unknown	An electric forklift. Both accounts are in conflict about electric versus diesel power.
+40	electric forklift	unknown	An electric forklift. Both accounts about the power source are in conflict.
+41	electric forklift	unknown	An electric forklift. Both accounts contradict each other about whether this runs on diesel instead.
+42	electric forklift	match	An electric forklift. Both accounts contradict each other about the paint color.
+43	electric forklift	match	An electric forklift. A new pallet is planned for spring.
+44	electric forklift	match	An electric forklift. A new pallet is being developed.
+45	electric forklift	unknown	An electric forklift. Both accounts disagree about electric versus diesel power.
+46	remote job	unknown	A remote job. Both accounts are in conflict about mandatory office attendance.
+47	remote job	unknown	A remote job. Both accounts contradict each other about remote work eligibility.
+48	remote job	match	A remote job. Both accounts contradict each other about salary.
