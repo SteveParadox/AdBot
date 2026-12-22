@@ -9,7 +9,7 @@ import re
 from urllib.parse import unquote, urlsplit
 
 from ..document_status import usable_document
-from .discovery import requested_link, source_identity, source_names
+from .discovery import requested_link, source_identity, source_names, source_suffix
 from .policy_memory import destination_restricted
 from .research import destination_key, rendered_context
 from .review_protocol import digest, observed_context
@@ -102,10 +102,21 @@ def _matches(name, page, anchor):
     match = source_identity(name, title, page["url"])
     if match == "conflict":
         return False
+    full, short = source_names(name)
+    chunks = page.get("research_chunks", ())
+    # A literal path can identify a link, but cannot make an unrelated
+    # document's text evidence for that source. Require a rendered name
+    # or corroborating edition. An index can still share an opaque linked
+    # page's site title when that page supplies no competing heading.
+    if chunks and source_names(title)[0] not in (full, short):
+        edition = (match == "full" and any(re.search(r"\d", word) for word in full)
+                   and source_suffix(full, source_names(title)[0]))
+        if not edition and not (match == "unknown" and not any(c.get("heading") for c in chunks)):
+            if not all(source_names(c.get("heading") or "")[0] in (full, short) for c in chunks):
+                return False
     if match == "full":
         return True
     if match == "short":
-        full, short = source_names(name)
         qualifiers = full[len(short):]
         parent = unquote(urlsplit(page["url"]).path.rstrip("/").rsplit("/", 1)[0])
         # A request may append a page type to a proper name. Require an
@@ -113,7 +124,6 @@ def _matches(name, page, anchor):
         return (qualifiers[-1] in {"profile", "page"} and set(qualifiers[:-1]) <= set(source_names(parent)[0])
                 or any(f" {' '.join(full)} " in f" {' '.join(source_names(chunk['quote'])[0])} "
                        for chunk in page.get("research_chunks", ())))
-    full, short = source_names(name)
     return bool(full == short and anchor and "redirect" not in anchor and anchor.get("link_step") and (
         not title or anchor["shared_title"] == digest(title)
     ))
@@ -123,7 +133,8 @@ def _canonical_read(name, before, after, destination, redirect, memory):
     """The final document must identify itself without a shared-title shortcut."""
     if (not name or not isinstance(redirect, dict) or type(redirect.get("visit")) is not int
             or not 0 < redirect["visit"] <= 2**31 - 1 or type(redirect.get("status")) is not int
-            or redirect["status"] not in (301, 302, 303, 307, 308) or after.get("http_status") != 200):
+            or redirect["status"] not in (301, 302, 303, 307, 308) or after.get("http_status") != 200
+            or not after.get("research_chunks")):
         return False
     final = after["url"]
     shorter, longer = sorted((destination, final), key=len)
@@ -204,6 +215,34 @@ def observe(memory, name, page):
     return accepted
 
 
+def _consistent_actor(name, rows):
+    """A pronoun about a named destination cannot change the quoted actor."""
+    from ..research.statements import statements
+
+    full, short = source_names(name)
+    actors = (full, short, ["he"], ["she"], ["it"], ["they"])
+    for row in rows:
+        # A field or pronoun under a different record cannot inherit the
+        # requested actor from a matching page title.
+        for key in ("heading", "record_subject", "item_name"):
+            if row.get(key) and source_names(row[key])[0] not in (full, short):
+                return False
+        for part in statements(row["quote"]):
+            # Keep the entire subject before an auxiliary, including
+            # distinguishing suffixes. A later mention is not the actor.
+            verb = re.search(r"\b(?:is|are|was|were|has|have|had|can|will)\b", part, re.I)
+            if verb:
+                words = source_names(part[:verb.start()])[0]
+                if words and words not in actors:
+                    return False
+            else:
+                # A leading proper name with a simple past predicate.
+                actor = re.match(r"(.{1,160}?)\s+[a-z]+ed\b", part)
+                if actor and actor[1][0].isupper() and source_names(actor[1])[0] not in actors:
+                    return False
+    return True
+
+
 def supported(spec, memory, rows):
     """A stored citation must still point at the user's requested source."""
     objective, criteria = spec.get("objective", ""), spec.get("success_criteria", ())
@@ -215,6 +254,12 @@ def supported(spec, memory, rows):
         return True
     anchor = memory.get("source_anchor")
     if not anchor or anchor.get("identity") != digest(name):
+        return False
+    text = " ".join(objective.split())
+    directive = re.match(QUESTION_PREFIX, text, re.I)
+    if (directive["destination"]
+            and re.search(r"\b(?:it|he|she|they|his|her|their|its)\b", text[directive.end():], re.I)
+            and not _consistent_actor(name, rows)):
         return False
     live = _LIVE.search(" ".join((objective, *criteria)))
     return bool(rows) and all(_location(row) == anchor["location"] and (

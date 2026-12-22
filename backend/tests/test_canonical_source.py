@@ -24,7 +24,7 @@ def scenario():
     before = dict(url="https://records.test/", title="Archive", http_status=200, elements=[
         dict(ordinary_link=True, href=REQUESTED, role="link", actionable=True, visible=True, name="Clear Grove"),
     ])
-    after = dict(url=FINAL, title="Archive", http_status=200, research_chunks=[dict(quote=QUOTE)])
+    after = dict(url=FINAL, title="Archive", http_status=200, research_chunks=[dict(heading="Clear Grove", quote=QUOTE)])
     name = source_scope.required_source(OBJECTIVE)
     decision = requested_link(before, name, POLICY, ())
     assert decision.url == REQUESTED
@@ -197,3 +197,38 @@ def test_publication_replays_redirect_against_job_owned_visit_and_observed_step(
         assert accepted()
         session.delete(visit)
         assert not accepted()
+
+
+@pytest.mark.parametrize("redirected", [False, True])
+@pytest.mark.parametrize("title,heading", [("North Meadow", "North Meadow"), ("Archive", "North Meadow"),
+                                           ("North Meadow", ""), ("Archive", "")])
+def test_requested_slug_without_rendered_identity_is_not_a_source(redirected, title, heading):
+    name, before, after, memory = scenario()
+    after.update(title=title, research_chunks=[dict(heading=heading, quote="North Meadow is at 95 metres.")])
+    if not redirected:
+        after["url"] = REQUESTED
+    source_scope.bind_link(memory, before, after, 1, REQUESTED, name=name, redirect={"visit": 2, "status": 308})
+    assert not source_scope.observe(memory, name, after)
+
+
+@pytest.mark.parametrize("quote,expected", [
+    ("North Meadow was surveyed in 1975.", False),
+    ("North Meadow was surveyed before Clear Grove in 1975.", False),
+    ("Clear Grove was surveyed in 1975. North Meadow was surveyed in 1976.", False),
+    ("North Meadow opened in 1975.", False),
+    ("Clear Grove North was surveyed in 1975.", False),
+    ("Clear Grove was surveyed in 1975.", True),
+    ("It was surveyed in 1975.", True),
+    ("Surveyed: 1975", True),
+])
+def test_pronoun_question_requires_consistent_actor_even_under_matching_title_and_heading(quote, expected):
+    _, before, after, memory = scenario()
+    spec = memory["planning"]["specification"]
+    spec["objective"] = "Visit Clear Grove. When was it surveyed?"
+    name = source_scope.required_source(spec["objective"])
+    after.update(url=REQUESTED, title="Clear Grove", research_chunks=[dict(heading="Clear Grove", quote=quote)])
+    source_scope.bind_link(memory, before, after, 1, REQUESTED, name=name)
+    assert source_scope.observe(memory, name, after)
+    row = dict(url=REQUESTED, quote=quote, **source_scope.selection_context(memory, name, after, quote))
+    assert source_scope.supported(spec, memory, [row]) is expected
+    assert not source_scope.supported(spec, memory, [{**row, "heading": "North Meadow"}])
