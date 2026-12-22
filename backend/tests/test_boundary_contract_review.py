@@ -14,6 +14,16 @@ FLAGS = {"allow_form_input": True, "allow_downloads": True, "allow_search_input"
 
 @pytest.mark.parametrize("restriction,forms,downloads", [
     ("Do not download any files or fill out online forms.", False, False),
+    ("Forms and downloads are prohibited.", False, False),
+    ("Downloads and forms are prohibited.", False, False),
+    ("Do not enter data into forms or download files.", False, False),
+    ("Do not submit forms or download files.", False, False),
+    ("Never download reports or fill the form.", False, False),
+    ("Do not fill forms, download files, or submit payments.", False, False),
+    ("Do not download or submit forms.", False, False),
+    ("Forms and downloads are forbidden.", False, False),
+    ("Submitting applications is prohibited. Download the report.", True, True),
+    ("Enter the address and download the form.", True, True),
     ("Never fill in the registration form or download attachments.", False, False),
     ("Browse without filling in forms or downloading files.", False, False),
     ("Do not interact with any forms.", False, True),
@@ -93,6 +103,8 @@ def test_publication_receipt_rejects_conflicting_completion_signals(patch):
 
 
 @pytest.mark.parametrize("restriction", [
+    "Sending and posting are prohibited.", "Messages and emails are forbidden.", "Emails cannot be sent.",
+    "Do not enter data or send messages.", "Do not download or send messages.",
     "Messages must not be sent.", "Emailing is forbidden.", "Sending is not permitted.",
     "No outgoing messages.", "Do not send any messages.", "Messages may not be sent.", "You may not send messages.",
 ])
