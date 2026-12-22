@@ -7,7 +7,7 @@ from hashlib import sha256
 import re
 
 from ..document_status import usable_document
-from .discovery import form_forbidden
+from .discovery import form_forbidden, interaction_denied
 
 
 # Only a directive in the user's submitted contract can authorize a write.
@@ -24,12 +24,13 @@ _DIRECTIVE = re.compile(
     re.I,
 )
 _DENIAL = re.compile(
-    r"\b(?:read[- ]only|(?:do not|don't|must not|never|without|avoid|no|before|unless)\s+"
+    r"\b(?:read[- ]only|(?:do not|don't|(?:must|may|shall|should) not|never|without|avoid|no|before|unless)\s+"
     r"(?:(?:ever|actually|explicitly|automatically|final|any|the)\s+){0,3}"
     r"(?:submi\w*|writ\w*|modif\w*|send\w*|sent|purchas\w*|sav\w*|confirm\w*|chang\w*|"
     r"delet\w*|post\w*|publish\w*|register\w*|book\w*|buy\w*|pay\w*|click\w*|contact\w*|approv\w*)|"
     r"(?:only )?(?:if|unless|until|provided that|once (?!(?:and|only|more)\b)\w+|"
     r"(?:when|after|before) (?:I|we|you|my|our|they|the user)\b)|"
+    r"no outgoing (?:messages?|e-?mails?)|"
     r"under no circumstances|drafts? only|(?:ask|check with) me (?:first|before)|requires? (?:my )?(?:consent|approval)|"
     r"(?:only )?(?:after|with|upon|pending|until|unless|once|if|when) (?:my |user |prior |explicit |further )*"
     r"(?:consent|confirmation|permission|approval|authorization|I (?:say|agree|approve|authorize|permit|confirm)))\b", re.I,
@@ -82,6 +83,11 @@ def _targets(text):
     return {op for op, words in _TARGETS.items() if re.search(rf"\b(?:{words})\b", text)}
 
 
+def _write_denied(text):
+    text = " ".join(text.replace("’", "'").split())
+    return _DENIAL.search(text) or interaction_denied(text, "send")
+
+
 def requested_changes(task):
     """Return a finite set of single-use permissions. Uncertainty grants none."""
     if not isinstance(getattr(task, "options", None), dict):
@@ -89,7 +95,7 @@ def requested_changes(task):
     criteria = task.options.get("success_criteria", [])
     objective = task.objective.casefold().replace("’", "'")
     if (form_forbidden(objective, criteria) or _DESCRIPTIVE.search(objective)
-            or any(_DENIAL.search(text.replace("’", "'")) for text in (objective, *criteria))):
+            or any(_write_denied(text) for text in (objective, *criteria))):
         return set()
     text = " ".join(_QUOTED.sub(" ", objective).split())
     directives = set()
@@ -184,7 +190,7 @@ async def local_form_preview(runner, page, binding, control, decision, options):
             or not form or form.get("method") != "GET" or form.get("search")
             or control.get("type") != "submit" or control.get("frame") or control.get("href")
             or form_forbidden(runner.objective, options.get("success_criteria", ()))
-            or any(_DENIAL.search(rule) for rule in (runner.objective, *options.get("success_criteria", ())))):
+            or any(_write_denied(rule) for rule in (runner.objective, *options.get("success_criteria", ())))):
         return False
     context = page.context
     if (context.service_workers or page.workers or context.pages != [page]

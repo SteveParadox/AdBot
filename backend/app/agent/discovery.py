@@ -440,18 +440,76 @@ def task_token_allowance(maximum, spent, *, fallback_reserve, primary, purpose=N
     return max(0, available - fallback), fallback, final
 
 
-_NEGATIVE_INPUT = r"\b(?:do\s+not|must\s+not|mustn['’]t|never|without|no|don['’]t|avoid|refrain\s+from)\s+"
+_NEGATIVE_INPUT = r"\b(?:do\s+not|(?:must|may|shall|should)\s+not|mustn['’]t|never|without|no|don['’]t|avoid|refrain\s+from)\s+"
 # Only follow the denied operation through its own object. A separate
 # prohibition on sending mail or visiting a place must not suppress lookup.
 _OWNER = (
     r"(?:(?:the|this|that|a|an|any|your|its|our|their|new|own|on-site|"
     r"(?:web)?site(?:['’]s)?|page(?:['’]s)?|read[- ]only)\s+){0,6}"
 )
-_NO_FORM = re.compile(
-    _NEGATIVE_INPUT
-    + r"(?:(?:use|using|fill(?:ing)?(?:\s+out)?|complete|completing)\s+)?"
-    + _OWNER + r"(?:forms?|form input)\b", re.I,
+# A shared negative or passive modifier can govern multiple actions.
+# Consume only adjacent recognized phrases and explicit list separators.
+# Unrelated prose, new instructions and contrast clauses end the list.
+_INTERACTION = re.compile(
+    r"\b(?P<form>(?:(?:use|using|fill(?:ing)?(?:\s+(?:in|out))?|complete|completing|"
+    r"populate|populating|submit(?:ting)?|interact(?:ing)?\s+with|"
+    r"enter(?:ing)?\s+(?:data|information|text)\s+(?:into|in))\s+)?"
+    + _OWNER + r"(?:(?:online|web|contact|application|registration)\s+)?forms?\b"
+    r"(?:\s+(?:input|fields?|filling)\b)?)"
+    r"|\b(?P<download>(?:(?:initiate|initiating|start|starting)\s+)?"
+    r"(?:(?:any|file|data|automatic|automatically)\s+)*download(?:s|ing)?\b"
+    r"(?:\s+(?:any|the|files?|attachments?|reports?|documents?)\b){0,3})"
+    r"|\b(?P<send>(?:send(?:ing)?|e-?mailing|posting|publishing|submitting)\b"
+    r"(?:\s+(?:any|the|messages?|e-?mails?)\b){0,3})"
+    r"|\b(?P<entry>enter(?:ing)?\s+(?:data|information|text)\b)", re.I,
 )
+_JOIN = re.compile(r"(?:\s*,\s*(?:(?:or|nor|and)\s+)?|\s+(?:or|nor|and)\s+)", re.I)
+_PROHIBITED = re.compile(
+    r"\s+(?:is|are)\s+(?:prohibited|forbidden|disabled|disallowed|not (?:allowed|permitted|authori[sz]ed))\b", re.I,
+)
+_PASSIVE_ITEM = re.compile(
+    r"\b(?:(?P<form>form filling|form input|filling (?:in |out )?forms|forms?)|"
+    r"(?P<download>downloads?|downloading(?: (?:files|attachments|documents))?)|"
+    r"(?P<send>sending|e-?mailing|posting|publishing|submitting|messages?|e-?mails?))\b", re.I,
+)
+_PASSIVE_FORM = re.compile(
+    r"\bforms?\s+(?:(?:must|may|shall|should)\s+not|cannot|can['’]t)\s+be\s+(?:used|completed)\b", re.I,
+)
+_PASSIVE_VERB = re.compile(
+    r"\b(?:(?:must|may|shall|should)\s+not|cannot|can['’]t)\s+be\s+"
+    r"(?:(?P<form>filled|populated)|(?P<download>downloaded)|(?P<send>sent|posted|published|submitted))\b", re.I,
+)
+
+
+def _coordinated(text, first, pattern):
+    actions = {first.lastgroup}
+    end = first.end()
+    while join := _JOIN.match(text, end):
+        item = pattern.match(text, join.end())
+        if not item:
+            break
+        actions.add(item.lastgroup)
+        end = item.end()
+    return actions, end
+
+
+def interaction_denied(text, operation):
+    for denial in re.finditer(_NEGATIVE_INPUT, text, re.I):
+        first = _INTERACTION.match(text, denial.end())
+        if first and operation in _coordinated(text, first, _INTERACTION)[0]:
+            return True
+    end = 0
+    for first in _PASSIVE_ITEM.finditer(text):
+        if first.start() < end:
+            continue
+        actions, end = _coordinated(text, first, _PASSIVE_ITEM)
+        if operation in actions and _PROHIBITED.match(text, end):
+            return True
+    if operation == "form" and _PASSIVE_FORM.search(text):
+        return True
+    return any(verb.lastgroup == operation for verb in _PASSIVE_VERB.finditer(text))
+
+
 _NO_TEXT = re.compile(
     _NEGATIVE_INPUT + r"(?:(?:typ(?:e|ing)|past(?:e|ing))\b|(?:enter(?:ing)?|input(?:ting)?|writ(?:e|ing)|put(?:ting)?)\s+"
     r"(?:(?:in|into|on)\s+)?" + _OWNER +
@@ -487,9 +545,13 @@ def read_search_permission(objective, options, intent=None, criteria=()):
             and not search_forbidden(objective, criteria))
 
 
+def download_forbidden(objective, criteria):
+    return any(interaction_denied(text, "download") for text in (objective, *criteria))
+
+
 def form_forbidden(objective, criteria, *, text_entry=False):
     for text in (objective, *criteria):
-        if _NO_FORM.search(text) or (text_entry and _NO_TEXT.search(text)):
+        if interaction_denied(text, "form") or (text_entry and _NO_TEXT.search(text)):
             return True
         for match in _PASSIVE_DENIAL.finditer(text):
             if not match["search"] and (text_entry or match[0].lower().startswith("form")):
