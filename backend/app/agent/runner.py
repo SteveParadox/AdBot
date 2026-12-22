@@ -1422,6 +1422,18 @@ class AgentRunner(Runner):
             strategy = decide_strategy(self.memory, observation, research=research, step=number,
                                        maximum=self.options["max_steps"], history_items=len(self.hints),
                                        read_failure=issue)
+            if (research and self.informational_mode and self.mode == "autonomous" and not self.factual_destination
+                    and not self.options["allow_form_input"] and not issue and strategy.remaining_steps > 1
+                    and strategy.method in {"synthesize", "discover", "alternative_source"}
+                    and strategy.stagnant < 4 and len(self.memory["evidence"]) < settings().agent_max_evidence_records):
+                from .research_focus import focused_read
+
+                alternative_read = focused_read(self.memory, observation, self.policy,
+                                                 self.discovery_exclusions(observation))
+                if alternative_read:
+                    strategy = replace(strategy, method="alternative_source",
+                                       reason="Inspect an observed source for missing or disputed support",
+                                       alternatives=("synthesize", "partial"))
             remember_strategy(self.memory["planning"], strategy)
             if strategy.method == "stop":
                 await self.checkpoint(controller)
@@ -2617,7 +2629,8 @@ class AgentRunner(Runner):
         from .context import retrieve_evidence
 
         ranked = retrieve_evidence(list(evidence.values()), self.objective, {}, limit=12, exact=True)
-        for identifier in [*prioritized, *[row["id"] for row in ranked], *evidence]:
+        from .research_focus import disputed_ids
+        for identifier in [*disputed_ids(self.memory), *prioritized, *[row["id"] for row in ranked], *evidence]:
             if len(selected) >= 12:
                 break
             if identifier in evidence and evidence[identifier] not in selected:

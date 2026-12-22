@@ -42,6 +42,12 @@ def decide_strategy(memory, observation, *, research, step, maximum, history_ite
         choice = ("finalize", "Last step reserved for supported conclusions", ("partial",))
     elif read_failure and adaptive["strategy"] == "alternative_source":
         choice = ("alternative_source", adaptive["reason"], ("discover", "partial"))
+    elif (rejected and count and not missing and adaptive["strategy"] == "verify"
+          and not memory.get("claim_review", {}).get("disputed")
+          and "criteria" in state["observed_progress"]["gains"]
+          and set(memory.get("failed_completion", {}).get("evidence_ids", ()))
+          < {row["id"] for row in memory["evidence"]}):
+        choice = ("synthesize", "Fresh observations filled a missing requirement. Recheck the answer", ("partial",))
     elif adaptive["strategy"] == "reobserve" and not memory.get("render_probe") and not observation.get("dialogs"):
         choice = ("observe_change", "Recheck the current rendering after unsuccessful navigation", ("partial",))
     elif adaptive["strategy"] == "revise" and count:
