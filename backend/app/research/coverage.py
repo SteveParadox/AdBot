@@ -204,7 +204,9 @@ class Part:
             if self.tentative or facet.temporal or dimensions != terms(self.measured.dimension):
                 return False
             required -= dimensions
-        if not required <= self.words:
+        # event_bound has checked the complete predicate of a named
+        # event, including past-tense forms that differ from the question.
+        if not required <= self.words and not (facet.temporal and facet.subject and facet.predicate):
             return (facet.kind == "detail" and not (facet.temporal or facet.numeric or self.tentative)
                     and supplied_by(self.text, facet.subject, facet.predicate, context))
         if facet.kind == "reason" and (not self.reason or self.tentative):

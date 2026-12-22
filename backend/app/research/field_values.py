@@ -68,6 +68,20 @@ def stated_policy(text, subject, predicate, context):
     return False
 
 
+# A date, weekday and clock can describe a single event. End that value
+# before a new noun, predicate or modifier supplies unrelated precision.
+_CALENDAR_TOKEN = re.compile(
+    rf"{_TIME.pattern}|\d{{1,4}}|\b(?:at|on|in|from|until|to)\b|[ ,:/.-]+", re.I,
+)
+
+
+def calendar_value(text, start):
+    end = start
+    while end < len(text) and (token := _CALENDAR_TOKEN.match(text, end)):
+        end = token.end()
+    return text[start:end].strip(" ,.")
+
+
 def time_marker(text):
     """A monetary value, dotted decimal or publication label is not an event date."""
     for marker in _TIME.finditer(text):

@@ -1,7 +1,7 @@
 """Necessary ownership and modality checks for a named event in a cited statement."""
 import re
 
-from .field_values import time_marker
+from .field_values import calendar_value, time_marker
 from .integrity import event_precision
 from .periods import observation_window
 from .ranking import TOKEN
@@ -23,10 +23,11 @@ _ATTRIBUTE = re.compile(r"^(?:dates?|days?|times?|months?|years?)\b *")
 _PREPOSED = re.compile(r"^(?:of|for|at) (.+?) (?:is|are|was|were) (.+)$")
 _TIME_LINK = re.compile(
     r"(?:(?:is|are|was|were) )?"
-    r"(?:(?:in|at|from) (?:[\w'-]+ ){1,4}(?=(?:on|at|in) ))?"
     r"(?:(?:normally|usually|officially|first|last|exactly) )?"
     r"(?:(?:in|at|on|from|until|since|by|during|every|each|of) )?"
 )
+_PLACE = re.compile(r"(?:in|at|from) (?:[\w'-]+ ){1,4}(?:on|at|in) ")
+_MODAL = re.compile(r"(?<!in )(?<!\d )\bmay [a-z]")
 _CONDITION = re.compile(r"\b(?:once|upon|after|before|during|whenever|when|until)\b")
 
 
@@ -40,20 +41,23 @@ def _owner(phrase, facet):
     return terms(phrase) == facet.subject
 
 
-def _attached(value):
+def _attached(value, kind="detail", *, location=False):
     """The first calendar expression must belong to this predicate."""
     # A bare year can be a value after a colon. Treat the start of the
     # isolated value as the field boundary, without altering the quote.
     tail = ": " + value
     marker = time_marker(tail)
-    if not marker:
+    if not marker or _MODAL.search(value):
         return False
     # A named date can put its day before the first month marker.
     start = marker.start()
     if marker[0].isalpha() and event_precision(marker[0], "month"):
         if day := re.search(r"\b\d{1,2} $", tail[:start]):
             start = day.start()
-    return bool(_TIME_LINK.fullmatch(tail[2:start]))
+    lead = tail[2:start]
+    if not (_TIME_LINK.fullmatch(lead) or location and _PLACE.fullmatch(lead)):
+        return False
+    return event_precision(calendar_value(tail, start), kind)
 
 
 def _asserted(text, facet):
@@ -69,34 +73,84 @@ def _field(owner, label, value, facet):
     # sentence inside the value could assert an event about someone else.
     if not _owner(owner, facet) or terms(_ATTRIBUTE.sub("", label)) - terms(facet.kind) != facet.predicate:
         return False
-    return _attached(value) and _asserted(value, facet)
+    return _attached(value, facet.kind) and _asserted(value, facet)
 
 
-def _event(clause, facet, shared):
+# Preterites are relevant only to the event verb in a past question.
+# Never rewrite an owner, noun, adjective or the cited text.
+_PRETERITE = {
+    "began": "begin", "broke": "break", "built": "build", "came": "come", "drew": "draw",
+    "drove": "drive", "fell": "fall", "flew": "fly", "gave": "give", "grew": "grow",
+    "held": "hold", "kept": "keep", "knew": "know", "led": "lead", "left": "leave",
+    "lost": "lose", "made": "make", "met": "meet", "ran": "run", "rose": "rise",
+    "sent": "send", "sold": "sell", "spoke": "speak", "stood": "stand", "took": "take",
+    "went": "go", "won": "win", "wrote": "write",
+}
+
+
+def _predicate(phrase, facet):
+    if terms(phrase) == facet.predicate:
+        return True
+    if facet.auxiliary != "did" or len(facet.predicate) != 1:
+        return False
+    base = _PRETERITE.get(phrase)
+    if not base and len(phrase) > 4 and phrase.endswith("ed"):
+        base = phrase[:-2]
+    return bool(base and terms(base) == facet.predicate)
+
+
+def _tense(facet, left, verb):
+    # Do not accept a later forecast as historical evidence or an old
+    # schedule for a present enquiry. Keep passives such as "is served".
+    links = set(left.split())
+    if facet.auxiliary in {"did", "was", "were"}:
+        return "will" not in links
+    if facet.auxiliary in {"will", "do", "does", "is", "are"}:
+        if links & {"was", "were", "had"} or verb.endswith("ed") and not links:
+            return False
+    return True
+
+
+def _event(clause, facet, shared, location):
     # Strip only a validated fronted calendar adjunct, not a year inside
     # the name or a trailing date that supplies the actual answer.
     window, rest = observation_window(clause)
     fronted = bool(window and clause.endswith(rest))
     if fronted:
+        fronted = event_precision(clause[:-len(rest)], facet.kind)
         clause = rest
-    for match in TOKEN.finditer(clause):
-        if terms(match[0]) != facet.predicate:
+    words = list(TOKEN.finditer(clause))
+    size = len(facet.predicate)
+    for index in range(len(words) - size + 1):
+        match = words[index]
+        last = words[index + size - 1]
+        if not _predicate(clause[match.start():last.end()], facet):
             continue
         left = clause[:match.start()].strip()
-        right = _ATTRIBUTE.sub("", clause[match.end():].strip(" :=,"))
+        right = _ATTRIBUTE.sub("", clause[last.end():].strip(" :=,"))
         if left in {"", "the"} and (inverted := _PREPOSED.fullmatch(right)):
             if _owner(inverted[1], facet):
-                return _attached(inverted[2])
-        if (not left and shared) or _owner(_LINK.sub("", left).removesuffix("'s"), facet):
-            return fronted or _attached(right) or (facet.conditional and _CONDITION.match(right))
+                return _attached(inverted[2], facet.kind)
+        actor = _LINK.sub("", left)
+        if not ((not left and shared) or _owner(actor.removesuffix("'s"), facet)):
+            continue
+        links = left[len(actor):]
+        if not _tense(facet, links, last[0]):
+            continue
+        # A fronted year can describe publication of a notice instead.
+        # Without an attached value require a finite predicate here.
+        if fronted and not _MODAL.search(right) and (links or last[0].endswith(("ed", "s")) or last[0] in _PRETERITE):
+            return True
+        if _attached(right, facet.kind, location=location) or (facet.conditional and _CONDITION.match(right)):
+            return True
     return False
 
 
 def event_bound(part, facet):
     """Check both proposals and sources, including corroborating citations."""
-    if not facet.subject or len(facet.predicate) != 1:
+    if not facet.subject or not facet.predicate:
         return not part.tentative
-    if len(part.text) > 1200:
+    if len(part.text) > 1200 or len(facet.predicate) > 8:
         return False
     if part.field:
         field = part.field
@@ -114,7 +168,7 @@ def event_bound(part, facet):
         return False
     shared = False
     for clause in clauses:
-        if _event(clause, facet, shared) and _asserted(clause, facet):
+        if _event(clause, facet, shared, part.location) and _asserted(clause, facet):
             return True
         shared = False
         if facet.subject_order:

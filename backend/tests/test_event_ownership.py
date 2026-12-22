@@ -108,3 +108,60 @@ def test_an_earlier_noun_or_unrelated_verb_cannot_supply_a_missing_subject(state
 def test_a_place_and_date_can_both_qualify_the_event():
     claims, rows = fixture("The agency was founded in Rotterdam on 1 January 1994.")
     assert not coverage_gaps("When and where was the agency founded?", [], claims, rows)
+
+
+@pytest.mark.parametrize("question,answer", [
+    ("What time does Birch Centre open?", "Birch Centre opens at 9 am, though this may change."),
+    ("What time does Birch Centre open?", "Birch Centre opens at shops selling goods at 9 am."),
+    ("What time does Birch Centre open?", "Birch Centre opened at 9 am."),
+    ("When did Birch Centre open?", "In 2002 Birch Centre opening notice was delivered."),
+    ("When did Birch Centre open?", "Birch Centre will open in 2032."),
+    ("When will Birch Centre open?", "Birch Centre opened in 1995."),
+    ("Give the official opening time of Birch Centre.", "The Birch Centre car park official opening time is 09:00."),
+    ("Give the official opening time of Birch Centre.", "The official opening time of Birch Centre Annex is 09:00."),
+])
+def test_qualified_and_historical_events_keep_their_own_obligations(question, answer):
+    claims, rows = fixture(answer)
+    assert coverage_gaps(question, [], claims, rows) == ["event_time"]
+
+
+@pytest.mark.parametrize("answer", [
+    "Birch Centre official opening time is 09:00.",
+    "The official opening time of Birch Centre is 09:00.",
+])
+def test_a_multiword_property_can_be_owned_in_either_order(answer):
+    claims, rows = fixture(answer)
+    assert not coverage_gaps("Give the official opening time of Birch Centre.", [], claims, rows)
+
+
+@pytest.mark.parametrize("verb,past", [
+    ("begin", "began"), ("run", "ran"), ("meet", "met"), ("leave", "left"),
+    ("rise", "rose"), ("end", "ended"),
+])
+def test_past_questions_can_use_the_irregular_preterite_without_changing_owner(verb, past):
+    question = f"When did the Oak collective {verb}?"
+    claims, rows = fixture(f"The Oak collective {past} on 3 April 2018.",
+                           f"The Oak collective committee {past} on 3 April 2018.")
+    assert not coverage_gaps(question, [], claims[:1], rows)
+    assert coverage_gaps(question, [], claims[1:], rows) == ["event_time"]
+
+
+@pytest.mark.parametrize("question,statement", [
+    ("What time does Birch Centre open?", "Birch Centre opens on Fridays, its shop opens at 8 am."),
+    ("What time does Birch Centre open?", "Birch Centre opens on Fridays for afternoon tours at 2 pm."),
+    ("What time does Birch Centre open?", "Birch Centre opens on Fridays. Its café opens at 9 am."),
+    ("Give the launch date of New Delta.", "New Delta launched in 2014 with celebrations on 4 April 2017."),
+])
+def test_precision_cannot_be_borrowed_from_a_more_detailed_time_elsewhere(question, statement):
+    claims, rows = fixture(statement)
+    assert coverage_gaps(question, [], claims, rows) == ["event_time"]
+
+
+@pytest.mark.parametrize("question,statement", [
+    ("What time does Birch Centre open?", "Birch Centre opens on Fridays at 8 am."),
+    ("Give the launch date of New Delta.", "New Delta launched on Monday, 4 April 2016."),
+    ("Give the launch date of New Delta.", "New Delta launched on 2016-04-04 at 9 am."),
+])
+def test_a_contiguous_calendar_expression_can_combine_date_day_and_time(question, statement):
+    claims, rows = fixture(statement)
+    assert not coverage_gaps(question, [], claims, rows)
