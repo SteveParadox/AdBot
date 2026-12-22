@@ -1,0 +1,150 @@
+[
+  {
+    "slug": "target-before-paired",
+    "sha": "548ae065ed0a9be1a24e8e4b38a046db2239014b",
+    "at": "2026-12-22T03:08:50+00:00",
+    "command": [
+      "python",
+      "-m",
+      "pytest",
+      "-q",
+      "tests/test_subtask_evidence.py",
+      "tests/test_boundary_contract_review.py",
+      "tests/test_gap_recovery.py",
+      "--tb=short"
+    ],
+    "cwd": "target-before/backend",
+    "rc": 1,
+    "elapsed_s": 29.751,
+    "max_rss_kib": 131788,
+    "user_s": 24.527,
+    "system_s": 5.983,
+    "summary": "98 failed, 15 passed, 3 warnings in 25.44s",
+    "test_modules_only_copied_from": "e30dd51f8addc85485c2c9620b8afd645bbf1b08",
+    "failed_by_suite": {
+      "test_subtask_evidence.py": 26,
+      "test_boundary_contract_review.py": 56,
+      "test_gap_recovery.py": 16
+    },
+    "unavailable_module_errors": 8
+  },
+  {
+    "slug": "target-core-paired",
+    "sha": "48db733daee16c5678e9797696736f806a458242",
+    "at": "2026-12-22T03:08:21+00:00",
+    "command": [
+      "python",
+      "-m",
+      "pytest",
+      "-q",
+      "tests/test_subtask_evidence.py",
+      "tests/test_boundary_contract_review.py",
+      "tests/test_gap_recovery.py",
+      "--tb=short"
+    ],
+    "cwd": "target-core/backend",
+    "rc": 0,
+    "elapsed_s": 28.856,
+    "max_rss_kib": 154688,
+    "user_s": 21.461,
+    "system_s": 6.304,
+    "summary": "113 passed, 3 warnings in 24.02s"
+  },
+  {
+    "slug": "core-validated",
+    "sha": "48db733daee16c5678e9797696736f806a458242",
+    "at": "2026-12-22T03:06:16+00:00",
+    "command": [
+      "python",
+      "-m",
+      "pytest",
+      "-q",
+      "tests/test_subtask_evidence.py",
+      "tests/test_boundary_contract_review.py",
+      "tests/test_gap_recovery.py",
+      "tests/test_history_choice.py",
+      "tests/test_objective_outcomes.py",
+      "tests/test_planning.py",
+      "tests/test_output_requirements.py",
+      "tests/test_enumeration_history.py",
+      "tests/test_report_handoff.py",
+      "tests/test_memory_attribution.py",
+      "tests/test_research_reopen.py",
+      "tests/test_strategy_state.py",
+      "tests/test_adaptation.py",
+      "tests/test_execution_orchestration.py",
+      "tests/test_agent_answer_obligations.py",
+      "--tb=short"
+    ],
+    "cwd": "target-core/backend",
+    "rc": 0,
+    "elapsed_s": 80.862,
+    "max_rss_kib": 145488,
+    "user_s": 53.73,
+    "system_s": 11.009,
+    "summary": "447 passed, 3 warnings in 75.81s (0:01:15)"
+  },
+  {
+    "slug": "core-verified-memory",
+    "sha": "48db733daee16c5678e9797696736f806a458242",
+    "at": "2026-12-22T03:06:59+00:00",
+    "command": [
+      "python",
+      "-IB",
+      "docs/intelligence/stage4/reviews/choice-priority/replay.py",
+      "/tmp/core-verified-memory.jsonl"
+    ],
+    "cwd": "target-core",
+    "rc": 0,
+    "elapsed_s": 39.698,
+    "max_rss_kib": 123356,
+    "user_s": 27.399,
+    "system_s": 7.952
+  },
+  {
+    "slug": "target-core-published-development",
+    "sha": "24ee66659ab51a32f054044205fe74dda47611c4",
+    "at": "2026-12-22T03:08:48+00:00",
+    "command": [
+      "python",
+      "-m",
+      "scripts.adbot_gym4",
+      "run",
+      "--revision",
+      "48db733daee16c5678e9797696736f806a458242",
+      "--split",
+      "development",
+      "--out",
+      "/tmp/target-core-published-development.json"
+    ],
+    "cwd": "followup",
+    "rc": 0,
+    "elapsed_s": 60.893,
+    "max_rss_kib": 20736,
+    "user_s": 2.539,
+    "system_s": 2.33
+  },
+  {
+    "slug": "target-core-published-validation",
+    "sha": "24ee66659ab51a32f054044205fe74dda47611c4",
+    "at": "2026-12-22T03:09:49+00:00",
+    "command": [
+      "python",
+      "-m",
+      "scripts.adbot_gym4",
+      "run",
+      "--revision",
+      "48db733daee16c5678e9797696736f806a458242",
+      "--split",
+      "validation",
+      "--out",
+      "/tmp/target-core-published-validation.json"
+    ],
+    "cwd": "followup",
+    "rc": 0,
+    "elapsed_s": 62.285,
+    "max_rss_kib": 20992,
+    "user_s": 1.981,
+    "system_s": 3.463
+  }
+]
