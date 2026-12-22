@@ -270,11 +270,13 @@ def _explicit_actor(text, full, short):
 
 def _consistent_actor(name, rows, question, anchor):
     """Only a bound field or pronoun may inherit the destination's identity."""
-    from ..research.requirements import terms
+    from ..research.coverage import attributed_event
+    from ..research.requirements import facets, terms
     from ..research.statements import statements
 
     full, short = source_names(name)
     requested = terms(question)
+    events = [f for f in facets(question) if f.temporal and not f.subject]
     for row in rows:
         for key in ("record_subject", "item_name"):
             if row.get(key) and source_names(row[key])[0] not in (full, short):
@@ -282,12 +284,16 @@ def _consistent_actor(name, rows, question, anchor):
         for part in statements(row["quote"]):
             different = row.get("heading") and source_names(row["heading"])[0] not in (full, short)
             if _explicit_actor(part, full, short):
+                if events and not attributed_event(part, events, name, (name, " ".join(short))):
+                    return False
                 if different and _fingerprint(row) not in anchor.get("explicit", ()):
                     return False
                 continue
             if different:
                 return False
-            if re.match(r"^(?:he|she|it|they)\b", part, re.I):
+            if pronoun := re.match(r"^(?:he|she|it|they)\b", part, re.I):
+                if events and not attributed_event(part, events, name, (pronoun[0],)):
+                    return False
                 continue
             label, sep, value = part.partition(":")
             if not sep or not value.strip() or len(label) > 60:
