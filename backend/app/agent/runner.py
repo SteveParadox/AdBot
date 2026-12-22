@@ -2574,6 +2574,10 @@ class AgentRunner(Runner):
                 if not set(check.evidence_ids) <= offered:
                     check.met = False
                     verification.complete = False
+            if not split and verification.complete and len(claim_checks) > 1:
+                from .isolated_review import recheck_grouped
+
+                return await recheck_grouped(self, payload, claim_checks, verification)
             return verification
         if len(criteria) == 1:
             return Verification(complete=False, explanation="This verification check exceeds provider context.",
