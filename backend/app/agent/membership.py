@@ -4,6 +4,7 @@ The grammar deliberately recognizes only bounded assertions. Preserve the
 original question whenever a clause cannot be interpreted. No model, external
 knowledge, global evidence cache or I/O is involved.
 """
+
 from dataclasses import dataclass
 from enum import StrEnum
 import re
@@ -79,9 +80,10 @@ def _forms(subject):
 
 _FRAME = re.compile(
     r"(?:please )?(?:(?:give|show|find|list|collect|compile|return|identify|select|locate|provide|"
-    r"look for|i need|i want|i am looking for|which|what) )?(?:me )?(?:all |every )?(?:(?:the|a|an) )?"
+    r"look for|i need|i want|i am looking for|i'm looking for|which|what|make) )?(?:me )?(?:all |every )?(?:(?:the|a|an) )?"
     r"(?:(?:comprehensive |full |complete )?(?:list|catalog|directory) of )?"
-    r"(?:(?:of )?these )?(?:(?:products|listings|entries|items) )?(?:are )?"
+    r"(?:(?:of )?these )?(?:(?:products|listings|entries|items|organizations|providers|companies|services) )?"
+    r"(?:(?:are|offer|provide|supply|sell) )?(?:providers of )?"
 )
 _JOIN = re.compile(r"\s*(?:,\s*(?:and )?| and | (?=without |excluding |except |but not |optionally ))")
 _NEG = re.compile(r"^(?:(?:do|does|is|are) not |not |no |without |excluding |except |but not |exclude )")
@@ -100,10 +102,15 @@ def interpret(objective, subject):
     if not role or _UNSUPPORTED.search(role) or re.search(r"\b(?:or|and|not|no|without|with|that|except)\b", role):
         return base
     occurrence = re.search(_forms(role), text)
-    if not occurrence or not _FRAME.fullmatch(text[:occurrence.start()]):
+    if not occurrence or not _FRAME.fullmatch(text[: occurrence.start()]):
         return base
-    rest = text[occurrence.end():].strip(" .,")
-    if not rest or re.fullmatch(r"(?:in|from) (?:this|the) (?:directory|list|catalog|collection)", rest):
+    rest = text[occurrence.end() :].strip(" .,")
+    if not rest or re.fullmatch(
+        r"(?:(?:in|from) (?:this|the|these) (?:available )?"
+        r"(?:directory|list|catalog|collection|inventory|listing|products|entries|results)|"
+        r"(?:shown|listed|available|described) (?:here|below|above))",
+        rest,
+    ):
         return Goal(objective, subject, (), True)
     if _UNSUPPORTED.search(rest) or not re.fullmatch(r"[\w ,]+", rest):
         return base
@@ -123,8 +130,12 @@ def interpret(objective, subject):
             return base
         content = _NEG.sub("", part)
         alternatives = tuple(content.split(" or "))
-        if (len(alternatives) > 3 or negative and len(alternatives) > 1
-                or any(not a.strip() or _NEG.match(a) or len(tokens(a)) > 12 for a in alternatives)):
+        if (
+            len(alternatives) > 3
+            or negative
+            and len(alternatives) > 1
+            or any(not a.strip() or _NEG.match(a) or len(tokens(a)) > 12 for a in alternatives)
+        ):
             return base
         conditions.append(Requirement(alternatives, negative, optional))
     return Goal(objective, subject, tuple(conditions), True)
@@ -138,6 +149,7 @@ _CAUTION = re.compile(
 _UNCERTAIN = re.compile(
     r"\b(?:might|could|possibly|reportedly|apparently|proposed|planning|planned|plans to|"
     r"coming soon|will|would|if|unless|upcoming|soon|not only|not just|not necessarily|"
+    r"in development|under development|expected|anticipated|may|pending|on request|subject to|"
     r"used to|previously|claims?|allegedly|purported|disputed|appears to|rumou?red)\b|\?"
 )
 _INSTRUCTION = re.compile(
@@ -153,10 +165,12 @@ _RELATED = re.compile(
 _ACTOR = r"(?:it|this|we|this (?:item|service|product|company|tool|device|listing)|our (?:company|product|service))"
 _OFFER = r"(?:is|are|offers?|provides?|supplies|supply|sells?|delivers?|includes?)"
 _ARTICLE = r"(?:(?:a|an|the|our) )?"
-_RETRACTION = re.compile(r"\b(?:not (?:included|supplied|provided|offered|available)|sold separately|"
-                         r"discontinued|example only|mock ?up|for illustration|no longer|stopped|ceased|retired|withdrawn|"
-                         r"an example|competitor|superseded|we teach|we recommend|offered by|sold by|"
-                         r"compare providers|not on|but not|excludes?)\b")
+_RETRACTION = re.compile(
+    r"\b(?:not (?:included|supplied|provided|offered|available)|sold separately|"
+    r"discontinued|example only|mock ?up|for illustration|no longer|stopped|ceased|retired|withdrawn|"
+    r"an example|competitor|superseded|we teach|we recommend|offered by|sold by|"
+    r"compare providers|not on|but not|excludes?|our partner|on behalf of|outsourced|not anymore)\b"
+)
 
 
 def passages(text):
@@ -171,9 +185,16 @@ def rank_passages(query, excerpts, limit):
     remaining = set(range(len(features)))
     chosen = []
     while remaining and len(chosen) < limit:
-        i = max(remaining, key=lambda j: (features[j][1] and bool(features[j][0]),
-                                          len(features[j][0] & wanted), len(features[j][0]),
-                                          features[j][1], -j))
+        i = max(
+            remaining,
+            key=lambda j: (
+                features[j][1] and bool(features[j][0]),
+                len(features[j][0] & wanted),
+                len(features[j][0]),
+                features[j][1],
+                -j,
+            ),
+        )
         remaining.remove(i)
         chosen.append(i)
         wanted.difference_update(features[i][0])
@@ -182,15 +203,22 @@ def rank_passages(query, excerpts, limit):
 
 def _local(part, name):
     text = language(part).strip(" .,;!")
-    if name and text.startswith(name+" "):
-        return text[len(name)+1:]
+    if name and text.startswith(name + " "):
+        return text[len(name) + 1 :]
     return text
 
 
 def _finding(positive, negative):
-    status = (Status.CONFLICT if positive and negative else Status.SUPPORT if positive
-              else Status.DENY if negative else Status.UNKNOWN)
-    return Finding(status, tuple(dict.fromkeys(positive+negative)))
+    status = (
+        Status.CONFLICT
+        if positive and negative
+        else Status.SUPPORT
+        if positive
+        else Status.DENY
+        if negative
+        else Status.UNKNOWN
+    )
+    return Finding(status, tuple(dict.fromkeys(positive + negative)))
 
 
 def _role(goal, rows):
@@ -198,35 +226,62 @@ def _role(goal, rows):
     positive, negative = [], []
     for quote, part in rows:
         for found in role.finditer(part):
-            left, right = part[:found.start()], part[found.end():].strip()
-            if re.fullmatch(rf"(?:{_ACTOR} )?(?:(?:is|are|do|does) )?(?:not|no|never|non) "
-                            rf"(?:{_OFFER} )?{_ARTICLE}", left) and not right:
+            left, right = part[: found.start()], part[found.end() :].strip()
+            if (
+                re.fullmatch(
+                    rf"(?:{_ACTOR} )?(?:(?:is|are|do|does) )?(?:not|no|never|non) "
+                    rf"(?:{_OFFER} )?{_ARTICLE}",
+                    left,
+                )
+                and not right
+            ):
                 negative.append(quote)
                 continue
             offered = re.fullmatch(rf"(?:(?:{_ACTOR} )?{_OFFER} )?{_ARTICLE}", left)
-            if (offered and _RELATED.match(right) or
-                    _RELATED.search(left) and re.search(rf"\b(?:for|of|with|about|on) {_ARTICLE}$", left)
-                    or re.fullmatch(rf"(?:{_ACTOR} )?(?:integrates? with|connects? to|"
-                                    rf"refers? (?:clients|customers) to|teaches? (?:you )?how to (?:create|build)) {_ARTICLE}", left)):
+            if (
+                offered
+                and _RELATED.match(right)
+                or _RELATED.search(left)
+                and re.search(rf"\b(?:for|of|with|about|on) {_ARTICLE}$", left)
+                or re.fullmatch(
+                    rf"(?:{_ACTOR} )?(?:integrates? with|connects? to|"
+                    rf"refers? (?:clients|customers) to|teaches? (?:you )?how to (?:create|build)) {_ARTICLE}",
+                    left,
+                )
+            ):
                 negative.append(quote)
-            elif offered and (not right or re.match(
-                    r"^(?:for |with |without |that |which |who |offering |providing |and |in |from )", right)):
+            elif offered and (
+                not right
+                or re.match(r"^(?:for |with |without |that |which |who |offering |providing |and |in |from )", right)
+            ):
                 positive.append(quote)
     return _finding(positive, negative)
 
 
 def _assertions(subject, rows):
     """Carry an offer across a list only when the same speaker began it."""
-    intro = re.compile(rf"^(?:(?:{_ACTOR} )?{_OFFER} )?{_ARTICLE}{_forms(subject)} "
-                       r"(?:(?:which|that|who) |(?=with |without |offering |providing ))")
+    intro = re.compile(
+        rf"^(?:(?:{_ACTOR} )?{_OFFER} )?{_ARTICLE}{_forms(subject)} "
+        r"(?:(?:which|that|who) |(?=with |without |offering |providing ))"
+    )
+    speaker = True
     for quote, part in rows:
+        if intro.match(part):
+            speaker = True
+        elif re.match(r"^(?:it|this) ", part):
+            if not speaker:
+                continue
+        elif not re.match(rf"^(?:{_ACTOR}|{_OFFER}|has|have|supports?) ", part):
+            speaker = bool(re.fullmatch(rf"{_ARTICLE}{_forms(subject)}", part))
+            if not speaker:
+                continue
         statement = intro.sub("", part)
         statement = re.sub(rf"^{_ACTOR} ", "", statement)
         denied = bool(_NEG.match(statement))
         statement = _NEG.sub("", statement)
         verb = re.match(rf"^(?:{_OFFER}|has|have|supports?|with|offering|providing) ", statement)
         # Never give a later fragment from an unrelated actor the listing's voice.
-        if verb and not denied:
+        if verb and not denied and not _CAUTION.search(statement[verb.end() :]):
             items = re.split(r", (?:and )?| and ", statement)
         else:
             items = [statement]
@@ -269,7 +324,7 @@ def _clause(requirement, rows):
 def assess(goal, name, description):
     if not description or len(description) > 1400 or len(name) > 180:
         return Judgment("unknown", "missing_context")
-    if _INSTRUCTION.search(language(name+" "+description)):
+    if _INSTRUCTION.search(language(name + " " + description)):
         return Judgment("unknown", "untrusted_directive")
     if not goal.parsed:
         return Judgment("unknown", "unresolved_scope")
@@ -277,8 +332,10 @@ def assess(goal, name, description):
     role_pattern = re.compile(_forms(language(goal.subject)))
     if len(rows) > 48 or sum(len(role_pattern.findall(part)) for _, part in rows) > 12:
         return Judgment("unknown", "missing_context")
-    if re.search(r"\b(?:another|other|third party|partner|competitor) (?:vendor|company|provider|product|supplier)\b",
-                 language(description)):
+    if re.search(
+        r"\b(?:another|other|third party|partner|competitor) (?:vendor|company|provider|product|supplier)\b",
+        language(description),
+    ):
         return Judgment("unknown", "ambiguous_entity")
     role = _role(goal, rows)
     assertions = list(_assertions(language(goal.subject), rows))
@@ -289,14 +346,28 @@ def assess(goal, name, description):
         return Judgment("unknown", "conflict", findings=findings)
     if _UNCERTAIN.search(text):
         return Judgment("unknown", "uncertain_context", findings=findings)
-    if role.status == Status.DENY or (role.status == Status.SUPPORT and any(f.status == Status.DENY for f in mandatory)):
+    if role.status == Status.DENY or (
+        role.status == Status.SUPPORT and any(f.status == Status.DENY for f in mandatory)
+    ):
         return Judgment("nonmatch", "contradicted", description, findings)
     # An unbound adverse clause is not clearance for a positive decision.
-    cited = {q for f in findings[1:] for q in f.quotes}
-    if any(_CAUTION.search(part) and (quote not in cited or
-            len(_CAUTION.findall(re.sub(r"\bnot requires? ", "not ", part))) != 1 or re.search(r"\b(?:but|only|however|instead)\b", part))
-            for quote, part in rows):
+    denials = {quote for quote, denied, _, _ in assertions if denied}
+    cited = {q for f in findings[1:] for q in f.quotes if q in denials}
+    if any(
+        _CAUTION.search(part)
+        and (
+            quote not in cited
+            or len(_CAUTION.findall(re.sub(r"\bnot requires? ", "not ", part))) != 1
+            or re.search(r"\b(?:but|only|however|instead)\b", part)
+        )
+        for quote, part in rows
+    ):
         return Judgment("unknown", "unresolved_counterevidence", findings=findings)
+    if any(
+        re.match(rf"^(?:{_ACTOR} )?(?:is|are) {_ARTICLE}", part) and _RELATED.search(part) and q not in role.quotes
+        for q, part in rows
+    ):
+        return Judgment("unknown", "ambiguous_entity", findings=findings)
     if all(f.status == Status.SUPPORT for f in mandatory):
         return Judgment("match", "supported", description, findings)
     return Judgment("unknown", "missing_requirement" if goal.conditions else "insufficient", findings=findings)
@@ -305,7 +376,12 @@ def assess(goal, name, description):
 def _exact(item, op):
     requested = item.get("requested_label")
     values = [item.get("label")] if op == "exact_label" else item.get("tags")
-    if not isinstance(requested, str) or not requested.strip() or not isinstance(values, list) or not 1 <= len(values) <= 64:
+    if (
+        not isinstance(requested, str)
+        or not requested.strip()
+        or not isinstance(values, list)
+        or not 1 <= len(values) <= 64
+    ):
         return Judgment("unknown", "missing_metadata")
     if any(not isinstance(v, str) or not v.strip() or len(v) > 160 for v in values):
         return Judgment("unknown", "missing_metadata")
@@ -326,9 +402,14 @@ def evaluate(items):
             result = Judgment("unknown", "missing_context")
         elif op in {"exact_label", "exact_tag"}:
             result = _exact(item, op)
-        elif op == "semantic" and all(isinstance(item.get(k, ""), str) for k in ("objective","subject","name","description")):
-            result = assess(interpret(item.get("objective",""), item.get("subject","")),
-                            item.get("name",""), item.get("description",""))
+        elif op == "semantic" and all(
+            isinstance(item.get(k, ""), str) for k in ("objective", "subject", "name", "description")
+        ):
+            result = assess(
+                interpret(item.get("objective", ""), item.get("subject", "")),
+                item.get("name", ""),
+                item.get("description", ""),
+            )
         else:
             result = Judgment("unknown", "invalid_request")
         results.append(result.public())
@@ -341,8 +422,11 @@ def adverse(text):
 
 
 def unsafe_context(row):
-    return (row.get("context_incomplete") or row.get("classification_conflict")
-            or _INSTRUCTION.search(language(row["quote"])))
+    return (
+        row.get("context_incomplete")
+        or row.get("classification_conflict")
+        or _INSTRUCTION.search(language(row["quote"]))
+    )
 
 
 def metadata(row, field, target):
@@ -351,8 +435,10 @@ def metadata(row, field, target):
     values = row.get("literal_tags", []) if field == "tag" else [row.get("category")]
     if not all(v and v in row["quote"] for v in values):
         return Judgment("unknown", "missing_metadata")
-    return _exact({"requested_label":target, "label":row.get("category"), "tags":values},
-                  "exact_tag" if field == "tag" else "exact_label")
+    return _exact(
+        {"requested_label": target, "label": row.get("category"), "tags": values},
+        "exact_tag" if field == "tag" else "exact_label",
+    )
 
 
 def observed(goal, row):
@@ -365,8 +451,8 @@ def observed(goal, row):
     # short DOM summary only along the same observed, contiguous passage.
     if description and description in quote:
         start = quote.index(description)
-        remainder = quote[:start] + " " + quote[start+len(description):]
-        if adverse(remainder) or _RELATED.search(language(quote[start+len(description):])):
+        remainder = quote[:start] + " " + quote[start + len(description) :]
+        if adverse(remainder) or _RELATED.search(language(quote[start + len(description) :])):
             return Judgment("unknown", "unresolved_counterevidence")
         if len(description) == 600:
             if row.get("topics") or len(quote) >= 1400:
