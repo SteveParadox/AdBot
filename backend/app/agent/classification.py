@@ -7,14 +7,14 @@ from typing import Literal
 from pydantic import Field
 
 from ..schemas import Strict
-from .evidence_roles import incompatible_head, label_needs_review, relationship, retracted, status_only
+from .evidence_roles import incompatible_head, label_needs_review, project_object, relationship, retracted, status_only
 from .qualifiers import evidence_view, qualified_text
 from .routing import collection_role, collection_topic, literal_category, literal_tag, words
 
 
 # Old votes need fresh independent review when the evidence contract changes.
 # Version only the verdict, preserving observations and spent resources.
-REVIEW_POLICY = "paired-v29"
+REVIEW_POLICY = "paired-v30"
 
 
 class RecordAssessment(Strict):
@@ -145,6 +145,10 @@ def identity_signals(row, subject):
                     positive = sentence
                 elif not positive:
                     ambiguous = True
+                continue
+            # Progressive "we are designing ..." describes an activity,
+            # not a second identity. Availability is checked separately.
+            if positive and project_object(sentence):
                 continue
             name = re.escape(row["name"])
             anchor = rf"(?:{name}|this(?: (?:item|listing|offering|product|model|service))?|it|we|I)"

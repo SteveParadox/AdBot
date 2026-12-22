@@ -10,7 +10,7 @@ import math
 import re
 
 from .classification import _forms
-from .evidence_roles import denial_spans, has_denial, retracted, secondary_role, status_only
+from .evidence_roles import denial_spans, has_denial, project_object, retracted, secondary_role, status_only
 from .routing import words
 
 
@@ -270,6 +270,18 @@ def _availability(text, subject):
     if not proposed and not _DATED.search(text):
         return "ordinary"
     terms, noun = _terms(subject), _noun(subject)
+    # A standalone identity remains current alongside a separately named
+    # future component. Require both complete clauses. A pronoun, a
+    # repeated subject or additional qualifications preserve uncertainty.
+    if proposed:
+        parts = [part.strip() for part in re.split(r"[.!?;]", text) if part.strip()]
+        if len(parts) == 2:
+            for claim, notice in (parts, parts[::-1]):
+                if not noun.fullmatch(re.sub(r"^(?:an?|the) ", "", claim)):
+                    continue
+                component = project_object(notice)
+                if component and not terms & _terms(component):
+                    return "ordinary"
     present = False
     for clause in re.split(r"[.!?;]|\b(?:but|however|whereas)\b", text):
         if _DATED.search(clause):

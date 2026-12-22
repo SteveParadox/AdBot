@@ -8,6 +8,25 @@ import re
 from .routing import words
 
 
+_LATER = r"(?:next|an upcoming|a future) [\w'-]+"
+_PROJECT = re.compile(
+    rf"(?:(?:an?|only the) (?P<passive>[\w'’-]+(?: [\w'’-]+){{0,4}}) is "
+    rf"(?:being developed|(?:planned|proposed) for (?:{_LATER}|[\w'-]+))|"
+    rf"we are (?:designing|developing) an? (?P<active>[\w'’-]+(?: [\w'’-]+){{0,4}}) for {_LATER})",
+    re.I,
+)
+
+
+def project_object(sentence):
+    """Read only an explicitly named development project, never a reference."""
+    match = _PROJECT.fullmatch(sentence.strip(" ."))
+    if match:
+        name = match["passive"] or match["active"]
+        if not re.search(r"\b(?:it|its|same|this|that|one|which|of|for|with|such|only|and|or|not)\b", name, re.I):
+            return name
+    return None
+
+
 _RELATIONS = {
     "accessory": (
         r"accessor(?:y|ies)|spare|replacement|(?:cover|case|sleeve|part|attachment|adapter)s? for|"
