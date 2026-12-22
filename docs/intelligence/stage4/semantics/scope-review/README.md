@@ -40,3 +40,37 @@ export ADBOT_OFFLINE_SEMANTICS=installed OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=
 python -IB check.py /path/to/revision panel
 python -IB check.py /path/to/revision followup
 ```
+
+## Review of membership v19
+
+Candidate `b8d48e1516d7a4bbec684a099bd7b86f5d71ae28` correctly withheld every unsupported inclusion in the existing panels. It still directly confirms a contested claim expressed as a full sentence, and five new examples become unsupported inclusions. **Keep this correction under review.**
+
+I read the candidate patch and froze [12 additional contrasts](supplement.tsv) at `f94dfcf5f8f9f407c85ea6093f9b24d36720db06` before executing v19. These deliberately stress one nominal phrase. When an adjacent project could be a synonym, a prototype or an unfinished version of the offering, the judgment is unknown. There is no independent confirmation of current availability. A clearly distinct component such as a cup holder does not invalidate an otherwise sufficient direct statement. As before these are the reviewer's judgments, on development data.
+
+| Panel | Assets | v18 correct | v19 correct | v18 unsupported | v19 unsupported |
+|---|---|---:|---:|---:|---:|
+| Initial 32 | Disabled | 16 | 22 | 3 | 0 |
+| Initial 32 | Installed | 18 | 23 | 3 | 0 |
+| Follow-up 16 | Disabled | 6 | 12 | 8 | 0 |
+| Follow-up 16 | Installed | 6 | 12 | 8 | 0 |
+| Supplement 12 | Disabled | 8 | 4 | 3 | 8 |
+| Supplement 12 | Installed | 8 | 4 | 3 | 8 |
+
+* **Narrow veto.** Row 40 now withholds, but 49–51 all match directly on both revisions. Adding “This is”, “We offer” or “In stock” alongside the same unresolved disagreement about the power source defeats the bare-noun comparison in `qualified_text`. An affirmative sentence alone cannot resolve the contradiction. Row 52 is the control with a paint color dispute. The stronger veto also loses 13, 36, 37, 42 and 48, plus 16 with installed assets. Parking, opening hours, paint and salary are outside these requests.
+* **Project ambiguity.** The candidate recovers the new cup holder control (57), while the demonstrative (58) and repeated phrase (59) still withhold correctly. But 53–56 and 60 become direct matches. “Only the prototype is being developed” and “A battery-powered lift truck is being developed” can concern the same electric forklift. The new early return in `_availability` infers independence from disjoint terms. Reserve that conclusion for independently grounded evidence of a different referent. In its absence preserve uncertainty even at a cost to recall.
+* Every unsupported decision on the supplement takes the direct path in both modes. Replacing an inference model cannot correct those decisions.
+
+To replay, set V18 and V19 to clean checkouts at the two exact candidate revisions. Use the original Python environment from above. Run from the review directory. The files under [v19](v19/) are the raw outputs. The initial and follow-up v18 counts above use the earlier retained files.
+
+```sh
+export ADBOT_AI_PROVIDER=disabled ADBOT_AI_FALLBACK_PROVIDER=disabled
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+for mode in disabled installed; do
+  export ADBOT_OFFLINE_SEMANTICS="$mode"
+  python -IB check.py "$V18" supplement | diff - "v19/supplement-$mode-scope18-replay.json"
+  for panel in panel followup supplement; do
+    python -IB check.py "$V19" "$panel" | diff - "v19/$panel-$mode-union40c.json"
+  done
+done
+python -IB compare.py
+```
