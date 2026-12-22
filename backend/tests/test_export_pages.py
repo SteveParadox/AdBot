@@ -8,7 +8,7 @@ import time
 import pytest
 from sqlalchemy import event, insert
 
-from app import jobs
+from app import jobs, worker
 from app.agent import publication
 from app.config import settings
 from app.db import (
@@ -355,3 +355,58 @@ def test_replacement_during_receipt_flush_is_unresolved(records, monkeypatch):
         assert "export_receipt" not in db.get(Job, key).execution_state
         assert not db.get(DatasetExport, key).filename
     assert [p.read_bytes() for p in root.iterdir()] == [b"[]"]
+
+
+def test_existing_generated_path_is_never_truncated(records, monkeypatch):
+    pair = records()
+    opening = Path.open
+    collisions = []
+
+    def intercept(path, mode="r", *args, **kwargs):
+        if mode == "xb" and path.parent == settings().artifact_dir / "exports":
+            path.write_bytes(b"reserved")
+            collisions.append(path)
+        return opening(path, mode, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "open", intercept)
+    with pytest.raises(FileExistsError):
+        exporter.export(*pair)
+    assert [p.read_bytes() for p in collisions] == [b"reserved"]
+    with transaction() as db:
+        assert "export_receipt" not in db.get(Job, pair[0]).execution_state
+
+
+@pytest.mark.parametrize("legacy", [False, True])
+async def test_expiring_old_delivery_cannot_remove_live_file(client, target, tmp_path, monkeypatch, legacy):
+    monkeypatch.setattr(settings(), "artifact_dir", tmp_path)
+    _, dataset = setup_dataset(client, target)
+    if not legacy:
+        monkeypatch.setattr(exporter, "uid", lambda: "repeated")
+
+    async def deliver():
+        res = client.post(f"/api/extraction/datasets/{dataset['id']}/exports", json={"format": "json"})
+        assert res.status_code == 201
+        pair = jobs.claim()
+        assert pair[0] == res.json()["job_id"]
+        await worker.execute(*pair)
+        with transaction() as db:
+            job, item = db.get(Job, pair[0]), db.get(DatasetExport, pair[0])
+            assert job.status == "completed" and exporter.checked_snapshot(job, item)
+            return pair[0], tmp_path / "exports" / item.filename
+
+    old, previous = await deliver()
+    previous.unlink()
+    new, current = await deliver()
+    if not legacy:
+        assert current != previous
+    with transaction() as db:
+        expired = db.get(DatasetExport, old)
+        if legacy:
+            # Reproduce two preexisting database claims on a single path.
+            expired.filename = current.name
+        expired.expires_at = time.time() - 1
+    with transaction() as db:
+        exporter.cleanup(db)
+    with transaction() as db:
+        assert db.get(DatasetExport, old).filename is None
+        assert exporter.checked_snapshot(db.get(Job, new), db.get(DatasetExport, new))
