@@ -398,8 +398,11 @@ class DirectoryCollection:
                 entry["classification_quote"] = classification_quote
             prior = state["records"].get(key)
             if prior:
-                if ((reviewed or self.entity == "ai chatbots") and any(prior.get(field) != entry.get(field) for field in
-                                     ("quote", "category", "description", "topics", "name", "context_incomplete", "literal_tags"))):
+                # A summary may disappear when the next page uses a different
+                # card layout. Trust only the unchanged full text and metadata.
+                identity = ("quote", "category", "topics", "name", "context_incomplete", "literal_tags")
+                changed = any(prior.get(field) != entry.get(field) for field in identity)
+                if (reviewed or self.entity == "ai chatbots") and changed:
                     prior.update(classification="unknown", classification_conflict=True)
                     prior.pop("classification_quote", None)
                 elif prior["method"] == "semantic_directory":

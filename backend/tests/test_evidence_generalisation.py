@@ -168,3 +168,34 @@ def test_simulated_provider_cannot_override_a_gap(description):
     answer = AssessmentBatch(records=[dict(id=1, classification="match", evidence=1)])
     assert not apply_assessments(rows, payload, answer)
     assert directory_result(d.state)["partial"]
+
+
+def test_duplicate_card_changing_only_markup_preserves_full_visible_evidence():
+    objective = "List all AI chatbots."
+    d = DirectoryCollection(directory_intent(objective, {}), {}, objective=objective)
+    record = dict(
+        name="North",
+        description="A specialized product.",
+        category="Video editor",
+        quote="North Video editor A specialized product.",
+        href="https://example.test/north",
+    )
+    page = dict(
+        url="https://example.test/",
+        http_status=200,
+        directory=dict(
+            kind="tools", total=1, rows=[record], truncated=False, filtered=False, busy=False, forward_enabled=0
+        ),
+    )
+    for step, description in enumerate(["A specialized product.", ""], 1):
+        record["description"] = description
+        d.advance(page, step, Policy(["example.test"]))
+    assert directory_result(d.state)["verification"]["complete"]
+    record["quote"] += " Withdrawn."
+    d.advance(page, 3, Policy(["example.test"]))
+    assert directory_result(d.state)["partial"]
+
+
+def test_short_exclusion_requires_bound_actor():
+    assert read("A driller. No subscriptions.", "without subscriptions").prediction == "match"
+    assert read("A driller. OtherCo supplies parts. No subscriptions.", "without subscriptions").prediction == "unknown"

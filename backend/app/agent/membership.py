@@ -266,9 +266,9 @@ def _assertions(subject, rows):
     )
     speaker = True
     for quote, part in rows:
-        if intro.match(part):
+        if intro.match(part) or part.startswith("we "):
             speaker = True
-        elif re.match(r"^(?:it|this) ", part):
+        elif _NEG.match(part) or re.match(r"^(?:it|this) ", part):
             if not speaker:
                 continue
         elif not re.match(rf"^(?:{_ACTOR}|{_OFFER}|has|have|supports?) ", part):
