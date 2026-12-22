@@ -230,3 +230,20 @@ def test_lost_summary_keeps_prior_proof_only_while_full_body_is_identical():
     row["quote"] += " It no longer offers lasers."
     d.advance(page, 3, Policy(["example.test"]))
     assert directory_result(d.state)["partial"]
+
+
+@pytest.mark.parametrize(
+    "text,allowed",
+    [
+        ("West compares bicycle makers from other countries.", False),
+        ("Among bicycle makers, West recommends another team.", False),
+        ("Among bicycle makers, East focuses on tandem frames.", False),
+        ("Among bicycle makers, West focuses on tandem frames.", True),
+        ("West is one of the bicycle makers in the region.", True),
+    ],
+)
+def test_untyped_model_positive_needs_attributed_membership(text, allowed):
+    row = dict(name="West", category="", description=text, quote=text, classification="unknown")
+    payload = assessment_payload("semantic:bicycle makers", [row])
+    reply = AssessmentBatch(records=[dict(id=1, classification="match", evidence=1)])
+    assert bool(apply_assessments([row], payload, reply)) == allowed
