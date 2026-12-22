@@ -15,7 +15,7 @@ _TIME = re.compile(
     r"\b(?:[12]\d{3}|[01]?\d:[0-5]\d|2[0-3]:[0-5]\d|\d{1,2}\s*[ap]\.?m\.?|"
     r"\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}|"
     r"(?:mon|tues|wednes|thurs|fri|satur|sun)days?|weekdays?|weekends?|"
-    r"jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may(?= \d)|jun(?:e)?|jul(?:y)?|"
+    r"jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may(?= \d)|(?<=in )may|jun(?:e)?|jul(?:y)?|"
     r"aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|"
     r"tomorrow|today|yesterday|noon|midnight|daily|monthly|annually|weekly|"
     r"every (?:day|week|year|hour)|(?:next|this|last) (?:year|month|week))\b", re.I,
@@ -68,7 +68,21 @@ def stated_policy(text, subject, predicate, context):
     return False
 
 
-def event_time(text):
+# A date, weekday and clock can describe a single event. End that value
+# before a new noun, predicate or modifier supplies unrelated precision.
+_CALENDAR_TOKEN = re.compile(
+    rf"{_TIME.pattern}|\d{{1,4}}|\b(?:at|on|in|from|until|to)\b|[ ,:/.-]+", re.I,
+)
+
+
+def calendar_value(text, start):
+    end = start
+    while end < len(text) and (token := _CALENDAR_TOKEN.match(text, end)):
+        end = token.end()
+    return text[start:end].strip(" ,.")
+
+
+def time_marker(text):
     """A monetary value, dotted decimal or publication label is not an event date."""
     for marker in _TIME.finditer(text):
         token = marker.group()
@@ -76,8 +90,12 @@ def event_time(text):
             prefix = text[:marker.start()]
             if not _CALENDAR.search(prefix):
                 continue
-        return True
-    return False
+        return marker
+    return None
+
+
+def event_time(text):
+    return time_marker(text) is not None
 
 
 def answer_values(text, values):
