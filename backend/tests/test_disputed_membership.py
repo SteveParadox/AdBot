@@ -221,3 +221,18 @@ def test_disputes_follow_references_not_shared_modifiers(subject, topic, expecte
     note = f"Regarding {topic}, the reports disagree." if front else f"The reports disagree about {topic}."
     text = f"We offer {subject}. {note}"
     assert decision(text, subject=subject)["prediction"] == expected
+
+
+@pytest.mark.parametrize(("subject","activity","background"), [
+    ("writing workshops", "We stock paper.", "Our office opens early on weekdays during the winter."),
+    ("carpentry lessons", "Oak for sale.", "Collection hours vary with the local schedule."),
+    ("home repairs", "Tools for hire.", "A former client posted it on a neighborhood forum."),
+    ("landscape planning", "We sell seeds.", "A publisher reviewed it during a recent visit to our town."),
+    ("dance lessons", "We carry shoes.", "The mayor commended them at the annual meeting last May."),
+])
+@pytest.mark.parametrize("before", (True, False))
+def test_detached_background_does_not_supply_evidence_of_a_role(subject, activity, background, before):
+    combined = " ".join((background, activity) if before else (activity, background))
+    for scores in itertools.product((.05, .1, .2, .4), (.05, .1, .35, .8, .9), (.05, .1, .35, .8)):
+        if decision(activity, Model(*scores), subject=subject)["prediction"] != "match":
+            assert decision(combined, Model(*scores), subject=subject)["prediction"] != "match"

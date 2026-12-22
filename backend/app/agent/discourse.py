@@ -70,19 +70,25 @@ def other_actor(name, text, subject):
     return tuple(remaining) if len(remaining) < len(parts) else ()
 
 
+# These can identify a sales assertion when checking attribution. They
+# supply no positive class evidence and do not change the model inputs.
+_OFFER = re.compile(rf"{signals._CURRENT_OFFER.pattern}|\b(?:stock(?:s)?|carr(?:y|ies)|for (?:sale|hire|rent))\b", re.I)
+_SUBJECT_REFERENCE = re.compile(r"^(?:it|they|this|that|these|those)\b", re.I)
+
+
 def _direct_offers(name, offers):
     """Do not equate actions by different speakers just because both sell something."""
     actors = {"i", "we"}
     if name:
         actors.add(" ".join(name.casefold().split()))
     for part in offers:
-        lead = part[:signals._CURRENT_OFFER.search(part).start()]
+        lead = part[:_OFFER.search(part).start()]
         if " ".join(lead.casefold().split()) in actors:
             yield part
 
 
 def _content(text):
-    return _roots(signals._CURRENT_OFFER.sub(" ", text))
+    return _roots(_OFFER.sub(" ", text))
 
 
 def attributable_claims(name, text, subject):
@@ -95,7 +101,7 @@ def attributable_claims(name, text, subject):
     parts = _SENTENCE.split(text)
     if len(parts) < 2:
         return ()
-    offers = [part for part in parts if signals._CURRENT_OFFER.search(part)]
+    offers = [part for part in parts if _OFFER.search(part)]
     if offers:
         # When the listing identifies its own activity, a different
         # speaker must share content or refer back to that claim. The
@@ -103,7 +109,7 @@ def attributable_claims(name, text, subject):
         primary = list(_direct_offers(name, offers)) or offers
         core = _roots(subject) | _content(" ".join(primary))
         relevant = tuple(part for part in parts if (
-            part in primary or _content(part) & core or _REFERENCE.search(part.casefold())
+            part in primary or _content(part) & core or _SUBJECT_REFERENCE.match(part.lstrip())
         ))
         if len(relevant) < len(parts):
             return relevant
@@ -120,13 +126,13 @@ def disputed_support(name, review, features, audience, category):
         return False
     sought = _roots(review.subject)
     claims = tuple(part for part in statements if (
-        _roots(part) & sought or signals._CURRENT_OFFER.search(part)
+        _roots(part) & sought or _OFFER.search(part)
     )) or (max(statements, key=signals.detail_bound),)
     # Count every word here, even repeats and grammatical particles. If
     # this can explain the positive, the attribution is inconclusive.
     # Only the length feature varies. All full-text checks stay intact.
     scoped = " ".join(claims)
-    bound = signals.detail(scoped) if signals._CURRENT_OFFER.search(scoped) else signals.detail_bound(scoped)
+    bound = signals.detail(scoped) if _OFFER.search(scoped) else signals.detail_bound(scoped)
     if bound >= features["detail"]:
         return False
     adjusted = dict(features, detail=bound)
