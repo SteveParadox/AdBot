@@ -406,6 +406,8 @@ def add_capture(previous, group, capture, observation, step_id, *, max_rows, max
 
 
 def classification_request(objective, records):
+    from .membership import rank_passages
+
     return {
         "objective": objective,
         "instructions": (
@@ -418,7 +420,7 @@ def classification_request(objective, records):
         ),
         "records": [
             {"id": index, "excerpts": (
-                sorted(row["observed_excerpts"], key=len, reverse=True)[:5]
+                rank_passages(objective, sorted(row["observed_excerpts"], key=len, reverse=True), 5)
                 if "observed_excerpts" in row else list(row["fields"].values())[:5]
             )}
             for index, row in enumerate(records, 1)

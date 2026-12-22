@@ -8,6 +8,7 @@ from urllib.parse import parse_qsl, urlsplit
 from .classification import explicit_topic, non_prompt_excerpt, primary_chatbot_role
 from ..document_status import usable_document
 from .contracts import Decision, Target
+from . import membership
 from .routing import collection_kinds, collection_topic, directory_intent, words  # noqa: F401
 
 _CHATBOT = re.compile(r"\b(?:ai\s+)?chatbot(?:s)?\b|\bconversational\s+ai\b", re.I)
@@ -121,24 +122,34 @@ READ_DIRECTORY = r"""({limit=250, table=false}={}) => {
    const anchor = overlay?.anchor || title?.closest('a[href]') || title?.querySelector('a[href]') || card.querySelector('a[href]');
    if ((!overlay && title && !visible(title)) || !anchor || !visible(anchor)) continue;
    const name = clean(title && visible(title) ? title.innerText : (overlay?.name || anchor.innerText)).slice(0, 180);
-   const quote = clean(card.innerText).slice(0, 1400);
+   const full = clean(card.innerText);
+   const quote = full.slice(0, 1400);
    if (!name || !quote.includes(name)) continue;
-   const label = [...card.querySelectorAll('[itemprop=category],[data-category-label],.category')].find(visible);
-   const category = clean(label?.innerText).slice(0, 160) ||
-     (/(?:^|\n)\s*(?:category|type):\s*([^\n]+)/i.exec(card.innerText)?.[1] || '').trim().slice(0, 160);
-   const paragraphs = [...card.querySelectorAll('p,[itemprop=description]')].filter(visible).slice(0, 5).map(n=>clean(n.innerText));
-   const lines = card.innerText.split('\n').map(clean).filter(line=>line.length>=35 && line!==name);
-   const description = (paragraphs.length ? paragraphs : lines.slice(0, 4)).join(' ').slice(0, 600);
-   const topics = [...card.querySelectorAll('a[href],[itemprop=keywords],[data-tag-label]')]
+   const labels = [...card.querySelectorAll('[itemprop=category],[data-category-label],.category')].filter(visible);
+   const label = labels[0];
+   const rawCategory = clean(label?.innerText) ||
+     (/(?:^|\n)\s*(?:category|type):\s*([^\n]+)/i.exec(card.innerText)?.[1] || '').trim();
+   const category = rawCategory.slice(0,160);
+   const topicNodes = [...card.querySelectorAll('a[href],[itemprop=keywords],[data-tag-label]')]
      .filter(e=>visible(e) && (e.matches('[rel~=tag],[itemprop=keywords],[data-tag-label]') ||
        /\/(?:tags?|topics?|categor(?:y|ies))\/[^/]+\/?$/i.test(e.pathname || '')))
-     .slice(0,12).map(e=>clean(e.innerText).slice(0,80)).filter(Boolean);
+     .slice(0,13);
+   const topics = topicNodes.slice(0,12).map(e=>clean(e.innerText).slice(0,80)).filter(Boolean);
+   const literal_tags = topicNodes.filter(e=>e.matches('[rel~=tag],[itemprop=keywords],[data-tag-label]') ||
+     /\/(?:tags?|topics?)\/[^/]+\/?$/i.test(e.pathname || '')).map(e=>clean(e.innerText)).filter(Boolean);
+   const metadata = [...labels, ...topicNodes];
+   const paragraphs = [...card.querySelectorAll('p,[itemprop=description]')].filter(n=>visible(n) &&
+     !metadata.some(e=>n.contains(e) || e.contains(n))).slice(0, 5).map(n=>clean(n.innerText));
+   const lines = metadata.length ? [] : card.innerText.split('\n').map(clean).filter(line=>line.length>=35 && line!==name);
+   const description = (paragraphs.length ? paragraphs : lines.slice(0, 4)).join(' ').slice(0, 600);
+   const context_incomplete = full.length>1400 || labels.length>1 || rawCategory.length>160 || topicNodes.length>12 ||
+     topicNodes.some(e=>clean(e.innerText).length>80) || name.length===180;
    const href = anchor.href;
    if (!/^https?:\/\//i.test(href) || href.length > 1800) continue;
    // Count one record per card, even when the card contains its own tag list.
    for (const nested of card.querySelectorAll('article,[role=listitem],li,tbody tr,[itemscope]')) suppressed.add(nested);
    const group = groups.get(card.parentElement) || [];
-   group.push({name, category, description, href, quote, topics});
+   group.push({name, category, description, href, quote, topics, literal_tags, context_incomplete});
    groups.set(card.parentElement, group);
  }
  let batches = [...groups.entries()];
@@ -167,17 +178,21 @@ READ_DIRECTORY = r"""({limit=250, table=false}={}) => {
 }"""
 
 
-def _classify(entity, row):
-    if collection_kinds(entity) == {"prompts"}:
-        quote = non_prompt_excerpt(row)
-        if quote:
-            return "excluded", quote
-    if entity.startswith("semantic:"):
-        return explicit_topic(row, collection_topic(entity))
-    if not entity.startswith("ai chatbot"):
+def _classify(entity, row, *, goal=None):
+    """Only unfiltered inventory types can pass on structural coverage alone."""
+    if entity == "prompts" and (wrong_type := non_prompt_excerpt(row)):
+        return "excluded", wrong_type
+    if entity in {"table rows", "products", "directory entries", "articles", "prompts", "ai tools"}:
         return "match", None
+    if entity.startswith(("semantic:", "literal:")):
+        verdict = _read_record(entity, row, goal)
+        return ("excluded" if verdict.prediction == "nonmatch" else verdict.prediction), verdict.evidence or None
+    if entity != "ai chatbots" or membership.unsafe_context(row):
+        return "unknown", None
     category = row["category"].strip().casefold()
     description = row["description"]
+    if membership.adverse(row["quote"]):
+        return "unknown", None
     primary, quote = primary_chatbot_role(row)
     if primary != "unknown":
         return primary, quote
@@ -186,6 +201,29 @@ def _classify(entity, row):
     if category in _NEGATIVE_TYPES and not _CHATBOT.search(description):
         return "excluded", None
     return "unknown", None
+
+
+def _read_record(entity, row, goal):
+    if entity.startswith("literal:"):
+        _, _, field, target = entity.split(":", 3)
+        if collection_kinds(entity) == {"prompts"} and non_prompt_excerpt(row):
+            return membership.Judgment("unknown", "wrong_type")
+        return membership.metadata(row, field, target)
+    subject = entity.removeprefix("semantic:")
+    result = membership.observed(goal or membership.interpret(subject, subject), row)
+    if result.method != "insufficient":
+        return result
+    if collection_kinds(entity) == {"prompts"}:
+        quote = non_prompt_excerpt(row)
+        if quote:
+            return membership.Judgment("nonmatch", "wrong_type", quote)
+    # Article and prompt inventories ask about a topic. A tag on an offered
+    # product cannot establish that it performs the requested function.
+    if collection_kinds(entity) & {"articles", "prompts", "reviews", "guides"}:
+        label, excerpt = explicit_topic(row, collection_topic(entity))
+        if label != "unknown":
+            return membership.Judgment("nonmatch" if label == "excluded" else label, "topic", excerpt)
+    return result
 
 
 def _action(action, reason, **kwargs):
@@ -235,11 +273,17 @@ def _collection_path(path):
 
 
 class DirectoryCollection:
-    def __init__(self, entity, state, *, max_rows=2000, max_bytes=4_000_000):
+    def __init__(self, entity, state, *, objective=None, max_rows=2000, max_bytes=4_000_000):
         self.entity = entity
         self.max_rows = max_rows
         self.max_bytes = max_bytes
         self.state = state
+        subject = entity.removeprefix("semantic:")
+        self.objective = objective or subject
+        self.goal = membership.interpret(self.objective, subject) if entity.startswith("semantic:") else None
+        if (state.get("entity", entity) != entity or state.get("objective", self.objective) != self.objective):
+            raise ValueError("The directory checkpoint does not describe this inventory")
+        state["objective"] = self.objective
         for name, default in (("records", {}), ("pages", []), ("attempted", []), ("totals", [])):
             state.setdefault(name, default)
 
@@ -322,8 +366,27 @@ class DirectoryCollection:
                 if batch.get("unpaginated"):
                     key += f":{row['row_index']}"
             record_ids.add(key)
-            observed, classification_quote = _classify(self.entity, row)
+            reviewed = self.entity.startswith(("semantic:", "literal:"))
+            judgment = _read_record(self.entity, row, self.goal) if reviewed else None
+            if judgment:
+                observed = "excluded" if judgment.prediction == "nonmatch" else judgment.prediction
+                classification_quote = judgment.evidence
+            else:
+                observed, classification_quote = _classify(self.entity, row)
             entry = {key: row[key] for key in ("name", "category", "description", "quote")}
+            if row.get("context_incomplete"):
+                entry["context_incomplete"] = True
+            if self.entity.startswith("literal:") and "literal_tags" in row:
+                entry["literal_tags"] = row["literal_tags"]
+            if self.entity == "ai chatbots" and membership.adverse(row["quote"]):
+                entry["classification_blocked"] = True
+            if judgment:
+                entry["assessment"] = judgment.method
+                if judgment.findings:
+                    entry["requirements"] = [f.status.value for f in judgment.findings]
+                if observed == "unknown" and (judgment.method != "insufficient"
+                                             or collection_kinds(self.entity) & {"products", "tools"}):
+                    entry["classification_blocked"] = True
             if row.get("topics"):
                 entry["topics"] = row["topics"]
             if self.entity == "table rows":
@@ -335,7 +398,11 @@ class DirectoryCollection:
                 entry["classification_quote"] = classification_quote
             prior = state["records"].get(key)
             if prior:
-                if prior["method"] == "semantic_directory":
+                if ((reviewed or self.entity == "ai chatbots") and any(prior.get(field) != entry.get(field) for field in
+                                     ("quote", "category", "description", "topics", "name", "context_incomplete", "literal_tags"))):
+                    prior.update(classification="unknown", classification_conflict=True)
+                    prior.pop("classification_quote", None)
+                elif prior["method"] == "semantic_directory":
                     if (observed != "unknown" and observed != prior["classification"]) or prior["classification_quote"] not in row["quote"]:
                         prior.update(classification="unknown", classification_conflict=True, method="visible_directory")
                         prior.pop("classification_quote", None)
@@ -480,8 +547,29 @@ class DirectoryCollection:
         return None
 
 
+def _recheck(row, entity, goal):
+    if row.get("classification") == "unknown":
+        return row
+    current = _read_record(entity, row, goal)
+    if row.get("method") == "semantic_directory":
+        valid = (not row.get("classification_blocked") and not collection_kinds(entity) & {"products", "tools"}
+                 and current.method == "insufficient" and row.get("classification_quote")
+                 and row["classification_quote"] in row["quote"])
+    else:
+        valid = (current.prediction == ("nonmatch" if row["classification"] == "excluded" else row["classification"])
+                 and current.evidence == row.get("classification_quote"))
+    if valid and not row.get("classification_conflict"):
+        return row
+    return dict(row, classification="unknown")
+
+
 def directory_result(state, reason=None):
     rows = list(state.get("records", {}).values())
+    entity = state.get("entity", "")
+    if entity.startswith(("semantic:", "literal:")):
+        subject = entity.removeprefix("semantic:")
+        goal = membership.interpret(state.get("objective", subject), subject)
+        rows = [_recheck(row, entity, goal) for row in rows]
     matches = [row for row in rows if row["classification"] == "match"]
     total = state["totals"][0] if len(state.get("totals", [])) == 1 else None
     table = state.get("entity") == "table rows"
