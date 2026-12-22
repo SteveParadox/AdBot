@@ -1,0 +1,9 @@
+# Secondary SQLite check
+
+The cursor-count comparison omits the work performed inside each SQL statement. A full cursor page needs proof of exhaustion, and `EXISTS` can inspect many keys if the stock indexes are separate. Examine this risk after the two-round direct comparison. This diagnostic is supplemental. Preserve all original data and the original acceptance criteria.
+
+Run `sqlwork.py` on the two archived application trees using the disposable direct fixture. Insert rows in descending ID order, ascending ID order and shuffled ID order (Python 3, seed 3267). Confirm actual SQLite row order before observation. Repeat the 100-row CSV and 2,000-row JSON inventories. Add one JSON export of 100 records with two revisions each, where each progress page contains a single record. Keep page authority, lease, database version and publication guards unchanged.
+
+Use SQLite's per-instruction progress handler, scoped by the same exporter stack criterion at statement dispatch. Include instruction callbacks through cursor consumption until the next dispatch or connection check-in. Group SQL that mentions the record table into reads and explicit existence probes, with all other exporter statements grouped separately. Compare raw counts within the same case and order. Callback counts are sensitive to query plans, database builds and row order. They omit Python object construction and service overhead. Do not interpret instrumented durations or estimate production CPU from this probe.
+
+If additional query work offsets the cursor savings for a material input class, consider bounded alternatives that neither move data across page transactions nor remove any control, receipt or version check. A material change to the candidate requires fresh paired verification on the whole original protocol.
