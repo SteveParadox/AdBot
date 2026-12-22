@@ -1,0 +1,627 @@
+{
+  "base": "f59cdf3ba6bd71792080c83c6219ed299bcbaf94",
+  "base_aggregate": {
+    "browser_passed": 26,
+    "browser_total": 26,
+    "by_split": {
+      "development": {
+        "difference": {
+          "duration_us": {
+            "median": 3146,
+            "p95_nearest_rank": 3146
+          },
+          "passed": 1,
+          "total": 1
+        },
+        "fact": {
+          "citation_precision": 1.0,
+          "cited": 2,
+          "duration_us": {
+            "median": 1904,
+            "p95_nearest_rank": 68891
+          },
+          "false_complete": 0,
+          "false_complete_rate": 0.0,
+          "passed": 3,
+          "requested_positive": 1,
+          "supported": 2,
+          "total": 3
+        },
+        "plan": {
+          "duration_us": {
+            "median": 150477.0,
+            "p95_nearest_rank": 299842
+          },
+          "passed": 2,
+          "total": 2
+        },
+        "progress": {
+          "duration_us": {
+            "median": 1527,
+            "p95_nearest_rank": 1527
+          },
+          "passed": 1,
+          "total": 1
+        },
+        "quantity": {
+          "duration_us": {
+            "median": 676,
+            "p95_nearest_rank": 676
+          },
+          "passed": 1,
+          "total": 1
+        },
+        "recall": {
+          "duration_us": {
+            "median": 123745,
+            "p95_nearest_rank": 123745
+          },
+          "mrr_at_3": 1.0,
+          "passed": 1,
+          "recall_at_3": 1.0,
+          "total": 1
+        },
+        "solve": {
+          "duration_us": {
+            "median": 80857,
+            "p95_nearest_rank": 80857
+          },
+          "passed": 1,
+          "total": 1
+        }
+      },
+      "heldout": {
+        "difference": {
+          "duration_us": {
+            "median": 4469,
+            "p95_nearest_rank": 4469
+          },
+          "passed": 1,
+          "total": 1
+        },
+        "extract": {
+          "correct_fields": 3,
+          "coverage": 1.0,
+          "duplicates": 0,
+          "duration_us": {
+            "median": 17800,
+            "p95_nearest_rank": 17800
+          },
+          "expected": 1,
+          "extraneous": 0,
+          "field_accuracy": 1.0,
+          "fields": 3,
+          "matched": 1,
+          "passed": 1,
+          "total": 1
+        },
+        "fact": {
+          "citation_precision": 1.0,
+          "cited": 3,
+          "duration_us": {
+            "median": 13560,
+            "p95_nearest_rank": 78921
+          },
+          "false_complete": 0,
+          "false_complete_rate": 0.0,
+          "passed": 3,
+          "requested_positive": 1,
+          "supported": 3,
+          "total": 3
+        },
+        "history": {
+          "duration_us": {
+            "median": 98833.5,
+            "p95_nearest_rank": 104953
+          },
+          "passed": 2,
+          "total": 2,
+          "with_correct": 2,
+          "without_correct": 1
+        },
+        "plan": {
+          "duration_us": {
+            "median": 2959,
+            "p95_nearest_rank": 260987
+          },
+          "passed": 3,
+          "total": 3
+        },
+        "progress": {
+          "duration_us": {
+            "median": 1429,
+            "p95_nearest_rank": 1429
+          },
+          "passed": 1,
+          "total": 1
+        },
+        "quantity": {
+          "duration_us": {
+            "median": 1829.0,
+            "p95_nearest_rank": 2122
+          },
+          "passed": 2,
+          "total": 2
+        },
+        "recall": {
+          "duration_us": {
+            "median": 219879,
+            "p95_nearest_rank": 219879
+          },
+          "mrr_at_3": 1.0,
+          "passed": 1,
+          "recall_at_3": 1.0,
+          "total": 1
+        },
+        "reuse": {
+          "duration_us": {
+            "median": 1210852,
+            "p95_nearest_rank": 1210852
+          },
+          "passed": 1,
+          "total": 1
+        },
+        "skill": {
+          "duration_us": {
+            "median": 39740,
+            "p95_nearest_rank": 39740
+          },
+          "passed": 1,
+          "total": 1
+        },
+        "solve": {
+          "duration_us": {
+            "median": 16981,
+            "p95_nearest_rank": 192499
+          },
+          "passed": 3,
+          "total": 3
+        }
+      },
+      "validation": {
+        "difference": {
+          "duration_us": {
+            "median": 3202,
+            "p95_nearest_rank": 3202
+          },
+          "passed": 1,
+          "total": 1
+        },
+        "extract": {
+          "correct_fields": 6,
+          "coverage": 1.0,
+          "duplicates": 0,
+          "duration_us": {
+            "median": 15416,
+            "p95_nearest_rank": 15416
+          },
+          "expected": 2,
+          "extraneous": 0,
+          "field_accuracy": 1.0,
+          "fields": 6,
+          "matched": 2,
+          "passed": 1,
+          "total": 1
+        },
+        "fact": {
+          "citation_precision": 1.0,
+          "cited": 5,
+          "duration_us": {
+            "median": 9622.5,
+            "p95_nearest_rank": 56328
+          },
+          "false_complete": 0,
+          "false_complete_rate": 0.0,
+          "passed": 4,
+          "requested_positive": 1,
+          "supported": 5,
+          "total": 4
+        },
+        "history": {
+          "duration_us": {
+            "median": 53904,
+            "p95_nearest_rank": 53904
+          },
+          "passed": 1,
+          "total": 1,
+          "with_correct": 1,
+          "without_correct": 0
+        },
+        "plan": {
+          "duration_us": {
+            "median": 32598,
+            "p95_nearest_rank": 187203
+          },
+          "passed": 3,
+          "total": 3
+        },
+        "progress": {
+          "duration_us": {
+            "median": 1158,
+            "p95_nearest_rank": 1158
+          },
+          "passed": 1,
+          "total": 1
+        },
+        "quantity": {
+          "duration_us": {
+            "median": 1188.0,
+            "p95_nearest_rank": 1404
+          },
+          "passed": 2,
+          "total": 2
+        },
+        "recall": {
+          "duration_us": {
+            "median": 124338,
+            "p95_nearest_rank": 124338
+          },
+          "mrr_at_3": 1.0,
+          "passed": 1,
+          "recall_at_3": 1.0,
+          "total": 1
+        },
+        "skill": {
+          "duration_us": {
+            "median": 13546.0,
+            "p95_nearest_rank": 27041
+          },
+          "passed": 2,
+          "total": 2
+        },
+        "solve": {
+          "duration_us": {
+            "median": 8886,
+            "p95_nearest_rank": 143538
+          },
+          "passed": 3,
+          "total": 3
+        }
+      }
+    },
+    "chromium": "141.0.7390.37",
+    "deterministic_passed": 48,
+    "deterministic_total": 48,
+    "elapsed_s": 87.482,
+    "simulated": {
+      "calls": 8,
+      "count": 4,
+      "elapsed_s": {
+        "median": 1.668,
+        "p95_nearest_rank": 4.372
+      },
+      "input_tokens": 6057,
+      "output_tokens": 856,
+      "tasks_per_execution_second": 0.437,
+      "verified_within_budget": 4
+    }
+  },
+  "candidate": "78030c46d6e5fe96eed39d41d579b6e0eceac12e",
+  "candidate_aggregate": {
+    "browser_passed": 26,
+    "browser_total": 26,
+    "by_split": {
+      "development": {
+        "difference": {
+          "duration_us": {
+            "median": 3927,
+            "p95_nearest_rank": 3927
+          },
+          "passed": 1,
+          "total": 1
+        },
+        "fact": {
+          "citation_precision": 1.0,
+          "cited": 2,
+          "duration_us": {
+            "median": 2483,
+            "p95_nearest_rank": 65470
+          },
+          "false_complete": 0,
+          "false_complete_rate": 0.0,
+          "passed": 3,
+          "requested_positive": 1,
+          "supported": 2,
+          "total": 3
+        },
+        "plan": {
+          "duration_us": {
+            "median": 114549.0,
+            "p95_nearest_rank": 227696
+          },
+          "passed": 2,
+          "total": 2
+        },
+        "progress": {
+          "duration_us": {
+            "median": 858,
+            "p95_nearest_rank": 858
+          },
+          "passed": 1,
+          "total": 1
+        },
+        "quantity": {
+          "duration_us": {
+            "median": 778,
+            "p95_nearest_rank": 778
+          },
+          "passed": 1,
+          "total": 1
+        },
+        "recall": {
+          "duration_us": {
+            "median": 157001,
+            "p95_nearest_rank": 157001
+          },
+          "mrr_at_3": 1.0,
+          "passed": 1,
+          "recall_at_3": 1.0,
+          "total": 1
+        },
+        "solve": {
+          "duration_us": {
+            "median": 94602,
+            "p95_nearest_rank": 94602
+          },
+          "passed": 1,
+          "total": 1
+        }
+      },
+      "heldout": {
+        "difference": {
+          "duration_us": {
+            "median": 3601,
+            "p95_nearest_rank": 3601
+          },
+          "passed": 1,
+          "total": 1
+        },
+        "extract": {
+          "correct_fields": 3,
+          "coverage": 1.0,
+          "duplicates": 0,
+          "duration_us": {
+            "median": 24251,
+            "p95_nearest_rank": 24251
+          },
+          "expected": 1,
+          "extraneous": 0,
+          "field_accuracy": 1.0,
+          "fields": 3,
+          "matched": 1,
+          "passed": 1,
+          "total": 1
+        },
+        "fact": {
+          "citation_precision": 1.0,
+          "cited": 3,
+          "duration_us": {
+            "median": 16418,
+            "p95_nearest_rank": 68469
+          },
+          "false_complete": 0,
+          "false_complete_rate": 0.0,
+          "passed": 3,
+          "requested_positive": 1,
+          "supported": 3,
+          "total": 3
+        },
+        "history": {
+          "duration_us": {
+            "median": 101509.5,
+            "p95_nearest_rank": 117908
+          },
+          "passed": 2,
+          "total": 2,
+          "with_correct": 2,
+          "without_correct": 1
+        },
+        "plan": {
+          "duration_us": {
+            "median": 3155,
+            "p95_nearest_rank": 299289
+          },
+          "passed": 3,
+          "total": 3
+        },
+        "progress": {
+          "duration_us": {
+            "median": 3436,
+            "p95_nearest_rank": 3436
+          },
+          "passed": 1,
+          "total": 1
+        },
+        "quantity": {
+          "duration_us": {
+            "median": 1786.5,
+            "p95_nearest_rank": 2283
+          },
+          "passed": 2,
+          "total": 2
+        },
+        "recall": {
+          "duration_us": {
+            "median": 153689,
+            "p95_nearest_rank": 153689
+          },
+          "mrr_at_3": 1.0,
+          "passed": 1,
+          "recall_at_3": 1.0,
+          "total": 1
+        },
+        "reuse": {
+          "duration_us": {
+            "median": 1205716,
+            "p95_nearest_rank": 1205716
+          },
+          "passed": 1,
+          "total": 1
+        },
+        "skill": {
+          "duration_us": {
+            "median": 33190,
+            "p95_nearest_rank": 33190
+          },
+          "passed": 1,
+          "total": 1
+        },
+        "solve": {
+          "duration_us": {
+            "median": 6110,
+            "p95_nearest_rank": 133360
+          },
+          "passed": 3,
+          "total": 3
+        }
+      },
+      "validation": {
+        "difference": {
+          "duration_us": {
+            "median": 3517,
+            "p95_nearest_rank": 3517
+          },
+          "passed": 1,
+          "total": 1
+        },
+        "extract": {
+          "correct_fields": 6,
+          "coverage": 1.0,
+          "duplicates": 0,
+          "duration_us": {
+            "median": 16064,
+            "p95_nearest_rank": 16064
+          },
+          "expected": 2,
+          "extraneous": 0,
+          "field_accuracy": 1.0,
+          "fields": 6,
+          "matched": 2,
+          "passed": 1,
+          "total": 1
+        },
+        "fact": {
+          "citation_precision": 1.0,
+          "cited": 5,
+          "duration_us": {
+            "median": 10727.0,
+            "p95_nearest_rank": 55960
+          },
+          "false_complete": 0,
+          "false_complete_rate": 0.0,
+          "passed": 4,
+          "requested_positive": 1,
+          "supported": 5,
+          "total": 4
+        },
+        "history": {
+          "duration_us": {
+            "median": 73066,
+            "p95_nearest_rank": 73066
+          },
+          "passed": 1,
+          "total": 1,
+          "with_correct": 1,
+          "without_correct": 0
+        },
+        "plan": {
+          "duration_us": {
+            "median": 33548,
+            "p95_nearest_rank": 197991
+          },
+          "passed": 3,
+          "total": 3
+        },
+        "progress": {
+          "duration_us": {
+            "median": 1410,
+            "p95_nearest_rank": 1410
+          },
+          "passed": 1,
+          "total": 1
+        },
+        "quantity": {
+          "duration_us": {
+            "median": 1363.5,
+            "p95_nearest_rank": 1367
+          },
+          "passed": 2,
+          "total": 2
+        },
+        "recall": {
+          "duration_us": {
+            "median": 136917,
+            "p95_nearest_rank": 136917
+          },
+          "mrr_at_3": 1.0,
+          "passed": 1,
+          "recall_at_3": 1.0,
+          "total": 1
+        },
+        "skill": {
+          "duration_us": {
+            "median": 13749.5,
+            "p95_nearest_rank": 27428
+          },
+          "passed": 2,
+          "total": 2
+        },
+        "solve": {
+          "duration_us": {
+            "median": 10301,
+            "p95_nearest_rank": 164360
+          },
+          "passed": 3,
+          "total": 3
+        }
+      }
+    },
+    "chromium": "141.0.7390.37",
+    "deterministic_passed": 48,
+    "deterministic_total": 48,
+    "elapsed_s": 85.048,
+    "simulated": {
+      "calls": 8,
+      "count": 4,
+      "elapsed_s": {
+        "median": 1.4805,
+        "p95_nearest_rank": 4.344
+      },
+      "input_tokens": 6058,
+      "output_tokens": 856,
+      "tasks_per_execution_second": 0.461,
+      "verified_within_budget": 4
+    }
+  },
+  "configuration": {
+    "billed_cost_usd": 0,
+    "database": "fresh SQLite per split",
+    "history_context_tokens": 600,
+    "model_calls": 0,
+    "plan_steps": 20,
+    "provider": "disabled",
+    "retrieval_limit": 3,
+    "split_timeout_s": 60,
+    "tokens": 0,
+    "vectors": false
+  },
+  "dataset_sha256": "6718f3e5109ef54d0e54b47759143f9ae101d5f91cc22252437e9d669072652d",
+  "harness": {
+    "__init__.py": "78ebc89c5b0361d3e825b947d70cefd4c74d707f47a03bc1a4b2d8883933f352",
+    "__main__.py": "4e9ef056ea204269c298b1c1b8e30762d585bcb22a4e05afabc39ec3bd646140",
+    "browser.py": "c926112cc54084f2d1b5b0a1d9cbd49eb498c9135fe268d86e4202312d5a78da",
+    "grade.py": "94c376cc11eb35934b590a4bca4c73138316f7eb70f61d610c14ba17ee4fae7a",
+    "v1.json": "6718f3e5109ef54d0e54b47759143f9ae101d5f91cc22252437e9d669072652d",
+    "worker.py": "3a2cc453028153511c12719ddea3203443548f8af784d0ab459620ad00e3a199"
+  },
+  "original_sha256": "2a0b84857af479692845c9258a95e796320e6fabe0d5fac9eba770c58e821508",
+  "packages": {
+    "SQLAlchemy": "2.0.44",
+    "playwright": "1.56.0",
+    "pydantic": "2.12.3",
+    "pytest": "8.4.2"
+  },
+  "passed_selected_checks": true,
+  "python": "3.12.14",
+  "utc": "2026-12-22T08:52:01.823282+00:00"
+}

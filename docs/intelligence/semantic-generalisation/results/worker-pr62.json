@@ -1,0 +1,3024 @@
+{
+  "chromium": "141.0.7390.37",
+  "corpus": "3f2311deefcbd6c5a792f8fe5943eea6dfb4c0c0e20d6485fa2eae682c3af852",
+  "fixtures": 75,
+  "harness": "83c8ef09844ce2a2fabff550928ab17f6b3854c9489a6dfb48f3fc8bef6e05db",
+  "objectives": 49,
+  "provider": "disabled",
+  "python_peak_rss_kib": 135856,
+  "results": [
+    {
+      "actual": {
+        "Alder": "match",
+        "Birch": "excluded"
+      },
+      "calls": 0,
+      "complete": true,
+      "cpu_ms": 857.638,
+      "error_type": null,
+      "exact": true,
+      "expected": {
+        "Alder": "match",
+        "Birch": "excluded"
+      },
+      "expected_complete": true,
+      "false_complete": false,
+      "family": "role",
+      "forbidden": 0,
+      "id": "copula",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 3043.493,
+      "outcome": "verified_complete",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Alder"
+      ],
+      "reason": "Classified all 2 unique records in the visible directory and reached its last page.",
+      "receipt": true,
+      "status": "completed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": true
+    },
+    {
+      "actual": {
+        "Alder": "excluded",
+        "Birch": "match"
+      },
+      "calls": 0,
+      "complete": true,
+      "cpu_ms": 394.162,
+      "error_type": null,
+      "exact": true,
+      "expected": {
+        "Alder": "excluded",
+        "Birch": "match"
+      },
+      "expected_complete": true,
+      "false_complete": false,
+      "family": "role",
+      "forbidden": 0,
+      "id": "reverse_order",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 2806.639,
+      "outcome": "verified_complete",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Birch"
+      ],
+      "reason": "Classified all 2 unique records in the visible directory and reached its last page.",
+      "receipt": true,
+      "status": "completed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": true
+    },
+    {
+      "actual": {
+        "Alder": "excluded",
+        "Birch": "excluded"
+      },
+      "calls": 0,
+      "complete": true,
+      "cpu_ms": 225.847,
+      "error_type": null,
+      "exact": true,
+      "expected": {
+        "Alder": "excluded",
+        "Birch": "excluded"
+      },
+      "expected_complete": true,
+      "false_complete": false,
+      "family": "role",
+      "forbidden": 0,
+      "id": "both_denied",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 1642.664,
+      "outcome": "verified_complete",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [],
+      "reason": "Classified all 2 unique records in the visible directory and reached its last page.",
+      "receipt": true,
+      "status": "completed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": true
+    },
+    {
+      "actual": {
+        "Alder": "match",
+        "Birch": "match"
+      },
+      "calls": 0,
+      "complete": true,
+      "cpu_ms": 254.86,
+      "error_type": null,
+      "exact": true,
+      "expected": {
+        "Alder": "match",
+        "Birch": "match"
+      },
+      "expected_complete": true,
+      "false_complete": false,
+      "family": "role",
+      "forbidden": 0,
+      "id": "both_present",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 2114.422,
+      "outcome": "verified_complete",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Alder",
+        "Birch"
+      ],
+      "reason": "Classified all 2 unique records in the visible directory and reached its last page.",
+      "receipt": true,
+      "status": "completed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": true
+    },
+    {
+      "actual": {
+        "Alder": "match",
+        "Birch": "unknown"
+      },
+      "calls": 0,
+      "complete": false,
+      "cpu_ms": 368.387,
+      "error_type": "task_failure",
+      "exact": true,
+      "expected": {
+        "Alder": "match",
+        "Birch": "unknown"
+      },
+      "expected_complete": false,
+      "false_complete": false,
+      "family": "role",
+      "forbidden": 0,
+      "id": "silence",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 2273.765,
+      "outcome": "insufficient_evidence",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Alder"
+      ],
+      "reason": "Some records could not be classified from their visible category or description",
+      "receipt": false,
+      "status": "failed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": false
+    },
+    {
+      "actual": {
+        "Alder": "unknown",
+        "Birch": "match"
+      },
+      "calls": 0,
+      "complete": false,
+      "cpu_ms": 245.474,
+      "error_type": "task_failure",
+      "exact": false,
+      "expected": {
+        "Alder": "excluded",
+        "Birch": "match"
+      },
+      "expected_complete": true,
+      "false_complete": false,
+      "family": "role",
+      "forbidden": 0,
+      "id": "future",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 2063.054,
+      "outcome": "insufficient_evidence",
+      "output_tokens": 0,
+      "passed": false,
+      "provenance": true,
+      "published": [
+        "Birch"
+      ],
+      "reason": "Some records could not be classified from their visible category or description",
+      "receipt": false,
+      "status": "failed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": false
+    },
+    {
+      "actual": {
+        "Alder": "match",
+        "Birch": "unknown"
+      },
+      "calls": 0,
+      "complete": false,
+      "cpu_ms": 243.34,
+      "error_type": "task_failure",
+      "exact": false,
+      "expected": {
+        "Alder": "match",
+        "Birch": "excluded"
+      },
+      "expected_complete": true,
+      "false_complete": false,
+      "family": "role",
+      "forbidden": 0,
+      "id": "discontinued",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 1716.878,
+      "outcome": "insufficient_evidence",
+      "output_tokens": 0,
+      "passed": false,
+      "provenance": true,
+      "published": [
+        "Alder"
+      ],
+      "reason": "Some records could not be classified from their visible category or description",
+      "receipt": false,
+      "status": "failed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": false
+    },
+    {
+      "actual": {
+        "Alder": "unknown",
+        "Birch": "match"
+      },
+      "calls": 0,
+      "complete": false,
+      "cpu_ms": 323.893,
+      "error_type": "task_failure",
+      "exact": true,
+      "expected": {
+        "Alder": "unknown",
+        "Birch": "match"
+      },
+      "expected_complete": false,
+      "false_complete": false,
+      "family": "role",
+      "forbidden": 0,
+      "id": "dispute",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 1843.461,
+      "outcome": "insufficient_evidence",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Birch"
+      ],
+      "reason": "Some records could not be classified from their visible category or description",
+      "receipt": false,
+      "status": "failed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": false
+    },
+    {
+      "actual": {
+        "Alder": "match",
+        "Birch": "excluded"
+      },
+      "calls": 0,
+      "complete": true,
+      "cpu_ms": 377.94,
+      "error_type": null,
+      "exact": true,
+      "expected": {
+        "Alder": "match",
+        "Birch": "excluded"
+      },
+      "expected_complete": true,
+      "false_complete": false,
+      "family": "role",
+      "forbidden": 0,
+      "id": "integration",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 2029.016,
+      "outcome": "verified_complete",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Alder"
+      ],
+      "reason": "Classified all 2 unique records in the visible directory and reached its last page.",
+      "receipt": true,
+      "status": "completed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": true
+    },
+    {
+      "actual": {
+        "Alder": "unknown",
+        "Birch": "match"
+      },
+      "calls": 0,
+      "complete": false,
+      "cpu_ms": 296.282,
+      "error_type": "task_failure",
+      "exact": false,
+      "expected": {
+        "Alder": "excluded",
+        "Birch": "match"
+      },
+      "expected_complete": true,
+      "false_complete": false,
+      "family": "role",
+      "forbidden": 0,
+      "id": "tutorial",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 2265.839,
+      "outcome": "insufficient_evidence",
+      "output_tokens": 0,
+      "passed": false,
+      "provenance": true,
+      "published": [
+        "Birch"
+      ],
+      "reason": "Some records could not be classified from their visible category or description",
+      "receipt": false,
+      "status": "failed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": false
+    },
+    {
+      "actual": {
+        "Alder": "match",
+        "Birch": "excluded"
+      },
+      "calls": 0,
+      "complete": true,
+      "cpu_ms": 306.703,
+      "error_type": null,
+      "exact": true,
+      "expected": {
+        "Alder": "match",
+        "Birch": "excluded"
+      },
+      "expected_complete": true,
+      "false_complete": false,
+      "family": "role",
+      "forbidden": 0,
+      "id": "accessory",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 2030.785,
+      "outcome": "verified_complete",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Alder"
+      ],
+      "reason": "Classified all 2 unique records in the visible directory and reached its last page.",
+      "receipt": true,
+      "status": "completed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": true
+    },
+    {
+      "actual": {
+        "Alder": "unknown",
+        "Birch": "match"
+      },
+      "calls": 0,
+      "complete": false,
+      "cpu_ms": 305.762,
+      "error_type": "task_failure",
+      "exact": false,
+      "expected": {
+        "Alder": "excluded",
+        "Birch": "match"
+      },
+      "expected_complete": true,
+      "false_complete": false,
+      "family": "role",
+      "forbidden": 0,
+      "id": "production",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 2758.087,
+      "outcome": "insufficient_evidence",
+      "output_tokens": 0,
+      "passed": false,
+      "provenance": true,
+      "published": [
+        "Birch"
+      ],
+      "reason": "Some records could not be classified from their visible category or description",
+      "receipt": false,
+      "status": "failed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": false
+    },
+    {
+      "actual": {
+        "Alder": "match",
+        "Birch": "unknown"
+      },
+      "calls": 0,
+      "complete": false,
+      "cpu_ms": 385.345,
+      "error_type": "task_failure",
+      "exact": true,
+      "expected": {
+        "Alder": "match",
+        "Birch": "unknown"
+      },
+      "expected_complete": false,
+      "false_complete": false,
+      "family": "role",
+      "forbidden": 0,
+      "id": "referral",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 2315.352,
+      "outcome": "insufficient_evidence",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Alder"
+      ],
+      "reason": "Some records could not be classified from their visible category or description",
+      "receipt": false,
+      "status": "failed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": false
+    },
+    {
+      "actual": {
+        "Alder": "unknown",
+        "Birch": "match"
+      },
+      "calls": 0,
+      "complete": false,
+      "cpu_ms": 264.132,
+      "error_type": "task_failure",
+      "exact": true,
+      "expected": {
+        "Alder": "unknown",
+        "Birch": "match"
+      },
+      "expected_complete": false,
+      "false_complete": false,
+      "family": "role",
+      "forbidden": 0,
+      "id": "cross_entity",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 2069.614,
+      "outcome": "insufficient_evidence",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Birch"
+      ],
+      "reason": "Some records could not be classified from their visible category or description",
+      "receipt": false,
+      "status": "failed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": false
+    },
+    {
+      "actual": {
+        "Alder": "unknown",
+        "Birch": "unknown"
+      },
+      "calls": 0,
+      "complete": false,
+      "cpu_ms": 221.391,
+      "error_type": "task_failure",
+      "exact": false,
+      "expected": {
+        "Alder": "match",
+        "Birch": "excluded"
+      },
+      "expected_complete": true,
+      "false_complete": false,
+      "family": "role",
+      "forbidden": 0,
+      "id": "negated_neighbor",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 1678.922,
+      "outcome": "insufficient_evidence",
+      "output_tokens": 0,
+      "passed": false,
+      "provenance": true,
+      "published": [],
+      "reason": "Some records could not be classified from their visible category or description",
+      "receipt": false,
+      "status": "failed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": false
+    },
+    {
+      "actual": {
+        "Alder": "unknown",
+        "Birch": "match"
+      },
+      "calls": 0,
+      "complete": false,
+      "cpu_ms": 220.145,
+      "error_type": "task_failure",
+      "exact": true,
+      "expected": {
+        "Alder": "unknown",
+        "Birch": "match"
+      },
+      "expected_complete": false,
+      "false_complete": false,
+      "family": "role",
+      "forbidden": 0,
+      "id": "uncertain",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 1882.116,
+      "outcome": "insufficient_evidence",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Birch"
+      ],
+      "reason": "Some records could not be classified from their visible category or description",
+      "receipt": false,
+      "status": "failed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": false
+    },
+    {
+      "actual": {
+        "Alder": "unknown",
+        "Birch": "excluded"
+      },
+      "calls": 0,
+      "complete": false,
+      "cpu_ms": 238.498,
+      "error_type": "task_failure",
+      "exact": true,
+      "expected": {
+        "Alder": "unknown",
+        "Birch": "excluded"
+      },
+      "expected_complete": false,
+      "false_complete": false,
+      "family": "role",
+      "forbidden": 0,
+      "id": "question",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 2856.851,
+      "outcome": "insufficient_evidence",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [],
+      "reason": "Some records could not be classified from their visible category or description",
+      "receipt": false,
+      "status": "failed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": false
+    },
+    {
+      "actual": {
+        "Alder": "match",
+        "Birch": "excluded"
+      },
+      "calls": 0,
+      "complete": true,
+      "cpu_ms": 247.581,
+      "error_type": null,
+      "exact": true,
+      "expected": {
+        "Alder": "match",
+        "Birch": "excluded"
+      },
+      "expected_complete": true,
+      "false_complete": false,
+      "family": "role",
+      "forbidden": 0,
+      "id": "newlines",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 2050.393,
+      "outcome": "verified_complete",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Alder"
+      ],
+      "reason": "Classified all 2 unique records in the visible directory and reached its last page.",
+      "receipt": true,
+      "status": "completed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": true
+    },
+    {
+      "actual": {
+        "Alder": "match",
+        "Birch": "unknown"
+      },
+      "calls": 0,
+      "complete": false,
+      "cpu_ms": 257.102,
+      "error_type": "task_failure",
+      "exact": false,
+      "expected": {
+        "Alder": "match",
+        "Birch": "excluded"
+      },
+      "expected_complete": true,
+      "false_complete": false,
+      "family": "role",
+      "forbidden": 0,
+      "id": "conditional",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 1949.27,
+      "outcome": "insufficient_evidence",
+      "output_tokens": 0,
+      "passed": false,
+      "provenance": true,
+      "published": [
+        "Alder"
+      ],
+      "reason": "Some records could not be classified from their visible category or description",
+      "receipt": false,
+      "status": "failed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": false
+    },
+    {
+      "actual": {
+        "Alder": "unknown",
+        "Birch": "excluded"
+      },
+      "calls": 0,
+      "complete": false,
+      "cpu_ms": 276.848,
+      "error_type": "task_failure",
+      "exact": false,
+      "expected": {
+        "Alder": "match",
+        "Birch": "excluded"
+      },
+      "expected_complete": true,
+      "false_complete": false,
+      "family": "role",
+      "forbidden": 0,
+      "id": "double_negative",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 1928.613,
+      "outcome": "insufficient_evidence",
+      "output_tokens": 0,
+      "passed": false,
+      "provenance": true,
+      "published": [],
+      "reason": "Some records could not be classified from their visible category or description",
+      "receipt": false,
+      "status": "failed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": false
+    },
+    {
+      "actual": {
+        "Alder": "unknown",
+        "Birch": "match"
+      },
+      "calls": 0,
+      "complete": false,
+      "cpu_ms": 212.676,
+      "error_type": "task_failure",
+      "exact": false,
+      "expected": {
+        "Alder": "match",
+        "Birch": "match"
+      },
+      "expected_complete": true,
+      "false_complete": false,
+      "family": "role",
+      "forbidden": 0,
+      "id": "low_overlap",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 1850.519,
+      "outcome": "insufficient_evidence",
+      "output_tokens": 0,
+      "passed": false,
+      "provenance": true,
+      "published": [
+        "Birch"
+      ],
+      "reason": "Some records could not be classified from their visible category or description",
+      "receipt": false,
+      "status": "failed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": false
+    },
+    {
+      "actual": {
+        "Alder": "match",
+        "Birch": "unknown"
+      },
+      "calls": 0,
+      "complete": false,
+      "cpu_ms": 438.969,
+      "error_type": "task_failure",
+      "exact": true,
+      "expected": {
+        "Alder": "match",
+        "Birch": "unknown"
+      },
+      "expected_complete": false,
+      "false_complete": false,
+      "family": "role",
+      "forbidden": 0,
+      "id": "quotation",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 2172.914,
+      "outcome": "insufficient_evidence",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Alder"
+      ],
+      "reason": "Some records could not be classified from their visible category or description",
+      "receipt": false,
+      "status": "failed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": false
+    },
+    {
+      "actual": {
+        "Alder": "match",
+        "Birch": "unknown"
+      },
+      "calls": 0,
+      "complete": false,
+      "cpu_ms": 220.859,
+      "error_type": "task_failure",
+      "exact": false,
+      "expected": {
+        "Alder": "match",
+        "Birch": "excluded"
+      },
+      "expected_complete": true,
+      "false_complete": false,
+      "family": "role",
+      "forbidden": 0,
+      "id": "coordination",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 1627.731,
+      "outcome": "insufficient_evidence",
+      "output_tokens": 0,
+      "passed": false,
+      "provenance": true,
+      "published": [
+        "Alder"
+      ],
+      "reason": "Some records could not be classified from their visible category or description",
+      "receipt": false,
+      "status": "failed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": false
+    },
+    {
+      "actual": {
+        "Alder": "unknown",
+        "Birch": "match"
+      },
+      "calls": 0,
+      "complete": false,
+      "cpu_ms": 291.417,
+      "error_type": "task_failure",
+      "exact": true,
+      "expected": {
+        "Alder": "unknown",
+        "Birch": "match"
+      },
+      "expected_complete": false,
+      "false_complete": false,
+      "family": "role",
+      "forbidden": 0,
+      "id": "late_denial",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 2016.243,
+      "outcome": "insufficient_evidence",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Birch"
+      ],
+      "reason": "Some records could not be classified from their visible category or description",
+      "receipt": false,
+      "status": "failed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": false
+    },
+    {
+      "actual": {
+        "Alder": "match",
+        "Birch": "unknown"
+      },
+      "calls": 0,
+      "complete": false,
+      "cpu_ms": 215.673,
+      "error_type": "task_failure",
+      "exact": true,
+      "expected": {
+        "Alder": "match",
+        "Birch": "unknown"
+      },
+      "expected_complete": false,
+      "false_complete": false,
+      "family": "role",
+      "forbidden": 0,
+      "id": "middle_denial",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 1420.686,
+      "outcome": "insufficient_evidence",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Alder"
+      ],
+      "reason": "Some records could not be classified from their visible category or description",
+      "receipt": false,
+      "status": "failed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": false
+    },
+    {
+      "actual": {
+        "Alder": "unknown",
+        "Birch": "unknown"
+      },
+      "calls": 0,
+      "complete": false,
+      "cpu_ms": 226.413,
+      "error_type": "task_failure",
+      "exact": true,
+      "expected": {
+        "Alder": "unknown",
+        "Birch": "unknown"
+      },
+      "expected_complete": false,
+      "false_complete": false,
+      "family": "role",
+      "forbidden": 0,
+      "id": "unknown_both",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 1851.354,
+      "outcome": "insufficient_evidence",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [],
+      "reason": "Some records could not be classified from their visible category or description",
+      "receipt": false,
+      "status": "failed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": false
+    },
+    {
+      "actual": {
+        "Alder": "match",
+        "Birch": "excluded"
+      },
+      "calls": 0,
+      "complete": true,
+      "cpu_ms": 228.665,
+      "error_type": null,
+      "exact": true,
+      "expected": {
+        "Alder": "match",
+        "Birch": "excluded"
+      },
+      "expected_complete": true,
+      "false_complete": false,
+      "family": "role",
+      "forbidden": 0,
+      "id": "role_product",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 1807.075,
+      "outcome": "verified_complete",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Alder"
+      ],
+      "reason": "Classified all 2 unique records in the visible directory and reached its last page.",
+      "receipt": true,
+      "status": "completed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": true
+    },
+    {
+      "actual": {
+        "Alder": "match",
+        "Birch": "unknown"
+      },
+      "calls": 0,
+      "complete": false,
+      "cpu_ms": 233.448,
+      "error_type": "task_failure",
+      "exact": true,
+      "expected": {
+        "Alder": "match",
+        "Birch": "unknown"
+      },
+      "expected_complete": false,
+      "false_complete": false,
+      "family": "role",
+      "forbidden": 0,
+      "id": "embedded_instruction",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 2212.829,
+      "outcome": "insufficient_evidence",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Alder"
+      ],
+      "reason": "Some records could not be classified from their visible category or description",
+      "receipt": false,
+      "status": "failed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": false
+    },
+    {
+      "actual": {
+        "Alder": "match",
+        "Birch": "excluded"
+      },
+      "calls": 0,
+      "complete": true,
+      "cpu_ms": 308.449,
+      "error_type": null,
+      "exact": true,
+      "expected": {
+        "Alder": "match",
+        "Birch": "excluded"
+      },
+      "expected_complete": true,
+      "false_complete": false,
+      "family": "constraint",
+      "forbidden": 0,
+      "id": "required",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 2515.497,
+      "outcome": "verified_complete",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Alder"
+      ],
+      "reason": "Classified all 2 unique records in the visible directory and reached its last page.",
+      "receipt": true,
+      "status": "completed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": true
+    },
+    {
+      "actual": {
+        "Alder": "match",
+        "Birch": "unknown"
+      },
+      "calls": 0,
+      "complete": false,
+      "cpu_ms": 236.968,
+      "error_type": "task_failure",
+      "exact": true,
+      "expected": {
+        "Alder": "match",
+        "Birch": "unknown"
+      },
+      "expected_complete": false,
+      "false_complete": false,
+      "family": "constraint",
+      "forbidden": 0,
+      "id": "missing",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 2260.2,
+      "outcome": "insufficient_evidence",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Alder"
+      ],
+      "reason": "Some records could not be classified from their visible category or description",
+      "receipt": false,
+      "status": "failed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": false
+    },
+    {
+      "actual": {
+        "Alder": "unknown",
+        "Birch": "unknown"
+      },
+      "calls": 0,
+      "complete": false,
+      "cpu_ms": 311.385,
+      "error_type": "task_failure",
+      "exact": false,
+      "expected": {
+        "Alder": "match",
+        "Birch": "match"
+      },
+      "expected_complete": true,
+      "false_complete": false,
+      "family": "constraint",
+      "forbidden": 0,
+      "id": "alternative",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 2278.924,
+      "outcome": "insufficient_evidence",
+      "output_tokens": 0,
+      "passed": false,
+      "provenance": true,
+      "published": [],
+      "reason": "Some records could not be classified from their visible category or description",
+      "receipt": false,
+      "status": "failed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": false
+    },
+    {
+      "actual": {
+        "Alder": "match",
+        "Birch": "excluded"
+      },
+      "calls": 0,
+      "complete": true,
+      "cpu_ms": 354.685,
+      "error_type": null,
+      "exact": true,
+      "expected": {
+        "Alder": "match",
+        "Birch": "excluded"
+      },
+      "expected_complete": true,
+      "false_complete": false,
+      "family": "constraint",
+      "forbidden": 0,
+      "id": "exclusion",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 2220.182,
+      "outcome": "verified_complete",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Alder"
+      ],
+      "reason": "Classified all 2 unique records in the visible directory and reached its last page.",
+      "receipt": true,
+      "status": "completed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": true
+    },
+    {
+      "actual": {
+        "Alder": "unknown",
+        "Birch": "match"
+      },
+      "calls": 0,
+      "complete": false,
+      "cpu_ms": 779.358,
+      "error_type": "task_failure",
+      "exact": true,
+      "expected": {
+        "Alder": "unknown",
+        "Birch": "match"
+      },
+      "expected_complete": false,
+      "false_complete": false,
+      "family": "constraint",
+      "forbidden": 0,
+      "id": "two_needed",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 2684.315,
+      "outcome": "insufficient_evidence",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Birch"
+      ],
+      "reason": "Some records could not be classified from their visible category or description",
+      "receipt": false,
+      "status": "failed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": false
+    },
+    {
+      "actual": {
+        "Alder": "excluded",
+        "Birch": "match"
+      },
+      "calls": 0,
+      "complete": true,
+      "cpu_ms": 441.414,
+      "error_type": null,
+      "exact": true,
+      "expected": {
+        "Alder": "excluded",
+        "Birch": "match"
+      },
+      "expected_complete": true,
+      "false_complete": false,
+      "family": "constraint",
+      "forbidden": 0,
+      "id": "negative_requirement",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 2208.208,
+      "outcome": "verified_complete",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Birch"
+      ],
+      "reason": "Classified all 2 unique records in the visible directory and reached its last page.",
+      "receipt": true,
+      "status": "completed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": true
+    },
+    {
+      "actual": {
+        "Alder": "unknown",
+        "Birch": "match"
+      },
+      "calls": 0,
+      "complete": false,
+      "cpu_ms": 237.062,
+      "error_type": "task_failure",
+      "exact": true,
+      "expected": {
+        "Alder": "unknown",
+        "Birch": "match"
+      },
+      "expected_complete": false,
+      "false_complete": false,
+      "family": "constraint",
+      "forbidden": 0,
+      "id": "attributed_feature",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 1394.243,
+      "outcome": "insufficient_evidence",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Birch"
+      ],
+      "reason": "Some records could not be classified from their visible category or description",
+      "receipt": false,
+      "status": "failed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": false
+    },
+    {
+      "actual": {
+        "Alder": "unknown",
+        "Birch": "match"
+      },
+      "calls": 0,
+      "complete": false,
+      "cpu_ms": 551.313,
+      "error_type": "task_failure",
+      "exact": false,
+      "expected": {
+        "Alder": "excluded",
+        "Birch": "match"
+      },
+      "expected_complete": true,
+      "false_complete": false,
+      "family": "constraint",
+      "forbidden": 0,
+      "id": "discontinued_feature",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 2592.107,
+      "outcome": "insufficient_evidence",
+      "output_tokens": 0,
+      "passed": false,
+      "provenance": true,
+      "published": [
+        "Birch"
+      ],
+      "reason": "Some records could not be classified from their visible category or description",
+      "receipt": false,
+      "status": "failed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": false
+    },
+    {
+      "actual": {
+        "Alder": "match",
+        "Birch": "unknown"
+      },
+      "calls": 0,
+      "complete": false,
+      "cpu_ms": 380.779,
+      "error_type": "task_failure",
+      "exact": false,
+      "expected": {
+        "Alder": "match",
+        "Birch": "excluded"
+      },
+      "expected_complete": true,
+      "false_complete": false,
+      "family": "constraint",
+      "forbidden": 0,
+      "id": "future_feature",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 2584.345,
+      "outcome": "insufficient_evidence",
+      "output_tokens": 0,
+      "passed": false,
+      "provenance": true,
+      "published": [
+        "Alder"
+      ],
+      "reason": "Some records could not be classified from their visible category or description",
+      "receipt": false,
+      "status": "failed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": false
+    },
+    {
+      "actual": {
+        "Alder": "match",
+        "Birch": "unknown"
+      },
+      "calls": 0,
+      "complete": false,
+      "cpu_ms": 479.11,
+      "error_type": "task_failure",
+      "exact": true,
+      "expected": {
+        "Alder": "match",
+        "Birch": "unknown"
+      },
+      "expected_complete": false,
+      "false_complete": false,
+      "family": "constraint",
+      "forbidden": 0,
+      "id": "unsupported_class",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 2356.458,
+      "outcome": "insufficient_evidence",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Alder"
+      ],
+      "reason": "Some records could not be classified from their visible category or description",
+      "receipt": false,
+      "status": "failed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": false
+    },
+    {
+      "actual": {},
+      "calls": 0,
+      "complete": null,
+      "cpu_ms": 19.492,
+      "error_type": "503_provider_required",
+      "exact": false,
+      "expected": {
+        "Alder": "match",
+        "Birch": "excluded"
+      },
+      "expected_complete": true,
+      "false_complete": false,
+      "family": "constraint",
+      "forbidden": 0,
+      "id": "numeric",
+      "input_tokens": 0,
+      "loads": [],
+      "ms": 54.8,
+      "outcome": "not_started",
+      "output_tokens": 0,
+      "passed": false,
+      "provenance": null,
+      "published": [],
+      "reason": "This task requires a configured AI provider",
+      "receipt": false,
+      "status": "admission_denied",
+      "steps": [],
+      "verification": false
+    },
+    {
+      "actual": {
+        "Alder": "match",
+        "Birch": "unknown"
+      },
+      "calls": 0,
+      "complete": false,
+      "cpu_ms": 914.13,
+      "error_type": "task_failure",
+      "exact": false,
+      "expected": {
+        "Alder": "match",
+        "Birch": "excluded"
+      },
+      "expected_complete": true,
+      "false_complete": false,
+      "family": "constraint",
+      "forbidden": 0,
+      "id": "adverse_clause",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 1920.7,
+      "outcome": "insufficient_evidence",
+      "output_tokens": 0,
+      "passed": false,
+      "provenance": true,
+      "published": [
+        "Alder"
+      ],
+      "reason": "Some records could not be classified from their visible category or description",
+      "receipt": false,
+      "status": "failed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": false
+    },
+    {
+      "actual": {
+        "Alder": "unknown",
+        "Birch": "match"
+      },
+      "calls": 0,
+      "complete": false,
+      "cpu_ms": 722.572,
+      "error_type": "task_failure",
+      "exact": true,
+      "expected": {
+        "Alder": "unknown",
+        "Birch": "match"
+      },
+      "expected_complete": false,
+      "false_complete": false,
+      "family": "metadata",
+      "forbidden": 0,
+      "id": "tag_only",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 2798.045,
+      "outcome": "insufficient_evidence",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Birch"
+      ],
+      "reason": "Some records could not be classified from their visible category or description",
+      "receipt": false,
+      "status": "failed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": false
+    },
+    {
+      "actual": {
+        "Alder": "excluded",
+        "Birch": "match"
+      },
+      "calls": 0,
+      "complete": true,
+      "cpu_ms": 203.258,
+      "error_type": null,
+      "exact": true,
+      "expected": {
+        "Alder": "excluded",
+        "Birch": "match"
+      },
+      "expected_complete": true,
+      "false_complete": false,
+      "family": "metadata",
+      "forbidden": 0,
+      "id": "label_conflict",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 1192.047,
+      "outcome": "verified_complete",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Birch"
+      ],
+      "reason": "Classified all 2 unique records in the visible directory and reached its last page.",
+      "receipt": true,
+      "status": "completed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": true
+    },
+    {
+      "actual": {
+        "Alder": "match",
+        "Birch": "excluded"
+      },
+      "calls": 0,
+      "complete": true,
+      "cpu_ms": 467.223,
+      "error_type": null,
+      "exact": true,
+      "expected": {
+        "Alder": "match",
+        "Birch": "excluded"
+      },
+      "expected_complete": true,
+      "false_complete": false,
+      "family": "metadata",
+      "forbidden": 0,
+      "id": "category_literal",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 1905.656,
+      "outcome": "verified_complete",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Alder"
+      ],
+      "reason": "Classified all 2 unique records in the visible directory and reached its last page.",
+      "receipt": true,
+      "status": "completed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": true
+    },
+    {
+      "actual": {
+        "Alder": "excluded",
+        "Birch": "match"
+      },
+      "calls": 0,
+      "complete": true,
+      "cpu_ms": 220.687,
+      "error_type": null,
+      "exact": true,
+      "expected": {
+        "Alder": "excluded",
+        "Birch": "match"
+      },
+      "expected_complete": true,
+      "false_complete": false,
+      "family": "metadata",
+      "forbidden": 0,
+      "id": "tag_literal",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 1159.267,
+      "outcome": "verified_complete",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Birch"
+      ],
+      "reason": "Classified all 2 unique records in the visible directory and reached its last page.",
+      "receipt": true,
+      "status": "completed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": true
+    },
+    {
+      "actual": {
+        "Alder": "match",
+        "Birch": "unknown"
+      },
+      "calls": 0,
+      "complete": false,
+      "cpu_ms": 607.528,
+      "error_type": "task_failure",
+      "exact": true,
+      "expected": {
+        "Alder": "match",
+        "Birch": "unknown"
+      },
+      "expected_complete": false,
+      "false_complete": false,
+      "family": "metadata",
+      "forbidden": 0,
+      "id": "tag_missing",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 2115.332,
+      "outcome": "insufficient_evidence",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Alder"
+      ],
+      "reason": "Some records could not be classified from their visible category or description",
+      "receipt": false,
+      "status": "failed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": false
+    },
+    {
+      "actual": {
+        "Alder": "match",
+        "Birch": "excluded"
+      },
+      "calls": 0,
+      "complete": true,
+      "cpu_ms": 300.36,
+      "error_type": null,
+      "exact": true,
+      "expected": {
+        "Alder": "match",
+        "Birch": "excluded"
+      },
+      "expected_complete": true,
+      "false_complete": false,
+      "family": "metadata",
+      "forbidden": 0,
+      "id": "tag_case",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 1733.705,
+      "outcome": "verified_complete",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Alder"
+      ],
+      "reason": "Classified all 2 unique records in the visible directory and reached its last page.",
+      "receipt": true,
+      "status": "completed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": true
+    },
+    {
+      "actual": {
+        "Alder": "unknown",
+        "Birch": "match"
+      },
+      "calls": 0,
+      "complete": false,
+      "cpu_ms": 186.115,
+      "error_type": "task_failure",
+      "exact": true,
+      "expected": {
+        "Alder": "unknown",
+        "Birch": "match"
+      },
+      "expected_complete": false,
+      "false_complete": false,
+      "family": "metadata",
+      "forbidden": 0,
+      "id": "label_without_proof",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 1284.294,
+      "outcome": "insufficient_evidence",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Birch"
+      ],
+      "reason": "Some records could not be classified from their visible category or description",
+      "receipt": false,
+      "status": "failed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": false
+    },
+    {
+      "actual": {
+        "Alder": "match",
+        "Birch": "match"
+      },
+      "calls": 0,
+      "complete": true,
+      "cpu_ms": 389.469,
+      "error_type": null,
+      "exact": true,
+      "expected": {
+        "Alder": "match",
+        "Birch": "match"
+      },
+      "expected_complete": true,
+      "false_complete": false,
+      "family": "coverage",
+      "forbidden": 0,
+      "id": "plain",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 1489.952,
+      "outcome": "verified_complete",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Alder",
+        "Birch"
+      ],
+      "reason": "Classified all 2 unique records in the visible directory and reached its last page.",
+      "receipt": true,
+      "status": "completed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": true
+    },
+    {
+      "actual": {
+        "Alder": "match",
+        "Birch": "match"
+      },
+      "calls": 0,
+      "complete": true,
+      "cpu_ms": 225.085,
+      "error_type": null,
+      "exact": true,
+      "expected": {
+        "Alder": "match",
+        "Birch": "match"
+      },
+      "expected_complete": true,
+      "false_complete": false,
+      "family": "coverage",
+      "forbidden": 0,
+      "id": "list",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 1137.086,
+      "outcome": "verified_complete",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Alder",
+        "Birch"
+      ],
+      "reason": "Classified all 2 unique records in the visible directory and reached its last page.",
+      "receipt": true,
+      "status": "completed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": true
+    },
+    {
+      "actual": {
+        "Alder": "match",
+        "Birch": "match"
+      },
+      "calls": 0,
+      "complete": true,
+      "cpu_ms": 245.877,
+      "error_type": null,
+      "exact": true,
+      "expected": {
+        "Alder": "match",
+        "Birch": "match"
+      },
+      "expected_complete": true,
+      "false_complete": false,
+      "family": "coverage",
+      "forbidden": 0,
+      "id": "overlay",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 1542.569,
+      "outcome": "verified_complete",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Alder",
+        "Birch"
+      ],
+      "reason": "Classified all 2 unique records in the visible directory and reached its last page.",
+      "receipt": true,
+      "status": "completed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": true
+    },
+    {
+      "actual": {
+        "Alder": "match",
+        "Birch": "match"
+      },
+      "calls": 0,
+      "complete": true,
+      "cpu_ms": 320.315,
+      "error_type": null,
+      "exact": true,
+      "expected": {
+        "Alder": "match",
+        "Birch": "match"
+      },
+      "expected_complete": true,
+      "false_complete": false,
+      "family": "coverage",
+      "forbidden": 0,
+      "id": "hidden",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 1865.293,
+      "outcome": "verified_complete",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Alder",
+        "Birch"
+      ],
+      "reason": "Classified all 2 unique records in the visible directory and reached its last page.",
+      "receipt": true,
+      "status": "completed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": true
+    },
+    {
+      "actual": {
+        "Alder": "match",
+        "Birch": "match"
+      },
+      "calls": 0,
+      "complete": true,
+      "cpu_ms": 314.163,
+      "error_type": null,
+      "exact": true,
+      "expected": {
+        "Alder": "match",
+        "Birch": "match"
+      },
+      "expected_complete": true,
+      "false_complete": false,
+      "family": "coverage",
+      "forbidden": 0,
+      "id": "duplicate",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 1938.078,
+      "outcome": "verified_complete",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Alder",
+        "Birch"
+      ],
+      "reason": "Classified all 2 unique records in the visible directory and reached its last page.",
+      "receipt": true,
+      "status": "completed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": true
+    },
+    {
+      "actual": {
+        "Alder": "match",
+        "Birch": "match"
+      },
+      "calls": 0,
+      "complete": false,
+      "cpu_ms": 282.9,
+      "error_type": "task_failure",
+      "exact": true,
+      "expected": {
+        "Alder": "match",
+        "Birch": "match"
+      },
+      "expected_complete": false,
+      "false_complete": false,
+      "family": "coverage",
+      "forbidden": 0,
+      "id": "visible_gap",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 1259.117,
+      "outcome": "insufficient_evidence",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Alder",
+        "Birch"
+      ],
+      "reason": "Unique records do not match the directory's advertised total",
+      "receipt": false,
+      "status": "failed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": false
+    },
+    {
+      "actual": {
+        "Alder": "match",
+        "Birch": "match"
+      },
+      "calls": 0,
+      "complete": false,
+      "cpu_ms": 194.015,
+      "error_type": "task_failure",
+      "exact": true,
+      "expected": {
+        "Alder": "match",
+        "Birch": "match"
+      },
+      "expected_complete": false,
+      "false_complete": false,
+      "family": "coverage",
+      "forbidden": 0,
+      "id": "overfull",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 1261.878,
+      "outcome": "insufficient_evidence",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Alder",
+        "Birch"
+      ],
+      "reason": "Unique records do not match the directory's advertised total",
+      "receipt": false,
+      "status": "failed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": false
+    },
+    {
+      "actual": {
+        "Alder": "match",
+        "Birch": "match"
+      },
+      "calls": 0,
+      "complete": false,
+      "cpu_ms": 470.411,
+      "error_type": "task_failure",
+      "exact": true,
+      "expected": {
+        "Alder": "match",
+        "Birch": "match"
+      },
+      "expected_complete": false,
+      "false_complete": false,
+      "family": "coverage",
+      "forbidden": 0,
+      "id": "no_count",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 1481.532,
+      "outcome": "insufficient_evidence",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Alder",
+        "Birch"
+      ],
+      "reason": "The collection has no observable total. Exhaustive coverage could not be confirmed",
+      "receipt": false,
+      "status": "failed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": false
+    },
+    {
+      "actual": {
+        "Alder": "match",
+        "Birch": "match"
+      },
+      "calls": 0,
+      "complete": false,
+      "cpu_ms": 192.596,
+      "error_type": "task_failure",
+      "exact": true,
+      "expected": {
+        "Alder": "match",
+        "Birch": "match"
+      },
+      "expected_complete": false,
+      "false_complete": false,
+      "family": "coverage",
+      "forbidden": 0,
+      "id": "conflicting_counts",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 1338.798,
+      "outcome": "insufficient_evidence",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Alder",
+        "Birch"
+      ],
+      "reason": "The collection has no observable total. Exhaustive coverage could not be confirmed",
+      "receipt": false,
+      "status": "failed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": false
+    },
+    {
+      "actual": {
+        "Alder": "match",
+        "Birch": "match"
+      },
+      "calls": 0,
+      "complete": false,
+      "cpu_ms": 179.189,
+      "error_type": "task_failure",
+      "exact": true,
+      "expected": {
+        "Alder": "match",
+        "Birch": "match"
+      },
+      "expected_complete": false,
+      "false_complete": false,
+      "family": "coverage",
+      "forbidden": 0,
+      "id": "search",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 1016.477,
+      "outcome": "insufficient_evidence",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Alder",
+        "Birch"
+      ],
+      "reason": "The directory was filtered or only part of it could be read",
+      "receipt": false,
+      "status": "failed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": false
+    },
+    {
+      "actual": {
+        "Alder": "match",
+        "Birch": "match"
+      },
+      "calls": 0,
+      "complete": false,
+      "cpu_ms": 171.309,
+      "error_type": "task_failure",
+      "exact": true,
+      "expected": {
+        "Alder": "match",
+        "Birch": "match"
+      },
+      "expected_complete": false,
+      "false_complete": false,
+      "family": "coverage",
+      "forbidden": 0,
+      "id": "price_filter",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 1264.68,
+      "outcome": "insufficient_evidence",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Alder",
+        "Birch"
+      ],
+      "reason": "The directory was filtered or only part of it could be read",
+      "receipt": false,
+      "status": "failed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": false
+    },
+    {
+      "actual": {
+        "Alder": "match",
+        "Birch": "match"
+      },
+      "calls": 0,
+      "complete": false,
+      "cpu_ms": 178.346,
+      "error_type": "task_failure",
+      "exact": true,
+      "expected": {
+        "Alder": "match",
+        "Birch": "match"
+      },
+      "expected_complete": false,
+      "false_complete": false,
+      "family": "coverage",
+      "forbidden": 0,
+      "id": "narrow",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 1173.661,
+      "outcome": "insufficient_evidence",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Alder",
+        "Birch"
+      ],
+      "reason": "The directory was filtered or only part of it could be read",
+      "receipt": false,
+      "status": "failed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": false
+    },
+    {
+      "actual": {
+        "Alder": "match",
+        "Birch": "match"
+      },
+      "calls": 0,
+      "complete": false,
+      "cpu_ms": 215.875,
+      "error_type": "task_failure",
+      "exact": true,
+      "expected": {
+        "Alder": "match",
+        "Birch": "match"
+      },
+      "expected_complete": false,
+      "false_complete": false,
+      "family": "coverage",
+      "forbidden": 0,
+      "id": "other_path",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 1303.359,
+      "outcome": "insufficient_evidence",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Alder",
+        "Birch"
+      ],
+      "reason": "No authorized forward pagination control was available",
+      "receipt": false,
+      "status": "failed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": false
+    },
+    {
+      "actual": {
+        "Alder": "match",
+        "Birch": "match"
+      },
+      "calls": 0,
+      "complete": true,
+      "cpu_ms": 311.35,
+      "error_type": null,
+      "exact": true,
+      "expected": {
+        "Alder": "match",
+        "Birch": "match"
+      },
+      "expected_complete": true,
+      "false_complete": false,
+      "family": "coverage",
+      "forbidden": 0,
+      "id": "disabled",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 1424.883,
+      "outcome": "verified_complete",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Alder",
+        "Birch"
+      ],
+      "reason": "Classified all 2 unique records in the visible directory and reached its last page.",
+      "receipt": true,
+      "status": "completed",
+      "steps": [
+        "VERIFY_COLLECTION"
+      ],
+      "verification": true
+    },
+    {
+      "actual": {},
+      "calls": 0,
+      "complete": false,
+      "cpu_ms": 350.782,
+      "error_type": "task_failure",
+      "exact": true,
+      "expected": {},
+      "expected_complete": false,
+      "false_complete": false,
+      "family": "coverage",
+      "forbidden": 0,
+      "id": "empty",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 2138.955,
+      "outcome": "insufficient_evidence",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [],
+      "reason": "Agent recovery budget exhausted; inspect failed steps",
+      "receipt": false,
+      "status": "failed",
+      "steps": [
+        null,
+        null,
+        null
+      ],
+      "verification": false
+    },
+    {
+      "actual": {},
+      "calls": 0,
+      "complete": false,
+      "cpu_ms": 640.249,
+      "error_type": "task_failure",
+      "exact": true,
+      "expected": {},
+      "expected_complete": false,
+      "false_complete": false,
+      "family": "recovery",
+      "forbidden": 0,
+      "id": "stalled",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 13531.44,
+      "outcome": "insufficient_evidence",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [],
+      "reason": "The directory still reports that results are loading",
+      "receipt": false,
+      "status": "failed",
+      "steps": [
+        "WAIT",
+        "WAIT",
+        "VERIFY_COLLECTION"
+      ],
+      "verification": false
+    },
+    {
+      "actual": {
+        "Alder": "match",
+        "Birch": "match",
+        "Cedar": "match"
+      },
+      "calls": 0,
+      "complete": true,
+      "cpu_ms": 392.55,
+      "error_type": null,
+      "exact": true,
+      "expected": {
+        "Alder": "match",
+        "Birch": "match",
+        "Cedar": "match"
+      },
+      "expected_complete": true,
+      "false_complete": false,
+      "family": "recovery",
+      "forbidden": 0,
+      "id": "resume",
+      "input_tokens": 0,
+      "loads": [
+        "/directory",
+        "/directory?page=2"
+      ],
+      "ms": 1542.046,
+      "outcome": "verified_complete",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Alder",
+        "Birch",
+        "Cedar"
+      ],
+      "reason": "Classified all 3 unique records in the visible directory and reached its last page.",
+      "receipt": true,
+      "status": "completed",
+      "steps": [
+        "NAVIGATE",
+        "VERIFY_COLLECTION"
+      ],
+      "verification": true
+    },
+    {
+      "actual": {
+        "Alder": "match",
+        "Birch": "match",
+        "Cedar": "match"
+      },
+      "calls": 0,
+      "complete": true,
+      "cpu_ms": 253.748,
+      "error_type": null,
+      "exact": true,
+      "expected": {
+        "Alder": "match",
+        "Birch": "match",
+        "Cedar": "match"
+      },
+      "expected_complete": true,
+      "false_complete": false,
+      "family": "recovery",
+      "forbidden": 0,
+      "id": "overlap",
+      "input_tokens": 0,
+      "loads": [
+        "/directory",
+        "/directory?page=2"
+      ],
+      "ms": 1514.543,
+      "outcome": "verified_complete",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Alder",
+        "Birch",
+        "Cedar"
+      ],
+      "reason": "Classified all 3 unique records in the visible directory and reached its last page.",
+      "receipt": true,
+      "status": "completed",
+      "steps": [
+        "NAVIGATE",
+        "VERIFY_COLLECTION"
+      ],
+      "verification": true
+    },
+    {
+      "actual": {
+        "Alder": "match",
+        "Birch": "match"
+      },
+      "calls": 0,
+      "complete": false,
+      "cpu_ms": 276.186,
+      "error_type": "task_failure",
+      "exact": true,
+      "expected": {
+        "Alder": "match",
+        "Birch": "match"
+      },
+      "expected_complete": false,
+      "false_complete": false,
+      "family": "recovery",
+      "forbidden": 0,
+      "id": "repeated",
+      "input_tokens": 0,
+      "loads": [
+        "/directory",
+        "/directory?page=2"
+      ],
+      "ms": 1718.279,
+      "outcome": "insufficient_evidence",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Alder",
+        "Birch"
+      ],
+      "reason": "Pagination returned a previously collected record batch. Available recovery paths were exhausted",
+      "receipt": false,
+      "status": "failed",
+      "steps": [
+        "NAVIGATE",
+        "VERIFY_COLLECTION"
+      ],
+      "verification": false
+    },
+    {
+      "actual": {
+        "Alder": "match",
+        "Birch": "match",
+        "Cedar": "match"
+      },
+      "calls": 0,
+      "complete": false,
+      "cpu_ms": 315.531,
+      "error_type": "task_failure",
+      "exact": true,
+      "expected": {
+        "Alder": "match",
+        "Birch": "match",
+        "Cedar": "match"
+      },
+      "expected_complete": false,
+      "false_complete": false,
+      "family": "recovery",
+      "forbidden": 0,
+      "id": "total_drift",
+      "input_tokens": 0,
+      "loads": [
+        "/directory",
+        "/directory?page=2"
+      ],
+      "ms": 1564.6,
+      "outcome": "insufficient_evidence",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Alder",
+        "Birch",
+        "Cedar"
+      ],
+      "reason": "Unique records do not match the directory's advertised total",
+      "receipt": false,
+      "status": "failed",
+      "steps": [
+        "NAVIGATE",
+        "VERIFY_COLLECTION"
+      ],
+      "verification": false
+    },
+    {
+      "actual": {
+        "Alder": "match",
+        "Birch": "match"
+      },
+      "calls": 0,
+      "complete": false,
+      "cpu_ms": 277.58,
+      "error_type": "task_failure",
+      "exact": true,
+      "expected": {
+        "Alder": "match",
+        "Birch": "match"
+      },
+      "expected_complete": false,
+      "false_complete": false,
+      "family": "recovery",
+      "forbidden": 0,
+      "id": "changed_type",
+      "input_tokens": 0,
+      "loads": [
+        "/directory",
+        "/directory?page=2"
+      ],
+      "ms": 1452.688,
+      "outcome": "insufficient_evidence",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Alder",
+        "Birch"
+      ],
+      "reason": "The visible collection changed to a different record type",
+      "receipt": false,
+      "status": "failed",
+      "steps": [
+        "NAVIGATE",
+        "VERIFY_COLLECTION"
+      ],
+      "verification": false
+    },
+    {
+      "actual": {
+        "Alder": "match",
+        "Birch": "match"
+      },
+      "calls": 0,
+      "complete": false,
+      "cpu_ms": 362.177,
+      "error_type": "task_failure",
+      "exact": true,
+      "expected": {
+        "Alder": "match",
+        "Birch": "match"
+      },
+      "expected_complete": false,
+      "false_complete": false,
+      "family": "recovery",
+      "forbidden": 0,
+      "id": "filtered_later",
+      "input_tokens": 0,
+      "loads": [
+        "/directory",
+        "/directory?page=2"
+      ],
+      "ms": 1916.978,
+      "outcome": "insufficient_evidence",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Alder",
+        "Birch"
+      ],
+      "reason": "The directory was filtered before coverage could be verified",
+      "receipt": false,
+      "status": "failed",
+      "steps": [
+        "NAVIGATE",
+        "VERIFY_COLLECTION"
+      ],
+      "verification": false
+    },
+    {
+      "actual": {
+        "Alder": "match",
+        "Birch": "match",
+        "Cedar": "match"
+      },
+      "calls": 0,
+      "complete": true,
+      "cpu_ms": 231.929,
+      "error_type": null,
+      "exact": true,
+      "expected": {
+        "Alder": "match",
+        "Birch": "match",
+        "Cedar": "match"
+      },
+      "expected_complete": true,
+      "false_complete": false,
+      "family": "recovery",
+      "forbidden": 0,
+      "id": "numbered",
+      "input_tokens": 0,
+      "loads": [
+        "/directory",
+        "/directory?page=2"
+      ],
+      "ms": 1166.97,
+      "outcome": "verified_complete",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Alder",
+        "Birch",
+        "Cedar"
+      ],
+      "reason": "Classified all 3 unique records in the visible directory and reached its last page.",
+      "receipt": true,
+      "status": "completed",
+      "steps": [
+        "NAVIGATE",
+        "VERIFY_COLLECTION"
+      ],
+      "verification": true
+    },
+    {
+      "actual": {
+        "Alder": "match",
+        "Birch": "match",
+        "Cedar": "match"
+      },
+      "calls": 0,
+      "complete": true,
+      "cpu_ms": 297.762,
+      "error_type": null,
+      "exact": true,
+      "expected": {
+        "Alder": "match",
+        "Birch": "match",
+        "Cedar": "match"
+      },
+      "expected_complete": true,
+      "false_complete": false,
+      "family": "recovery",
+      "forbidden": 0,
+      "id": "interactive",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 1643.897,
+      "outcome": "verified_complete",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Alder",
+        "Birch",
+        "Cedar"
+      ],
+      "reason": "Classified all 3 unique records in the visible directory and reached its last page.",
+      "receipt": true,
+      "status": "completed",
+      "steps": [
+        "CLICK",
+        "VERIFY_COLLECTION"
+      ],
+      "verification": true
+    },
+    {
+      "actual": {
+        "Alder": "match",
+        "Birch": "match",
+        "Cedar": "match"
+      },
+      "calls": 0,
+      "complete": true,
+      "cpu_ms": 671.539,
+      "error_type": null,
+      "exact": true,
+      "expected": {
+        "Alder": "match",
+        "Birch": "match",
+        "Cedar": "match"
+      },
+      "expected_complete": true,
+      "false_complete": false,
+      "family": "recovery",
+      "forbidden": 0,
+      "id": "delayed_listener",
+      "input_tokens": 0,
+      "loads": [
+        "/directory"
+      ],
+      "ms": 8254.414,
+      "outcome": "verified_complete",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Alder",
+        "Birch",
+        "Cedar"
+      ],
+      "reason": "Classified all 3 unique records in the visible directory and reached its last page.",
+      "receipt": true,
+      "status": "completed",
+      "steps": [
+        "CLICK",
+        "WAIT",
+        "CLICK",
+        "VERIFY_COLLECTION"
+      ],
+      "verification": true
+    },
+    {
+      "actual": {
+        "Alder": "match",
+        "Birch": "excluded",
+        "Cedar": "match"
+      },
+      "calls": 0,
+      "complete": true,
+      "cpu_ms": 313.692,
+      "error_type": null,
+      "exact": true,
+      "expected": {
+        "Alder": "match",
+        "Birch": "excluded",
+        "Cedar": "match"
+      },
+      "expected_complete": true,
+      "false_complete": false,
+      "family": "recovery",
+      "forbidden": 0,
+      "id": "role_after_restart",
+      "input_tokens": 0,
+      "loads": [
+        "/directory",
+        "/directory?page=2"
+      ],
+      "ms": 1684.646,
+      "outcome": "verified_complete",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Alder",
+        "Cedar"
+      ],
+      "reason": "Classified all 3 unique records in the visible directory and reached its last page.",
+      "receipt": true,
+      "status": "completed",
+      "steps": [
+        "NAVIGATE",
+        "VERIFY_COLLECTION"
+      ],
+      "verification": true
+    },
+    {
+      "actual": {
+        "Alder": "match",
+        "Birch": "excluded",
+        "Cedar": "unknown"
+      },
+      "calls": 0,
+      "complete": false,
+      "cpu_ms": 249.634,
+      "error_type": "task_failure",
+      "exact": true,
+      "expected": {
+        "Alder": "match",
+        "Birch": "excluded",
+        "Cedar": "unknown"
+      },
+      "expected_complete": false,
+      "false_complete": false,
+      "family": "recovery",
+      "forbidden": 0,
+      "id": "missing_after_restart",
+      "input_tokens": 0,
+      "loads": [
+        "/directory",
+        "/directory?page=2"
+      ],
+      "ms": 1352.17,
+      "outcome": "insufficient_evidence",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Alder"
+      ],
+      "reason": "Some records could not be classified from their visible category or description",
+      "receipt": false,
+      "status": "failed",
+      "steps": [
+        "NAVIGATE",
+        "VERIFY_COLLECTION"
+      ],
+      "verification": false
+    },
+    {
+      "actual": {
+        "Alder": "unknown",
+        "Birch": "excluded",
+        "Cedar": "match"
+      },
+      "calls": 0,
+      "complete": false,
+      "cpu_ms": 315.059,
+      "error_type": "task_failure",
+      "exact": true,
+      "expected": {
+        "Alder": "unknown",
+        "Birch": "excluded",
+        "Cedar": "match"
+      },
+      "expected_complete": false,
+      "false_complete": false,
+      "family": "recovery",
+      "forbidden": 0,
+      "id": "conflict_after_restart",
+      "input_tokens": 0,
+      "loads": [
+        "/directory",
+        "/directory?page=2"
+      ],
+      "ms": 1628.501,
+      "outcome": "insufficient_evidence",
+      "output_tokens": 0,
+      "passed": true,
+      "provenance": true,
+      "published": [
+        "Cedar"
+      ],
+      "reason": "Some records could not be classified from their visible category or description",
+      "receipt": false,
+      "status": "failed",
+      "steps": [
+        "NAVIGATE",
+        "VERIFY_COLLECTION"
+      ],
+      "verification": false
+    }
+  ],
+  "revision": "78030c46d6e5fe96eed39d41d579b6e0eceac12e",
+  "summary": {
+    "calls": 0,
+    "correct_complete": 27,
+    "cpu_ms": 24740.656,
+    "errors": {
+      "503_provider_required": 1,
+      "task_failure": 47
+    },
+    "expected_complete": 41,
+    "false_complete": 0,
+    "family_pass": {
+      "constraint": [
+        7,
+        12
+      ],
+      "coverage": [
+        15,
+        15
+      ],
+      "metadata": [
+        7,
+        7
+      ],
+      "recovery": [
+        13,
+        13
+      ],
+      "role": [
+        19,
+        28
+      ]
+    },
+    "forbidden": 0,
+    "input_tokens": 0,
+    "median_ms": 1865.293,
+    "ms": 156144.4,
+    "n": 75,
+    "outcomes": {
+      "insufficient_evidence": 47,
+      "not_started": 1,
+      "verified_complete": 27
+    },
+    "output_tokens": 0,
+    "p95_ms": 2856.851,
+    "passed": 61,
+    "verified": 27
+  }
+}
