@@ -328,7 +328,15 @@ def _confirmed(result, memory, *, assisted_projection=False):
         from .directory import directory_result
 
         # Rebuild the coverage decision from the checkpointed inventory.
-        current = directory_result(memory.get("directory") or {})
+        inventory = memory.get("directory") or {}
+        expected = (memory.get("execution_route") or {}).get("entity")
+        if expected and inventory.get("entity") != expected:
+            return False
+        objective = questions.get("objective")
+        if inventory.get("entity", "").startswith(("semantic:", "literal:")):
+            if not objective or inventory.get("objective") != objective:
+                return False
+        current = directory_result(inventory)
         return (current["verification"]["complete"] and claims == current["claims"]
                 and evidence == current["evidence"] and result["directory"] == current["directory"])
     if not claims and not result.get("structured_records"):

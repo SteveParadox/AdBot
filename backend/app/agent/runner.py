@@ -1164,9 +1164,15 @@ class AgentRunner(Runner):
             return
         store = directory.save_classification
 
+        def expanded_context(row):
+            from .classification import excerpts
+
+            return (excerpts(row, expanded=True, objective=directory.objective)
+                    != excerpts(row, objective=directory.objective))
+
         async def assess(groups, expanded):
             rows = [group[0] for group in groups]
-            payload = assessment_payload(directory.entity, rows, expanded=expanded)
+            payload = assessment_payload(directory.entity, rows, expanded=expanded, objective=directory.objective)
             client = ModelClient()
             client.on_provider_event = self.model.on_provider_event
             client.active_provider_index = self.model.active_provider_index
@@ -1184,7 +1190,7 @@ class AgentRunner(Runner):
                 if cached:
                     for row in unresolved:
                         store(row, cached)
-                elif unresolved:
+                elif unresolved and (not expanded or expanded_context(unresolved[0])):
                     candidates.append(unresolved)
             batch_size = min(
                 config.agent_classification_batch_rows,
@@ -1323,7 +1329,7 @@ class AgentRunner(Runner):
         observe_options = {**({"research": True} if research else {})}
         cfg = settings()
         directory = DirectoryCollection(route.entity, self.memory.setdefault("directory", {}),
-                                        max_rows=cfg.agent_collection_max_rows, max_bytes=cfg.agent_collection_max_bytes) if route.entity else None
+                                        objective=self.objective, max_rows=cfg.agent_collection_max_rows, max_bytes=cfg.agent_collection_max_bytes) if route.entity else None
         collection_mode = route.entity
         use_structure = not self.snapshot.get("extraction") and cfg.ai_provider != "disabled" and not self.informational_mode
         structure_options = {"structure": "enumeration" if enumeration else True} if use_structure else {}

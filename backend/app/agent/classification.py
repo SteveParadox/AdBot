@@ -5,6 +5,7 @@ from typing import Literal
 from pydantic import Field
 
 from ..schemas import Strict
+from . import membership
 from .routing import collection_kinds, collection_topic, words
 
 
@@ -88,12 +89,18 @@ class AssessmentBatch(Strict):
     records: list[RecordAssessment] = Field(max_length=40)
 
 
-def excerpts(row, *, expanded=False):
+def excerpts(row, *, expanded=False, objective=""):
     observed = row["quote"]
     description = row.get("description")
     text = observed if expanded or not description or description not in observed else description
     sentences = re.split(r"(?<=[.!?])\s+(?=[A-Z0-9])", text)
-    return [s[:240].rstrip() for s in sentences if len(s) >= 20][:5 if expanded else 3]
+    if not objective:
+        return [s[:240].rstrip() for s in sentences if len(s) >= 20][:5 if expanded else 3]
+    # Long clauses must not lose their final qualification. Overlapping
+    # windows are exact substrings, and all windows compete for the budget.
+    windows = [s[i:i+240].strip() for s in sentences for i in range(0, max(1, len(s)-40), 200)]
+    return membership.rank_passages(objective, [s for s in windows if len(s) >= 20 or
+                                     membership._CAUTION.search(membership.language(s))], 5 if expanded else 3)
 
 
 def primary_chatbot_role(row):
@@ -190,16 +197,33 @@ def supports_topic(topic, quote):
     return semantic_terms(topic) <= semantic_terms(quote)
 
 
+def attributed_membership(subject, row, quote):
+    """A provider vote about an untyped listing needs an explicit group relation."""
+    name = membership.language(row.get("name", ""))
+    role = membership.language(subject)
+    if (not role or not name or membership.adverse(row["quote"])
+            or quote not in (row.get("description") or "")):
+        return False
+    entity, group = re.escape(name), re.escape(role)
+    text = membership.language(quote)
+    # A word boundary alone accepts possessives and prefixes of longer
+    # company names. Require an entire role or an attributed specialization.
+    return bool(re.fullmatch(
+        rf"(?:{entity} (?:is|ranks) (?:one of|among) (?:the )?{group}(?: (?:in|from) [\w ]+)?|"
+        rf"(?:among|of) (?:the )?{group}, {entity} (?:focuses on|speciali[sz]es in) [\w ]+)[.!]?", text,
+    ))
+
+
 def classification_groups(records):
     groups = {}
     for row in records:
-        if not row.get("classification_conflict"):
+        if not row.get("classification_blocked") and not membership.unsafe_context(row):
             key = (*[row.get(field, "") for field in ("name", "category", "description", "quote")], tuple(row.get("topics", [])))
             groups.setdefault(key, []).append(row)
     return groups.values()
 
 
-def assessment_payload(entity, rows, *, expanded=False):
+def assessment_payload(entity, rows, *, expanded=False, objective=None):
     topic = collection_topic(entity)
     if entity == "ai chatbots":
         criteria = (
@@ -218,7 +242,7 @@ def assessment_payload(entity, rows, *, expanded=False):
                 "general-purpose tasks whose visible purpose is different. Reserve unknown for records with no stated purpose. "
             )
     return {
-        "objective": "Classify observed records for the requested inventory.",
+        "objective": objective or entity.removeprefix("semantic:"),
         "entity": entity.removeprefix("semantic:"),
         "record_types": sorted(collection_kinds(entity)),
         "topic": topic,
@@ -232,7 +256,7 @@ def assessment_payload(entity, rows, *, expanded=False):
         ),
         "records": [
             {"id": index, "name": row["name"], "category": row["category"], "topics": row.get("topics", []),
-             "excerpts": excerpts(row, expanded=expanded)}
+             "excerpts": excerpts(row, expanded=expanded, objective=objective or entity)}
             for index, row in enumerate(rows, 1)
         ],
     }
@@ -259,15 +283,18 @@ def apply_assessments(rows, payload, result):
             continue
         index = assessment.id - 1
         row = rows[index]
-        if row["classification"] != "unknown" or row.get("classification_conflict"):
+        if row["classification"] != "unknown" or row.get("classification_blocked") or membership.unsafe_context(row):
             continue
         quote = payload["records"][index]["excerpts"][assessment.evidence - 1]
         if len(quote) < 20 or quote not in row["quote"]:
             continue
         if (payload["entity"] == "ai chatbots" and assessment.classification == "match"
-                and not supports_chatbot(row, quote)):
+                and (membership.adverse(row["quote"]) or not supports_chatbot(row, quote))):
             continue
         topic = payload.get("topic", "")
+        if (assessment.classification == "match" and not payload.get("record_types")
+                and not attributed_membership(payload["entity"], row, quote)):
+            continue
         if assessment.classification == "match" and not supports_topic(topic, quote):
             continue
         if (assessment.classification == "excluded" and topic == "business"
