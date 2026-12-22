@@ -52,6 +52,11 @@ def _index(frontier, page, branches):
             continue
         label = terms(element.get("name") or "") | terms(urlsplit(href).path)
         hits = [i for i, words in enumerate(distinct) if words & label]
+        # A subject and property can each recur across several branches
+        # while their conjunction still identifies exactly one of them.
+        complete = [i for i, (words, _, _) in enumerate(branches) if words and words <= label]
+        if len(complete) == 1:
+            hits = complete
         if hits:
             item["branches"] = hits
 
