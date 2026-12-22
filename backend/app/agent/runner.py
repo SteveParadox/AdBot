@@ -1577,8 +1577,15 @@ class AgentRunner(Runner):
                             decision_origin = "model"
                             if self.options.get("memory_enabled") and settings().memory_enabled:
                                 from ..cognition.memory.embeddings import recall
+                                from ..cognition.memory.route_context import choices
+
+                                observed_choices = None
+                                if (number == 1 and self.factual_lookup and not self.factual_destination
+                                        and not self.options["allow_form_input"] and self.mode == "autonomous"):
+                                    observed_choices = choices(observation, self.memory, self.policy)
                                 recalled = await recall(self.memory_owner, self.memory_namespace, self.objective,
-                                                        self.id, cache=self.embedding_cache, lease_token=self.token)
+                                                        self.id, cache=self.embedding_cache, lease_token=self.token,
+                                                        observed_choices=observed_choices)
                                 self.hints = recalled["items"]
                             elif self.options.get("memory_enabled") and self.hints:
                                 # A workspace may have revoked or erased history since the previous turn.
