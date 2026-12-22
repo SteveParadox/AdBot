@@ -30,6 +30,7 @@ def scenario():
     assert decision.url == REQUESTED
     memory = {"planning": {"specification": {"objective": OBJECTIVE}}}
     assert source_scope.expect_link(memory, decision.url)
+    assert not source_scope.observe(memory, name, before)
     return name, before, after, memory
 
 
@@ -43,6 +44,22 @@ async def test_one_controlled_read_can_confirm_the_independently_named_source(st
     assert source_scope.selection_context(memory, name, after, QUOTE)["source_title"] == "Archive"
     assert controller.source_redirect(REQUESTED, after) is None
     assert not source_scope.observe(memory, name, before)
+
+
+async def test_live_question_keeps_the_empty_index_checkpoint_and_requires_fresh_evidence():
+    name, before, after, memory = scenario()
+    spec = memory["planning"]["specification"]
+    spec["objective"] = OBJECTIVE.replace("elevation", "current elevation")
+    assert not source_scope.observe(memory, name, before)
+    assert memory["source_anchor"]["current"] == []
+    controller = await navigate([REQUESTED, FINAL])
+    assert source_scope.bind_link(memory, before, after, 6, REQUESTED, name=name,
+                                  redirect=controller.source_redirect(REQUESTED, after))
+    assert source_scope.observe(memory, name, after)
+    row = dict(url=FINAL, quote=QUOTE, **source_scope.selection_context(memory, name, after, QUOTE))
+    assert source_scope.supported(spec, memory, [row])
+    assert source_scope.observe(memory, name, {**after, "research_chunks": []})
+    assert not source_scope.supported(spec, memory, [row])
 
 
 async def navigate(chain, status=302):

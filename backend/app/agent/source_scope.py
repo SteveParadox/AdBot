@@ -138,7 +138,10 @@ def bind_link(memory, before, after, step_id, destination, *, name=None, redirec
         return False
     anchor = {"location": _location(after), "link_step": step_id, "shared_title": digest(before.get("title", ""))}
     if destination_key(after["url"]) != destination_key(destination):
-        if (memory.get("source_anchor") != {"location": digest(destination_key(destination))}
+        # Observing the index for a current-information request records
+        # an empty set of eligible excerpts before the link is followed.
+        pin = {"location": digest(destination_key(destination))}
+        if (memory.get("source_anchor") not in (pin, {**pin, "current": []})
                 or not _canonical_read(name, before, after, destination, redirect, memory)):
             return False
         anchor["redirect"] = digest([step_id, destination, after["url"], redirect])
