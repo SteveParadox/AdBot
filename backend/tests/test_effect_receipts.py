@@ -433,3 +433,23 @@ def test_secure_canonicalization_is_new_navigation_and_never_an_insecure_hop():
                         "https://u@index.invalid/b", "https://index.invalid/a\nother", "\\odd"):
         with pytest.raises(PolicyError):
             redirect_target(origin, destination)
+
+
+def test_duplicate_operation_receipts_cannot_verify_a_single_request(live):
+    receipt = reserve(live)
+    commit(live, receipt)
+    with transaction() as session:
+        job = session.get(Job, live[0])
+        task = session.get(AgentTask, live[0])
+        original = job.execution_state["effect_ledger"]
+        job.execution_state = {**job.execution_state, "effect_ledger": {**original, "f" * 64: original[receipt]}}
+        assert not effects.check_receipts(session, job, task)
+        result = receipt_for(task, job, {"claims": []}, publishable=True)
+        assert result["outcome"] != "verified_complete" and "receipt" in result["missing"]
+
+
+@pytest.mark.parametrize("count", [-1, True, 0.5, float("inf"), "3"])
+def test_invalid_duplicate_count_requires_reconciliation(count):
+    assert effects.summary({"blocked_duplicate_effects": count}) == {
+        "confirmed": 0, "uncertain": 1, "blocked_duplicates": 0,
+    }
