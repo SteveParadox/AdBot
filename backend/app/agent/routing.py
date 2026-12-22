@@ -305,8 +305,11 @@ def execution_intent(objective):
 
 
 def select_route(objective, options, has_dataset=False):
+    from .landing import request
     from .report_contract import compile_report
 
+    if not has_dataset and request(objective, options):
+        return ExecutionRoute("navigation", "Click the uniquely named link once. Verify the destination title and heading.")
     if compile_report(objective, options, has_dataset):
         return ExecutionRoute("report", "Check named fields in observed tables, reconcile identities and verify "
                               "eligibility before preparing any unsent drafts.")

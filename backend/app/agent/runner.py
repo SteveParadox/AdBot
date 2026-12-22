@@ -529,7 +529,8 @@ class AgentRunner(Runner):
             return {**item, **({"summary": text} if text != item["quote"] else {})}
         return {"passages": list(result.values()), "evidence_ids": list(result)}
 
-    async def complete(self, decision):
+    async def complete(self, decision, *, confirm_navigation=False):
+        from . import landing
         from .planning import can_reconcile_read_denial, evaluate
 
         evidence = {e["id"]: e for e in self.memory["evidence"]}
@@ -654,8 +655,14 @@ class AgentRunner(Runner):
                     **structured, "records": qualified,
                 } if enumeration else structured} if structured else {}),
         }
-        verification = (await self.verify_research(verification_payload, claim_checks) if research and not structured
-                        else await self.ask_model("verify", verification_payload, Verification))
+        if confirm_navigation:
+            verification = await database_call(landing.confirm, self, decision)
+            if not await landing.rendered(self.controller.page, self.memory["evidence"][0]):
+                raise ValueError("The named landing heading is hidden or has changed")
+        elif research and not structured:
+            verification = await self.verify_research(verification_payload, claim_checks)
+        else:
+            verification = await self.ask_model("verify", verification_payload, Verification)
         if enumeration:
             reviewed = verification_payload.get("captured_records")
             if (qualified != self.enumeration_records(structured) or not isinstance(reviewed, dict)
@@ -1252,8 +1259,10 @@ class AgentRunner(Runner):
         self.options["max_steps"] = envelope["max_steps"]
 
     async def execute_routed_steps(self, controller, route, research):
-        from . import reports
+        from . import landing, reports
         from .report_contract import compile_report
+
+        target_page = landing.request(self.objective, self.options) if route.name == "navigation" else None
 
         report = compile_report(self.objective, self.options, bool(self.snapshot.get("extraction")))
         if bool(report) != (route.name == "report"):
@@ -1410,6 +1419,12 @@ class AgentRunner(Runner):
                         alternative=self.discovery_alternative,
                     )
                     terminal = None
+                    if target_page and number > 1:
+                        proposal = await database_call(landing.next_step, self, target_page, observation, step_id)
+                        if proposal:
+                            proof, decision = proposal
+                            self.memory["evidence"].append(proof)
+                            decision_origin = "landing_confirmation"
                     if report:
                         decision = reports.propose(self, report, observation, report_groups)
                         deterministic = True
@@ -1425,12 +1440,12 @@ class AgentRunner(Runner):
                             await self.checkpoint(controller)
                     if self.title_lookup_mode and not self.memory["evidence"]:
                         decision = title_navigation_candidate(observation, self.objective, self.policy,
-                                                              self.discovery_exclusions())
+                                                              self.discovery_exclusions(observation))
                     if requested_read:
                         decision = requested_read
                     if general_discovery and decision is None and not self.memory["evidence"]:
                         decision, opener_key = reads.general(
-                            observation, self.memory.get("discovery_frontier", {}), self.discovery_exclusions,
+                            observation, self.memory.get("discovery_frontier", {}), lambda: self.discovery_exclusions(observation),
                         )
                     if research and decision is None:
                         decision_origin = "evidence_acquisition"
@@ -1700,6 +1715,8 @@ class AgentRunner(Runner):
                     # The runtime owns phase transitions. An otherwise safe research
                     # action remains useful when a model echoes a completed phase.
                     decision.subtask_id = None
+                if target_page and decision_origin != "landing_confirmation":
+                    target_page.check(decision, observation)
                 guard(self.memory["planning"], decision, observation)
                 if opener_key is not None and decision.decision == "CLICK":
                     self.memory.setdefault("search_openers", []).append(opener_key)
@@ -1776,7 +1793,7 @@ class AgentRunner(Runner):
                     if directory and (directory.state["pages"] or not self.memory.get("structured_capture")):
                         raise ValueError("Exhaustive completion requires verified coverage of the requested collection")
                     outcome = (await database_call(reports.complete, self, report, observation)
-                               if report else await self.complete(decision))
+                               if report else await self.complete(decision, confirm_navigation=bool(target_page)))
                 elif decision.decision == "CAPTURE_RECORDS":
                     if rejected_source:
                         raise ValueError("The observed source type conflicts with the requested collection")
@@ -1809,7 +1826,9 @@ class AgentRunner(Runner):
                             for element in observation.get("elements", [])
                         )
                     )
-                    if scoped_search:
+                    if target_page:
+                        outcome = await controller.act(decision, effective, approved, read_only=True)
+                    elif scoped_search:
                         outcome = await controller.act(decision, {**effective, "allow_read_search": True,
                                                                   "approved_post_search": approved_posts},
                                                        approved, read_only=True)
@@ -1827,6 +1846,8 @@ class AgentRunner(Runner):
                 after = (observation if no_browser_action or deterministic else await controller.observe(
                     **observe_options, **(structure_options if research or enumeration else {}),
                 ))
+                if target_page and decision.decision == "CLICK" and controller.engine.dispatch_started:
+                    outcome["activation"] = landing.activation(step_id, decision_data, observation, after)
                 if controller.effect_key:
                     from .effect_policy import confirmation_digest
                     proof = confirmation_digest(controller.effect_operation, observation, after, objective=self.objective)
@@ -2176,7 +2197,7 @@ class AgentRunner(Runner):
         if getattr(self, "factual_destination", None):
             return None
         return frontier_candidate(observed_frontier(self.memory), observation, self.policy,
-                                  self.discovery_exclusions())
+                                  self.discovery_exclusions(observation))
 
     def discovery_context(self, observation):
         return {
@@ -2192,8 +2213,14 @@ class AgentRunner(Runner):
         }
 
     def discovery_exclusions(self, observation=None):
+        from .policy_memory import query_restricted
+
+        # Avoid reintroducing a form-derived link after the restored frontier
+        # was pruned. Keep its parameters out of persisted policy state.
+        pending = {destination_key(e["href"]) for e in (observation or {}).get("elements", [])
+                   if e.get("href") and query_restricted(self.memory, e["href"])}
         retired = retired_sources(self.memory, observation or {}) if getattr(self, "factual_lookup", False) else set()
-        return retired | {destination_key(url) for url in self.memory.get("visited_urls", [])} | set(
+        return pending | retired | {destination_key(url) for url in self.memory.get("visited_urls", [])} | set(
             self.memory.get("rejected_collection_sources", [])
         ) | set(self.memory.get("policy_restrictions", {}))
 
@@ -2252,7 +2279,7 @@ class AgentRunner(Runner):
             if self.memory.get("planning", {}).get("specification", {}).get("permissions", {}).get("read_search"):
                 return None
             catalog = navigation_candidate(
-                observation, self.objective, self.policy, excluded=self.discovery_exclusions(),
+                observation, self.objective, self.policy, excluded=self.discovery_exclusions(observation),
                 minimum=8, catalog_only=True,
             )
             if catalog is not None:
@@ -2379,7 +2406,7 @@ class AgentRunner(Runner):
             len(evidence) == 1 and len(evidence[0].get("quote", "")) < 160 or any(
             not ids for ids in coverage(evidence, [], self.verification_criteria())["criteria"].values()
         )):
-            candidate = navigation_candidate(observation, self.objective, self.policy, excluded=self.discovery_exclusions())
+            candidate = navigation_candidate(observation, self.objective, self.policy, excluded=self.discovery_exclusions(observation))
             if candidate is not None:
                 return candidate
         if not self.comparison_mode:
@@ -2414,7 +2441,7 @@ class AgentRunner(Runner):
                     sources[destination_key(href)] = element.get("name", "")[:200]
             while len(sources) > 100:
                 sources.pop(next(iter(sources)))
-            excluded = self.discovery_exclusions()
+            excluded = self.discovery_exclusions(observation)
             for href, name in sources.items():
                 if href in excluded:
                     continue

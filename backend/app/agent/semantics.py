@@ -123,9 +123,9 @@ METADATA = r"""(e,scan) => {
  ...(tag==='a'?{ordinary_link:(ORDINARY_LINK)(e)}:{}),
  // The wire name may differ from both label and accessible name. Only
  // compare it privately. The public view gets a scoped restriction digest.
- ...((form&&searchSemantics&&['input','textarea'].includes(tag)&&
+ ...((e.form&&searchSemantics&&['input','textarea'].includes(tag)&&
     ['search','text','url','tel','textarea'].includes(type)&&
-    String(method||'get').toLowerCase()==='get'&&e.name&&e.name.length<=1800)?
+    e.name&&e.name.length<=1800)?
     {query_parameter:e.name}:{}),
  search_interface:{search_semantics:searchSemantics,editable:!!e.isContentEditable,scope:!!searchScope},
  form:form?{method:String(method||'get').toUpperCase(),action:String(action||location.href),target:text(target),
@@ -208,6 +208,12 @@ DOM = r"""(state,budget) => {
      if(!e.matches(CONTROL_QUERY))continue;
      const item=metadata(e,scan);
      if(item.sensitive&&e.value)sensitive_values.push(e.value);
+     // Submitters can override form action and method, even outside the
+     // form's subtree. Bind by actual owner within this document.
+     if(e.form&&(item.query_parameter||['submit','image'].includes(item.type))){
+       if(!state.nodes.has(e.form))state.nodes.set(e.form,++state.next);
+       item.query_owner=state.nodes.get(e.form);
+     }
      if(!state.nodes.has(e))state.nodes.set(e,++state.next);
      elements.push({...item,index:elements.length,identity:state.nodes.get(e),shadow_depth:depth,
                     association:item.sensitive?null:bindings(e,state,formVersions)});

@@ -338,6 +338,7 @@ async def _execute(job_id, token, *, retire=False):
                     if kind == "agent" and job.status == "completed":
                         result = getattr(runner, "verified_result", None)
                         from .agent.claim_review import publishable
+                        from .agent import landing
                         from .agent.effects import interrupted, check_receipts
                         from .agent.outcomes import receipt_for
                         task = session.get(AgentTask, job_id)
@@ -347,6 +348,7 @@ async def _execute(job_id, token, *, retire=False):
                         if interrupted(job.execution_state, last):
                             job.execution_state = {**job.execution_state, "uncertain_effect": True}
                         confirmed = (check_receipts(session, job, task)
+                                     and landing.current(session, task, result)
                                      and publishable(result, task.memory, require_receipt=True))
                         adjudication = receipt_for(task, job, result, publishable=confirmed)
                         job.execution_state = {**job.execution_state, "objective_outcome": adjudication}
