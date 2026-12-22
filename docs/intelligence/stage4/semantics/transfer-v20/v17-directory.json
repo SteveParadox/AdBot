@@ -1,0 +1,117 @@
+[
+  {
+    "case": "normal",
+    "seconds": 43.21,
+    "verified": true,
+    "max_observation_characters": 15273,
+    "unique_records": 119,
+    "matched_records": 23,
+    "evidence": 23,
+    "model_calls": 0,
+    "tokens": 0,
+    "phase_ms": {
+      "inspection": 9048.82,
+      "decision": 406.55,
+      "loading": 327.96,
+      "resolution": 1010.56,
+      "action": 4271.0199999999995,
+      "waiting": 972.1599999999999,
+      "verification": 20022.31
+    }
+  },
+  {
+    "case": "cycle",
+    "seconds": 24.34,
+    "verified": false,
+    "max_observation_characters": 14128,
+    "unique_records": 105,
+    "matched_records": 21,
+    "evidence": 21,
+    "model_calls": 0,
+    "tokens": 0,
+    "phase_ms": {
+      "inspection": 10189.73,
+      "decision": 267.3,
+      "loading": 2210.29,
+      "action": 45.5,
+      "waiting": 18.08,
+      "verification": 8051.94
+    }
+  },
+  {
+    "case": "normal",
+    "seconds": 10.22,
+    "verified": false,
+    "max_observation_characters": 11964,
+    "unique_records": 30,
+    "matched_records": 0,
+    "evidence": 0,
+    "model_calls": 0,
+    "tokens": 0,
+    "phase_ms": {
+      "inspection": 4698.179999999999,
+      "decision": 79.08,
+      "loading": 311.41,
+      "resolution": 346.65999999999997,
+      "action": 1455.09,
+      "waiting": 191.70999999999998
+    }
+  },
+  {
+    "case": "recovery",
+    "seconds": 20.01,
+    "verified": true,
+    "max_observation_characters": 13070,
+    "unique_records": 119,
+    "matched_records": 23,
+    "evidence": 23,
+    "model_calls": 0,
+    "tokens": 0,
+    "phase_ms": {
+      "inspection": 9795.09,
+      "decision": 249.45000000000002,
+      "loading": 2110.94,
+      "verification": 4651.09
+    }
+  },
+  {
+    "case": "rankings",
+    "seconds": 21.56,
+    "verified": true,
+    "max_observation_characters": 12756,
+    "unique_records": 119,
+    "matched_records": 23,
+    "evidence": 23,
+    "model_calls": 0,
+    "tokens": 0,
+    "phase_ms": {
+      "inspection": 8019.43,
+      "decision": 242.51,
+      "loading": 474.88,
+      "resolution": 809.96,
+      "action": 2900.63,
+      "waiting": 754.6700000000001,
+      "verification": 3975.43
+    }
+  },
+  {
+    "case": "reload",
+    "seconds": 41.09,
+    "verified": true,
+    "max_observation_characters": 15273,
+    "unique_records": 119,
+    "matched_records": 23,
+    "evidence": 23,
+    "model_calls": 0,
+    "tokens": 0,
+    "phase_ms": {
+      "inspection": 12132.730000000001,
+      "decision": 261.68,
+      "resolution": 1298.73,
+      "action": 4429.089999999999,
+      "waiting": 9706.070000000002,
+      "loading": 1375.24,
+      "verification": 6401.83
+    }
+  }
+]

@@ -1,0 +1,13 @@
+id	target	expected	description
+49	electric forklift	unknown	This is an electric forklift. Both accounts about the power source are in conflict.
+50	electric forklift	unknown	We offer an electric forklift. Both accounts about the power source are in conflict.
+51	electric forklift	unknown	An electric forklift. In stock. Both accounts about the power source are in conflict.
+52	electric forklift	match	This is an electric forklift. Both accounts about the paint color are in conflict.
+53	electric forklift	unknown	An electric forklift. A battery-powered lift truck is being developed.
+54	electric forklift	unknown	An electric forklift. Only the prototype is being developed.
+55	electric forklift	unknown	An electric forklift. A working model is being developed.
+56	electric forklift	unknown	An electric forklift. Only the concept is being developed.
+57	electric forklift	match	An electric forklift. A new cup holder is being developed.
+58	electric forklift	unknown	An electric forklift. This is being developed.
+59	electric forklift	unknown	An electric forklift. An electric forklift is being developed.
+60	electric forklift	unknown	An electric forklift. A working version is planned for spring.

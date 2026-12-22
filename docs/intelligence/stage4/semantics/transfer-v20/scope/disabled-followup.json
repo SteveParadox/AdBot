@@ -1,0 +1,105 @@
+{
+  "revision": "ca02c500663fb46e6fa5f1d0ddfb7a916ce8ff87",
+  "semantics": "disabled",
+  "policy": "membership-v20",
+  "results": [
+    {
+      "id": "33",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "34",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "35",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "36",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "37",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "38",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "39",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "40",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "41",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "42",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "43",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "44",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "45",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "46",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "47",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "48",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    }
+  ],
+  "correct": 10,
+  "unsupported": []
+}

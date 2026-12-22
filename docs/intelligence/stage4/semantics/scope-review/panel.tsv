@@ -1,0 +1,33 @@
+id	target	expected	description
+01	electric forklift	match	An electric forklift.
+02	electric forklift	match	An electric forklift. The reports disagree about the paint color.
+03	electric forklift	unknown	An electric forklift. The reports disagree about the power source.
+04	electric forklift	unknown	An electric forklift. The reports disagree about battery versus diesel propulsion.
+05	electric forklift	unknown	An electric forklift. The reports disagree about the fuel type.
+06	electric forklift	unknown	An electric forklift. The reports disagree about electric versus diesel power.
+07	electric forklift	unknown	An electric forklift. The reports disagree about whether this runs on diesel instead.
+08	electric forklift	unknown	An electric forklift. The reports disagree about propulsion.
+09	electric forklift	unknown	An electric forklift. The reports disagree about the type of forklift.
+10	electric forklift	match	An electric forklift. The reports do not disagree.
+11	electric forklift	match	An electric forklift. The reports disagree about the warehouse address.
+12	electric forklift	unknown	An electric forklift. The reports disagree.
+13	organic orchard	match	An organic orchard. Both accounts disagree about visitor parking.
+14	organic orchard	unknown	An organic orchard. Both accounts disagree about organic status.
+15	organic orchard	unknown	An organic orchard. Both accounts disagree about conventional versus organic production.
+16	organic orchard	match	An organic orchard. Both accounts disagree about opening hours.
+17	remote job	unknown	A remote job. The descriptions disagree about mandatory office attendance.
+18	remote job	unknown	A remote job. The descriptions disagree about remote work eligibility.
+19	remote job	match	A remote job. The descriptions disagree about salary.
+20	waterproof camera	unknown	A waterproof camera. The claims disagree about water resistance.
+21	waterproof camera	unknown	A waterproof camera. The claims disagree about waterproof construction.
+22	waterproof camera	match	A waterproof camera. The claims disagree about resolution.
+23	waterproof camera	match	A waterproof camera. We are developing a new strap for next summer.
+24	waterproof camera	match	A waterproof camera. A new strap is being developed.
+25	waterproof camera	nonmatch	Only a camera strap. A waterproof camera is being developed.
+26	waterproof camera	match	A waterproof camera. We also make straps, but no cases.
+27	waterproof camera	unknown	A waterproof camera. Only a carrying case for a waterproof camera is included.
+28	waterproof camera	match	A waterproof camera. A carrying case for a waterproof camera is available only in Greece.
+29	electric forklift	match	An electric forklift. We are designing a trailer for next year.
+30	electric forklift	unknown	An electric forklift is being developed for next year.
+31	electric forklift	match	An electric forklift. Only the seat cover is being developed.
+32	electric forklift	match	An electric forklift. We do not sell seat covers for electric forklifts.

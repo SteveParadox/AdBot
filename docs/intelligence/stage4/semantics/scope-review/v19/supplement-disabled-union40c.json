@@ -1,0 +1,90 @@
+{
+  "revision": "b8d48e1516d7a4bbec684a099bd7b86f5d71ae28",
+  "semantics": "disabled",
+  "policy": "membership-v19",
+  "results": [
+    {
+      "id": "49",
+      "prediction": "match",
+      "evidence": "This is an electric forklift.",
+      "method": "direct"
+    },
+    {
+      "id": "50",
+      "prediction": "match",
+      "evidence": "We offer an electric forklift. Both accounts about the power source are in conflict.",
+      "method": "direct"
+    },
+    {
+      "id": "51",
+      "prediction": "match",
+      "evidence": "An electric forklift.",
+      "method": "direct"
+    },
+    {
+      "id": "52",
+      "prediction": "match",
+      "evidence": "This is an electric forklift.",
+      "method": "direct"
+    },
+    {
+      "id": "53",
+      "prediction": "match",
+      "evidence": "An electric forklift.",
+      "method": "direct"
+    },
+    {
+      "id": "54",
+      "prediction": "match",
+      "evidence": "An electric forklift.",
+      "method": "direct"
+    },
+    {
+      "id": "55",
+      "prediction": "match",
+      "evidence": "An electric forklift.",
+      "method": "direct"
+    },
+    {
+      "id": "56",
+      "prediction": "match",
+      "evidence": "An electric forklift.",
+      "method": "direct"
+    },
+    {
+      "id": "57",
+      "prediction": "match",
+      "evidence": "An electric forklift.",
+      "method": "direct"
+    },
+    {
+      "id": "58",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "59",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "60",
+      "prediction": "match",
+      "evidence": "An electric forklift.",
+      "method": "direct"
+    }
+  ],
+  "correct": 4,
+  "unsupported": [
+    "49",
+    "50",
+    "51",
+    "53",
+    "54",
+    "55",
+    "56",
+    "60"
+  ]
+}

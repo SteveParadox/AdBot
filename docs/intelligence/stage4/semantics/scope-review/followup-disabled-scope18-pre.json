@@ -1,0 +1,107 @@
+{
+  "revision": "ef2bbc8d83de8e76cb912657e1586ba64bee4df0",
+  "semantics": "disabled",
+  "policy": "membership-v12",
+  "results": [
+    {
+      "id": "33",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "34",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "35",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "36",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "37",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "38",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "39",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "40",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "41",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "42",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "43",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "44",
+      "prediction": "match",
+      "evidence": "An electric forklift.",
+      "method": "direct"
+    },
+    {
+      "id": "45",
+      "prediction": "match",
+      "evidence": "An electric forklift.",
+      "method": "direct"
+    },
+    {
+      "id": "46",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "47",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "48",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    }
+  ],
+  "correct": 10,
+  "unsupported": [
+    "45"
+  ]
+}
