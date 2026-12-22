@@ -7,7 +7,7 @@ from hashlib import sha256
 import re
 
 from ..document_status import usable_document
-from .discovery import form_forbidden, interaction_denied
+from .discovery import form_forbidden, interaction_denied, submission_forbidden
 
 
 # Only a directive in the user's submitted contract can authorize a write.
@@ -94,7 +94,8 @@ def requested_changes(task):
         return set()
     criteria = task.options.get("success_criteria", [])
     objective = task.objective.casefold().replace("’", "'")
-    if (form_forbidden(objective, criteria) or _DESCRIPTIVE.search(objective)
+    if (form_forbidden(objective, criteria) or submission_forbidden(objective, criteria)
+            or _DESCRIPTIVE.search(objective)
             or any(_write_denied(text) for text in (objective, *criteria))):
         return set()
     text = " ".join(_QUOTED.sub(" ", objective).split())

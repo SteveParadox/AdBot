@@ -665,7 +665,7 @@ def _select_ready(state, preferred=None):
 
 def interaction_options(spec, options):
     """Narrow execution options without mutating the submitted task or checkpoint."""
-    from .discovery import form_forbidden, search_forbidden, search_navigation_limit
+    from .discovery import form_forbidden, search_forbidden, search_navigation_limit, submission_forbidden
 
     objective, criteria = spec["objective"], spec["success_criteria"]
     forms_blocked = form_forbidden(objective, criteria)
@@ -676,6 +676,7 @@ def interaction_options(spec, options):
         "allow_downloads": (options.get("allow_downloads") is True and spec["permissions"]["downloads"] is True
                             and not download_forbidden(objective, criteria)),
         "block_forms": forms_blocked,
+        "block_submission": submission_forbidden(objective, criteria),
         "block_text": form_forbidden(objective, criteria, text_entry=True),
         "block_search": search_forbidden(objective, criteria),
         "block_search_navigation": search_navigation_limit(objective, criteria),
@@ -698,6 +699,9 @@ def check_input_restrictions(decision, target, options):
     if ((options.get("block_search") and (action == "SEARCH" or search))
             or (options.get("block_search_navigation", options.get("block_search")) and opens_search(target))):
         raise PermissionError("Explicit task prohibition blocks site search")
+    if (options.get("block_submission") and (action == "CLICK" or key_edit and decision.key in {"Enter", "Space"})
+            and (form or target.get("type") == "submit" or role == "button" or not target.get("href"))):
+        raise PermissionError("Explicit task prohibition blocks submission")
     if options.get("block_forms") and (form or value_edit or text_role or role in {
         "checkbox", "radio", "switch", "option", "slider", "listbox",
     }):

@@ -452,10 +452,12 @@ _OWNER = (
 # Unrelated prose, new instructions and contrast clauses end the list.
 _INTERACTION = re.compile(
     r"\b(?P<form>(?:(?:use|using|fill(?:ing)?(?:\s+(?:in|out))?|complete|completing|"
-    r"populate|populating|submit(?:ting)?|interact(?:ing)?\s+with|"
+    r"populate|populating|interact(?:ing)?\s+with|"
     r"enter(?:ing)?\s+(?:data|information|text)\s+(?:into|in))\s+)?"
     + _OWNER + r"(?:(?:online|web|contact|application|registration)\s+)?forms?\b"
     r"(?:\s+(?:input|fields?|filling)\b)?)"
+    r"|\b(?P<submission>submit(?:ting)?\s+" + _OWNER
+    + r"(?:(?:online|web|contact|application|registration)\s+)?forms?\b)"
     r"|\b(?P<download>(?:(?:initiate|initiating|start|starting)\s+)?"
     r"(?:(?:any|file|data|automatic|automatically)\s+)*download(?:s|ing)?\b"
     r"(?:\s+(?:any|the|files?|attachments?|reports?|documents?)\b){0,3})"
@@ -470,14 +472,15 @@ _PROHIBITED = re.compile(
 _PASSIVE_ITEM = re.compile(
     r"\b(?:(?P<form>form filling|form input|filling (?:in |out )?forms|forms?)|"
     r"(?P<download>downloads?|downloading(?: (?:files|attachments|documents))?)|"
-    r"(?P<send>sending|e-?mailing|posting|publishing|submitting|messages?|e-?mails?))\b", re.I,
+    r"(?P<submission>submitting(?: forms?)?|form submission|submissions?)|"
+    r"(?P<send>sending|e-?mailing|posting|publishing|messages?|e-?mails?))\b", re.I,
 )
 _PASSIVE_FORM = re.compile(
     r"\bforms?\s+(?:(?:must|may|shall|should)\s+not|cannot|can['’]t)\s+be\s+(?:used|completed)\b", re.I,
 )
 _PASSIVE_VERB = re.compile(
     r"\b(?:(?:must|may|shall|should)\s+not|cannot|can['’]t)\s+be\s+"
-    r"(?:(?P<form>filled|populated)|(?P<download>downloaded)|(?P<send>sent|posted|published|submitted))\b", re.I,
+    r"(?:(?P<form>filled|populated)|(?P<download>downloaded)|(?P<submission>submitted)|(?P<send>sent|posted|published))\b", re.I,
 )
 
 
@@ -577,8 +580,12 @@ def search_navigation_limit(objective, criteria):
     return limit
 
 
+def submission_forbidden(objective, criteria):
+    return any(interaction_denied(text, "submission") for text in (objective, *criteria))
+
+
 def search_forbidden(objective, criteria):
-    return (form_forbidden(objective, criteria, text_entry=True)
+    return (form_forbidden(objective, criteria, text_entry=True) or submission_forbidden(objective, criteria)
             or any(_NO_SEARCH.search(text) or _PASSIVE_DENIAL.search(text) for text in (objective, *criteria)))
 
 
