@@ -1,0 +1,43 @@
+{
+  "applications": {
+    "baseline": {
+      "app_tree": "b1ada3c03450d1ad4b010cb4ff37ee1dce171214",
+      "revision": "037d7f37781b2b7fd56c224950f774dfc787840e"
+    },
+    "candidate": {
+      "app_tree": "a942111ad595909c764d956e146ea956423bc726",
+      "revision": "b3e829be6bc2e21ee52f800abd71cc19f3b566e5"
+    }
+  },
+  "asset": null,
+  "attempts_per_trial": 327,
+  "audit": "123b390f10e7251ba9f22b2dcce2d58cb3622d521d7d094492f94067ce4a34ab",
+  "evaluator": "1514472458479b2ff1453cec7c02cad22b9604c6",
+  "format": "gym4-heldout-pair-v1",
+  "grader": "112fe9ddcc5d6eff575caacc07e1094051640f84f9dfd0d812fa3ef22215415a",
+  "image": "mcr.microsoft.com/playwright/python@sha256:a7f6cf3ae520c9d670ad956572c13747ed5abdbba5123a01526f873ed1662528",
+  "interval": {
+    "method": "paired domain bootstrap",
+    "samples": 10000,
+    "seed": 20261222
+  },
+  "libraries": "66f49bf73ef8e962ff22537b2fc5b8e7912d16a9f589a4868a9660281ec90a75",
+  "library_lock": "cb86df235bd7910f0e96d3d3db7940f75b41ca133f2f4276bfc5f52938c35add",
+  "limits": {
+    "cpus": 2,
+    "memory_mib": 2304,
+    "pids": 192,
+    "reply_bytes": 8388608,
+    "seconds": 600,
+    "tmp_mib": 256
+  },
+  "manifest": "c378a60a4c1761fab1ce6c63170e57651dea1fccaff9b6c47152b93eeb2d541c",
+  "order": [
+    "baseline",
+    "candidate"
+  ],
+  "primary": 300,
+  "split": "heldout",
+  "trials_per_revision": 1,
+  "worker": "7de2a7d0cae1ce5d7c427bdc104662331423ed44b77bf1066595ca4c4ce9323c"
+}
