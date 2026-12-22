@@ -31,3 +31,9 @@ python -IB scripts/benchmark_stage4_memory.py --tree "$TREE" --browser --repeats
 * Memory retrieved 19/19 expected lexical variants on both with vectors and models disabled.
 * Across four browser tasks with simulated providers, each revision verified 4/4 under the limited budget with approved skills and 0/4 each with memory off, a candidate or a retired skill. Under the ordinary budget those modes all verified 4/4. No bad citation control verified. Each arm contains 40 attempts including training and repeated objectives.
 * Both inline and paired coordination made 30/30 correct acceptance decisions per revision across ten synthetic cases repeated three times. The separate fault records exercise interruption and duplicate handling. There is no accuracy gain on this panel to justify enabling collaboration by default.
+
+## Later recovery changes
+
+Two additional assemblies used the same public splits. Both reached 99/115 development and 123/137 validation. The repair files use `cce8a1ff2da094c523f1befefd892de8db84d47d` (#59 at 875df804 with #57 and #58). The final59 files use `cdc9824583ea1c4d73d3f61a9973cce23fc16c55` (#59 at 2e3f265a with #57 and #58). These precede the additional whole-value calendar changes. Reproduce the source trees by combining the named branch commits as described in the [ledger](../README.md). The IDs and application tree hashes in the receipts identify the exact inputs. Independently replay each JSON file using `python -m scripts.adbot_gym4 replay <path>` from the #51 root.
+
+The location files cover the reviewed combination `548ae065ed0a9be1a24e8e4b38a046db2239014b`, reconstructed by the commands in the ledger. It reached 99/115 and 123/137. The independent replay command above regraded all twelve development and validation files across the six revisions. Each file contains one trial.

@@ -94,5 +94,39 @@
       "tests.test_memory_pgvector.test_concurrent_corrections_have_single_winner",
       "tests.test_memory_pgvector.test_pg_fts_and_ann_index_builds"
     ]
+  },
+  {
+    "slug": "resume037-browser",
+    "sha": "037d7f37781b2b7fd56c224950f774dfc787840e",
+    "at": "2026-12-22T01:01:18+00:00",
+    "rc": 0,
+    "elapsed_s": 2065.687,
+    "max_rss_kib": 376452,
+    "user_s": 1178.293,
+    "system_s": 332.211,
+    "command": "python -m pytest -q -m browser -k 'not firefox and not test_http_to_javascript_renderer_reuses_browser_and_blocks_writes and not test_dynamic_shopping_semantics_with_long_static_text' --junitxml=resume037-browser.xml --tb=short -rs",
+    "directory": "backend",
+    "passed": 366,
+    "deselected": 4766,
+    "warnings": 3,
+    "collected_in_partition": 366,
+    "excluded_or_failed": []
+  },
+  {
+    "slug": "resume037-browser-restricted",
+    "sha": "037d7f37781b2b7fd56c224950f774dfc787840e",
+    "at": "2026-12-22T01:35:56+00:00",
+    "rc": 0,
+    "elapsed_s": 157.282,
+    "max_rss_kib": 404960,
+    "user_s": 146.887,
+    "system_s": 28.907,
+    "command": "python -m pytest -q -m browser -k 'firefox or test_http_to_javascript_renderer_reuses_browser_and_blocks_writes or test_dynamic_shopping_semantics_with_long_static_text' --junitxml=resume037-browser-restricted.xml --tb=short",
+    "directory": "backend",
+    "passed": 5,
+    "deselected": 5127,
+    "warnings": 3,
+    "collected_in_partition": 5,
+    "excluded_or_failed": []
   }
 ]

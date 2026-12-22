@@ -48,7 +48,7 @@ if __name__ == "__main__":
         p.relative_to(ROOT).as_posix().encode() + b"\0" + p.read_bytes() for p in manifests
     )
     if hashlib.sha256(contents).hexdigest() != (
-        "76dcec46554cf69607b139b393c12c952bdfe5e5746ffc4789b21da4042c7848"
+        "d2c51c007ca61a76780b0ade5a1affe61b698a91a0e8c7073d3391dd28dabab2"
     ):
         raise SystemExit("Archive commitments differ from the reviewed manifest set")
     count = sum(verify(manifest) for manifest in manifests)

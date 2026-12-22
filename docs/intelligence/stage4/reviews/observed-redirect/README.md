@@ -55,3 +55,40 @@ The strict negative control also requires no candidate citation in a failed task
 ## Subject recheck on #56
 
 Even on D, the offline source check admitted three conflicting subjects under a matching heading when the text used an irregular predicate, present tense or possessive label. The final draft `76f6ac5a4902fa0a92a752a94147e3696b3fb132` checks an initial multiword proper name as a unit. The targeted non-browser run passed 249 cases with 29 deselected. See backend/tests/test_canonical_source.py on #56. These are source-layer reproductions. End-to-end false publication was not established for the three new examples. Single names, ambiguous labels and other languages remain limitations.
+
+## Combined browser replays
+
+The same 24-case probe ran on local combinations of the redirect change with #57 and #58. Assemble the trees locally by starting at the listed redirect commit and merging 20247ed2 and ebe3c720. Each row below links to the recorded worker outcomes. Integration commit IDs are local. The branch commits identify the source code.
+
+| Redirect | Local integration | Strict results |
+|---|---|---|
+| 76f6ac5a | 5daf92d3dd99cb6744d160af2a6f7dde867230d9 | [19/24](redirect-union.jsonl) |
+| ba0a2fd8 | 7ceb2635674d4a087a928c8f387b76a85b1217ba | [22/24](redirect-recheck.jsonl) |
+| 180bce15 | 9997ce742a3d0179301c01266143d4a73a46a0b8 | [22/24](redirect-subject.jsonl) |
+| 80bcbefc | afb77041244941524b71a4e7a594fe917884fb11 | [22/24](redirect-actor.jsonl) |
+
+Three wrong-subject candidates disappeared. The two outstanding failures were the same short current measurement on direct and redirected paths. A partial fix based on capitalization at ba0a2fd8 regressed five existing report-versus-subject tests. The follow-up at 180bce15 restored those, but independent controls still found false exclusions on title-case labels and two incorrect actor admissions. Six of seven new source checks failed before 80bcbefc. The last revision passed all 258 selected non-browser tests (29 browser deselections). It requires explicit subject binding or a label matching the pronoun question. Non-matching sections require observed context. Natural-language ambiguity and incomplete predicate parsing remain limitations. No change to question text or expectations was made in this replay.
+
+Run the non-browser checks from backend with `python -m pytest -q tests/test_canonical_source.py tests/test_source_constraints.py tests/test_navigation_scope.py tests/test_factual_lookup.py tests/test_read_proposals.py tests/test_source_editions.py tests/test_publication_authority.py -m 'not browser'`. Use the extended command above for each browser replay.
+
+## Current measurements and event ownership
+
+#59 permits a single compatible physical field on the current named page. The worker checks the full bounded document for additional content before marking the observation. Explicit field ownership, source binding, units, provenance and final verification remain required. A missing date in a ranked excerpt alone cannot establish freshness. A first implementation failed when date context was introduced. The final version withholds the marker on additional page text, metadata or complex structure. This supports a statement about the latest displayed value. It cannot independently determine the age of a physical measurement.
+
+* [875df804](redirect-fields.jsonl) on #56 at 80bcbefc passed all 24 probes, included in 43 tests. [Combined cce8a1ff](redirect-full.jsonl) with #57 and #58 passed all 24 in 131 tests.
+* Independent review still found three cases where a question using a pronoun could take the opening date of a subordinate entity or a different actor. Source admission and both answer coverage checks let these through. The reproducer did not establish browser publication. All three failed the new source assertions before repair. #56 at dd3b52fe applies the event ownership check to the resolved subject. The follow-up fixture checks that the correct named answer and the literal pronoun still pass.
+* [Combined replay before calendar corrections](redirect-final.jsonl) passed 24/24 within a 200-test run at `cdc9824583ea1c4d73d3f61a9973cce23fc16c55`. This is repeated local evaluation of known failure modes using fixed model responses. The same fixtures were used during development. The new data cannot establish generalization or change the original held score.
+
+The separate non-browser checks passed 344 with 29 browser deselections on #56 and 278 with 18 browser deselections on #59. [Commands and resources](../../resumed-review/recovery-runs.json) include overlapping runs. For browser probes use the harness copy and READ_LOG setup above. Ignore local runner names when reproducing.
+
+## Adversarial calendar checks
+
+The independent review found that a field label could introduce someone else's event, a different pronoun could inherit the subject and an explicit date could carry conflicting attribution. Four of sixteen focused source tests and three of five additional explicit-field tests failed before correction. The review reproduced admission at the source, question and research coverage checks. That does not prove an incorrect answer reached final publication.
+
+| Local assembly | Loopback | Observation |
+|---|---:|---|
+| b6c0ae1769267887552cc04d05824ddbadb94983 | [24/24](redirect-reviewed.jsonl) | Pronoun and field controls improved. The explicit-subject path still accepted a conflicting parenthetical owner. |
+| 13cc8ca317bdefa61288cd9490b551d0f6c79c18 | [24/24](redirect-calendar.jsonl) | Whole-value checks fixed those controls. Two existing paired time and location tests failed in the wider suite. |
+| 548ae065ed0a9be1a24e8e4b38a046db2239014b | [24/24](redirect-location.jsonl) | Preserve a recognized terminal place phrase. Both time and place still require the original statement. |
+
+On the last combination, the [focused run](../../resumed-review/recovery-runs.json) passed 210 cases including the 24 above. A separate reviewer passed 228 focused checks with 13 browser deselections and rechecked the three probes. Existing positives remained accepted, including ISO dates and both orders of the paired question. There is still ambiguity between a title-cased season and a place name. The phrase “in Spring” alone cannot establish geographic identity. The checks are lexical and grammatical, and the release gates remain open.
