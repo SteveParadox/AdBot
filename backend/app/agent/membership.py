@@ -106,7 +106,7 @@ def _roles(text, name, topic):
         for mention in topic.finditer(part):
             before, after = part[:mention.start()], part[mention.end():]
             denial = _DENIAL.search(before)
-            if denial and _TAIL.match(after):
+            if denial and not after.strip(" ,:"):
                 actor = before[:denial.start()].strip()
                 if re.fullmatch(r"(?:(?:it|this|we|this product|the product) )?(?:is|are|includes?|offers?)?|we|this|it", actor):
                     found.add("denial")
@@ -150,9 +150,24 @@ def _deny_scope(text, subject):
     head = _pattern(pieces[-1])
     for part in _CLAUSE.split(text):
         for mention in head.finditer(part):
-            if _DENIAL.fullmatch(re.sub(r"^(?:it |this )?is ", "", part[:mention.start()].lstrip())) and _TAIL.match(part[mention.end():]):
+            if _DENIAL.fullmatch(re.sub(r"^(?:it |this )?is ", "", part[:mention.start()].lstrip())) and not part[mention.end():].strip():
                 return True
     return False
+
+
+def _inventory_frame(prefix, suffix):
+    # A nominal subject may be a strict subset of the actual request.
+    # Discard only grammatical inventory wording, never an unknown qualifier.
+    return bool(re.fullmatch(
+        r"(?:please )?(?:(?:i (?:need|want|am looking for)|list|show|find|collect|select|give|"
+        r"compile|return|provide|identify|gather|inventory|which|what) )?(?:me )?(?:all |every )?"
+        r"(?:of )?(?:a |an |the )?(?:(?:complete |full |comprehensive )?(?:list|inventory|catalog) of )?"
+        r"(?:(?:entries|records|items|ones|listings|products) )?(?:(?:are|provide|offer) )?(?:for )?",
+        prefix + " " if prefix else "",
+    ) and re.fullmatch(
+        r"(?:(?:shown|listed|sold|available|described) (?:here|below)|(?:in|from) (?:this|the|these) "
+        r"(?:catalog|directory|entries|listings|list)|for sale|please|itself)?", suffix,
+    ))
 
 
 def _assess(item):
@@ -186,15 +201,24 @@ def _assess(item):
         return _result(item, "conflict")
     if roles & {"denial", "related"}:
         return _result(item, "denial" if "denial" in roles else "related", "nonmatch", evidence)
+    if positive and (re.search(r"\b(?:not (?:included|available|supplied|provided|sold)|sold separately)\b", text)
+                     or re.search(r"\bonly\b", text) and _RELATIVE.search(text)):
+        return _result(item, "conflict")
     if not positive and not aligned and _deny_scope(text, subject):
         return _result(item, "denied_head", "nonmatch", evidence)
+    if objective:
+        mention = topic.search(objective)
+        prefix = objective[:mention.start()].strip()
+        suffix = objective[mention.end():requested.start() if requested else None].strip(" .,!?")
+        if not _inventory_frame(prefix, suffix):
+            return _result(item, "constraint")
     if requested:
         exclusion = requested[1].strip(" .!")
         if not re.fullmatch(r"[\w ]{2,100}", exclusion) or re.search(r"\b(?:or|and|except|without)\b", exclusion):
             return _result(item, "constraint")
         forbidden = _pattern(exclusion)
         denied = _roles(text, name, forbidden)
-        if "denial" in denied and (denied & {"identity", "modified"} or label in _forms(exclusion)):
+        if "denial" in denied and (len(forbidden.findall(text)) != 1 or label in _forms(exclusion)):
             return _result(item, "conflict")
         if ("denial" in denied and "identity" in roles and not (denied & {"identity", "modified"})
                 and label not in _forms(exclusion)):
@@ -203,13 +227,6 @@ def _assess(item):
             return _result(item, "excluded_role", "nonmatch", evidence if forbidden.search(text) else fields["label"])
         # Missing information about an explicit exclusion is not clearance.
         return _result(item, "constraint")
-    if re.search(r"\b(?:only|must|under|above|below|within|at least|before|after|not|that|which|whose)\b", objective):
-        return _result(item, "constraint")
-    if objective:
-        mention = topic.search(objective)
-        suffix = objective[mention.end():].strip(" .,!?")
-        if suffix and suffix not in {"please", "itself"}:
-            return _result(item, "constraint")
     if "identity" in roles:
         return _result(item, "identity", "match", evidence)
     if "modified" in roles:
@@ -243,14 +260,20 @@ def observed(entity, row):
     if (_UNSAFE.search(_text(quote)) or len(quote) >= 1400 or len(description) >= 600
             or len(label) >= 160 or row.get("classification_conflict")):
         return _result(row, "conflict")
+    if operation == "exact_tag" and (len(row.get("topics", ())) >= 12
+                                     or any(len(tag) >= 80 for tag in row.get("topics", ()))):
+        return _result(row, "truncated")
     if not literal:
         remainder = quote.replace(description, "", 1).replace(row["name"], "", 1)
         if (_NEGATIVE.search(_phrase(remainder)) or _UNCERTAIN.search(_phrase(remainder))
                 or description and description not in quote):
             return _result(row, "conflict")
-    return _assess(dict(operation=operation, requested_label=target, subject=target, objective=target,
+    result = _assess(dict(operation=operation, requested_label=target, subject=target, objective=target,
                         name=row["name"], description=description, label=label if label in quote else "",
                         tags=[value for value in row.get("topics", ()) if value in quote]))
+    if not literal and result["prediction"] == "unknown" and _NEGATIVE.search(_phrase(description)):
+        return _result(row, "conflict")
+    return result
 
 
 def membership_conflict(entity, row):

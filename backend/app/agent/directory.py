@@ -177,7 +177,8 @@ def _classify(entity, row):
         result = observed(entity, row)
         if result["prediction"] != "unknown":
             return ("match" if result["prediction"] == "match" else "excluded"), result["evidence"]
-        if (not collection_kinds(entity) or not entity.startswith("semantic:")
+        if (not collection_kinds(entity) or collection_kinds(entity) & {"tools", "products"}
+                or not entity.startswith("semantic:")
                 or result["method"] != "insufficient"):
             return "unknown", None
         return explicit_topic(row, collection_topic(entity))

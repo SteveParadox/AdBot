@@ -84,3 +84,38 @@ def test_exclusion_requires_an_observation_and_is_rechecked_on_restore():
     candidate["quote"] = "Elm A survey tool."
     assert not directory_result(state)["verification"]["complete"]
     assert _classify(entity, candidate) == ("unknown", None)
+
+
+@pytest.mark.parametrize("description", [
+    "This tool does not provide survey capabilities.",
+    "A tool for bookkeeping, not for surveys.",
+    "A weather forecast dashboard.",
+    "A survey tool: replacement battery only.",
+    "A survey tool. It is not included.",
+    "A survey tool. This item is only a replacement part.",
+    "A survey tool. Not a rental. Available as a rental.",
+])
+def test_counterevidence_never_inherits_a_tag(description):
+    entity = "semantic:survey tools" + (" excluding rentals" if "rental" in description else "")
+    state = {}
+    record = dict(row("Elm", ""), description=description, topics=["Survey"], quote=f"Elm Survey {description}")
+    DirectoryCollection(entity, state).advance(observation([record]), 1, Policy())
+    assert not directory_result(state)["claims"]
+
+
+@pytest.mark.parametrize("tags", [["T"] * 12, ["X" * 80]])
+def test_partial_tags_never_prove_membership_or_nonmembership(tags):
+    record = dict(row("Elm", ""), topics=tags, quote="Elm " + " ".join(tags))
+    assert _classify("exact_tag:tools:" + "X" * 80, record) == ("unknown", None)
+
+
+@pytest.mark.parametrize("objective,description", [
+    ("Find affordable survey tools.", "A survey tool."),
+    ("Find survey tools under $30 excluding rentals.", "A survey tool. Not a rental."),
+    ("Find survey tools excluding rentals.", "A survey tool. This is not a rental for beginners."),
+])
+def test_record_identity_does_not_clear_unproven_requirements(objective, description):
+    from app.agent.membership import evaluate
+
+    decision, = evaluate([dict(subject="survey tools", objective=objective, description=description)])
+    assert decision["prediction"] == "unknown"
