@@ -125,7 +125,8 @@ def _matches(name, page, anchor, memory):
         words = heading.split()
         if (len(words) >= 2 and all(word[0].isupper() for word in words)
                 and source_names(heading)[0] not in (full, short)
-                and source_names(title)[0] in (full, short)):
+                and source_names(title)[0] in (full, short)
+                and not all(_explicit_actor(chunk["quote"], full, short) for chunk in chunks)):
             return False
     # A literal path can identify a link, but cannot make an unrelated
     # document's text evidence for that source. Require a rendered name
@@ -232,47 +233,68 @@ def observe(memory, name, page):
     if anchor:
         if accepted:
             anchor["identity"] = digest(name)
+            # Bind explicit statements under a different section heading
+            # to the observed quote and context, never a supplied heading.
+            full, short = source_names(name)
+            if _asks_about_destination(memory, short):
+                anchor["explicit"] = sorted({
+                    _fingerprint({"quote": c["quote"], **rendered_context(c, page.get("title", ""))})
+                    for c in page.get("research_chunks", ())
+                    if c.get("heading") and source_names(c["heading"])[0] not in (full, short)
+                    and _explicit_actor(c["quote"], full, short)
+                })
         spec = memory["planning"]["specification"]
         if _LIVE.search(" ".join((spec["objective"], *spec.get("success_criteria", ())))):
             anchor["current"] = sorted(_observed(page)) if accepted else []
     return accepted
 
 
-def _consistent_actor(name, rows):
-    """A pronoun about a named destination cannot change the quoted actor."""
+def _explicit_actor(text, full, short):
+    """Require the requested name before the predicate, not a later mention."""
+    verb = re.search(r"\b(?:is|are|was|were|has|have|had|can|will)\b", text, re.I)
+    if verb:
+        return source_names(text[:verb.start()])[0] in (full, short)
+    tokens = re.findall(r"[^\W_]+", text)
+    if tokens and tokens[0].casefold() in {"the", "a", "an"}:
+        tokens = tokens[1:]
+    for actor in (full, short):
+        if actor and len(tokens) > len(actor) and [w.casefold() for w in tokens[:len(actor)]] == actor:
+            # Reject additional distinguishing proper names and editions.
+            return tokens[len(actor)][0].islower()
+    return False
+
+
+def _consistent_actor(name, rows, question, anchor):
+    """Only a bound field or pronoun may inherit the destination's identity."""
+    from ..research.requirements import terms
     from ..research.statements import statements
 
     full, short = source_names(name)
-    actors = (full, short, ["he"], ["she"], ["it"], ["they"])
+    requested = terms(question)
     for row in rows:
-        # A field or pronoun under a different record cannot inherit the
-        # requested actor from a matching page title.
-        for key in ("heading", "record_subject", "item_name"):
+        for key in ("record_subject", "item_name"):
             if row.get(key) and source_names(row[key])[0] not in (full, short):
                 return False
         for part in statements(row["quote"]):
-            # Keep the entire subject before an auxiliary, including
-            # distinguishing suffixes. A later mention is not the actor.
-            verb = re.search(r"\b(?:is|are|was|were|has|have|had|can|will)\b", part, re.I)
-            if verb:
-                words = source_names(part[:verb.start()])[0]
-                if words and words not in actors:
+            different = row.get("heading") and source_names(row["heading"])[0] not in (full, short)
+            if _explicit_actor(part, full, short):
+                if different and _fingerprint(row) not in anchor.get("explicit", ()):
                     return False
-            else:
-                # Irregular verbs and possessive fields also introduce
-                # subjects. Treat an initial proper name as a unit, so a
-                # shared first word cannot transfer evidence between actors.
-                leading = []
-                for word in re.findall(r"[^\W_]+", part):
-                    if not word[0].isupper():
-                        break
-                    leading.append(word)
-                if len(leading) >= 2 and source_names(" ".join(leading))[0] not in actors:
-                    return False
-                # A leading proper name with a simple past predicate.
-                actor = re.match(r"(.{1,160}?)\s+[a-z]+ed\b", part)
-                if actor and actor[1][0].isupper() and source_names(actor[1])[0] not in actors:
-                    return False
+                continue
+            if different:
+                return False
+            if re.match(r"^(?:he|she|it|they)\b", part, re.I):
+                continue
+            label, sep, value = part.partition(":")
+            if not sep or not value.strip() or len(label) > 60:
+                return False
+            # Date granularity can be explicit in the label and implicit
+            # in a when-question. Never drop a foreign actor from a label.
+            allowed = requested
+            if re.match(r"when\b", question, re.I):
+                allowed |= terms("date year month day time")
+            if not terms(label) & requested or not terms(label) <= allowed:
+                return False
     return True
 
 
@@ -292,7 +314,7 @@ def supported(spec, memory, rows):
     directive = re.match(QUESTION_PREFIX, text, re.I)
     if (directive["destination"]
             and re.search(r"\b(?:it|he|she|they|his|her|their|its)\b", text[directive.end():], re.I)
-            and not _consistent_actor(name, rows)):
+            and not _consistent_actor(name, rows, text[directive.end():], anchor)):
         return False
     live = _LIVE.search(" ".join((objective, *criteria)))
     return bool(rows) and all(_location(row) == anchor["location"] and (
