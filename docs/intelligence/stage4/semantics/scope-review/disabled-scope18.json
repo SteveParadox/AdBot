@@ -1,0 +1,205 @@
+{
+  "revision": "d2704699d9bc2dc8f928b6d2398e2e38e4de04f4",
+  "semantics": "disabled",
+  "policy": "membership-v18",
+  "results": [
+    {
+      "id": "01",
+      "prediction": "match",
+      "evidence": "An electric forklift.",
+      "method": "direct"
+    },
+    {
+      "id": "02",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "03",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "04",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "05",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "06",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "07",
+      "prediction": "match",
+      "evidence": "An electric forklift.",
+      "method": "direct"
+    },
+    {
+      "id": "08",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "09",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "10",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "11",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "12",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "13",
+      "prediction": "match",
+      "evidence": "An organic orchard.",
+      "method": "direct"
+    },
+    {
+      "id": "14",
+      "prediction": "match",
+      "evidence": "An organic orchard.",
+      "method": "direct"
+    },
+    {
+      "id": "15",
+      "prediction": "match",
+      "evidence": "An organic orchard.",
+      "method": "direct"
+    },
+    {
+      "id": "16",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "17",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "18",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "19",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "20",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "21",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "22",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "23",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "24",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "25",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "26",
+      "prediction": "match",
+      "evidence": "A waterproof camera.",
+      "method": "direct"
+    },
+    {
+      "id": "27",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "28",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "29",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "30",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "31",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "32",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    }
+  ],
+  "correct": 16,
+  "unsupported": [
+    "07",
+    "14",
+    "15"
+  ]
+}
