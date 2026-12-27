@@ -1,0 +1,386 @@
+{
+  "language": {
+    "drift": {
+      "documents": 721,
+      "lemma": 5,
+      "pos": 197
+    },
+    "mention_head": {
+      "appos": 4,
+      "attr": 3,
+      "compound": 20,
+      "dative": 1,
+      "dobj": 16,
+      "nsubj": 38,
+      "nsubjpass": 5,
+      "oprd": 2,
+      "pobj": 76,
+      "poss": 2
+    },
+    "mentions": 167
+  },
+  "phase2": {
+    "drift": {
+      "documents": 135,
+      "pos": 14
+    },
+    "mention_head": {
+      "nsubj": 1
+    },
+    "mentions": 1
+  },
+  "probes": {
+    "drift": {
+      "documents": 128
+    },
+    "expanded_gains": 20,
+    "expanded_losses": 1,
+    "failure_parses": {
+      "25": [
+        [
+          "Ines",
+          "ine",
+          "NNS",
+          "nsubjpass",
+          2
+        ],
+        [
+          "was",
+          "be",
+          "VBD",
+          "auxpass",
+          2
+        ],
+        [
+          "given",
+          "give",
+          "VBN",
+          "ROOT",
+          2
+        ],
+        [
+          "the",
+          "the",
+          "DT",
+          "det",
+          5
+        ],
+        [
+          "silver",
+          "silver",
+          "NN",
+          "compound",
+          5
+        ],
+        [
+          "medal",
+          "medal",
+          "NN",
+          "dobj",
+          2
+        ],
+        [
+          "by",
+          "by",
+          "IN",
+          "agent",
+          2
+        ],
+        [
+          "Tomas",
+          "tomas",
+          "NNP",
+          "pobj",
+          6
+        ],
+        [
+          ".",
+          ".",
+          ".",
+          "punct",
+          2
+        ]
+      ],
+      "30": [
+        [
+          "Cora",
+          "cora",
+          "NNP",
+          "nsubjpass",
+          2
+        ],
+        [
+          "was",
+          "be",
+          "VBD",
+          "auxpass",
+          2
+        ],
+        [
+          "shown",
+          "show",
+          "VBN",
+          "ROOT",
+          2
+        ],
+        [
+          "a",
+          "a",
+          "DT",
+          "det",
+          4
+        ],
+        [
+          "trick",
+          "trick",
+          "NN",
+          "dobj",
+          2
+        ],
+        [
+          "by",
+          "by",
+          "IN",
+          "prep",
+          4
+        ],
+        [
+          "Enid",
+          "enid",
+          "NNP",
+          "pobj",
+          5
+        ],
+        [
+          ".",
+          ".",
+          ".",
+          "punct",
+          2
+        ]
+      ],
+      "58": [
+        [
+          "The",
+          "the",
+          "DT",
+          "det",
+          1
+        ],
+        [
+          "potter",
+          "potter",
+          "NN",
+          "nsubj",
+          6
+        ],
+        [
+          "whom",
+          "whom",
+          "WP",
+          "nsubj",
+          5
+        ],
+        [
+          "the",
+          "the",
+          "DT",
+          "det",
+          4
+        ],
+        [
+          "mason",
+          "mason",
+          "NN",
+          "nsubj",
+          5
+        ],
+        [
+          "trained",
+          "train",
+          "VBD",
+          "relcl",
+          1
+        ],
+        [
+          "moved",
+          "move",
+          "VBD",
+          "ROOT",
+          6
+        ],
+        [
+          "away",
+          "away",
+          "RB",
+          "advmod",
+          6
+        ],
+        [
+          ".",
+          ".",
+          ".",
+          "punct",
+          6
+        ]
+      ],
+      "62": [
+        [
+          "The",
+          "the",
+          "DT",
+          "det",
+          1
+        ],
+        [
+          "goose",
+          "goose",
+          "NN",
+          "nsubj",
+          6
+        ],
+        [
+          "that",
+          "that",
+          "IN",
+          "dobj",
+          5
+        ],
+        [
+          "the",
+          "the",
+          "DT",
+          "det",
+          4
+        ],
+        [
+          "child",
+          "child",
+          "NN",
+          "nsubj",
+          5
+        ],
+        [
+          "fed",
+          "feed",
+          "VBD",
+          "relcl",
+          1
+        ],
+        [
+          "swam",
+          "swam",
+          "VB",
+          "ROOT",
+          6
+        ],
+        [
+          "away",
+          "away",
+          "RB",
+          "advmod",
+          6
+        ],
+        [
+          ".",
+          ".",
+          ".",
+          "punct",
+          6
+        ]
+      ],
+      "63": [
+        [
+          "The",
+          "the",
+          "DT",
+          "det",
+          3
+        ],
+        [
+          "weaver",
+          "weaver",
+          "NN",
+          "compound",
+          3
+        ],
+        [
+          "dyeing",
+          "dyeing",
+          "NN",
+          "compound",
+          3
+        ],
+        [
+          "silk",
+          "silk",
+          "NN",
+          "nsubj",
+          4
+        ],
+        [
+          "smiled",
+          "smile",
+          "VBN",
+          "ROOT",
+          4
+        ],
+        [
+          "at",
+          "at",
+          "IN",
+          "prep",
+          4
+        ],
+        [
+          "me",
+          "i",
+          "PRP",
+          "pobj",
+          5
+        ],
+        [
+          ".",
+          ".",
+          ".",
+          "punct",
+          4
+        ]
+      ]
+    },
+    "parsed_order_identical": true,
+    "voice": {
+      "both": 18,
+      "foil_only": 1,
+      "neither": 5,
+      "target_only": 40
+    }
+  },
+  "transfer": {
+    "drift": {
+      "documents": 688,
+      "pos": 146
+    },
+    "mention_head": {
+      "ROOT": 6,
+      "amod": 1,
+      "appos": 18,
+      "attr": 1,
+      "compound": 39,
+      "conj": 2,
+      "csubj": 2,
+      "dative": 1,
+      "det": 2,
+      "dobj": 48,
+      "nmod": 6,
+      "npadvmod": 6,
+      "nsubj": 111,
+      "nsubjpass": 19,
+      "nummod": 1,
+      "pobj": 60,
+      "poss": 15,
+      "prep": 1
+    },
+    "mentions": 339
+  }
+}

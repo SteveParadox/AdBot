@@ -32,6 +32,14 @@ from .logic import Evaluator, Node, Parent, Problem, fingerprint
 from .quantities import bounds, cardinal, interval
 
 
+def _nominal_group(words):
+    """Parallel unembedded noun phrases can share an action."""
+    return bool(words) and all(
+        w.value in DETERMINER | {"neither", "either", "no"} or tags(w.value)[:1] in (["JJ"], ["NN"], ["NNS"], ["NNP"])
+        for w in words[:-1]
+    )
+
+
 class Compiler:
     def __init__(self, instruction, criteria, parent):
         if (
@@ -395,6 +403,65 @@ class Compiler:
         if split < len(body):
             self.requirements(body[split:])
 
+    def shared_arguments(self):
+        """Link parallel objects to an overt governor in the same user clause.
+
+        Use only immediate shared-verb constructions. A compound denial
+        applies across the alternatives. Different verbs, measures, new
+        clauses and uncertain groupings must retain separate scope.
+        """
+        from .predicates import Question
+
+        for index, group in enumerate(self.nodes):
+            if group.op not in ("any", "all"):
+                continue
+            for a, b in zip(group.children, group.children[1:]):
+                preceding, node = self.nodes[a], self.nodes[b]
+                if (
+                    not preceding.predicate
+                    or not node.predicate
+                    or preceding.source != node.source
+                    or preceding.kind == "target"
+                    or node.kind != "property"
+                    or preceding.bounds
+                    or node.bounds
+                    or node.negative
+                ):
+                    continue
+                source = self.documents[preceding.source]
+                bridge = source[preceding.end : node.start].strip().casefold()
+                if bridge not in {"and", "or", "nor"}:
+                    continue
+                owner = preceding.governed_by if preceding.governed_by is not None else a
+                lead = Question.from_node(self.nodes[owner])
+                tail = Question.from_node(node)
+                if (
+                    len(lead.wanted) < 2
+                    or not tail.wanted
+                    or lead.qualifiers
+                    or tail.qualifiers
+                    or lead.words[0].value in DETERMINER
+                    or tail.wanted[-1][0] != len(tail.words) - 1
+                    or lead.wanted[-1][0] != len(lead.words) - 1
+                    or not _nominal_group(lead.words[lead.wanted[0][0] + 1 :])
+                    or not _nominal_group(tail.words)
+                ):
+                    continue
+                at = lead.wanted[0][0]
+                verb = lead.words[at].value
+                if not set(tags(verb)) & {"VB", "VBP", "VBZ", "VBG"}:
+                    continue
+                if len(tail.words) == 1 and tags(tail.words[0].value)[:1] in (["VB"], ["VBP"], ["VBZ"]):
+                    self.note("ambiguous_predicate", b, "Is this a second action or an object of the preceding action?")
+                    continue
+                if preceding.negative:
+                    if bridge == "and" or (group.op == "any" and len(group.children) != 2):
+                        self.note("negative_scope", b, "Which coordinated conditions are excluded?")
+                        continue
+                    if group.op == "any":
+                        self.nodes[index] = group.model_copy(update={"op": "all"})
+                self.nodes[b] = node.model_copy(update={"negative": preceding.negative, "governed_by": owner})
+
     def inspect(self):
         # Only compare constraints in the same mandatory conjunction. A contradiction
         # on an alternative is local to that path and must not reject its sibling.
@@ -490,6 +557,13 @@ class Compiler:
                 children=tuple(self.mandatory),
             )
         )
+        self.shared_arguments()
+        # Validate work limits before the preview can be accepted.
+        from .predicates import Question
+
+        for node in self.nodes:
+            if node.predicate:
+                Question.from_node(node)
         return Evaluator(
             instruction=self.documents[0],
             criteria=self.documents[1:],

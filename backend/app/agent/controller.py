@@ -84,6 +84,10 @@ class Controller:
     async def observe(self, *, directory=False, structure=False, research=False):
         self.check_page()
         self.prune_tabs()
+        if getattr(self.runner, "options", {}).get("adaptive"):
+            if directory or research or structure not in (False, "adaptive"):
+                raise ValueError("Cannot mix observation scopes")
+            structure = "adaptive"
         tab = self.tabs[self.active]
         response = tab.get("last_response")
         planning = self.memory.get("planning", {})
@@ -107,18 +111,21 @@ class Controller:
             restrict_search_destinations(self.memory, {
                 "objective": self.runner.objective,
                 "success_criteria": getattr(self.runner, "options", {}).get("success_criteria", ()),
-            }, data)
+            }, {**data, "elements": self.observer.restriction_controls} if structure == "adaptive" else data)
         # All routes, including general EXTRACT and directory traversal, use
         # the main document response. A fragment or history change cannot
         # turn a partial/error response into a fresh source.
         status = response.status if response is not None else None
         same = response is not None and response.url.partition("#")[0] == data["url"].partition("#")[0]
         data["http_status"] = status if same or not usable_document(status) else None
+        if structure == "adaptive":
+            data["visit_id"] = self._source_visit
         data["tabs"] = [
             {"tab_id": key, "url": redact_url(tab["page"].url), "purpose": tab["purpose"]} for key, tab in self.tabs.items()
         ]
         data["screenshot_path"] = (await self.runner.screenshot(self.page)
-                                   if not directory or self.runner.options.get("visual_reasoning") else None)
+                                   if structure != "adaptive" and (not directory or self.runner.options.get("visual_reasoning"))
+                                   else None)
         return data
 
     async def goto_document(self, url, *, page=None, **options):

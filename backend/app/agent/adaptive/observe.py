@@ -1,0 +1,684 @@
+"""Read-only, source-bound inventory discovery. No page text selects a tool.
+
+The browser supplies a bounded ordering of rendered text runs and structural
+edges. Only the host constructs row identities, public links and bindings.
+A candidate, a declared size, or a pagination hint never proves coverage.
+"""
+
+from __future__ import annotations
+
+from collections import Counter
+from dataclasses import dataclass
+from urllib.parse import parse_qsl, urlsplit
+import re
+
+from ...public_urls import credential_name, sensitive_url
+from ..rendering import PAINTED_EVIDENCE
+from ..report_contract import _SENSITIVE as PRIVATE_FIELD
+from ..semantics import ORDINARY_LINK
+from .logic import fingerprint
+
+# Don't flatten whole regions with textContent or innerText. The former
+# includes invisible words and the latter can expose an editor, transparent
+# content or clipped terms. Preserve inline adjacency (e.g. split negation).
+READ_INVENTORY = (
+    r"""s => {
+"""
+    + PAINTED_EVIDENCE
+    + r"""
+ const ordinary=ORDINARY_LINK, reasons=new Set(), range=document.createRange();
+ const stop=performance.now()+500;
+ const omit='script,style,noscript,template,[hidden],head';
+ const privateNode='form,button,input,textarea,select,dialog,[inert],[aria-hidden=true],'+
+    '[contenteditable]:not([contenteditable=false]),[role=dialog],[role=alertdialog],'+
+    '[role=button],[role=textbox],[role=combobox],[role=searchbox]';
+ let remaining=160000, nodes=6000;
+ const read=(e, depth)=>{
+   if(depth>36){reasons.add('depth_limit'); return null}
+   const style=getComputedStyle(e);
+   if(e.matches(omit) || style.display==='none')return null;
+   const role=e.getAttribute('role');
+   const k=e.matches('a[href]')?'a':role==='heading'&&e.getAttribute('aria-level')==='1'?'h1':role||e.localName;
+   const out={k:k.slice(0,48),c:[]};
+   if(!/^(inline|contents)$/.test(style.display))out.block=true;
+   if(e.matches(privateNode)||e.isContentEditable){
+     if(e.getClientRects().length)out.cut=true;
+     return out;
+   }
+   if(e.matches('[aria-busy=true],details:not([open]),iframe,canvas')||e.shadowRoot){
+     reasons.add('unread_region'); out.cut=true; return out;
+   }
+   // CSS-generated text is missing from the source-run sequence. Its
+   // absence may change polarity, so the sequence cannot support a verdict.
+   if(['::before','::after'].some(p=>!['none','normal','""', "''"].includes(getComputedStyle(e,p).content)))
+      out.cut=true;
+   if(e.matches('a[href]')){
+     const href=e.getAttribute('href').trim();
+     if(href && !href.startsWith('#') && ordinary(e) && e.href.length<=2048 &&
+       e.matches(':not([aria-disabled=true]):not([ping])') && /^https?:$/.test(e.protocol)){
+       if(e.href.length<=remaining){out.href=e.href;remaining-=e.href.length}
+       else {reasons.add('link_limit');out.cut=true}
+     }
+     out.paging=e.relList.contains('next')||e.relList.contains('prev');
+   }
+   if(e.matches('[aria-current=page]'))out.current=true;
+   if(e.matches('[scope=row]'))out.subject=true;
+   if(e.matches('[rowspan]:not([rowspan="1"]),[colspan]:not([colspan="1"]),'+
+                '[aria-rowspan]:not([aria-rowspan="1"]),[aria-colspan]:not([aria-colspan="1"]),'+
+                '[headers],[aria-colindex],[scope=rowgroup],[scope=colgroup]'))out.cut=true;
+   for(const attr of ['aria-rowcount','aria-setsize']){
+     if(e.hasAttribute(attr))out.size=e.getAttribute(attr).slice(0,16);
+   }
+   for(let n=e.firstChild;n;n=n.nextSibling){
+     if(--nodes<0 || remaining<=0 || performance.now()>stop){
+       reasons.add('scan_limit');out.cut=true;break;
+     }
+     if(n.nodeType===Node.ELEMENT_NODE){
+       const child=read(n,depth+1);
+       if(child)out.c.push(child);
+     } else if(n.nodeType===Node.TEXT_NODE){
+       const value=n.data.slice(0,remaining);
+       remaining-=n.length;
+       if(remaining<0){reasons.add('text_limit');out.cut=true;break}
+       if(!value.trim()){out.c.push(' ');continue}
+       if(!painted(e)){out.cut=true;continue}
+       range.selectNodeContents(n);
+       const b=range.getBoundingClientRect(), area=bounds(e);
+       if(!b.width||!b.height||b.bottom+scrollY<=0||b.right+scrollX<=0||
+          b.left<area[0]-1||b.top<area[1]-1||b.right>area[2]+1||b.bottom>area[3]+1||
+          !['none',''].includes(style.textTransform)){
+         out.cut=true;continue;
+       }
+       out.c.push(value.replace(/\s+/g,' '));
+     }
+   }
+   return out;
+ };
+ if(s.document!==document||s.root!==document.documentElement||!document.body)return null;
+ const tree=read(document.body,0);
+ return {tree,reasons:[...reasons],url:location.href};
+}""".replace("ORDINARY_LINK", ORDINARY_LINK)
+)
+
+HEAD = {"h1", "h2", "h3", "h4", "h5", "h6", "heading"}
+TABLE = {"table", "grid", "treegrid"}
+ROW = {"row", "tr"}
+CELL = {"th", "td", "cell", "gridcell", "rowheader", "columnheader"}
+ITEM = {"article", "li", "listitem"}
+NAV = {"nav", "navigation"}
+PAIR = {"dt", "dd", "term", "definition"}
+SKIP = NAV | {"aside", "footer", "complementary", "contentinfo"}
+
+
+@dataclass(slots=True, eq=False)
+class Block:
+    kind: str
+    text: str
+    children: list[Block]
+    attrs: dict
+    cut: bool = False
+    leading_space: bool = False
+    trailing_space: bool = False
+
+    @classmethod
+    def read(cls, tree):
+        children, text = [], []
+        for part in tree["c"]:
+            if isinstance(part, str):
+                text.append(part)
+                if part.strip():
+                    children.append(cls("#", part.strip(), [], {}))
+            else:
+                child = cls.read(part)
+                if child.text or child.cut or child.kind in CELL:
+                    children.append(child)
+                block = part.get("block") or child.kind == "br"
+                text.extend(
+                    (
+                        " " if block or child.leading_space else "",
+                        child.text,
+                        " " if block or child.trailing_space else "",
+                    )
+                )
+        raw = "".join(text)
+        return cls(
+            tree["k"],
+            " ".join(raw.split()),
+            children,
+            tree,
+            bool(tree.get("cut")) or any(c.cut for c in children),
+            raw.startswith(" "),
+            raw.endswith(" "),
+        )
+
+    def walk(self, *, omit=()):
+        if self.kind in omit:
+            return
+        yield self
+        for child in self.children:
+            yield from child.walk(omit=omit)
+
+    def find(self, kinds):
+        return [block for block in self.walk(omit=SKIP) if block.kind in kinds]
+
+
+def _multiple(values):
+    return len({v.casefold() for v in values}) != len(values)
+
+
+def _private_label(label):
+    # Apply the report's existing privacy restriction only to explicit
+    # field labels. This veto is independent of any classification decision.
+    label = label.strip(":： ").replace("_", " ")
+    return credential_name(label.replace(" ", "_")) or PRIVATE_FIELD.search(label)
+
+
+def private_address(raw):
+    """Apply the same field exclusions to values embedded in a read target."""
+    if sensitive_url(raw):
+        return True
+    try:
+        return any(
+            _private_label(k) for k, _ in parse_qsl(urlsplit(raw).query, keep_blank_values=True, max_num_fields=128)
+        )
+    except (ValueError, UnicodeError):
+        return True
+
+
+def _withheld(block):
+    """Screen labels before deciding whether a field is structured enough to extract."""
+    for node in block.walk():
+        # Boundaries are typographical as well as structural. Adjacent inline
+        # fragments can be parts of a single key or a single sensitive value.
+        if PRIVATE_FIELD.search(node.text) or any(
+            _private_label(label) for label in re.split(r"[:：=—]", node.text)[:-1]
+        ):
+            return True
+        for sibling in node.children[:-1]:
+            if len(sibling.text) <= 160 and _private_label(sibling.text):
+                return True
+    return False
+
+
+def _positions(node, start=0):
+    """Bind text offsets by walking the same ordered fragments as Block.read."""
+    yield node, start
+    cursor = 0
+    for child in node.children:
+        if not child.text:
+            continue
+        position = node.text.index(child.text, cursor)
+        yield from _positions(child, start + position)
+        cursor = position + len(child.text)
+
+
+def _pairs(block, offsets=None):
+    # Pair only immediate, rendered siblings. Never shift a value over
+    # an absent field or infer a label from invisible accessibility text.
+    fields = []
+    positions = dict(_positions(block)) if offsets is not None else {}
+    for owner in block.walk(omit=SKIP):
+        if len(owner.children) == 2:
+            left, right = owner.children
+            if left.kind in {"b", "strong", "span"} and (
+                left.text.endswith((":", "：")) or right.text.startswith((":", "：")) or _private_label(left.text)
+            ):
+                key, value = left.text.rstrip(":： "), right.text.lstrip(":： ")
+                if key and value:
+                    fields.append((key, value))
+                    if offsets is not None:
+                        offsets[key] = positions[right] + len(right.text) - len(value)
+        pending = None
+        for child in owner.children:
+            if child.kind in {"dd", "definition"}:
+                if not pending or not child.text:
+                    return None
+                fields.append((pending, child.text))
+                if offsets is not None:
+                    offsets[pending] = positions[child]
+                pending = None
+            elif pending:
+                return None
+            elif child.kind in {"dt", "term"}:
+                pending = child.text
+        if pending:
+            return None
+    return fields
+
+
+def _parallel_sections(owner, starts):
+    """Keep each heading with its own adjacent prose, never the next subject."""
+    for start, stop in zip(starts, [*starts[1:], len(owner.children)]):
+        siblings = owner.children[start:stop]
+        while siblings and siblings[-1].kind in SKIP:
+            siblings.pop()
+        quote = " ".join(c.text for c in siblings if c.text)
+        # A whitespace join over arbitrary inline boundaries is not a quote.
+        if quote and quote in owner.text:
+            yield Block("section", quote, siblings, {}, any(c.cut for c in siblings)), "section"
+        else:
+            yield Block("section", "", [], {}, True), "section"
+
+
+def _inventory_regions(block):
+    """Prefer native boundaries. Infer sibling groups only from structure."""
+    if block.kind in SKIP:
+        return
+    if block.kind in TABLE | ITEM:
+        yield block, block.kind
+        return
+    children = block.children
+    headings = [i for i, child in enumerate(children) if child.kind in HEAD - {"h1"}]
+    if (
+        headings
+        and not block.find(TABLE | ITEM)
+        and (len(headings) > 1 or headings[0] == 0 and block.kind not in {"main", "body"})
+    ):
+        yield from _parallel_sections(block, headings)
+        return
+
+    def shape(child):
+        return child.kind, tuple(c.kind for c in child.children[:2])
+
+    peers = Counter(shape(child) for child in children if len(child.children) >= 2)
+    for child in children:
+        if child.kind in SKIP | HEAD | PAIR | {"#", "dl", "header"}:
+            continue
+        if (
+            peers[shape(child)] >= 2
+            and len(child.children) >= 2
+            and child.kind not in TABLE
+            and not any(n is not child for n in child.find(TABLE | ITEM))
+            and len(child.find(HEAD)) <= 1
+            and child.children[0].kind not in {"#", "p", "paragraph", "blockquote", *PAIR}
+            and child.children[0].text
+            and child.children[0].text != child.text
+        ):
+            yield child, "repeated"
+        else:
+            yield from _inventory_regions(child)
+
+
+def _card(block, role):
+    titles = block.find(HEAD)
+    if not titles and block.children:
+        first = block.children[0]
+        if first.kind in {"a", "strong", "b"} or role == "repeated":
+            titles = [first]
+    if len(titles) != 1 or block.find(TABLE):
+        return None
+    if any(
+        inner is not block and inner.children and inner.children[0].kind in {"a", "b", "strong"}
+        for inner in block.find(ITEM)
+    ):
+        return None
+    (title,) = titles
+    parts = _pairs(block)
+    if parts is None or not block.text.startswith(title.text):
+        return None
+    # Free prose remains separate from field labels and values. The quote
+    # always retains the full span in original order, including counterclaims.
+    quote = block.text
+    if role == "profile":
+        for node in reversed(block.children):
+            if node.kind not in SKIP | {"a"}:
+                break
+            tail = node.text
+            if tail:
+                quote = quote.removesuffix(tail).rstrip()
+    description = quote[len(title.text) :].strip()
+    # Remove only a structurally trailing definition block. A field value can
+    # equal the last word of an unrelated negation or correction.
+    for node in reversed(block.children):
+        if role == "profile" and node.kind in SKIP | {"a"}:
+            continue
+        if node.kind not in PAIR | {"dl"}:
+            break
+        description = description.removesuffix(node.text).rstrip()
+    return title, quote, description, parts
+
+
+def _table(block):
+    rows = block.find(ROW)
+    if not rows or len(block.find(TABLE)) != 1:
+        yield None
+        return
+    header, *body = rows
+    headings = [n.text for n in header.children if n.kind in {"th", "columnheader"}]
+    if (
+        header.cut
+        or len(headings) != len(header.children)
+        or len(headings) < 2
+        or _multiple(headings)
+        or not all(headings)
+        or len(headings) > 24
+        or not body
+    ):
+        yield None
+        return
+    for row in body:
+        cells = row.children
+        identifiers = [c for c in cells if c.attrs.get("subject") or c.kind == "rowheader"]
+        if not identifiers:
+            identifiers = [c for c in cells if c.kind == "th"] or cells[:1]
+        if len(identifiers) != 1 or len(cells) != len(headings) or row.cut or any(c.kind not in CELL for c in cells):
+            yield None
+            continue
+        (title,) = identifiers
+        fields = [(label, cell.text) for label, cell in zip(headings, cells)]
+        # Avoid inventing a sentence by joining cells across the row header.
+        description = row.text.removeprefix(title.text).strip() if cells[0] is title else row.text
+        yield row, (title, row.text, description, fields)
+
+
+def _size_signals(content, regions):
+    if not regions:
+        return
+    for block in content.walk(omit=SKIP):
+        if size := block.attrs.get("size"):
+            yield (int(size) - int(block.kind in TABLE) if re.fullmatch(r"[0-9]{1,9}", size) else -1), ""
+    # A short isolated number next to a collection is only a coverage
+    # hypothesis. Retain its exact context for independent validation.
+    for block in content.children:
+        if block.kind in SKIP | HEAD or block.cut:
+            continue
+        if block.kind not in {"p", "output", "status", "span", "small"}:
+            break
+        if len(block.text) <= 80 and len(block.text.split()) <= 5 and re.fullmatch(r"[\w\s:：()]+", block.text):
+            numbers = re.findall(r"\d+", block.text)
+            if len(numbers) == 1 and re.search(r"\b\d{1,9}\b", block.text):
+                yield int(numbers[0]), block.text
+
+
+def field_offsets(role, pairs, quote):
+    """Walk actual cells in order. Never substitute the same value in another cell."""
+    offsets = {}
+    cursor = 0
+    for label, value in pairs:
+        if not value:
+            continue
+        if role != "row":
+            key = quote.find(label, cursor)
+            if key == -1:
+                raise ValueError("Missing field label in the observed span")
+            cursor = key + len(label)
+        start = quote.find(value, cursor)
+        if start == -1 or quote[cursor:start].strip(" ：:"):
+            raise ValueError("Ambiguous cell association")
+        cursor = start + len(value)
+        offsets[label] = start
+    return offsets
+
+
+def same_read(previous, current):
+    """Recheck the entire current page. The index separately validates prior-page leads."""
+
+    def stable(data):
+        read = data["inventory"]
+        if not verify_render(read, data["url"]):
+            raise ValueError("Malformed adaptive inspection")
+        rows = [{k: v for k, v in row.items() if k != "binding"} for row in read["rows"]]
+        fields = {k: v for k, v in read.items() if k not in {"generation", "render", "rows"}}
+        return data["url"], data["http_status"], data.get("tab_id"), fields, rows
+
+    return stable(previous) == stable(current)
+
+
+def _seal(read, source):
+    read["render"] = fingerprint([source, read])
+    for index, row in enumerate(read["rows"]):
+        row["binding"] = fingerprint([read["render"], index, row])
+    return read
+
+
+def verify_render(read, source):
+    """Rebuild the exact public projection without trusting a row's digest.
+
+    Use the source from the original stored observation. Content addressing
+    detects inconsistent evidence. A digest supplied by a web page, a model
+    or a caller replacing the entire observation cannot authenticate itself.
+    """
+    if not isinstance(read, dict) or private_address(source):
+        return False
+    try:
+        if (
+            read["version"] != 1
+            or type(read["generation"]) is not int
+            or read["generation"] < 1
+            or not isinstance(read["rows"], list)
+            or len(read["rows"]) > 250
+        ):
+            return False
+        rows = []
+        for row in read["rows"]:
+            if not isinstance(row, dict):
+                return False
+            rows.append({k: v for k, v in row.items() if k != "binding"})
+        content = {k: v for k, v in read.items() if k != "render"}
+        content["rows"] = rows
+        return _seal(content, source) == read
+    except (KeyError, TypeError, ValueError, RecursionError):
+        return False
+
+
+def _scope_warning(text, *, allow_directive):
+    """A free-standing negative imperative offers no descriptive fact.
+
+    Keep every qualifier in its complement, as well as restrictions in
+    headings and ordinary subject-predicate negations. No directive enters
+    a planner, destination policy, attribute or proof.
+    """
+    from .language import NEGATIVE, CONDITIONAL, tokenize
+
+    words = [w.value for w in tokenize(text)]
+    for i, word in enumerate(words):
+        if word in CONDITIONAL | {"none", "only", "false"}:
+            return True
+        if word not in NEGATIVE and not word.endswith("n't"):
+            continue
+        start = i - int(word == "not")
+        if (
+            allow_directive
+            and start >= 0
+            and (not start or words[start - 1] in {".", "!", "?"})
+            and words[start : i + 1] in (["do", "not"], ["don't"])
+            and i + 1 < len(words)
+            and words[i + 1].isalpha()
+        ):
+            continue
+        return True
+    return False
+
+
+def _context(content, regions, read, safe, reasons):
+    """Retain nearby instructions and limitations without attaching them as claims."""
+
+    covered = {node for group, _ in regions for node in group.walk()}
+    surrounding = []
+    if content in covered:
+        return surrounding
+    for node in content.walk(omit=NAV):
+        if node in covered or node.children or not node.text or node.text in (read["heading"], read.get("total_quote")):
+            continue
+        if len(surrounding) >= 24 or sum(map(len, surrounding)) + len(node.text) > 2400:
+            reasons.add("clipped_context")
+            break
+        if _withheld(node) or safe(node.text) != node.text:
+            reasons.add("withheld_context")
+            continue
+        surrounding.append(node.text)
+    try:
+        if _scope_warning(read["heading"], allow_directive=False) or _scope_warning(
+            " ".join(surrounding), allow_directive=True
+        ):
+            reasons.add("unresolved_context")
+    except ValueError:
+        reasons.add("clipped_context")
+    return surrounding
+
+
+def inventory(snapshot, *, source, generation, limit, safe, blocked=False, incomplete=False):
+    """Return public rows only. Never turn redacted text into a citation or URL."""
+    reasons = set()
+    result = {
+        "version": 1,
+        "generation": generation,
+        "rows": [],
+        "pages": [],
+        "total": None,
+        "heading": "",
+        "expanded": 0,
+        "context": [],
+        "truncated": True,
+        "uncertain": [],
+    }
+    if blocked or not snapshot or source != snapshot["url"] or private_address(source) or safe(source) != source:
+        result["uncertain"] = ["modal" if blocked else "unavailable_source"]
+        return _seal(result, source)
+    reasons.update(snapshot["reasons"])
+    if incomplete:
+        reasons.add("incomplete_scope")
+    if not snapshot["tree"]:
+        result["uncertain"] = ["missing_document"]
+        return _seal(result, source)
+    root = Block.read(snapshot["tree"])
+    mains = root.find({"main"})
+    if len(mains) > 1:
+        result["uncertain"] = ["ambiguous_region"]
+        return _seal(result, source)
+    content = mains[0] if mains else root
+    regions = list(_inventory_regions(content))
+    titles = content.find(HEAD)
+    if titles and titles[0].kind == "h1" and not titles[0].cut:
+        title = titles[0].text
+        if len(title) <= 240 and safe(title) == title and not _withheld(titles[0]) and not _private_label(title):
+            result["heading"] = title
+    sizes = list(_size_signals(content, regions))
+    if len({size for size, _ in sizes}) > 1 or any(size < 0 for size, _ in sizes):
+        reasons.add("ambiguous_size")
+    elif any(safe(quote) != quote or _private_label(re.sub(r"\d+", "", quote)) for _, quote in sizes):
+        reasons.add("withheld_size")
+    elif sizes:
+        result["total"], result["total_quote"] = sizes[-1]
+
+    def public_links(nodes):
+        links = []
+        for node in nodes:
+            url = node.attrs.get("href")
+            if not url or node.cut or private_address(url) or safe(url) != url:
+                reasons.add("unavailable_link")
+            elif url not in links:
+                links.append(url)
+        if len(links) > 24:
+            reasons.add("link_limit")
+        return links[:24]
+
+    paging = [n for n in root.walk() if n.attrs.get("paging")]
+    for nav in root.walk():
+        if nav.kind not in NAV and not any(n.attrs.get("current") for n in nav.children):
+            continue
+        current = any(n.attrs.get("current") for n in nav.walk())
+        members = nav.walk() if nav.kind in NAV else nav.children
+        links = [n for n in members if n.kind == "a" and re.fullmatch(r"\d{1,6}", n.text)]
+        if current or len(links) > 1:
+            paging.extend(n for n in links if not n.attrs.get("current"))
+        if current and (nav.cut or not paging):
+            reasons.add("unresolved_navigation")
+    result["pages"] = public_links(paging)
+
+    if not regions and len(titles) == 1:
+        regions = [(content, "profile")]
+    elif (
+        len(regions) == 1
+        and regions[0][0].kind == "article"
+        and len(titles) == 1
+        and titles[0].kind == "h1"
+        and not sizes
+        and not paging
+    ):
+        # A single authored document can put its only subject heading just
+        # outside its article. It has no evidence of a collection by itself.
+        article = regions[0][0]
+        regions = [(article if article.find(HEAD) else content, "profile")]
+    result["context"] = _context(content, regions, result, safe, reasons)
+    if content.cut:
+        reasons.add("incomplete_context")
+    rows = result["rows"]
+    for region, role in regions:
+        candidates = _table(region) if role in TABLE else [(region, _card(region, role))]
+        for candidate in candidates:
+            if len(rows) >= limit:
+                reasons.add("row_limit")
+                break
+            if not candidate or not candidate[1]:
+                reasons.add("ambiguous_record")
+                continue
+            block, (title, quote, text, pairs) = candidate
+            name = title.text
+            if not name or len(name) > 240 or title.cut or name not in quote:
+                reasons.add("unbound_subject")
+                continue
+            if len(pairs) > 24 or _multiple([key for key, _ in pairs]):
+                reasons.add("ambiguous_fields")
+                continue
+            if (
+                _withheld(block)
+                or any(_private_label(key) or safe(key) != key or safe(value) != value for key, value in pairs)
+                or safe(quote) != quote
+                or safe(text) != text
+                or safe(name) != name
+            ):
+                reasons.add("withheld_record")
+                continue
+            # Expand from the coherent, already-screened read. Never collect
+            # another page to compensate for a clipping or visibility error.
+            cut = block.cut or any(len(k) > 160 or len(v) > 1024 for k, v in pairs)
+            if len(quote) > 4096:
+                if not cut and len(quote) <= 12000 and result["expanded"] < 4:
+                    result["expanded"] += 1
+                else:
+                    cut = True
+            if cut:
+                reasons.add("clipped_record")
+            anchors = title.find({"a"})
+            if not anchors:
+                # Separate direct links are leads. Nested references inside
+                # other claims have no structural link to the row subject.
+                anchors = [n for n in block.children if n.kind == "a"]
+            links = [] if role == "profile" else public_links(anchors)
+            row = {
+                "name": name,
+                "quote": name if cut else quote,
+                "text": "" if cut else text,
+                "fields": {} if cut else dict(pairs),
+                "links": links,
+                "truncated": cut,
+                "role": "row" if role in TABLE else block.kind if role == "repeated" and block.kind in ITEM else role,
+            }
+            try:
+                if row["role"] == "row" or not row["fields"]:
+                    row["offsets"] = field_offsets(row["role"], row["fields"].items(), row["quote"])
+                else:
+                    row["offsets"] = {}
+                    _pairs(block, row["offsets"])
+                    if any(quote[i : i + len(row["fields"][k])] != row["fields"][k] for k, i in row["offsets"].items()):
+                        raise ValueError("Definition is outside the retained quote")
+            except ValueError:
+                reasons.add("ambiguous_cell")
+                continue
+            rows.append(row)
+        if "row_limit" in reasons:
+            break
+    if not rows:
+        reasons.add("no_bound_subject")
+    names = Counter(row["name"].casefold() for row in rows)
+    for row in rows:
+        if names[row["name"].casefold()] > 1:
+            reasons.add("ambiguous_subject")
+            row["truncated"] = True
+    if result["total"] is not None and (
+        result["total"] < len(rows) or result["total"] > len(rows) and not result["pages"]
+    ):
+        reasons.add("incomplete_count")
+    result.update(truncated=bool(reasons), uncertain=sorted(reasons))
+    return _seal(result, source)

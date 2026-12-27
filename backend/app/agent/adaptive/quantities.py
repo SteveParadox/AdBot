@@ -124,6 +124,8 @@ def _day(raw):
         return date.fromisoformat(raw)
     first, second, year = raw.replace(",", "").casefold().split()
     day, month = (first, second) if first.isdigit() else (second, first)
+    if month not in _MONTHS:
+        raise ValueError("Unrecognized calendar month")
     return date(int(year), _MONTHS[month], int(day))
 
 
@@ -140,6 +142,9 @@ def _date_bound(prefix, start, end, value, unit):
 
 
 def bounds(text: str, offset=0) -> tuple[Bound, ...]:
+    # Preserve character offsets. A mathematical minus is the same sign as
+    # an ASCII minus. Do not conflate range separators with that sign.
+    text = text.replace("−", "-")
     if len(text) > 16_000:
         raise ValueError("Split this measurement context")
     out = [
@@ -173,6 +178,8 @@ def bounds(text: str, offset=0) -> tuple[Bound, ...]:
         sign = _BEFORE.search(prefix)
         suffix = _AFTER.match(text, match.end())
         unit = suffix[1] if suffix and suffix[1].casefold() not in _STOP else ""
+        if sign and sign[1].casefold() not in _OPERATORS:
+            raise ValueError("Unrecognized bound")
         comp = _OPERATORS[sign[1].casefold()] if sign else "eq"
         start = sign.start() if sign else len(prefix)
         end = suffix.end() if unit else match.end()
@@ -222,12 +229,54 @@ def interval(bound):
 
 def compare(expected: Bound, observed: Bound) -> Status:
     """A tighter bound proves a weaker one. Overlap by itself proves neither direction."""
-    scale, low, high = interval(expected)
-    actual, left, right = interval(observed)
-    if actual != scale:
+    return entails((expected,), (observed,))
+
+
+def is_count_unit(unit: str) -> bool:
+    """Open-vocabulary count nouns use literal units. Never fold SI symbols."""
+    return (
+        len(unit) > 2 and unit.isalpha() and unit.islower() and unit not in _SCALE and not unit.startswith("calendar_")
+    )
+
+
+def intersection(values):
+    """One scalar measurement or one nonempty interval.
+
+    Mixed dimensions, multiple point readings or inverted endpoints are
+    unresolved. Do not retain just a favorable part of an observation.
+    """
+    if len(values) not in (1, 2):
+        return None
+    scale, left, right = interval(values[0])
+    if len(values) == 2:
+        if tuple(v.comparison for v in values) != ("ge", "le"):
+            return None
+        unit, start, end = interval(values[1])
+        if unit != scale:
+            return None
+        left, right = max(left, start), min(right, end)
+    return (scale, left, right) if left <= right else None
+
+
+def entails(wanted, actual, *, denied=False):
+    """Set inclusion over all possible values, including a negated range."""
+    requirement, observed = intersection(wanted), intersection(actual)
+    if not requirement or not observed or requirement[0] != observed[0]:
         return Status.UNKNOWN
-    if right < low or left > high:
+    _, low, high = requirement
+    _, left, right = observed
+    if not denied:
+        candidates = [(left, right)]
+    else:
+        # A denial licenses the complement of the observed range. A denial
+        # of a particular value cannot deny every bound containing it.
+        candidates = []
+        if left[0].is_finite():
+            candidates.append(((Decimal("-Infinity"), 0), (left[0], left[1] - 1)))
+        if right[0].is_finite():
+            candidates.append(((right[0], right[1] + 1), (Decimal("Infinity"), 0)))
+    if candidates and all(high < a or b < low for a, b in candidates):
         return Status.CONTRADICTED
-    if low <= left and right <= high:
+    if candidates and all(low <= a and b <= high for a, b in candidates):
         return Status.SUPPORTED
     return Status.UNKNOWN

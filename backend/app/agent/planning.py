@@ -724,6 +724,14 @@ def check_input_restrictions(decision, target, options):
 def guard(state, decision, observation):
     from .discovery import search_control, search_query_allowed
 
+    spec = state["specification"]
+    if spec.get("adaptive") and decision.decision not in {"ASK_USER", "FAIL"}:
+        from .adaptive.read_scope import restriction
+
+        if (decision.decision != "NAVIGATE" or spec.get("ambiguities")
+                or restriction((spec["objective"], *spec["success_criteria"]))):
+            raise PermissionError("This action exceeds the confirmed read scope")
+
     nodes = ready(state)
     if decision.subtask_id and decision.subtask_id not in {n["id"] for n in nodes}:
         raise ValueError("Requested subtask has unfinished dependencies or is no longer active")

@@ -1,0 +1,65 @@
+family	actor	verb	patient	recipient	target	foil
+active	owen	photograph	jules		Owen photographs Jules at dawn.	Jules photographs Owen at dawn.
+active	mara	escort	quinn		After the rehearsal, Mara escorted Quinn outside.	After the rehearsal, Quinn escorted Mara outside.
+active	turtle	follow	otter		The turtle closely followed the otter through the weeds.	The otter closely followed the turtle through the weeds.
+active	birch	shade	maple		A birch shades the young maple.	A maple shades the young birch.
+active	sparrow	startle	robin		At noon a sparrow startled the robin.	At noon a robin startled the sparrow.
+active	soren	interview	leila		Soren has interviewed Leila twice.	Leila has interviewed Soren twice.
+active	tug	tow	barge		Through the fog the red tug towed the blue barge.	Through the fog the blue barge towed the red tug.
+active	delta	outscore	sigma		Delta narrowly outscored Sigma on Friday.	Sigma narrowly outscored Delta on Friday.
+passive	eve	choose	luca		Luca was chosen by Eve for the duet.	Eve was chosen by Luca for the duet.
+passive	puma	chase	wolf		The wolf was being chased by the puma.	The puma was being chased by the wolf.
+passive	nina	teach	joel		Joel is taught by Nina on Tuesdays.	Nina is taught by Joel on Tuesdays.
+passive	dune	cover	path		The path had been covered by a shifting dune.	The dune had been covered by a winding path.
+passive	rover	detect	beacon		The beacon was first detected by the rover.	The rover was first detected by the beacon.
+passive	ida	recommend	victor		For this part Victor was recommended by Ida.	For this part Ida was recommended by Victor.
+passive	crane	lift	basket		Near the pier a basket was lifted by a small crane.	Near the pier a crane was lifted by a small basket.
+passive	hazel	outwit	florence		Florence has repeatedly been outwitted by Hazel.	Hazel has repeatedly been outwitted by Florence.
+dative	mira	give	compass	oren	Mira gave Oren a compass.	Oren gave Mira a compass.
+dative	sam	read	poem	ruby	Sam read a poem aloud to Ruby.	Ruby read a poem aloud to Sam.
+dative	helen	send	note	vince	Helen sent Vince a short note.	Vince sent Helen a short note.
+dative	iris	throw	ball	max	Iris threw the ball to Max across the yard.	Max threw the ball to Iris across the yard.
+dative	noor	show	diagram	elsa	Noor showed Elsa the diagram in silence.	Elsa showed Noor the diagram in silence.
+dative	jordan	tell	story	keith	Jordan told Keith a story about the sea.	Keith told Jordan a story about the sea.
+dative	vera	pass	brush	adam	Vera passed a brush to Adam.	Adam passed a brush to Vera.
+dative	gail	hand	lantern	oliver	At sunset Gail handed Oliver the lantern.	At sunset Oliver handed Gail the lantern.
+recipient_passive	tomas	give	medal	ines	Ines was given the silver medal by Tomas.	Tomas was given the silver medal by Ines.
+recipient_passive	clara	lend	kayak	felix	Felix was lent a kayak by Clara.	Clara was lent a kayak by Felix.
+recipient_passive	paula	teach	dance	rene	Rene was taught the dance by Paula.	Paula was taught the dance by Rene.
+recipient_passive	luis	send	parcel	alma	Alma had been sent a parcel by Luis.	Luis had been sent a parcel by Alma.
+recipient_passive	ella	offer	stool	martin	Martin was offered a stool by Ella at the door.	Ella was offered a stool by Martin at the door.
+recipient_passive	enid	show	trick	cora	Cora was shown a trick by Enid.	Enid was shown a trick by Cora.
+recipient_passive	farah	hand	towel	james	James was handed a towel by Farah.	Farah was handed a towel by James.
+recipient_passive	lee	award	prize	erin	Erin was awarded the prize by Lee.	Lee was awarded the prize by Erin.
+theme_passive	pavel	hand	card	elise	The card was handed to Elise by Pavel.	The card was handed to Pavel by Elise.
+theme_passive	tara	send	ribbon	miles	A ribbon was sent by Tara to Miles.	A ribbon was sent by Miles to Tara.
+theme_passive	zane	offer	ride	amy	A ride was offered to Amy by Zane.	A ride was offered to Zane by Amy.
+theme_passive	joy	pass	salt	chris	The salt was passed to Chris by Joy.	The salt was passed to Joy by Chris.
+theme_passive	mel	read	fable	rose	The fable was read by Mel to Rose.	The fable was read by Rose to Mel.
+theme_passive	alice	give	scarf	bruno	A scarf was given to Bruno by Alice.	A scarf was given to Alice by Bruno.
+theme_passive	juan	show	map	molly	The map was shown by Juan to Molly.	The map was shown by Molly to Juan.
+theme_passive	greta	lend	mug	henry	The mug has been lent to Henry by Greta.	The mug has been lent to Greta by Henry.
+attachment	leon	paint	door		Leon painted the door beside the chair.	Leon painted the chair beside the door.
+attachment	rosa	build	shed		Rosa built the shed behind her workshop.	Rosa's friend built the shed behind her workshop.
+attachment	finch	peck	apple		The finch pecked an apple near a pear.	The finch pecked a pear near an apple.
+attachment	tess	repair	wheel		Tess repaired the wheel while Eli watched.	Tess watched while Eli repaired the wheel.
+attachment	isaac	admire	portrait		Isaac admired the portrait beside a vase.	Isaac admired a vase beside the portrait.
+attachment	maya	carry	crate		Maya carried the crate to her brother.	Maya asked her brother to carry the crate.
+attachment	dog	guard	gate		The dog near the horse guarded the gate.	Near the dog, the horse guarded the gate.
+attachment	zoe	send	sketch	paul	Zoe sent the sketch to Paul after lunch.	Zoe sent the sketch to a friend of Paul after lunch.
+coordination	frank	wash	bowl		Frank peeled the onions and washed a bowl.	Frank peeled the onions and Eva washed a bowl.
+coordination	jo	repair	sail		Jo and Ada repaired the sail.	Jo waited and Ada repaired the sail.
+coordination	omar	sort	pebble		Omar sorted the shells and pebbles.	Omar sorted the shells and weighed the pebbles.
+coordination	neil	fold	blanket		Neil shook the rug and carefully folded the blanket.	Neil shook the rug and Beth carefully folded the blanket.
+coordination	beth	find	coin		Beth and Scott found a coin under a stone.	Beth looked up and Scott found a coin under a stone.
+coordination	ada	polish	flute		Ada polished the horn and the flute.	Ada polished the horn and packed the flute.
+coordination	rosa	draw	owl		Rosa lit a candle and drew an owl.	Rosa lit a candle and Luis drew an owl.
+coordination	vera	examine	lens		Vera examined the mirror and the lens.	Vera examined the mirror and covered the lens.
+relative	poet	meet	monk		The poet who met the monk lives upstairs.	The poet whom the monk met lives upstairs.
+relative	mason	train	potter		The potter whom the mason trained moved away.	The potter who trained the mason moved away.
+relative	diver	film	shark		The diver filming the shark wore a red suit.	The diver watching a friend film the shark wore a red suit.
+relative	librarian	write	letter		The letter written by the librarian arrived late.	The letter written for the librarian arrived late.
+relative	pilot	guide	climber		The pilot who guided the climber returned safely.	The pilot whose brother guided the climber returned safely.
+relative	child	feed	goose		The goose that the child fed swam away.	The goose that fed the child swam away.
+relative	weaver	dye	silk		The weaver dyeing silk smiled at me.	The weaver helping a visitor dye silk smiled at me.
+relative	artist	carve	mask		The mask carved by the artist lay on a table.	The mask carved near the artist lay on a table.

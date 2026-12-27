@@ -48,6 +48,18 @@ def evaluate(case, arm):
         if spec.clarification or (len(spec.atoms)>1 and result["label"]=="match"):
             result.update(label="unknown", evidence=[])
         return dict(result, roles=spec.roles(), method="bound_subject")
+    if arm=="D":
+        from app.agent.adaptive.evidence import Passage, assess, verify
+        from app.agent.adaptive.logic import Status
+        observations=[Passage(**p) for p in case["passages"]]
+        decision=assess(spec,case["entity"],observations,now=0)
+        if not verify(spec,case["entity"],observations,decision,now=0):
+            raise ValueError("Rejected observation binding")
+        ids=[p.reference for p in observations]
+        return dict(label={Status.SUPPORTED:"match",Status.CONTRADICTED:"nonmatch"}.get(decision.status,"unknown"),
+                    evidence=[ids.index(i) for i in decision.citations],
+                    contradiction=decision.status in (Status.CONFLICT,Status.CONTRADICTED),
+                    roles=spec.roles(),method=decision.method)
     raise ValueError("Unsupported intervention")
 
 

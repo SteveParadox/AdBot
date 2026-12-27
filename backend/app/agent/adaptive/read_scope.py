@@ -45,6 +45,51 @@ def _uncertain(words):
     values = [w.value for w in words]
     if values[0] in {"only", "no", "never", "not", "without", "except"}:
         return True
+    # A reference to a restricted part of the reading environment is not
+    # a display column. Without a separate grant we cannot interpret a
+    # deictic restriction as permission to follow observed links.
+    locations = {
+        "page",
+        "pages",
+        "document",
+        "documents",
+        "source",
+        "sources",
+        "link",
+        "links",
+        "text",
+        "tab",
+        "tabs",
+        "site",
+        "sites",
+        "website",
+        "websites",
+        "domain",
+        "domains",
+        "url",
+        "urls",
+    }
+    if "here" in values or "elsewhere" in values:
+        return True
+    for i, word in enumerate(values):
+        if word in locations and (
+            set(values[max(0, i - 3) : i])
+            & {
+                "this",
+                "other",
+                "these",
+                "current",
+                "first",
+                "additional",
+                "further",
+                "external",
+                "another",
+                "outside",
+                "single",
+            }
+            or set(values) & {"solely", "only", "alone", "exclusively"}
+        ):
+            return True
     if len(words) > 1 and values[1].endswith("ing") and "VB" in tags(values[0]):
         # An imperative with a gerund complement can itself limit how we act.
         # A gerund modifying the requested head noun stays inside the noun phrase.

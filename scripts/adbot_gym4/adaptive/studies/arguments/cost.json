@@ -1,0 +1,32 @@
+{
+  "lexical": {
+    "cpu_s": 8.0248,
+    "documents": 1672,
+    "import_load_s": 1.8576,
+    "loaded_peak_kib": 125244,
+    "model_ms": 6312.861,
+    "p50_ms": 3.116,
+    "p95_ms": 6.612,
+    "peak_kib": 128552,
+    "probe_matching_ms": {
+      "bag": 1.495,
+      "order": 1.612
+    },
+    "wall_s": 8.4461
+  },
+  "parser": {
+    "cpu_s": 9.5047,
+    "documents": 1672,
+    "import_load_s": 1.2348,
+    "loaded_peak_kib": 125724,
+    "model_ms": 7812.936,
+    "p50_ms": 4.041,
+    "p95_ms": 7.677,
+    "peak_kib": 129500,
+    "probe_matching_ms": {
+      "direct": 5.384,
+      "expanded": 3.726
+    },
+    "wall_s": 9.5275
+  }
+}

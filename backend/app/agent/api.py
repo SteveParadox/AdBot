@@ -212,6 +212,9 @@ def configuration(owner: Owner):
 def _bind_evaluator(session, owner, data, options, website):
     if not data.adaptive:
         return
+    from .adaptive.observe import private_address
+    if private_address(website.base_url):
+        raise HTTPException(422, "Use a public target without sensitive fields")
     if data.dataset_id or website.configuration.get("extraction_dataset_id"):
         raise HTTPException(422, "Use a read-only target without an extraction dataset")
     if data.revision_of:

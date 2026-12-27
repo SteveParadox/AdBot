@@ -486,6 +486,11 @@ class AgentRunner(Runner):
             self.memory["answers"].append(answer)
         if not approved:
             raise ValueError("User declined the proposed action")
+        if self.options.get("adaptive"):
+            from .adaptive.observe import same_read
+            if not same_read(observation, await controller.observe(structure="adaptive")):
+                raise ValueError("The approved observation or destination changed")
+            return True
         current = await controller.observe()
         if current["fingerprint"] != observation["fingerprint"]:
             raise ValueError("Page changed while awaiting review; replanning required")
@@ -1331,7 +1336,22 @@ class AgentRunner(Runner):
         self.enumeration_mode = enumeration
         general_discovery = (route.name == "general" and self.mode == "autonomous"
                              and not self.options["allow_form_input"] and not self.snapshot.get("extraction"))
-        await self.restore_tabs(controller)
+        def read_start():
+            with transaction() as session:
+                return session.scalar(
+                    select(func.coalesce(func.max(AgentStep.number), 0)).where(AgentStep.job_id == self.id)
+                )
+
+        start = await database_call(read_start)
+        if adaptive:
+            from .adaptive.inventory import open_inventory
+            if start >= self.options["max_steps"]:
+                raise RuntimeError("Agent step budget exhausted before restoring an observation")
+            inventory = await database_call(open_inventory, self)
+            self.memory["directory"] = inventory.state
+            await controller.navigate(inventory.resume_url)
+        else:
+            await self.restore_tabs(controller)
         observe_options = {**({"research": True} if research else {})}
         cfg = settings()
         directory = DirectoryCollection(route.entity, self.memory.setdefault("directory", {}),
@@ -1341,14 +1361,8 @@ class AgentRunner(Runner):
         structure_options = {"structure": "enumeration" if enumeration else True} if use_structure else {}
         if report:
             structure_options = {"structure": "report"}
-        def read_start():
-            with transaction() as session:
-                start = session.scalar(
-                    select(func.coalesce(func.max(AgentStep.number), 0)).where(AgentStep.job_id == self.id)
-                )
-            return start
-
-        start = await database_call(read_start)
+        if adaptive:
+            structure_options = {"structure": "adaptive"}
         stagnant, last_fingerprint, consecutive_failures = 0, None, 0
         next_observation = None
         for number in range(start + 1, self.options["max_steps"] + 1):
@@ -1389,6 +1403,8 @@ class AgentRunner(Runner):
                 self.remember_discovery(observation)
             if report:
                 report_groups = reports.observe(report, observation, controller.observer)
+            if adaptive:
+                observation.update(captured_at=int(time.time()), evaluator_digest=inventory.digest)
             def record_observation():
                 with transaction() as session:
                     job = owned_job(session, self.id, self.token, write=True)
@@ -1397,6 +1413,12 @@ class AgentRunner(Runner):
                     session.add(step)
                     session.flush()
                     step_id = step.id
+                    if adaptive:
+                        from ..db import PageVisit
+                        from .adaptive.inventory import bind_step, check_visit
+                        step.observation = bind_step(step.id, self.id, observation)
+                        check_visit(step, session.get(PageVisit, observation["visit_id"]), time.time())
+                        observation.update(step.observation)
                     emit(
                         session,
                         self.id,
@@ -1406,12 +1428,19 @@ class AgentRunner(Runner):
                         url=observation["url"],
                         screenshot_path=observation["screenshot_path"],
                     )
-                return step_id
+                    remaining_pages = self.cfg["max_pages"] - job.pages_visited
+                return step_id, remaining_pages
 
-            step_id = await database_call(record_observation)
+            step_id, remaining_pages = await database_call(record_observation)
+            inventory_read = None
             if adaptive:
+                await asyncio.to_thread(inventory.record, step_id, observation)
+                self.memory["directory"] = inventory.state
                 await self.checkpoint(controller)
-                raise RuntimeError("Current evidence does not yet establish the requested conditions")
+                if number < self.options["max_steps"] and remaining_pages > 0:
+                    inventory_read = inventory.propose(self.memory)
+                if inventory_read is None:
+                    raise RuntimeError("Current evidence does not yet establish the requested conditions")
             requested_read = None
             if (self.factual_destination and self.mode == "autonomous" and not self.options["allow_form_input"]
                     and not self.memory.get("source_anchor", {}).get("identity") and len(self.memory["visited_urls"]) == 1):
@@ -1456,15 +1485,15 @@ class AgentRunner(Runner):
                 if issue:
                     raise RuntimeError(strategy.reason)
                 raise RuntimeError("Research stopped after repeated actions without new evidence or objective progress")
-            decision = None
+            decision = inventory_read
             destination = None
             checked_destination = None
-            decision_origin = "deterministic"
+            decision_origin = "attributed_read" if adaptive else "deterministic"
             reviewed_mapping = None
             reviewed_refresh = None
             document_generation = getattr(getattr(controller, "observer", None), "generation", None)
             self.reviewed_field = None
-            deterministic = False
+            deterministic = adaptive
             opener_key = None
             reassessing_blocker = False
             scoped_search = False
@@ -1828,6 +1857,10 @@ class AgentRunner(Runner):
                 await database_call(record_decision)
                 approved = await self.review(step_id, decision, controller, observation)
                 await self.gate.wait()
+                if adaptive and not approved:
+                    from .adaptive.observe import same_read
+                    if not same_read(observation, await controller.observe(structure="adaptive")):
+                        raise ValueError("The proposed observation or destination changed")
                 # Mark in-flight before any interaction, for ambiguity detection.
                 def mark_executing():
                     with transaction() as session:
@@ -1848,6 +1881,10 @@ class AgentRunner(Runner):
                             commit_fence(session, until)
 
                 await database_call(mark_executing)
+                if adaptive:
+                    if decision is not inventory_read or decision.decision != "NAVIGATE":
+                        raise ValueError("An adaptive read requires an observed source")
+                    inventory.issued(decision.url)
                 controller.effect_step = step_id
                 if decision.decision == "EXTRACT_DATASET":
                     if not self.snapshot.get("extraction"):
@@ -1963,7 +2000,7 @@ class AgentRunner(Runner):
                         await database_call(self.dataset_count),
                         bool(self.memory.get("export_artifact")),
                         collection_complete=(self.memory.get("quantity_review", {}).get("ready", False) if report else
-                                             False if enumeration or (directory and not self.memory.get("structured_capture")) else None),
+                                             False if adaptive or enumeration or (directory and not self.memory.get("structured_capture")) else None),
                         source_verified=False if enumeration else bool(directory.state.get("source_relevance")) if directory and not self.memory.get("structured_capture") else None,
                     )
                 active_id = self.memory["planning"]["active_subtask"]
@@ -2205,7 +2242,8 @@ class AgentRunner(Runner):
                 try:
                     if not (research or enumeration or use_directory):
                         with controller.engine.phase("recovery"):
-                            await controller.observe()
+                            if not adaptive:
+                                await controller.observe()
                 except (BrowserError, BrowserCrashed) as recovery_error:
                     raise BrowserCrashed("Agent browser unavailable during recovery") from recovery_error
                 if research and decision and not controller.engine.dispatch_started and (

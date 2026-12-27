@@ -76,6 +76,15 @@ async def run(request, app_root):
                         ))
                 data.update(
                     omissions=omissions,
+                    # Diagnostic only. Neither the worker's assertions nor
+                    # this trace are inputs to the completion grader.
+                    findings=[dict(
+                        name=row.get("name"), label=row.get("classification"),
+                        states=[f["status"] for f in row.get("decision",{}).get("findings",())],
+                        reasons=row.get("decision",{}).get("reasons",[]),
+                        missing=len(row.get("missing",[])),
+                    ) for row in inventory.values()],
+                    acquisition_issues=task.memory.get("directory",{}).get("issues",[]),
                     steps=stored, calls=task.model_calls, input_tokens=task.prompt_tokens,
                     output_tokens=task.completion_tokens,
                     unchanged=public.get("objective") == task.objective == objective,

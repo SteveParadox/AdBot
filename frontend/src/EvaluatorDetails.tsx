@@ -7,7 +7,7 @@ export type Evaluator = {
   roles: {mandatory: string[]; optional: string[]; fields: string[]; coverage: string[]};
   nodes: {
     source: number; start: number; end: number; text: string; kind: string; role: string;
-    origin: string; op: string; children: number[]; negative: boolean;
+    origin: string; op: string; children: number[]; negative: boolean; governed_by?: number;
   }[];
   proof: {positive: string; negative: string; missing: string; completion: string};
   issues: {code: string; ask: string}[];
@@ -67,6 +67,7 @@ export function EvaluatorDetails({evaluator}: {evaluator?: Evaluator}) {
           <strong>{node.source ? "Criterion " + node.source : "Objective"} · {node.start}–{node.end}</strong>
           {" · "}{displayText(node.role)} · {displayText(node.kind)} · {displayText(node.origin)}
           {node.negative && " · negative"}
+          {node.governed_by != null && <> · Uses the predicate from clause {node.governed_by + 1}</>}
           {node.children.length > 0 && <> · {displayText(node.op)} ({node.children.map(child => child + 1).join(", ")})</>}
           <p><bdi>{displayText(node.text)}</bdi></p>
         </li>)}</ol>

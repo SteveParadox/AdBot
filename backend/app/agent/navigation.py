@@ -407,6 +407,9 @@ class Documents:
         frame = request.frame
         chain = self.pending.get(frame)
         owner = self.active.get(frame)
+        inventory = getattr(self.runner, "options", {}).get("adaptive") is True
+        if inventory and not chain:
+            raise PolicyError("Inventory inspection requires an explicit document read")
         deadline = time.monotonic() + self.runner.cfg["navigation_timeout_ms"] / 1000
         if chain:
             if chain["source"] != normalize(request.url) or chain.get("claimed"):
@@ -432,6 +435,10 @@ class Documents:
                     owner.redirected = True
                 if not (chain or owner) or response.status not in {301, 302, 303, 307, 308}:
                     raise PolicyError("Unowned browser redirect")
+                if inventory:
+                    # A new document needs an observed edge and, in assisted
+                    # mode, a review of its actual destination.
+                    raise PolicyError("An inventory read cannot approve a redirected source")
                 target = redirect_target(request.url, response.headers["location"])
                 target = await self.runner.permitted(target)
                 if self.memory and destination_restricted(self.memory, target):

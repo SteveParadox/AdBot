@@ -115,3 +115,43 @@ cmp "$TAGGER" "$RUN/weights.json"
 ~~~
 
 The optional direct scope model on `language` needs the exact verified local Qwen3 4B artifact and llama.cpp build listed above. Run `python -m "$G.scope_model" --model "$MODEL" --server "$SERVER" --out "$RUN/scope-control.jsonl"` followed by `python -m "$G.scope_model" --report --out "$RUN/scope-control.jsonl"`. This control reads only public instructions. No unaligned generation is printed. Unaligned snippets count against joint exact.
+
+## Phase 2
+
+Use the phase 2 checkout for commissioning behavior and failure classification. Use its full commit ID, recorded by checkpoint 3, as `P2`. Run on local synthetic content only. From the repository root, with `G=scripts.adbot_gym4.adaptive` and the earlier `TOOLS`, `PYTHONPATH` and `RUN` settings:
+
+~~~bash
+(cd backend && python -m pytest -q -m 'browser or not browser' tests/test_adaptive_{requirements,inventory,evidence,observation,interpretation_review}.py)
+python -m pytest -q "$TOOLS/tests"
+python -m "$G.evidence_review" "$RUN/review.json"
+python -m "$G.attribution" --out "$RUN/attribution.json"
+python -m "$G.transfer" "$TOOLS/public/transfer/cases.jsonl" fb13f876596708bc718ce15292e00ce4e3caf9df2a6d1917983cd91f4bb4fa9d "$P2" "$RUN/transfer"
+python -m "$G.trial" --public-local --split phase2 --arm D --revision "$P2" --out "$RUN/d-phase2.json"
+for engine in chromium firefox webkit
+do
+  python -m "$G.observation_study" "$engine"
+done
+python -m "$G.browsers" --public-local --browser chromium --split development --revision "$P2" --out "$RUN/browser-d.json" --adaptive
+python "$TOOLS/parts_of_speech.py" "$EWT/en_ewt-ud-train.conllu" "$RUN/inflections.json" --inflections
+cmp "$RUN/inflections.json" backend/app/agent/adaptive/inflections.json
+~~~
+
+The [transfer](../../../scripts/adbot_gym4/adaptive/public/transfer/) author wrote the original limits before independent review. Verify the separate referee's exact reading order and label-only result in `test_transfer.py`. Reproduce the optional [parser](../../../scripts/adbot_gym4/adaptive/studies/arguments/), [small NLI](../../../scripts/adbot_gym4/adaptive/studies/nli/) and [larger NLI](../../../scripts/adbot_gym4/adaptive/studies/modern/) controls using their own pinned versions. No model installation is required for the following refit from recorded logits. Use NumPy 2.2.6 in a separate Python 3.12 environment with Pydantic 2.12.3. One numerical thread.
+
+~~~bash
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false
+NLI="$G.studies.nli"
+STUDY="$TOOLS/studies/nli"
+X="$STUDY/observations"
+H=34b470c1a8bb6277a42b7f61f967d2ae7ce47f00cc2cdab0ab0f1584c2718969
+python -m "$NLI.calibration" "$X" "$RUN/weights.json"
+cmp "$RUN/weights.json" "$X/context-weights1.json"
+python -m "$NLI.calibration" "$X" "$RUN/weights.json" --digest "$H" --results "$RUN/score.json"
+cmp "$RUN/score.json" "$X/context-score1.json"
+python -m "$NLI.transfer_control" "$TOOLS/public/transfer/cases.jsonl" "$RUN/xscore.json" \
+  --encoded "$X/nli-transfer1.jsonl" --prediction a4a8f9805df0bae2f4ec156a37cf73e12b7ac7e6f943d902cc4c80ecdbd8bfb0 \
+  --weights "$RUN/weights.json" --weight-hash "$H"
+cmp "$RUN/xscore.json" "$X/nli-xscore1.json"
+~~~
+
+A fresh encoding after parser changes measures a new structural feature set. Install the small NLI dependencies and exact asset hashes explicitly using that study's guide, then run `python -m "$NLI.proposals" --project "$STUDY/corpus/train.jsonl" --views "$RUN/views"` followed by `python -m "$NLI.proposals" --views "$RUN/views" --out "$RUN/encoded"`. Save the digest of the newly fitted weights before scoring. The included original forecasts are independent of later app changes. No production code reads any of these files.

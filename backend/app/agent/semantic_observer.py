@@ -39,6 +39,7 @@ class Observer:
     def __init__(self):
         self.registry, self.bindings, self.previous = {}, {}, {}
         self.private_targets = {}
+        self.restriction_controls = []
         self.document = self.page = self.tab_id = None
         self.frame_policy = None
         self.scopes = {}
@@ -224,6 +225,7 @@ class Observer:
         start = time.perf_counter()
         bindings = self.bindings
         self.bindings, self.registry, self.private_targets = {}, {}, {}
+        self.restriction_controls = []
         await asyncio.gather(*(h.dispose() for h in bindings.values()), return_exceptions=True)
         same_document = False
         if self.document is not None and self.page == page:
@@ -246,6 +248,9 @@ class Observer:
             self.generation += 1
         self.page, self.tab_id = page, tab_id
         query, self.pending_query = self.pending_query, None
+        adaptive = structure == "adaptive"
+        if adaptive and (directory or research or query):
+            raise ValueError("An adaptive inventory is a separate read-only observation")
         expansion = {}
         if not same_document or page.url != self.observed_url:
             self.expanded_nodes.clear()
@@ -324,7 +329,12 @@ class Observer:
                                       "removed": len(self.previous_research - signatures),
                                       "unchanged": signatures == self.previous_research}
             self.previous_research = signatures
-        if structure and not modal:
+        if adaptive:
+            from ..config import settings
+            from .adaptive.observe import READ_INVENTORY, inventory
+
+            snapshot = None if modal else await self.document.evaluate(READ_INVENTORY)
+        elif structure and not modal:
             from ..config import settings
             from .structure import READ_STRUCTURE
 
@@ -399,6 +409,15 @@ class Observer:
         compact_directory = bool(directory and data.get("directory"))
         limit = 12 if compact_directory else CONTROL_WINDOW
         eligible = [element for element in all_elements if not element["sensitive"]]
+        if adaptive:
+            # Keep the existing deterministic destination restrictions. No
+            # control handles, editor values or private labels leave this read.
+            self.restriction_controls = self.sanitize([{
+                "role": e["role"], "name": e["name"], "href": e.get("href"),
+                "search_interface": e.get("search_interface"),
+                "form": {k: v for k, v in (e.get("form") or {}).items() if k in {"action", "search"}},
+            } for e in eligible if e.get("href") or e.get("form")])
+            eligible = []
         if compact_directory and not query:
             # Bind forward controls and directory routes. Record extraction reads
             # the visible cards directly, so their individual links need no handles.
@@ -483,6 +502,10 @@ class Observer:
 
         results = await asyncio.gather(*(inspect(e) for e in candidates))
         coherent = not retry_required and await self.confirm_controls(page, candidates, results) and page.url == source_url
+        if adaptive and coherent and not modal:
+            # A changed passage can invalidate a verdict even when all
+            # controls and the URL stayed identical. Share the single retry.
+            coherent = snapshot == await self.document.evaluate(READ_INVENTORY) and page.url == source_url
         inspected = [item for item in results if item]
         if (not coherent or len(inspected) < len(candidates)) and _retry < 1:
             return await retry()
@@ -506,9 +529,24 @@ class Observer:
                 sort_keys=True,
             ).encode()
         ).hexdigest()
-        data = self.sanitize(data)
         self.structural_groups = {}
-        if structure and not modal:
+        if adaptive:
+            read = inventory(
+                snapshot, source=source_url, generation=self.generation, safe=self.safe_text,
+                limit=min(250, settings().agent_collection_batch_rows), blocked=modal,
+                incomplete=data["candidate_limit"] or coverage["blocked_frames"],
+            )
+            # The general view can contain form values or non-painted text.
+            # Publish only the same bounded, screened source spans here.
+            data.update(title=read["heading"], viewport_text="",
+                        headings=[read["heading"]] if read["heading"] else [],
+                        text="\n".join(row["quote"] for row in read["rows"])[:12000])
+        data = self.sanitize(data)
+        if adaptive:
+            # The inventory screens every page-derived string (including
+            # keys) before hashing. Never mutate an already-bound digest.
+            data["inventory"] = read
+        elif structure and not modal:
             from .structure import summarize_structure
 
             groups = self.sanitize(structural_groups)

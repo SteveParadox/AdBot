@@ -102,3 +102,14 @@ it("offers revisions only for finished adaptive tasks on available targets when 
   expect(html).toContain("Use adaptive inventory");
   expect(html.match(/Revise objective/g)).toHaveLength(1);
 });
+
+
+it("shows a shared predicate as a source reference even under negation", () => {
+  const nodes = [
+    {...evaluator.nodes[0], source: 0, role: "operand", text: "do not transport sand", negative: true},
+    {...evaluator.nodes[0], source: 0, role: "operand", text: "stones", governed_by: 0, negative: true},
+  ];
+  const specification = {...planning.specification, evaluator: {...evaluator, nodes}};
+  const html = renderToStaticMarkup(<AgentPlan planning={{...planning, specification}}/>);
+  expect(html).toContain("Uses the predicate from clause 1");
+});

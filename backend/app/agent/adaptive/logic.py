@@ -76,6 +76,7 @@ class Node(Record):
     children: tuple[int, ...] = Field((), max_length=32)
     negative: bool = False
     bounds: tuple[Bound, ...] = Field((), max_length=8)
+    governed_by: int | None = Field(None, ge=0, le=127, exclude_if=lambda v: v is None)
 
     @property
     def identifier(self):
@@ -179,6 +180,22 @@ class Evaluator(Record):
                 ):
                     raise ValueError("Changed logical scope")
                 usage[child] += 1
+            if node.governed_by is not None:
+                if node.governed_by >= index:
+                    raise ValueError("Invalid predicate dependency")
+                parent = self.nodes[node.governed_by]
+                if (
+                    not node.predicate
+                    or not parent.predicate
+                    or parent.governed_by is not None
+                    or parent.role != node.role
+                    or parent.source != node.source
+                    or parent.end >= node.start
+                    or parent.negative != node.negative
+                    or parent.kind == "target"
+                    or node.kind == "target"
+                ):
+                    raise ValueError("Unbound predicate")
             for bound in node.bounds:
                 if not node.start <= bound.start < bound.end <= node.end:
                     raise ValueError("Unanchored numeric bound")

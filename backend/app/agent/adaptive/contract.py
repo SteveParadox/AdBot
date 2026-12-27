@@ -20,6 +20,7 @@ def bound(job, task):
         "adaptive" in options
         or "adaptive" in spec
         or "evaluator" in spec
+        or "evaluator_digest" in mapping(memory.get("directory"))
         or plan.get("route") == "adaptive"
         or mapping(memory.get("execution_route")).get("name") == "adaptive"
         or "evaluator_digest" in mapping(getattr(job, "snapshot", None))

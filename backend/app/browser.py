@@ -148,6 +148,7 @@ class Runner:
         start, response, error, screenshot, title, content_hash = time.monotonic(), None, None, None, "", ""
         links = []
         research = getattr(self, "research_mode", False)
+        screened = "evaluator_digest" in self.snapshot
         try:
             if navigate:
                 for attempt in range(self.cfg["retries"] + 1):
@@ -170,11 +171,13 @@ class Runner:
                 raise RateLimited(response.headers.get("retry-after"))
             if self.cfg["wait_selector"]:
                 await page.locator(self.cfg["wait_selector"]).first.wait_for(timeout=self.cfg["navigation_timeout_ms"])
-            if self.cfg["scroll"] and not research:
+            if self.cfg["scroll"] and not research and not screened:
                 for _ in range(random.randint(3, 6)):
                     await page.mouse.wheel(0, polymorph.get_random_scroll_amount())
                     await asyncio.sleep(polymorph.get_random_wait_time(0.05, 0.15))
-            title = (await page.title())[:2000]
+            # The scoped observer supplies a screened heading. A raw browser
+            # title or screenshot would bypass its omission of private data.
+            title = "" if screened else (await page.title())[:2000]
             if self.snapshot.get("extraction"):
                 if response is None or usable_document(response.status):
                     from .extraction.service import extract_page
@@ -185,9 +188,9 @@ class Runner:
 
                     issue(self.id, self.token, url, "navigation", {"http_status": response.status})
             content_hash = hashlib.sha256((await page.content()).encode()).hexdigest()
-            if self.cfg["screenshots"]:
+            if self.cfg["screenshots"] and not screened:
                 screenshot = await self.screenshot(page)
-            if not research:
+            if not research and not screened:
                 links = await page.locator("a[href]").evaluate_all("els => els.slice(0, 5000).map(e => e.href)")
         except RateLimited:
             raise

@@ -1,0 +1,49 @@
+{
+  "phase2": {
+    "no_inference": true,
+    "rows": 48,
+    "unique_objectives": 16,
+    "attributable": {
+      "2": 26,
+      "1": 20,
+      "3": 2
+    },
+    "excluded_heading_count": 9,
+    "max_tokens": 48,
+    "max_subbatch": 4,
+    "scope_routing": {
+      "pair": 48
+    },
+    "inputs_if_available": {
+      "calls": 318,
+      "pairs": 540,
+      "tokens": 13201,
+      "padded": 13745
+    }
+  },
+  "language": {
+    "no_inference": true,
+    "rows": 250,
+    "unique_objectives": 100,
+    "attributable": {
+      "1": 162,
+      "0": 32,
+      "2": 56
+    },
+    "excluded_heading_count": 197,
+    "max_tokens": 135,
+    "max_subbatch": 6,
+    "scope_routing": {
+      "clarify": 96,
+      "pair": 118,
+      "attribution": 22,
+      "compiler": 14
+    },
+    "inputs_if_available": {
+      "calls": 1072,
+      "pairs": 1752,
+      "tokens": 83564,
+      "padded": 87141
+    }
+  }
+}

@@ -372,7 +372,12 @@ async def _execute(job_id, token, *, retire=False):
                         task = session.get(AgentTask, job_id)
                         directory = task.memory.get("directory", {})
                         captured = task.memory.get("structured_capture")
-                        if task.memory.get("research_partial"):
+                        from .agent.adaptive.contract import bound as adaptive_bound
+                        if adaptive_bound(job, task):
+                            # The scoped verifier owns this projection. Neither
+                            # legacy partial path may promote an unverified row.
+                            task.result = None
+                        elif task.memory.get("research_partial"):
                             from .agent.partial_review import public_partial
                             from .agent.qualification import consistent
 

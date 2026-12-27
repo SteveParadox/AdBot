@@ -1,0 +1,7 @@
+# Post hoc controls
+
+After reading the primary counts, before these additional measurements, three checks are fixed here. The main report and its registration remain unchanged. These controls reuse the same exposed inputs. There is no new independent evaluation.
+
+1. A permissive order test can treat the wrong direction of a passive as active. Measure a stronger parser-free order control. At each matched verbal head carrying a past participle tag with an earlier *be* lemma and later *by*, admit only the passive subsequences. Otherwise admit only active ones. Compare exact retrieval and paired gains or losses with Expanded on all 64 pairs. Also repeat Order on the dependency pipeline's own lemmas.
+2. Audit changes in tokenization, lemma, part of speech and fine tag per document when the parser is enabled. spaCy's attribute rules run after parsing. Count each annotation type separately, including repeated objective texts. Check the same query-verb overlap used by the primary coverage table. The configurations differ only in parser inclusion. This characterizes coupled preprocessing without assuming invariance.
+3. Count the raw grammatical dependency of each exact entity span head, even if disconnected from a lexical predicate. Report mention occurrences separately from passages. This distinguishes passive subjects, direct objects, prepositional objects and other attachments. Keep no strings from development panels. For each missed synthetic positive, retain a parse of its already-public sentence to diagnose the failure.

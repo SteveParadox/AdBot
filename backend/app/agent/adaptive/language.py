@@ -24,7 +24,7 @@ class Word:
     raw: str
 
 
-_LEXEME = re.compile(r"\d{4}-\d\d-\d\d|[+-]?\d+(?:,\d{3})*(?:\.\d+)?|[^\W\d_]+(?:[-'’][^\W_]+)*|>=|<=|[^\s]|\n")
+_LEXEME = re.compile(r"\d{4}-\d\d-\d\d|[+−-]?\d+(?:,\d{3})*(?:\.\d+)?|[^\W\d_]+(?:[-'’][^\W_]+)*|>=|<=|[^\s]|\n")
 RELATIVE = {"that", "which", "who", "whose", "where", "having"}
 CONDITIONAL = {"if", "unless", "when"}
 LOGICAL = {"and", "or", "nor", "but", "&"}
@@ -75,7 +75,8 @@ def tags(value):
 
 def tokenize(text: str) -> list[Word]:
     words = [
-        Word(m.group().casefold().replace("’", "'"), m.start(), m.end(), m.group()) for m in _LEXEME.finditer(text)
+        Word(m.group().casefold().replace("’", "'").replace("−", "-"), m.start(), m.end(), m.group())
+        for m in _LEXEME.finditer(text)
     ]
     if len(words) > 1024:
         raise ValueError("Split this request into fewer than 1,025 tokens")
