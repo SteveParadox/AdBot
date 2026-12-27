@@ -1,0 +1,68 @@
+{
+  "effects": [
+    {
+      "variant": "stable",
+      "pairs": 8,
+      "absolute_yield_change": 0,
+      "mean_yield_change": 0,
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "changes": {
+        "tie": 8
+      },
+      "post_change_observed_positives": [
+        26,
+        27
+      ],
+      "applied": [],
+      "stopped": [],
+      "unmeasured_model_counts": 2,
+      "over_page_budget": 0
+    },
+    {
+      "variant": "shifted",
+      "pairs": 8,
+      "absolute_yield_change": 0,
+      "mean_yield_change": 0,
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "changes": {
+        "tie": 8
+      },
+      "post_change_observed_positives": [
+        29,
+        31
+      ],
+      "applied": [],
+      "stopped": [],
+      "unmeasured_model_counts": 2,
+      "over_page_budget": 0
+    }
+  ],
+  "paired_schedules": {
+    "designs": 8,
+    "deltas": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "estimate": 0.0,
+    "interval": [
+      0.0,
+      0.0
+    ],
+    "enumerated": 16777216,
+    "gains": 0,
+    "losses": 0,
+    "ties": 8
+  }
+}

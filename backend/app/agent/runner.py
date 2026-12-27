@@ -434,8 +434,17 @@ class AgentRunner(Runner):
         """A full snapshot may never roll back the resolved task budget."""
         from .review_protocol import digest
 
-        job = owned_job(session, self.id, self.token, write=True)
-        task = session.get(AgentTask, self.id, with_for_update=True)
+        pending = self.options.get("adaptive") and getattr(self, "pending_priority", None)
+        if pending:
+            # Serialize the authorization check before the task lock, as for reads.
+            from .adaptive.read_scope import window
+            from .publication import commit_fence
+
+            job, lease, deadline = window(session, self, self.snapshot["base_url"], document=False)
+            task = session.get(AgentTask, self.id)
+        else:
+            job = owned_job(session, self.id, self.token, write=True)
+            task = session.get(AgentTask, self.id, with_for_update=True)
         if job.lease_until <= time.time():
             raise InterruptedError("Worker lease expired before checkpoint")
         if (not isinstance(saved_memory.get("adaptive_budget"), dict)
@@ -445,6 +454,10 @@ class AgentRunner(Runner):
             from .adaptive.limits import checkpoint
             saved_memory = checkpoint(job, task, self, saved_memory)
         task.memory = saved_memory
+        if pending:
+            from .adaptive.priority import checkpoint as save_priority
+            save_priority(session, job, self, pending)
+            commit_fence(session, lease, min(deadline, self.deadline))
         return task
 
     async def _checkpoint_data(self, controller):
@@ -477,7 +490,11 @@ class AgentRunner(Runner):
             with transaction() as session:
                 self._write_checkpoint(session, *snapshot)
 
-        await database_call(save_checkpoint)
+        if getattr(self, "pending_priority", None):
+            from .adaptive.limits import checked_call
+            await checked_call(self, save_checkpoint)
+        else:
+            await database_call(save_checkpoint)
 
     async def review(self, step_id, decision, controller, observation):
         if not controller.needs_review(decision, self.mode):
@@ -1483,20 +1500,30 @@ class AgentRunner(Runner):
                         screenshot_path=observation["screenshot_path"],
                     )
                     remaining_pages = self.cfg["max_pages"] - job.pages_visited
-                return step_id, remaining_pages
+                    prior = None
+                    if adaptive and self.options.get("adaptive_learning"):
+                        from .adaptive.priority import previous
+                        prior = previous(job, self)
+                return step_id, remaining_pages, prior
 
-            step_id, remaining_pages = await database_call(record_observation)
+            step_id, remaining_pages, prior = await database_call(record_observation)
             inventory_read = None
             if adaptive:
                 await asyncio.to_thread(inventory.record, step_id, observation)
                 self.memory["directory"] = inventory.state
                 self.memory["reasoning"] = inventory.work.summary()
-                await self.checkpoint(controller)
                 from .adaptive.advice import order
                 from .adaptive.limits import can_research
+                from .adaptive.priority import priority, permitted_choice
 
                 capacity = min(self.options["max_steps"] - number, remaining_pages)
-                if capacity > 0 and can_research(self):
+                try:
+                    lead = await priority(self, inventory, number, capacity, prior)
+                    await self.checkpoint(controller)
+                finally:
+                    self.pending_priority = None
+                inventory_read = permitted_choice(self, inventory, lead)
+                if inventory_read is None and capacity > 0 and can_research(self):
                     inventory_read = await order(self, inventory, number, capacity)
                     if not can_research(self):
                         inventory_read = None
@@ -1952,6 +1979,9 @@ class AgentRunner(Runner):
                     if decision is not inventory_read or decision.decision != "NAVIGATE":
                         raise ValueError("An adaptive read requires an observed source")
                     inventory.issued(decision.url)
+                    if self.options.get("adaptive_learning"):
+                        from .adaptive.priority import start_read
+                        start_read(inventory)
                 controller.effect_step = step_id
                 if decision.decision == "EXTRACT_DATASET":
                     if not self.snapshot.get("extraction"):

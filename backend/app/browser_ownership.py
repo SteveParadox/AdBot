@@ -30,6 +30,26 @@ def exclusive_owner(resource, owner, label):
 
 
 @asynccontextmanager
+async def document_channel(runner, proxy):
+    """With an explicit read budget, native browser sockets have no egress.
+
+    Interception can end before the browser has finished closing. A released
+    request must hit a closed channel, even if no route callback runs at all.
+    Only the host-side fetcher uses the existing pinned egress proxy.
+    """
+    if not getattr(runner, "options", {}).get("adaptive"):
+        yield proxy
+        return
+
+    def deny(reader, writer):
+        writer.close()
+
+    async with await asyncio.start_server(deny, "127.0.0.1", 0) as server:
+        port = server.sockets[0].getsockname()[1]
+        yield f"http://127.0.0.1:{port}"
+
+
+@asynccontextmanager
 async def managed_driver(manager):
     """Keep ownership if cancellation races Playwright's driver handshake."""
     async with AsyncExitStack() as stack:

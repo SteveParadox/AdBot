@@ -90,6 +90,7 @@ export function InteractionOutcome({ interaction }: { interaction: Step["outcome
 type Config = {
   adaptive_intelligence?: boolean;
   adaptive_advice?: boolean;
+  adaptive_learning?: boolean;
   provider: string;
   model: string;
   fallback_provider: string;
@@ -127,9 +128,9 @@ const finished = (status: string) =>
 
 // Preview and submission must discard every incompatible option, including
 // values the user entered before switching to the read-only path.
-export function inventoryOptions(revisionOf: string | null, advice = false) {
+export function inventoryOptions(revisionOf: string | null, advice = false, learning = false) {
   return {
-    adaptive: true, ...(advice && {adaptive_advice: true}), ...(revisionOf && {revision_of: revisionOf}),
+    adaptive: true, ...(learning && {adaptive_learning: true}), ...(advice && {adaptive_advice: true}), ...(revisionOf && {revision_of: revisionOf}),
     dataset_id: null, dataset_query: null, output_format: "answer",
     memory_enabled: false, visual_reasoning: false, session_persistence: false,
     allow_form_input: false, allow_search_input: false, approved_post_search: [], allow_downloads: false,
@@ -251,6 +252,7 @@ export default function AgentPanel({
   const [preview, setPreview] = useState<{plan: Planning; scope: string} | null>(null);
   const [adaptive, setAdaptive] = useState(false);
   const [advice, setAdvice] = useState(false);
+  const [learning, setLearning] = useState(false);
   const [revisionOf, setRevisionOf] = useState<string | null>(null);
   const objectiveField = useRef<HTMLTextAreaElement>(null);
   const formRevision = useRef(0);
@@ -278,7 +280,8 @@ export default function AgentPanel({
     objective, success_criteria: criteria.split("\n").filter(s => s.trim()), mode,
     max_steps: Math.min(maxSteps, config.data?.max_steps ?? 500),
     ...(tokenLimit && {max_tokens: Number(tokenLimit)}),
-    ...(adaptive ? inventoryOptions(revisionOf, advice && config.data?.adaptive_advice === true) : {
+    ...(adaptive ? inventoryOptions(revisionOf, advice && config.data?.adaptive_advice === true,
+      learning && config.data?.adaptive_learning === true) : {
       memory_enabled: memory && Boolean(config.data?.memory_enabled),
       visual_reasoning: vision && Boolean(config.data?.visual_reasoning),
       session_persistence: persist && Boolean(config.data?.session_persistence),
@@ -321,7 +324,7 @@ export default function AgentPanel({
       invalidatePreview();
       setRevisionOf(task.id);
       setAdaptive(true);
-      setAdvice(false);
+      setAdvice(false); setLearning(false);
       setWebsite(task.website_id);
       setAuthorized(false);
       setFormInput(false);
@@ -374,7 +377,7 @@ export default function AgentPanel({
       submission.current = null;
       if (attempt.revision === formRevision.current) {
         invalidatePreview();
-        setAdvice(false);
+        setAdvice(false); setLearning(false);
         setAuthorized(false);
         setPostSearchVerified(false);
       }
@@ -453,7 +456,7 @@ export default function AgentPanel({
           {(adaptiveAvailable || adaptive) && <label className="check">
             <input type="checkbox" checked={adaptive} onChange={event => {
               setAdaptive(event.target.checked);
-              setAdvice(false);
+              setAdvice(false); setLearning(false);
               setRevisionOf(null);
               setAuthorized(false);
               setFormInput(false);
@@ -464,6 +467,11 @@ export default function AgentPanel({
           {adaptive && <>
             <p className="hint">This mode returns a cited answer from a saved target. Forms, site search,
               downloads, dataset writes, visual reasoning, saved sessions and reusable memory are off.</p>
+            {config.data?.adaptive_learning && !unavailable && <label className="check">
+              <input type="checkbox" checked={learning} onChange={event => setLearning(event.target.checked)}/>
+              Prioritize reads using measurements verified in this task. Experimental for large inventories
+              with numeric filters. Sampling uses your page budget and can miss useful records.
+            </label>}
             {config.data?.adaptive_advice && !unavailable && <label className="check">
               <input type="checkbox" checked={advice} onChange={event => setAdvice(event.target.checked)}/>
               Allow the local model to see the request and observed descriptions to prioritize
@@ -475,7 +483,7 @@ export default function AgentPanel({
               <Button variant="outline" onClick={() => {
                 invalidatePreview();
                 setRevisionOf(null);
-                setAdvice(false);
+                setAdvice(false); setLearning(false);
               }}>Start a separate objective</Button>
             </div>}
             {unavailable && <p role="status" className="hint">{!adaptiveAvailable
@@ -499,7 +507,7 @@ export default function AgentPanel({
               <select
                 value={website}
                 disabled={!!revisionOf}
-                onChange={(e) => { setWebsite(e.target.value); setDataset(""); setAdvice(false); setAuthorized(false); setPostSearchVerified(false); }}
+                onChange={(e) => { setWebsite(e.target.value); setDataset(""); setAdvice(false); setLearning(false); setAuthorized(false); setPostSearchVerified(false); }}
               >
                 <option value="">{adaptive ? "Choose a saved target" : "Register a new URL"}</option>
                 {sites.map((s) => (

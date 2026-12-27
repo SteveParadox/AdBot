@@ -14,7 +14,15 @@ from .coordination import coordinate, type_anchor
 from .evidence import Passage, Relation, identity
 from .language import DETERMINER, LOGICAL, RELATIVE, tags, tokenize
 from .logic import Status
-from .nominals import contextual_actor, different_subject, instance, nominal_form, predication, subject_prefix
+from .nominals import (
+    contextual_actor,
+    different_subject,
+    inflected_predicate,
+    instance,
+    nominal_form,
+    predication,
+    subject_prefix,
+)
 from .predicates import (
     CONDITIONAL,
     FUTURE,
@@ -209,6 +217,7 @@ def _referent(clause: Span, positions, entity, target, *, is_type, requested):
                 "doesn't",
             }
             and not finite(after[0])
+            and not (prefix == ("this",) and inflected_predicate(after))
             and not (values[0] == "this" and not tags(after[0]) and after[0].endswith("s"))
             and not after[0].endswith(("ing", "ed"))
             and not forms(after[0]).intersection(requested)
@@ -388,6 +397,28 @@ def _attachment(q, span, alignment, entity, target, inherited, nominal):
     ):
         return "attachment"
     return None
+
+
+def _unmeasured_object(q, part):
+    """Distinguish a present property mention from a measurement.
+
+    An attributive participle in the noun phrase need not describe a past
+    event. Preserve objections for negation and competing actual values.
+    """
+    if not q.amounts or part.numbers or not q.wanted or any(negative(v) for v in part.values):
+        return False
+    match = part.align(q)
+    if not match or match != tuple(range(len(part.words) - len(match), len(part.words))):
+        return False
+    before = part.values[: match[0]]
+    anchors = [i for i, v in enumerate(before) if v in {"has", "have"}]
+    if len(anchors) != 1 or not anchors[0]:
+        return False
+    trail = before[anchors[0] + 1 :]
+    return bool(
+        not contested(part.words)
+        and (not trail or trail[0] in DETERMINER and all("JJ" in tags(word) for word in trail[1:]))
+    )
 
 
 def _measurement(q, span, alignment):
@@ -735,6 +766,8 @@ class _Context:
         elif not scope and (count := count_assertion(q, part, last_part, self.entity, self.nominal)):
             relation, witness = count
             return *relation, min(witness, beginning)
+        if not scope and self.label is None and _unmeasured_object(q, part):
+            return "qualification", "property_mention", beginning
         if q.target and last_part and part.values[0] in DETERMINER and part.align(q):
             # Another bare noun can be the preceding predicate's object.
             return "qualification", "attachment", beginning

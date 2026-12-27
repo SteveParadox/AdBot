@@ -45,6 +45,7 @@ function Assessments({info}: {info: Reasoning}) {
 }
 
 export type Resources = {
+  learning?: Learning;
   reasoning?: Reasoning;
   budget?: Budget; pages_visited: number;
   options: {max_steps: number; max_tokens: number; memory_enabled?: boolean; adaptive?: boolean};
@@ -81,5 +82,45 @@ export function AgentResources({task, steps}: {task: Resources; steps?: number})
       {first != null && <p>First evidence after {first.toFixed(1)} seconds</p>}
     </details>
     {task.reasoning && <Assessments info={task.reasoning}/>}
+    {task.learning && <LearningDetail info={task.learning}/>}
   </div>;
+}
+
+type Learning = {
+  mode: string; reason: string; support: number; positive: number; negative: number;
+  read_checks: number; ranked: number; controls: number; supported_reads: number; elapsed_us: number;
+};
+
+const learningReasons = new Map([
+  ["adverse_ordering", "Priority did not improve the observed yield."],
+  ["small", "This inventory is too small to justify sampling."],
+  ["capacity", "This inventory exceeds the sampling capacity."],
+  ["budget", "The sampling budget was used."],
+  ["no_amortization", "Too few reads remain to justify sampling."],
+  ["full_review", "The budget covers all known records."],
+  ["ineligible_structure", "The available records do not permit independent measurement checks."],
+  ["insufficient_labels", "Too few verified examples of each outcome."],
+  ["missing_membership", "Several measured records lack evidence of category membership. Check a source that identifies each item before relying on its measurements."],
+  ["uncertain", "Too many recent reads were inconclusive."],
+  ["no_expected_gain", "Sampling costs more than the expected benefit."],
+  ["stale_scope", "The previous task model has expired."],
+  ["changed_evidence", "The underlying evidence changed."],
+  ["operator_disabled", "Task learning is disabled."],
+  ["pilot", "Testing whether the remaining reads would benefit."],
+  ["expected_gain", "The trial indicated a possible benefit."],
+]);
+
+function LearningDetail({info}: {info: Learning}) {
+  const title = info.mode === "demoted" ? "Task learning stopped" : info.mode === "ranking"
+    ? "Task learning · reading priority only" : info.mode === "sampling" ? "Sampling records" : "Direct investigation";
+  return <details>
+    <summary>{title}</summary>
+    <p>{learningReasons.get(info.reason) ?? "No priority estimate available."}</p>
+    <p>{units(info.support, "verified example")} · {info.positive} positive · {info.negative} negative</p>
+    <p>{units(info.ranked, "prioritized read")} · {units(info.controls, "random check")}</p>
+    <p>{info.supported_reads} of {info.read_checks} checked records met the measured criteria.
+      {" "}{Math.round(info.elapsed_us / 1000)} ms in sampling and review.</p>
+    <p className="hint">Read priority cannot establish qualification or completion.
+      Unread candidates remain unresolved.</p>
+  </details>;
 }

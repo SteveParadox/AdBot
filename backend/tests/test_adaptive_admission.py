@@ -79,22 +79,24 @@ class Page:
         return "<main>Test</main>"
 
     async def goto(self, url, **kwargs):
-        async def dispose():
-            pass
+        from unittest.mock import AsyncMock
 
-        async def fulfill(response):
-            pass
+        async def fulfill(**kwargs):
+            assert kwargs["status"] == reply.status
 
-        reply = SimpleNamespace(
-            status=429 if self.mode == "rate-limited" else 200, url=url, dispose=dispose, headers={}
-        )
+        reply = SimpleNamespace(status=429 if self.mode == "rate-limited" else 200, url=url, headers={})
 
-        async def fetch(**kwargs):
+        async def transfer(method, address, headers, read, publish, *, document):
+            assert address == url and method == "GET"
+            await document()
             self.attempts.append(1)
-            return reply
+            await publish(None, reply.status, {}, b"<main>Test</main>")
 
+        self.documents._transfer = transfer
+        self.documents._document_headers = AsyncMock(return_value={})
         route = SimpleNamespace(
-            request=SimpleNamespace(frame=self.main_frame, url=url, method="GET"), fetch=fetch, fulfill=fulfill
+            request=SimpleNamespace(frame=self.main_frame, url=url, method="GET", post_data_buffer=None),
+            fulfill=fulfill,
         )
         await self.documents.read(route)
         if self.mode == "timeout" and len(self.attempts) == 1:

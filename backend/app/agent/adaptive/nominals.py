@@ -1,7 +1,20 @@
 """Conservative scope of referring expressions within a single observation."""
 
 from .language import DETERMINER, tags
-from .predicates import forms, finite, negative
+from .predicates import PREPOSITION, forms, finite, negative
+
+
+def inflected_predicate(tail):
+    """A third-person verb can share its spelling with a plural noun.
+
+    Require an inflection and an overt complement after a singular
+    subject. A noun followed by another predicate is still ambiguous.
+    """
+    if len(tail) < 3 or not tail[0].endswith("s") or tail[0] in {"is", "does", "was"}:
+        return False
+    if not ("VBZ" in tags(tail[0]) or any("VB" in tags(t) for t in forms(tail[0]))):
+        return False
+    return tail[1] in DETERMINER or tail[1] in PREPOSITION and tail[2] in DETERMINER and len(tail) >= 4
 
 
 def nominal_form(requested, observed):
@@ -31,7 +44,7 @@ def predication(question, span):
         or question.qualifiers
         or len(question.wanted) != 2
         or len(question.words) != 2
-        or tags(question.words[0].value)[:1] != ["JJ"]
+        or "JJ" not in tags(question.words[0].value)
     ):
         return None
     values = span.values

@@ -332,3 +332,78 @@ done
 ~~~
 
 The [selective reading](../../../scripts/adbot_gym4/adaptive/studies/cascade/README.md), [citation extension](../../../scripts/adbot_gym4/adaptive/studies/cascade/ext/README.md) and [compact response](../../../scripts/adbot_gym4/adaptive/studies/qwen/README.md) directories contain separate local inference and replay commands. Replace host-specific example paths with your own verified cache and Python environment. Run optional model checks separately from the locked application environment.
+
+## Phase 5
+
+Use the phase 5 checkpoint for `REF` below. From the repository root with the backend environment active, use an empty directory for `OUT`. The authentic worker comparison uses the existing Gym4 sandbox and its installed Docker image. `--local` on `experience.experiment` is for development on public fixtures only.
+
+~~~sh
+export PYTHONPATH="$PWD:$PWD/backend"
+G=scripts/adbot_gym4/adaptive
+PKG=scripts.adbot_gym4.adaptive.experience
+mkdir -p "$OUT"
+python "$G/experience/author_public.py" "$OUT/sets"
+python "$G/experience/audit.py" "$OUT/sets/phase5"
+python -m "$PKG.experiment" "$OUT/sets/phase5" "$OUT/order" "$REF"
+python -m "$PKG.outcomes" "$OUT/sets/phase5" "$OUT/order" "$OUT/order-report.json"
+python "$G/experience/linked/generate.py" "$OUT/listings.jsonl"
+python "$G/experience/linked/audit.py" "$OUT/listings.jsonl"
+python -m "$PKG.reading" "$OUT/listings.jsonl" "$OUT/linked" "$REF"
+python -m "$PKG.reading" "$OUT/listings.jsonl" "$OUT/restart" "$REF" --interrupt 12 --subset 2 3
+python "$G/experience/second/generate.py" "$OUT/second.jsonl"
+python "$G/experience/second/audit.py" "$OUT/second.jsonl"
+python -m "$PKG.reading" "$OUT/second.jsonl" "$OUT/blind-replay" "$REF"
+python "$G/experience/third/generate.py" "$OUT/third.jsonl"
+python "$G/experience/third/audit.py" "$OUT/third.jsonl"
+python -m "$PKG.reading" "$OUT/third.jsonl" "$OUT/new-prose-replay" "$REF"
+D=docs/intelligence/adaptive-task-intelligence
+bash "$D/profile-reading.sh" "$OUT/profile"
+bash "$D/replay-learning.sh" "$REF" "$OUT/archive"
+python -m pytest -q "$G/tests"
+(cd backend && python -m pytest -q -m 'browser or not browser' tests/test_adaptive*.py tests/test_provider*.py tests/test_model*.py)
+(cd frontend && npm test && npm run build)
+~~~
+
+Use `smoke` instead of `phase5` in both registry commands for a short host check. `--replay` on the reading command rescores the existing observations. The browser pilot uses real measured durations. Its break-even decision can vary across loads and machines. Publish both order and timing, retaining all unsuccessful comparisons.
+
+
+Run `replay-learning.sh` at checkpoint 5. Use Bash and GNU tar. The script restores the exact local measurement objects with an independent Git index. It writes unreferenced objects to the local object store and creates scratch copies of the graders. It does not change any branch or the current worktree. Use a trusted checkout for these scripts and inspect the archived patches before execution. Each complete schedule is rescored with the version used at capture. `learn1` predates the archived grader. Its raw trials and an early summary survive for diagnosis. Discard both `learn1` and `learn2` from latency comparisons because of cache reuse. `linked1` through `linked3` share one build. `linked4` and `linked7` were interrupted by host loss and are excluded in full. The new trials and their populations are identified in [the study](learning.md).
+
+The profile helper supplies a disposable in-process configuration. A cohort of 200 or 1,000 examples on one or five inventory pages is measured in three paired processes per size. A fixed high nominal read cost keeps both runs active. Component time excludes SQL and browser cost. The script compares the digest of every selection and observation before printing the medians. Use the archived times only on the machine that produced them.
+
+The following supplementary controls use the local objects just restored. `H11` is the final registry comparison and `H12` includes the last source-binding correction. They are isolated measurement revisions. Retain the same interpreter and `PYTHONPATH`. Use these commands from the phase 5 worktree. The linearization study assumes neither a live service nor a granted browser permission.
+
+~~~bash
+H11=772df4b7356fd7bd1c45594e310de6cc0aa7787c
+H12=e6e00088c7e20abf976dace7659f0b4b7132f445
+archive="$D/results/learning"
+for rev in "$H11" "$H12"
+do
+  mkdir "$OUT/diagnosis-$rev"
+  git archive "$rev" backend/app | tar -xf - -C "$OUT/diagnosis-$rev"
+  ADBOT_AI_PROVIDER=disabled ADBOT_DATABASE_URL=sqlite:// \
+    ADBOT_API_KEYS="$(python -c 'import secrets; print(secrets.token_hex(32))')" \
+    PYTHONPATH="$OUT/diagnosis-$rev/backend:$PWD" \
+    python -m "$PKG.diagnose" "$OUT/second.jsonl" "$OUT/diagnosis-$rev/report.json"
+done
+for study in H11 H12
+do
+  tar -xzf "$archive/$study-readings.tar.gz" -C "$OUT"
+  python "$D/compare-reading-depth.py" "$D/results/routing/depth-H10" "$OUT/depth-$study" \
+    | cmp "$archive/$study-changes.json" -
+done
+python -m "$PKG.pair_paths" "$archive/linked1/summary.json" "$archive/linked5/summary.json" \
+  | cmp "$archive/compare-1-5.json" -
+~~~
+
+For a fresh depth run, apply phase 4's `depth` invocation at the selected revision to each of `phase4`, `routing_pairs`, `coordination` and `retell`. Time and report hashes will vary. Benchmark positions refer to records scored in the order in the same input stream. Compare raw labels, evidence and follow-up counters individually. The browser scorer also checks the exact original harness checksum. Do not rewrite an old header to rescore a new build.
+
+After scoring and retiring the third study, reproduce the hypothetical type assertions separately. The stream digest is `16502361dbe26b4a8e874ae2fa54d8543604fd519141722e3f37fdae2fbfad17`.
+
+~~~bash
+python "$G/experience/third/intervention.py" "$OUT/third.jsonl" | sha256sum
+ADBOT_AI_PROVIDER=disabled ADBOT_DATABASE_URL=sqlite:// \
+  ADBOT_API_KEYS="$(python -c 'import secrets; print(secrets.token_hex(32))')" \
+  python -m "$PKG.membership" "$OUT/third.jsonl" "$OUT/intervention.json"
+gzip -dc "$archive/intervention.json.gz" | cmp "$OUT/intervention.json" -
+~~~

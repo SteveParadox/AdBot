@@ -132,3 +132,35 @@ it("distinguishes review work, reservations and unresolved items from verificati
     expect(html).toContain(item);
   expect(html).not.toContain("Verified completion");
 });
+it("requires a new task opt-in to prioritize repeated evidence reads", async () => {
+  expect(inventoryOptions(null)).not.toHaveProperty("adaptive_learning");
+  expect(inventoryOptions("prior", true)).not.toHaveProperty("adaptive_learning");
+  expect(inventoryOptions(null, false, true)).toHaveProperty("adaptive_learning", true);
+  const {AgentResources} = await import("./AgentResources");
+  const html = renderToStaticMarkup(<AgentResources task={{
+    options: {max_steps: 500, max_tokens: 6000}, pages_visited: 18, model_calls: 0,
+    prompt_tokens: 0, completion_tokens: 0, model_latency_ms: 0,
+    learning: {mode: "demoted", reason: "adverse_ordering", support: 9, positive: 4, negative: 5, read_checks: 16,
+      controls: 2, ranked: 5, supported_reads: 6, elapsed_us: 34567},
+  }}/>);
+  expect(html).toContain("Task learning stopped");
+  expect(html).toContain("9 verified examples");
+  expect(html).toContain("5 prioritized reads");
+  expect(html).toContain("2 random checks");
+  expect(html).toContain("Priority did not improve the observed yield");
+  expect(html).not.toContain("Verified completion");
+});
+
+it("distinguishes an observed measurement from unverified membership", async () => {
+  const {AgentResources} = await import("./AgentResources");
+  const html = renderToStaticMarkup(<AgentResources task={{
+    options: {max_steps: 21, max_tokens: 6000}, pages_visited: 5, model_calls: 0,
+    prompt_tokens: 0, completion_tokens: 0, model_latency_ms: 0,
+    learning: {mode: "demoted", reason: "missing_membership", support: 0, positive: 0, negative: 0, read_checks: 4,
+      controls: 0, ranked: 0, supported_reads: 0, elapsed_us: 250},
+  }}/>);
+  expect(html).toContain("membership");
+  expect(html).toContain("source");
+  expect(html).toContain("0 verified examples");
+  expect(html).not.toContain("Verified completion");
+});

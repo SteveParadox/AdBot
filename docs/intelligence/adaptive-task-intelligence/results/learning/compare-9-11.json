@@ -1,0 +1,143 @@
+{
+  "comparison": [
+    {
+      "correct": {
+        "by_variant": [
+          {
+            "delta": 0,
+            "tie": 8
+          },
+          {
+            "delta": 0,
+            "tie": 8
+          }
+        ],
+        "individual": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "together": {
+          "deltas": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "designs": 8,
+          "enumerated": 16777216,
+          "estimate": 0.0,
+          "gains": 0,
+          "interval": [
+            0.0,
+            0.0
+          ],
+          "losses": 0,
+          "ties": 8
+        }
+      },
+      "proven_in_reads": [
+        133,
+        133
+      ],
+      "returned": [
+        88,
+        88
+      ],
+      "sampling": false,
+      "unsupported": [
+        0,
+        0
+      ]
+    },
+    {
+      "correct": {
+        "by_variant": [
+          {
+            "delta": 0,
+            "tie": 8
+          },
+          {
+            "delta": 0,
+            "tie": 8
+          }
+        ],
+        "individual": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "together": {
+          "deltas": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "designs": 8,
+          "enumerated": 16777216,
+          "estimate": 0.0,
+          "gains": 0,
+          "interval": [
+            0.0,
+            0.0
+          ],
+          "losses": 0,
+          "ties": 8
+        }
+      },
+      "proven_in_reads": [
+        132,
+        132
+      ],
+      "returned": [
+        93,
+        93
+      ],
+      "sampling": true,
+      "unsupported": [
+        0,
+        0
+      ]
+    }
+  ],
+  "source": "07cfc9c7d25e83a6aa7ab008b24b106cef68c79da4c72436f043bb83112fca08",
+  "summaries": [
+    "186be224da08e8eb67177daaa5216ef1ce4e82b204a133915a0537494ab9faa7",
+    "3c8d7788eace31499abaa5576cac200a08eefe15c1dc4572eae78f5e5ac9c35c"
+  ]
+}

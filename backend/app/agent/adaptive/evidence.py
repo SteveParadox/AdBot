@@ -392,9 +392,12 @@ class Assessment:
                     node = self.spec.inquiry
                     sections = {node: literal(self.spec.nodes[node], self.entity, item, key)}
                 parts[key] = (None, sections)
+        from .joins import unresolved
+
         findings = {}
         for n, q in self.questions.items():
             edges = tuple(r for _, results in parts.values() for r in results.get(n, ()))
+            edges += unresolved(index, parts, self.entity, n, q, edges, self.spec.target)
             cached = self._findings.get(n)
             findings[n] = (
                 cached

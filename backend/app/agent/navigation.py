@@ -248,6 +248,20 @@ class Documents:
         self.guards = {}
         self._single_hop = None
 
+    async def _document_headers(self, request):
+        fields = await request.all_headers()
+        # Some engines pause before adding a Cookie header. Only a direct
+        # first-party read in this task's non-persistent main frame may use
+        # the browser's own URL-scoped state. No private jar in the transport.
+        page = request.frame.page
+        if ("cookie" not in fields and request.frame == page.main_frame
+                and not self.runner.options.get("session_persistence")
+                and urlsplit(page.url)[:2] == urlsplit(request.url)[:2]):
+            cookies = await page.context.cookies([request.url])
+            if cookies and not any(cookie.get("partitionKey") for cookie in cookies):
+                fields["cookie"] = "; ".join(f"{c['name']}={c['value']}" for c in cookies)
+        return fields
+
     async def resource(self, route):
         """Serve one checked GET/HEAD. Reject redirects without a tab guard."""
         request = route.request
@@ -264,13 +278,13 @@ class Documents:
 
         await self._transfer(request.method, request.url, fields, read, deliver)
 
-    async def _transfer(self, method, address, fields, read, deliver):
+    async def _transfer(self, method, address, fields, read, deliver, *, document=None):
         # Static dependencies may live outside document include patterns.
         # The job's explicit exclusions still apply to background requests.
         proxy = getattr(self.runner, "proxy", None)
         if not proxy or method not in {"GET", "HEAD"}:
             raise PolicyError("Only proxied read requests can be continued")
-        url = self.runner.policy.check(address, navigation=False)
+        url = self.runner.policy.check(address, navigation=document is not None)
         # Chromium may deliver a follow-up directly through the redirect
         # owner. Such requests do not pass through Controller.route again.
         if self.memory and destination_restricted(self.memory, url):
@@ -289,6 +303,9 @@ class Documents:
             headers = {k.lower(): v for k, v in fields.items()
                        if k.lower() not in _HOP_HEADERS and k.lower() not in {"host", _LOCAL_MARKER}}
             headers["accept-encoding"] = "gzip, identity"
+            if document:
+                headers.update({"x-adbot-automation": "true", "x-adbot-session": self.runner.id,
+                                "user-agent": self.runner.user_agent})
             outgoing = httpx.Request(method, address, headers=headers)
             if str(outgoing.url) != address:
                 raise PolicyError("Unexpected resource URL normalization")
@@ -296,10 +313,12 @@ class Documents:
                 if getattr(self.runner, "options", {}).get("adaptive"):
                     from .adaptive.read_scope import check_resource
 
-                    until = await check_resource(self.runner, url)
+                    until = await document() if document else await check_resource(self.runner, url)
                     allowance.reschedule(min(allowance.when(), asyncio.get_running_loop().time() + until - time.time()))
                     if read:
                         read.check()
+                elif document is not None:
+                    raise PolicyError("Document policy changed before dispatch")
                 response = await transport.handle_async_request(outgoing)
                 try:
                     target = None
@@ -439,14 +458,31 @@ class Documents:
             from .adaptive.limits import checked_call
             from .adaptive.read_scope import check_fetch
 
-            if request.method != "GET" or not self.runner.gate.is_set():
+            if request.method != "GET" or request.post_data_buffer or not self.runner.gate.is_set():
                 raise PolicyError("Document read outside permission")
-            _remaining(deadline)
-            valid_until = await checked_call(self.runner, check_fetch, self.runner, request.url)
-            if (self.pending.get(frame) is not chain or not self.runner.gate.is_set()
-                    or time.time() >= valid_until):
-                raise PolicyError("Document read permission expired")
-            deadline = min(deadline, time.monotonic() + valid_until - time.time())
+
+            async def admit():
+                if self.pending.get(frame) is not chain or not self.runner.gate.is_set():
+                    raise PolicyError("The document owner has expired")
+                valid_until = await checked_call(self.runner, check_fetch, self.runner, request.url)
+                if (self.pending.get(frame) is not chain or not self.runner.gate.is_set()
+                        or time.time() >= valid_until):
+                    raise PolicyError("Document read permission expired")
+                _remaining(deadline)
+                return valid_until
+
+            async def publish(_, status, headers, body):
+                if self.pending.get(frame) is not chain or 300 <= status < 400:
+                    raise PolicyError("Expired or redirected inventory read")
+                await route.fulfill(status=status, headers=headers, body=body)
+
+            # The host uses the browser's current request, without maintaining
+            # a separate cookie jar or following redirects. No native fallback.
+            async with asyncio.timeout(_remaining(deadline) / 1000):
+                fields = await self._document_headers(request)
+                await self._transfer(request.method, request.url, fields, None, publish, document=admit)
+            return
+
         response = await route.fetch(max_redirects=0, max_retries=0, timeout=_remaining(deadline))
         try:
             if 300 <= response.status < 400 and "location" in response.headers:
@@ -454,10 +490,6 @@ class Documents:
                     owner.redirected = True
                 if not (chain or owner) or response.status not in {301, 302, 303, 307, 308}:
                     raise PolicyError("Unowned browser redirect")
-                if inventory:
-                    # A new document needs an observed edge and, in assisted
-                    # mode, a review of its actual destination.
-                    raise PolicyError("An inventory read cannot approve a redirected source")
                 target = redirect_target(request.url, response.headers["location"])
                 target = await self.runner.permitted(target)
                 if self.memory and destination_restricted(self.memory, target):

@@ -1,0 +1,149 @@
+{
+  "comparison": [
+    {
+      "correct": {
+        "by_variant": [
+          {
+            "delta": 3.75,
+            "gain": 3,
+            "tie": 5
+          },
+          {
+            "delta": 3.625,
+            "gain": 3,
+            "tie": 5
+          }
+        ],
+        "individual": [
+          0,
+          0,
+          0,
+          0,
+          12,
+          10,
+          0,
+          0,
+          11,
+          14,
+          0,
+          0,
+          0,
+          0,
+          7,
+          5
+        ],
+        "together": {
+          "deltas": [
+            0.0,
+            0.0,
+            11.0,
+            0.0,
+            12.5,
+            0.0,
+            0.0,
+            6.0
+          ],
+          "designs": 8,
+          "enumerated": 16777216,
+          "estimate": 3.6875,
+          "gains": 3,
+          "interval": [
+            0.75,
+            7.4375
+          ],
+          "losses": 0,
+          "ties": 5
+        }
+      },
+      "proven_in_reads": [
+        145,
+        145
+      ],
+      "returned": [
+        86,
+        145
+      ],
+      "sampling": false,
+      "unsupported": [
+        0,
+        0
+      ]
+    },
+    {
+      "correct": {
+        "by_variant": [
+          {
+            "delta": 4.125,
+            "gain": 4,
+            "loss": 1,
+            "tie": 3
+          },
+          {
+            "delta": 2.75,
+            "gain": 4,
+            "loss": 1,
+            "tie": 3
+          }
+        ],
+        "individual": [
+          0,
+          0,
+          0,
+          0,
+          14,
+          10,
+          1,
+          1,
+          13,
+          8,
+          0,
+          0,
+          -1,
+          -1,
+          6,
+          4
+        ],
+        "together": {
+          "deltas": [
+            0.0,
+            0.0,
+            12.0,
+            1.0,
+            10.5,
+            0.0,
+            -1.0,
+            5.0
+          ],
+          "designs": 8,
+          "enumerated": 16777216,
+          "estimate": 3.4375,
+          "gains": 4,
+          "interval": [
+            0.375,
+            7.0
+          ],
+          "losses": 1,
+          "ties": 3
+        }
+      },
+      "proven_in_reads": [
+        145,
+        144
+      ],
+      "returned": [
+        89,
+        144
+      ],
+      "sampling": true,
+      "unsupported": [
+        0,
+        0
+      ]
+    }
+  ],
+  "source": "e95aaa3a226b28dbb6a32635da46845ac979d63f7a29f7df8afb73f6104d1a1d",
+  "summaries": [
+    "20e892b080340912f5b450bc556ed143ceb5ca125ec5e8dcb0cf1fda022f725b",
+    "40ff038c60abf84b062fec7ca1eebeff745e1f80fe82dd30cac23c11bc8dbe27"
+  ]
+}

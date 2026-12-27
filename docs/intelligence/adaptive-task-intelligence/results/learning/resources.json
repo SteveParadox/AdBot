@@ -1,0 +1,1154 @@
+[
+  {
+    "at": "2026-12-27T19:08:19+00:00",
+    "elapsed_s": 5.227,
+    "max_rss_kib": 113276,
+    "rc": 2,
+    "slug": "p5-red",
+    "system_s": 0.907,
+    "user_s": 4.286
+  },
+  {
+    "at": "2026-12-27T19:10:05+00:00",
+    "elapsed_s": 6.547,
+    "max_rss_kib": 109060,
+    "rc": 0,
+    "slug": "p5-logic1",
+    "system_s": 1.124,
+    "user_s": 5.339
+  },
+  {
+    "at": "2026-12-27T19:10:58+00:00",
+    "elapsed_s": 7.34,
+    "max_rss_kib": 109860,
+    "rc": 1,
+    "slug": "p5-sample-red",
+    "system_s": 1.047,
+    "user_s": 6.111
+  },
+  {
+    "at": "2026-12-27T19:11:30+00:00",
+    "elapsed_s": 7.027,
+    "max_rss_kib": 109676,
+    "rc": 0,
+    "slug": "p5-sample1",
+    "system_s": 1.004,
+    "user_s": 5.865
+  },
+  {
+    "at": "2026-12-27T19:13:58+00:00",
+    "elapsed_s": 56.828,
+    "max_rss_kib": 32000,
+    "rc": 0,
+    "slug": "p5-learn1",
+    "system_s": 5.725,
+    "user_s": 50.305
+  },
+  {
+    "at": "2026-12-27T19:16:43+00:00",
+    "elapsed_s": 7.815,
+    "max_rss_kib": 112692,
+    "rc": 1,
+    "slug": "p5-integration-red",
+    "system_s": 1.52,
+    "user_s": 6.056
+  },
+  {
+    "at": "2026-12-27T19:17:11+00:00",
+    "elapsed_s": 20.773,
+    "max_rss_kib": 171792,
+    "rc": 1,
+    "slug": "p5-switch-only",
+    "system_s": 3.858,
+    "user_s": 19.229
+  },
+  {
+    "at": "2026-12-27T19:19:38+00:00",
+    "elapsed_s": 21.006,
+    "max_rss_kib": 176840,
+    "rc": 0,
+    "slug": "p5-worker1",
+    "system_s": 3.702,
+    "user_s": 19.259
+  },
+  {
+    "at": "2026-12-27T19:20:38+00:00",
+    "elapsed_s": 3.02,
+    "max_rss_kib": 163160,
+    "rc": 1,
+    "slug": "p5-ui-red",
+    "system_s": 1.282,
+    "user_s": 2.508
+  },
+  {
+    "at": "2026-12-27T19:20:38+00:00",
+    "elapsed_s": 17.647,
+    "max_rss_kib": 165484,
+    "rc": 1,
+    "slug": "p5-privacy-red",
+    "system_s": 2.052,
+    "user_s": 16.594
+  },
+  {
+    "at": "2026-12-27T19:21:33+00:00",
+    "elapsed_s": 2.211,
+    "max_rss_kib": 166788,
+    "rc": 0,
+    "slug": "p5-ui1",
+    "system_s": 1.19,
+    "user_s": 1.832
+  },
+  {
+    "at": "2026-12-27T19:23:43+00:00",
+    "elapsed_s": 6.357,
+    "max_rss_kib": 121972,
+    "rc": 1,
+    "slug": "p5-adverse-red",
+    "system_s": 0.818,
+    "user_s": 5.388
+  },
+  {
+    "at": "2026-12-27T19:25:18+00:00",
+    "elapsed_s": 6.182,
+    "max_rss_kib": 121844,
+    "rc": 0,
+    "slug": "p5-adverse1",
+    "system_s": 0.689,
+    "user_s": 5.254
+  },
+  {
+    "at": "2026-12-27T19:25:24+00:00",
+    "elapsed_s": 2.704,
+    "max_rss_kib": 86040,
+    "rc": 0,
+    "slug": "p5-review1",
+    "system_s": 0.283,
+    "user_s": 2.407
+  },
+  {
+    "at": "2026-12-27T19:26:45+00:00",
+    "elapsed_s": 4.485,
+    "max_rss_kib": 88556,
+    "rc": 1,
+    "slug": "p5-transfer1",
+    "system_s": 0.474,
+    "user_s": 3.986
+  },
+  {
+    "at": "2026-12-27T19:28:43+00:00",
+    "elapsed_s": 5.541,
+    "max_rss_kib": 88864,
+    "rc": 1,
+    "slug": "p5-transfer2",
+    "system_s": 0.767,
+    "user_s": 4.722
+  },
+  {
+    "at": "2026-12-27T19:29:25+00:00",
+    "elapsed_s": 3.484,
+    "max_rss_kib": 73092,
+    "rc": 0,
+    "slug": "p5-timing1",
+    "system_s": 0.247,
+    "user_s": 3.207
+  },
+  {
+    "at": "2026-12-27T19:25:41+00:00",
+    "elapsed_s": 369.15,
+    "max_rss_kib": 218260,
+    "rc": 1,
+    "slug": "p5-broad1",
+    "system_s": 71.677,
+    "user_s": 321.355
+  },
+  {
+    "at": "2026-12-27T19:33:06+00:00",
+    "elapsed_s": 10.013,
+    "max_rss_kib": 139372,
+    "rc": 1,
+    "slug": "p5-pending-red",
+    "system_s": 2.515,
+    "user_s": 6.963
+  },
+  {
+    "at": "2026-12-27T19:33:46+00:00",
+    "elapsed_s": 5.988,
+    "max_rss_kib": 136180,
+    "rc": 1,
+    "slug": "p5-native-red",
+    "system_s": 1.751,
+    "user_s": 4.765
+  },
+  {
+    "at": "2026-12-27T19:34:02+00:00",
+    "elapsed_s": 35.177,
+    "max_rss_kib": 167976,
+    "rc": 1,
+    "slug": "p5-pending1",
+    "system_s": 6.918,
+    "user_s": 32.145
+  },
+  {
+    "at": "2026-12-27T19:34:54+00:00",
+    "elapsed_s": 34.386,
+    "max_rss_kib": 340108,
+    "rc": 0,
+    "slug": "p5-all-net1",
+    "system_s": 10.428,
+    "user_s": 33.112
+  },
+  {
+    "at": "2026-12-27T19:35:31+00:00",
+    "elapsed_s": 16.224,
+    "max_rss_kib": 175948,
+    "rc": 1,
+    "slug": "p5-worker2",
+    "system_s": 2.222,
+    "user_s": 15.269
+  },
+  {
+    "at": "2026-12-27T19:35:54+00:00",
+    "elapsed_s": 14.191,
+    "max_rss_kib": 165516,
+    "rc": 1,
+    "slug": "p5-cost-debug1",
+    "system_s": 2.174,
+    "user_s": 13.086
+  },
+  {
+    "at": "2026-12-27T19:36:24+00:00",
+    "elapsed_s": 13.867,
+    "max_rss_kib": 162992,
+    "rc": 1,
+    "slug": "p5-measure1",
+    "system_s": 2.405,
+    "user_s": 12.924
+  },
+  {
+    "at": "2026-12-27T19:37:38+00:00",
+    "elapsed_s": 4.111,
+    "max_rss_kib": 115484,
+    "rc": 1,
+    "slug": "p5-measure2",
+    "system_s": 0.749,
+    "user_s": 3.18
+  },
+  {
+    "at": "2026-12-27T19:37:44+00:00",
+    "elapsed_s": 14.113,
+    "max_rss_kib": 170932,
+    "rc": 1,
+    "slug": "p5-measure3",
+    "system_s": 2.384,
+    "user_s": 12.872
+  },
+  {
+    "at": "2026-12-27T19:38:18+00:00",
+    "elapsed_s": 13.84,
+    "max_rss_kib": 165972,
+    "rc": 0,
+    "slug": "p5-measure4",
+    "system_s": 2.436,
+    "user_s": 12.533
+  },
+  {
+    "at": "2026-12-27T19:38:43+00:00",
+    "elapsed_s": 2.971,
+    "max_rss_kib": 75020,
+    "rc": 0,
+    "slug": "p5-neutral2",
+    "system_s": 0.318,
+    "user_s": 2.648
+  },
+  {
+    "at": "2026-12-27T19:38:44+00:00",
+    "elapsed_s": 51.893,
+    "max_rss_kib": 138928,
+    "rc": 0,
+    "slug": "p5-language1",
+    "system_s": 3.036,
+    "user_s": 45.724
+  },
+  {
+    "at": "2026-12-27T19:40:00+00:00",
+    "elapsed_s": 0.522,
+    "max_rss_kib": 33312,
+    "rc": 1,
+    "slug": "p5-stats-red",
+    "system_s": 0.067,
+    "user_s": 0.454
+  },
+  {
+    "at": "2026-12-27T19:40:34+00:00",
+    "elapsed_s": 0.666,
+    "max_rss_kib": 33188,
+    "rc": 0,
+    "slug": "p5-stats1",
+    "system_s": 0.136,
+    "user_s": 0.518
+  },
+  {
+    "at": "2026-12-27T19:40:41+00:00",
+    "elapsed_s": 5.569,
+    "max_rss_kib": 25088,
+    "rc": 0,
+    "slug": "p5-smoke1",
+    "system_s": 1.335,
+    "user_s": 3.978
+  },
+  {
+    "at": "2026-12-27T19:40:54+00:00",
+    "elapsed_s": 81.448,
+    "max_rss_kib": 39688,
+    "rc": 0,
+    "slug": "p5-learn2",
+    "system_s": 5.289,
+    "user_s": 74.248
+  },
+  {
+    "at": "2026-12-27T19:44:05+00:00",
+    "elapsed_s": 39.69,
+    "max_rss_kib": 25084,
+    "rc": 0,
+    "slug": "p5-secure-smoke",
+    "system_s": 3.224,
+    "user_s": 2.331
+  },
+  {
+    "at": "2026-12-27T19:44:53+00:00",
+    "elapsed_s": 3.145,
+    "max_rss_kib": 50068,
+    "rc": 0,
+    "slug": "p5-hostall",
+    "system_s": 0.369,
+    "user_s": 2.158
+  },
+  {
+    "at": "2026-12-27T19:44:52+00:00",
+    "elapsed_s": 7.176,
+    "max_rss_kib": 179632,
+    "rc": 0,
+    "slug": "p5-ui-all",
+    "system_s": 3.478,
+    "user_s": 12.845
+  },
+  {
+    "at": "2026-12-27T19:45:08+00:00",
+    "elapsed_s": 16.599,
+    "max_rss_kib": 620908,
+    "rc": 0,
+    "slug": "p5-build",
+    "system_s": 3.959,
+    "user_s": 23.837
+  },
+  {
+    "at": "2026-12-27T19:45:41+00:00",
+    "elapsed_s": 4.191,
+    "max_rss_kib": 112316,
+    "rc": 1,
+    "slug": "p5-bound-red",
+    "system_s": 0.62,
+    "user_s": 3.544
+  },
+  {
+    "at": "2026-12-27T19:39:14+00:00",
+    "elapsed_s": 416.553,
+    "max_rss_kib": 161840,
+    "rc": 0,
+    "slug": "p5-linked1",
+    "system_s": 55.505,
+    "user_s": 391.358
+  },
+  {
+    "at": "2026-12-27T19:46:23+00:00",
+    "elapsed_s": 29.558,
+    "max_rss_kib": 149676,
+    "rc": 0,
+    "slug": "p5-linked2",
+    "system_s": 5.725,
+    "user_s": 25.943
+  },
+  {
+    "at": "2026-12-27T19:47:18+00:00",
+    "elapsed_s": 5.639,
+    "max_rss_kib": 111516,
+    "rc": 0,
+    "slug": "p5-bound1",
+    "system_s": 0.612,
+    "user_s": 4.873
+  },
+  {
+    "at": "2026-12-27T19:46:33+00:00",
+    "elapsed_s": 64.15,
+    "max_rss_kib": 159744,
+    "rc": 0,
+    "slug": "p5-linked3",
+    "system_s": 8.623,
+    "user_s": 62.111
+  },
+  {
+    "at": "2026-12-27T19:48:02+00:00",
+    "elapsed_s": 15.381,
+    "max_rss_kib": 323924,
+    "rc": 1,
+    "slug": "p5-headers-red",
+    "system_s": 5.191,
+    "user_s": 15.473
+  },
+  {
+    "at": "2026-12-27T19:48:39+00:00",
+    "elapsed_s": 4.866,
+    "max_rss_kib": 127204,
+    "rc": 1,
+    "slug": "p5-authority-red",
+    "system_s": 0.776,
+    "user_s": 4.015
+  },
+  {
+    "at": "2026-12-27T19:49:14+00:00",
+    "elapsed_s": 4.737,
+    "max_rss_kib": 134388,
+    "rc": 0,
+    "slug": "p5-authority1",
+    "system_s": 0.862,
+    "user_s": 3.817
+  },
+  {
+    "at": "2026-12-27T19:49:20+00:00",
+    "elapsed_s": 8.906,
+    "max_rss_kib": 115120,
+    "rc": 0,
+    "slug": "p5-check-sql1",
+    "system_s": 0.496,
+    "user_s": 8.378
+  },
+  {
+    "at": "2026-12-27T19:50:33+00:00",
+    "elapsed_s": 12.675,
+    "max_rss_kib": 318484,
+    "rc": 0,
+    "slug": "p5-headers1",
+    "system_s": 4.65,
+    "user_s": 12.38
+  },
+  {
+    "at": "2026-12-27T19:51:21+00:00",
+    "elapsed_s": 1.418,
+    "max_rss_kib": 64992,
+    "rc": 0,
+    "slug": "p5-fields-red",
+    "system_s": 0.101,
+    "user_s": 1.258
+  },
+  {
+    "at": "2026-12-27T19:51:04+00:00",
+    "elapsed_s": 21.069,
+    "max_rss_kib": 384516,
+    "rc": 1,
+    "slug": "p5-headers2",
+    "system_s": 7.535,
+    "user_s": 22.71
+  },
+  {
+    "at": "2026-12-27T19:52:09+00:00",
+    "elapsed_s": 4.469,
+    "max_rss_kib": 115996,
+    "rc": 1,
+    "slug": "p5-cells-red",
+    "system_s": 0.533,
+    "user_s": 3.757
+  },
+  {
+    "at": "2026-12-27T19:52:22+00:00",
+    "elapsed_s": 1.467,
+    "max_rss_kib": 64988,
+    "rc": 0,
+    "slug": "p5-fields1",
+    "system_s": 0.118,
+    "user_s": 1.327
+  },
+  {
+    "at": "2026-12-27T19:52:22+00:00",
+    "elapsed_s": 3.914,
+    "max_rss_kib": 115556,
+    "rc": 1,
+    "slug": "p5-cells1",
+    "system_s": 0.376,
+    "user_s": 3.431
+  },
+  {
+    "at": "2026-12-27T19:51:55+00:00",
+    "elapsed_s": 50.046,
+    "max_rss_kib": 336956,
+    "rc": 0,
+    "slug": "p5-headers3",
+    "system_s": 16.501,
+    "user_s": 51.411
+  },
+  {
+    "at": "2026-12-27T19:54:28+00:00",
+    "elapsed_s": 3.927,
+    "max_rss_kib": 115488,
+    "rc": 1,
+    "slug": "p5-grammar-red",
+    "system_s": 0.89,
+    "user_s": 3.006
+  },
+  {
+    "at": "2026-12-27T19:55:16+00:00",
+    "elapsed_s": 4.661,
+    "max_rss_kib": 117756,
+    "rc": 0,
+    "slug": "p5-grammar1",
+    "system_s": 0.894,
+    "user_s": 3.699
+  },
+  {
+    "at": "2026-12-27T19:55:16+00:00",
+    "elapsed_s": 4.786,
+    "max_rss_kib": 88924,
+    "rc": 0,
+    "slug": "p5-review3",
+    "system_s": 0.906,
+    "user_s": 3.875
+  },
+  {
+    "at": "2026-12-27T19:56:10+00:00",
+    "elapsed_s": 0.761,
+    "max_rss_kib": 33816,
+    "rc": 1,
+    "slug": "p5-stage-red",
+    "system_s": 0.149,
+    "user_s": 0.587
+  },
+  {
+    "at": "2026-12-27T19:57:01+00:00",
+    "elapsed_s": 0.547,
+    "max_rss_kib": 33096,
+    "rc": 0,
+    "slug": "p5-stage1",
+    "system_s": 0.128,
+    "user_s": 0.392
+  },
+  {
+    "at": "2026-12-27T19:57:24+00:00",
+    "elapsed_s": 2.394,
+    "max_rss_kib": 50236,
+    "rc": 0,
+    "slug": "p5-hostall2",
+    "system_s": 0.148,
+    "user_s": 1.993
+  },
+  {
+    "at": "2026-12-27T19:57:23+00:00",
+    "elapsed_s": 139.425,
+    "max_rss_kib": 39840,
+    "rc": 0,
+    "slug": "p5-learn3",
+    "system_s": 8.254,
+    "user_s": 9.859
+  },
+  {
+    "at": "2026-12-27T19:59:57+00:00",
+    "elapsed_s": 4.918,
+    "max_rss_kib": 115216,
+    "rc": 1,
+    "slug": "p5-nominal-red",
+    "system_s": 0.673,
+    "user_s": 3.893
+  },
+  {
+    "at": "2026-12-27T20:52:44+00:00",
+    "elapsed_s": 12.021,
+    "max_rss_kib": 136668,
+    "rc": 0,
+    "slug": "p5-focus-now",
+    "system_s": 0.836,
+    "user_s": 9.63
+  },
+  {
+    "at": "2026-12-27T20:52:56+00:00",
+    "elapsed_s": 3.96,
+    "max_rss_kib": 121196,
+    "rc": 1,
+    "slug": "p5-find",
+    "system_s": 0.294,
+    "user_s": 3.606
+  },
+  {
+    "at": "2026-12-27T20:51:58+00:00",
+    "elapsed_s": 85.811,
+    "max_rss_kib": 154316,
+    "rc": 1,
+    "slug": "p5-after-interruption1",
+    "system_s": 3.367,
+    "user_s": 77.185
+  },
+  {
+    "at": "2026-12-27T20:54:39+00:00",
+    "elapsed_s": 2.065,
+    "max_rss_kib": 51740,
+    "rc": 0,
+    "slug": "p5-hostall3",
+    "system_s": 0.2,
+    "user_s": 1.846
+  },
+  {
+    "at": "2026-12-27T20:54:08+00:00",
+    "elapsed_s": 44.603,
+    "max_rss_kib": 139908,
+    "rc": 1,
+    "slug": "p5-nominal2",
+    "system_s": 2.069,
+    "user_s": 40.276
+  },
+  {
+    "at": "2026-12-27T20:55:12+00:00",
+    "elapsed_s": 5.221,
+    "max_rss_kib": 119504,
+    "rc": 0,
+    "slug": "p5-nominal3",
+    "system_s": 0.589,
+    "user_s": 4.55
+  },
+  {
+    "at": "2026-12-27T20:55:42+00:00",
+    "elapsed_s": 147.16,
+    "max_rss_kib": 39848,
+    "rc": 0,
+    "slug": "p5-learn4",
+    "system_s": 7.407,
+    "user_s": 9.371
+  },
+  {
+    "at": "2026-12-27T21:00:28+00:00",
+    "elapsed_s": 25.601,
+    "max_rss_kib": 37644,
+    "rc": 0,
+    "slug": "p5-replay-initial",
+    "system_s": 1.548,
+    "user_s": 20.386
+  },
+  {
+    "at": "2026-12-27T21:02:42+00:00",
+    "elapsed_s": 6.169,
+    "max_rss_kib": 69268,
+    "rc": 0,
+    "slug": "p5-scale-small",
+    "system_s": 0.249,
+    "user_s": 4.402
+  },
+  {
+    "at": "2026-12-27T21:02:43+00:00",
+    "elapsed_s": 17.02,
+    "max_rss_kib": 82076,
+    "rc": 0,
+    "slug": "p5-scale-large",
+    "system_s": 0.301,
+    "user_s": 12.966
+  },
+  {
+    "at": "2026-12-27T21:02:55+00:00",
+    "elapsed_s": 26.168,
+    "max_rss_kib": 69912,
+    "rc": 0,
+    "slug": "p5-scale-small-fresh",
+    "system_s": 0.34,
+    "user_s": 19.616
+  },
+  {
+    "at": "2026-12-27T21:03:07+00:00",
+    "elapsed_s": 39.012,
+    "max_rss_kib": 82176,
+    "rc": 0,
+    "slug": "p5-scale-large-fresh",
+    "system_s": 0.514,
+    "user_s": 29.024
+  },
+  {
+    "at": "2026-12-27T20:54:38+00:00",
+    "elapsed_s": 555.005,
+    "max_rss_kib": 162728,
+    "rc": 0,
+    "slug": "p5-linked5",
+    "system_s": 58.09,
+    "user_s": 438.076
+  },
+  {
+    "at": "2026-12-27T20:55:21+00:00",
+    "elapsed_s": 536.492,
+    "max_rss_kib": 375132,
+    "rc": 0,
+    "slug": "p5-broad3",
+    "system_s": 92.956,
+    "user_s": 405.066
+  },
+  {
+    "at": "2026-12-27T21:04:36+00:00",
+    "elapsed_s": 8.502,
+    "max_rss_kib": 133288,
+    "rc": 0,
+    "slug": "browser-H11-chromium-smoke",
+    "system_s": 1.681,
+    "user_s": 5.362
+  },
+  {
+    "at": "2026-12-27T21:04:36+00:00",
+    "elapsed_s": 10.935,
+    "max_rss_kib": 31180,
+    "rc": 0,
+    "slug": "depth-H11-phase4",
+    "system_s": 1.355,
+    "user_s": 7.293
+  },
+  {
+    "at": "2026-12-27T20:55:26+00:00",
+    "elapsed_s": 562.373,
+    "max_rss_kib": 164184,
+    "rc": 0,
+    "slug": "p5-linked6",
+    "system_s": 53.783,
+    "user_s": 441.153
+  },
+  {
+    "at": "2026-12-27T21:04:47+00:00",
+    "elapsed_s": 11.423,
+    "max_rss_kib": 31172,
+    "rc": 0,
+    "slug": "depth-H11-routing_pairs",
+    "system_s": 0.835,
+    "user_s": 9.429
+  },
+  {
+    "at": "2026-12-27T21:04:58+00:00",
+    "elapsed_s": 17.126,
+    "max_rss_kib": 32388,
+    "rc": 0,
+    "slug": "depth-H11-coordination",
+    "system_s": 0.888,
+    "user_s": 15.211
+  },
+  {
+    "at": "2026-12-27T21:05:15+00:00",
+    "elapsed_s": 15.03,
+    "max_rss_kib": 32668,
+    "rc": 0,
+    "slug": "depth-H11-retell",
+    "system_s": 1.185,
+    "user_s": 12.751
+  },
+  {
+    "at": "2026-12-27T21:04:45+00:00",
+    "elapsed_s": 52.632,
+    "max_rss_kib": 136196,
+    "rc": 0,
+    "slug": "browser-H11-chromium-development",
+    "system_s": 6.679,
+    "user_s": 44.44
+  },
+  {
+    "at": "2026-12-27T21:34:58+00:00",
+    "elapsed_s": 3.965,
+    "max_rss_kib": 118144,
+    "rc": 1,
+    "slug": "p5-edges-red",
+    "system_s": 0.5,
+    "user_s": 3.353
+  },
+  {
+    "at": "2026-12-27T21:35:18+00:00",
+    "elapsed_s": 3.816,
+    "max_rss_kib": 116212,
+    "rc": 0,
+    "slug": "p5-edges1",
+    "system_s": 0.374,
+    "user_s": 3.36
+  },
+  {
+    "at": "2026-12-27T21:35:05+00:00",
+    "elapsed_s": 17.581,
+    "max_rss_kib": 72140,
+    "rc": 0,
+    "slug": "p5-eligibility-before",
+    "system_s": 0.287,
+    "user_s": 17.255
+  },
+  {
+    "at": "2026-12-27T21:35:39+00:00",
+    "elapsed_s": 19.302,
+    "max_rss_kib": 73156,
+    "rc": 0,
+    "slug": "p5-eligibility-after",
+    "system_s": 0.393,
+    "user_s": 18.834
+  },
+  {
+    "at": "2026-12-27T21:35:54+00:00",
+    "elapsed_s": 5.16,
+    "max_rss_kib": 88200,
+    "rc": 1,
+    "slug": "p5-review4",
+    "system_s": 0.333,
+    "user_s": 4.74
+  },
+  {
+    "at": "2026-12-27T21:35:39+00:00",
+    "elapsed_s": 23.778,
+    "max_rss_kib": 168440,
+    "rc": 0,
+    "slug": "p5-v4all",
+    "system_s": 2.316,
+    "user_s": 22.041
+  },
+  {
+    "at": "2026-12-27T21:37:00+00:00",
+    "elapsed_s": 3.726,
+    "max_rss_kib": 116600,
+    "rc": 1,
+    "slug": "p5-bind-red",
+    "system_s": 0.721,
+    "user_s": 2.976
+  },
+  {
+    "at": "2026-12-27T21:35:05+00:00",
+    "elapsed_s": 141.94,
+    "max_rss_kib": 82812,
+    "rc": 1,
+    "slug": "p5-profile2",
+    "system_s": 2.409,
+    "user_s": 139.234
+  },
+  {
+    "at": "2026-12-27T21:37:23+00:00",
+    "elapsed_s": 6.071,
+    "max_rss_kib": 87560,
+    "rc": 0,
+    "slug": "p5-review5",
+    "system_s": 0.647,
+    "user_s": 5.399
+  },
+  {
+    "at": "2026-12-27T21:37:23+00:00",
+    "elapsed_s": 6.094,
+    "max_rss_kib": 115456,
+    "rc": 0,
+    "slug": "p5-bind1",
+    "system_s": 0.986,
+    "user_s": 5.025
+  },
+  {
+    "at": "2026-12-27T21:40:01+00:00",
+    "elapsed_s": 0.948,
+    "max_rss_kib": 36868,
+    "rc": 1,
+    "slug": "p5-pair-management-red",
+    "system_s": 0.085,
+    "user_s": 0.651
+  },
+  {
+    "at": "2026-12-27T21:40:32+00:00",
+    "elapsed_s": 2.247,
+    "max_rss_kib": 50244,
+    "rc": 0,
+    "slug": "p5-hostall4",
+    "system_s": 0.14,
+    "user_s": 1.598
+  },
+  {
+    "at": "2026-12-27T21:41:16+00:00",
+    "elapsed_s": 9.795,
+    "max_rss_kib": 119012,
+    "rc": 1,
+    "slug": "p5-referral-red",
+    "system_s": 0.503,
+    "user_s": 6.388
+  },
+  {
+    "at": "2026-12-27T21:41:52+00:00",
+    "elapsed_s": 9.696,
+    "max_rss_kib": 118280,
+    "rc": 1,
+    "slug": "p5-referral-red2",
+    "system_s": 0.707,
+    "user_s": 6.025
+  },
+  {
+    "at": "2026-12-27T21:38:21+00:00",
+    "elapsed_s": 250.993,
+    "max_rss_kib": 82452,
+    "rc": 0,
+    "slug": "p5-profile3",
+    "system_s": 5.144,
+    "user_s": 202.588
+  },
+  {
+    "at": "2026-12-27T21:42:31+00:00",
+    "elapsed_s": 18.971,
+    "max_rss_kib": 131860,
+    "rc": 0,
+    "slug": "p5-referral1",
+    "system_s": 0.963,
+    "user_s": 14.383
+  },
+  {
+    "at": "2026-12-27T21:43:14+00:00",
+    "elapsed_s": 8.091,
+    "max_rss_kib": 118548,
+    "rc": 1,
+    "slug": "p5-reference-extent-red",
+    "system_s": 0.513,
+    "user_s": 6.335
+  },
+  {
+    "at": "2026-12-27T21:43:35+00:00",
+    "elapsed_s": 6.132,
+    "max_rss_kib": 87120,
+    "rc": 0,
+    "slug": "p5-review6",
+    "system_s": 0.565,
+    "user_s": 4.206
+  },
+  {
+    "at": "2026-12-27T21:43:35+00:00",
+    "elapsed_s": 21.376,
+    "max_rss_kib": 132104,
+    "rc": 0,
+    "slug": "p5-reference-final",
+    "system_s": 0.916,
+    "user_s": 13.619
+  },
+  {
+    "at": "2026-12-27T21:44:51+00:00",
+    "elapsed_s": 8.682,
+    "max_rss_kib": 118060,
+    "rc": 1,
+    "slug": "p5-relation-red",
+    "system_s": 0.463,
+    "user_s": 5.141
+  },
+  {
+    "at": "2026-12-27T21:45:21+00:00",
+    "elapsed_s": 27.115,
+    "max_rss_kib": 131780,
+    "rc": 0,
+    "slug": "p5-reference-final2",
+    "system_s": 1.298,
+    "user_s": 16.308
+  },
+  {
+    "at": "2026-12-27T21:46:01+00:00",
+    "elapsed_s": 30.622,
+    "max_rss_kib": 72768,
+    "rc": 0,
+    "slug": "p5-eligibility-final",
+    "system_s": 0.398,
+    "user_s": 18.299
+  },
+  {
+    "at": "2026-12-27T21:46:16+00:00",
+    "elapsed_s": 41.939,
+    "max_rss_kib": 36412,
+    "rc": 0,
+    "slug": "p5-replay2",
+    "system_s": 2.119,
+    "user_s": 22.775
+  },
+  {
+    "at": "2026-12-27T21:43:43+00:00",
+    "elapsed_s": 201.373,
+    "max_rss_kib": 154476,
+    "rc": 0,
+    "slug": "p5-final-general",
+    "system_s": 6.904,
+    "user_s": 123.066
+  },
+  {
+    "at": "2026-12-27T21:48:43+00:00",
+    "elapsed_s": 14.52,
+    "max_rss_kib": 31184,
+    "rc": 0,
+    "slug": "depth-H12-phase4",
+    "system_s": 1.503,
+    "user_s": 8.011
+  },
+  {
+    "at": "2026-12-27T21:48:58+00:00",
+    "elapsed_s": 18.081,
+    "max_rss_kib": 31176,
+    "rc": 0,
+    "slug": "depth-H12-routing_pairs",
+    "system_s": 1.526,
+    "user_s": 11.111
+  },
+  {
+    "at": "2026-12-27T21:37:56+00:00",
+    "elapsed_s": 701.226,
+    "max_rss_kib": 163832,
+    "rc": 0,
+    "slug": "p5-linked10",
+    "system_s": 55.635,
+    "user_s": 461.595
+  },
+  {
+    "at": "2026-12-27T21:49:16+00:00",
+    "elapsed_s": 21.205,
+    "max_rss_kib": 32180,
+    "rc": 0,
+    "slug": "depth-H12-coordination",
+    "system_s": 1.429,
+    "user_s": 14.24
+  },
+  {
+    "at": "2026-12-27T21:49:37+00:00",
+    "elapsed_s": 20.547,
+    "max_rss_kib": 32668,
+    "rc": 0,
+    "slug": "depth-H12-retell",
+    "system_s": 1.475,
+    "user_s": 15.43
+  },
+  {
+    "at": "2026-12-27T21:38:01+00:00",
+    "elapsed_s": 721.301,
+    "max_rss_kib": 350352,
+    "rc": 0,
+    "slug": "p5-broad4",
+    "system_s": 96.354,
+    "user_s": 461.955
+  },
+  {
+    "at": "2026-12-27T21:37:55+00:00",
+    "elapsed_s": 742.489,
+    "max_rss_kib": 163672,
+    "rc": 0,
+    "slug": "p5-linked9",
+    "system_s": 59.47,
+    "user_s": 492.892
+  },
+  {
+    "at": "2026-12-27T21:37:55+00:00",
+    "elapsed_s": 755.56,
+    "max_rss_kib": 164860,
+    "rc": 0,
+    "slug": "p5-linked8",
+    "system_s": 60.42,
+    "user_s": 505.542
+  },
+  {
+    "at": "2026-12-27T21:51:45+00:00",
+    "elapsed_s": 6.784,
+    "max_rss_kib": 134308,
+    "rc": 0,
+    "slug": "browser-H12-chromium-smoke",
+    "system_s": 1.387,
+    "user_s": 5.47
+  },
+  {
+    "at": "2026-12-27T21:51:52+00:00",
+    "elapsed_s": 45.161,
+    "max_rss_kib": 135904,
+    "rc": 0,
+    "slug": "browser-H12-chromium-development",
+    "system_s": 6.509,
+    "user_s": 39.71
+  },
+  {
+    "at": "2026-12-27T21:52:36+00:00",
+    "elapsed_s": 14.538,
+    "max_rss_kib": 167276,
+    "rc": 1,
+    "slug": "p5-membership-red",
+    "system_s": 1.441,
+    "user_s": 12.99
+  },
+  {
+    "at": "2026-12-27T21:52:55+00:00",
+    "elapsed_s": 2.507,
+    "max_rss_kib": 163756,
+    "rc": 1,
+    "slug": "p5-guidance-red",
+    "system_s": 0.604,
+    "user_s": 2.352
+  },
+  {
+    "at": "2026-12-27T21:51:44+00:00",
+    "elapsed_s": 108.599,
+    "max_rss_kib": 154772,
+    "rc": 0,
+    "slug": "p5-final-all-units",
+    "system_s": 5.069,
+    "user_s": 94.796
+  },
+  {
+    "at": "2026-12-27T21:53:26+00:00",
+    "elapsed_s": 26.581,
+    "max_rss_kib": 72664,
+    "rc": 0,
+    "slug": "p5-intervention1",
+    "system_s": 0.205,
+    "user_s": 24.507
+  },
+  {
+    "at": "2026-12-27T21:53:44+00:00",
+    "elapsed_s": 8.552,
+    "max_rss_kib": 178516,
+    "rc": 0,
+    "slug": "p5-ui2",
+    "system_s": 4.129,
+    "user_s": 11.835
+  },
+  {
+    "at": "2026-12-27T21:53:43+00:00",
+    "elapsed_s": 29.986,
+    "max_rss_kib": 175484,
+    "rc": 0,
+    "slug": "p5-membership1",
+    "system_s": 3.945,
+    "user_s": 25.096
+  },
+  {
+    "at": "2026-12-27T21:46:00+00:00",
+    "elapsed_s": 517.129,
+    "max_rss_kib": 163228,
+    "rc": 0,
+    "slug": "p5-linked11",
+    "system_s": 47.142,
+    "user_s": 401.289
+  },
+  {
+    "at": "2026-12-27T21:55:47+00:00",
+    "elapsed_s": 2.912,
+    "max_rss_kib": 50128,
+    "rc": 0,
+    "slug": "p5-hostall5",
+    "system_s": 0.46,
+    "user_s": 2.438
+  },
+  {
+    "at": "2026-12-27T21:55:46+00:00",
+    "elapsed_s": 18.348,
+    "max_rss_kib": 131864,
+    "rc": 0,
+    "slug": "p5-new-priority",
+    "system_s": 1.374,
+    "user_s": 16.287
+  },
+  {
+    "at": "2026-12-27T21:55:46+00:00",
+    "elapsed_s": 22.009,
+    "max_rss_kib": 713392,
+    "rc": 0,
+    "slug": "p5-build2",
+    "system_s": 5.501,
+    "user_s": 27.602
+  },
+  {
+    "at": "2026-12-27T21:56:13+00:00",
+    "elapsed_s": 20.751,
+    "max_rss_kib": 36264,
+    "rc": 0,
+    "slug": "p5-replay-final",
+    "system_s": 1.897,
+    "user_s": 19.064
+  }
+]

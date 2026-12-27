@@ -1,0 +1,154 @@
+{
+  "cpu_us": 17997508,
+  "high_water_kib": 73156,
+  "input": "07cfc9c7d25e83a6aa7ab008b24b106cef68c79da4c72436f043bb83112fca08",
+  "samples": "linked-scalar/4",
+  "totals": {
+    "admitted": 580,
+    "eligible": 731,
+    "false_exclusion": 0,
+    "gate_insufficient": 140,
+    "gate_listing": 880,
+    "gate_match": 289,
+    "gate_nonmatch": 291,
+    "records": 1600,
+    "unsupported": 0,
+    "verdict_excluded": 869,
+    "verdict_match": 564,
+    "verdict_unknown": 167,
+    "wrong": 0
+  },
+  "trials": [
+    {
+      "counts": {
+        "admitted": 100,
+        "eligible": 100,
+        "false_exclusion": 0,
+        "gate_insufficient": 20,
+        "gate_listing": 80,
+        "gate_match": 72,
+        "gate_nonmatch": 28,
+        "records": 200,
+        "unsupported": 0,
+        "verdict_excluded": 100,
+        "verdict_match": 90,
+        "verdict_unknown": 10,
+        "wrong": 0
+      },
+      "domain": "lerimo.test"
+    },
+    {
+      "counts": {
+        "admitted": 60,
+        "eligible": 97,
+        "false_exclusion": 0,
+        "gate_listing": 140,
+        "gate_match": 29,
+        "gate_nonmatch": 31,
+        "records": 200,
+        "unsupported": 0,
+        "verdict_excluded": 103,
+        "verdict_match": 97,
+        "wrong": 0
+      },
+      "domain": "fenvori.test"
+    },
+    {
+      "counts": {
+        "admitted": 200,
+        "eligible": 80,
+        "false_exclusion": 0,
+        "gate_match": 80,
+        "gate_nonmatch": 120,
+        "records": 200,
+        "unsupported": 0,
+        "verdict_excluded": 120,
+        "verdict_match": 80,
+        "wrong": 0
+      },
+      "domain": "maveli.test"
+    },
+    {
+      "counts": {
+        "admitted": 30,
+        "eligible": 109,
+        "false_exclusion": 0,
+        "gate_insufficient": 30,
+        "gate_listing": 140,
+        "gate_match": 18,
+        "gate_nonmatch": 12,
+        "records": 200,
+        "unsupported": 0,
+        "verdict_excluded": 91,
+        "verdict_match": 46,
+        "verdict_unknown": 63,
+        "wrong": 0
+      },
+      "domain": "tarsulo.test"
+    },
+    {
+      "counts": {
+        "admitted": 150,
+        "eligible": 106,
+        "false_exclusion": 0,
+        "gate_insufficient": 50,
+        "gate_match": 78,
+        "gate_nonmatch": 72,
+        "records": 200,
+        "unsupported": 0,
+        "verdict_excluded": 94,
+        "verdict_match": 78,
+        "verdict_unknown": 28,
+        "wrong": 0
+      },
+      "domain": "virando.test"
+    },
+    {
+      "counts": {
+        "admitted": 40,
+        "eligible": 60,
+        "false_exclusion": 0,
+        "gate_insufficient": 40,
+        "gate_listing": 120,
+        "gate_match": 12,
+        "gate_nonmatch": 28,
+        "records": 200,
+        "unsupported": 0,
+        "verdict_excluded": 140,
+        "verdict_match": 30,
+        "verdict_unknown": 30,
+        "wrong": 0
+      },
+      "domain": "keravo.test"
+    },
+    {
+      "counts": {
+        "admitted": 0,
+        "eligible": 89,
+        "false_exclusion": 0,
+        "gate_listing": 200,
+        "records": 200,
+        "unsupported": 0,
+        "verdict_excluded": 111,
+        "verdict_match": 53,
+        "verdict_unknown": 36,
+        "wrong": 0
+      },
+      "domain": "delantra.test"
+    },
+    {
+      "counts": {
+        "admitted": 0,
+        "eligible": 90,
+        "false_exclusion": 0,
+        "gate_listing": 200,
+        "records": 200,
+        "unsupported": 0,
+        "verdict_excluded": 110,
+        "verdict_match": 90,
+        "wrong": 0
+      },
+      "domain": "sorveta.test"
+    }
+  ]
+}

@@ -110,7 +110,9 @@ def task_output(job, task):
     outcome = ("unverified_effect" if uncertain else "verified" if confirmed else "partial" if result.get("partial")
                else "failed" if job.status == "failed" else "cancelled" if job.status == "cancelled" else "unresolved")
     from .adaptive.reasoning import presentation
+    from .adaptive.priority import presentation as learning_progress
     return report_views.job_output(job, receipt) | {
+        **(learning_progress(job, task) if visible and bound(job, task) else {}),
         **(presentation(visible, job, task, confirmed, now) if bound(job, task) else {}),
         "traffic_kind": "automated",
         "automation_session_id": job.id,
@@ -192,6 +194,7 @@ def configuration(owner: Owner):
     return {
         "adaptive_intelligence": cfg.adaptive_intelligence,
         "adaptive_advice": cfg.adaptive_intelligence and bool(deployment(cfg)),
+        "adaptive_learning": cfg.adaptive_intelligence and cfg.adaptive_learning,
         "provider": cfg.ai_provider,
         "model": cfg.ai_model,
         "fallback_provider": cfg.ai_fallback_provider,
@@ -255,6 +258,12 @@ def resolved_task_options(data: TaskInput, cfg):
         from .adaptive.advice import deployment
 
         options["advice_identity"] = deployment(cfg)
+    if data.adaptive_learning:
+        from .adaptive.learning import REVISION
+
+        if not cfg.adaptive_learning:
+            raise HTTPException(403, "Task-specific reading priority is disabled")
+        options["learning_revision"] = REVISION
     if data.adaptive:
         options.update(allow_form_input=False, allow_search_input=False, allow_downloads=False, memory_enabled=False,
                        session_persistence=False, visual_reasoning=False)
@@ -337,6 +346,8 @@ def create_task(data: TaskInput, owner: Owner, idempotency_key: Annotated[str | 
                 raise HTTPException(422, spec["ambiguities"][0]["detail"])
             if data.adaptive:
                 job.snapshot = {**job.snapshot, "evaluator_digest": spec["evaluator"]["digest"]}
+                if data.adaptive_learning:
+                    job.snapshot = {**job.snapshot, "learning_revision": options["learning_revision"]}
                 if data.adaptive_advice:
                     job.snapshot = {**job.snapshot, "advice_identity": options["advice_identity"]}
             job.job_type = "agent"

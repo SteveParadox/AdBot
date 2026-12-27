@@ -160,6 +160,7 @@ class Settings(BaseSettings):
     agent_max_retries: int = Field(3, ge=1, le=10)
     agent_memory_enabled: bool = True
     adaptive_intelligence: bool = False
+    adaptive_learning: bool = False
     agent_parallel_review: bool = False
     agent_visual_reasoning: bool = True
     # Exact provider:model entries for additional vision-capable deployments.

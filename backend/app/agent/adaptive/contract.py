@@ -53,6 +53,8 @@ def projection(definition, options, domains):
     evaluated = definition.serialize()
     limits = restriction((objective, *criteria)) or listing_request(definition)
     source = [definition.identity, list(domains), options.get("mode"), options.get("revision_of")]
+    if options.get("adaptive_learning"):
+        source.append({"task_priority": options.get("learning_revision")})
     if options.get("adaptive_advice"):
         source.append({"local_ranking": options.get("advice_identity")})
     return {
@@ -102,6 +104,8 @@ def validate_scope(memory, job, task):
         or options.get("adaptive") is not True
         or (options.get("adaptive_advice") is True) != ("advice_identity" in job.snapshot)
         or options.get("advice_identity") != job.snapshot.get("advice_identity")
+        or (options.get("adaptive_learning") is True) != ("learning_revision" in job.snapshot)
+        or options.get("learning_revision") != job.snapshot.get("learning_revision")
         or options.get("mode") != task.mode
         or task.objective != options.get("objective")
         or options.get("website_id") != job.website_id

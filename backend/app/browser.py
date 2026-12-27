@@ -19,7 +19,7 @@ from .egress import egress_proxy
 from .jobs import owned_job
 from .security import Policy, PolicyError
 from . import polymorph
-from .browser_ownership import exclusive_owner, managed_driver
+from .browser_ownership import document_channel, exclusive_owner, managed_driver
 
 
 USER_AGENT = "Adbot/1.0.0"  # Legacy import compatibility; live requests use the session identity.
@@ -479,6 +479,7 @@ class Runner:
         async with (
             egress_proxy(self.policy, self.proxy_method_allowed, session=self.id) as proxy,
             managed_driver(async_playwright()) as playwright,
+            document_channel(self, proxy) as engine_proxy,
         ):
             from .outbound import manager
             from .coordination import assign
@@ -486,7 +487,7 @@ class Runner:
             self.user_agent = assign(self, manager())
             self.proxy = proxy
             engine = getattr(playwright, self.cfg["browser"])
-            options = {"headless": self.cfg["headless"], "proxy": {"server": proxy}}
+            options = {"headless": self.cfg["headless"], "proxy": {"server": engine_proxy}}
             if self.cfg["browser"] == "chromium":
                 window_size = polymorph.get_random_viewport()
                 options["args"] = [

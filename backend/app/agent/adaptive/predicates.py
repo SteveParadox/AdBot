@@ -54,6 +54,12 @@ def forms(value):
                 result.add(stem + "e")
                 if stem[-1] == stem[-2]:
                     result.add(stem[:-1])
+    # A sibilant plural can have both a regular nominal parse and a
+    # different dictionary lemma. Keep both readings when attested.
+    if len(value) > 4 and value.endswith("ses"):
+        for noun in (value[:-1], value[:-2]):
+            if "NN" in tags(noun):
+                result.add(noun)
     return frozenset(result)
 
 
