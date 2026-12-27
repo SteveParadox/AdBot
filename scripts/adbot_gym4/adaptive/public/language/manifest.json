@@ -1,0 +1,734 @@
+{
+  "name": "language_controls",
+  "version": 1,
+  "usage": "Supplementary public development only after the initial evaluator is recorded",
+  "provenance": "Independent synthetic authoring in a separate model context. No blind second review.",
+  "counts": {
+    "domains": 27,
+    "request_families": 50,
+    "unique_objectives": 100,
+    "base_situations": 150,
+    "base_label_counts": {
+      "match": 55,
+      "nonmatch": 50,
+      "unknown": 45
+    },
+    "judgments": 250,
+    "paraphrase_pairs": 50,
+    "counterfactual_pairs": 50,
+    "label_counts": {
+      "match": 86,
+      "nonmatch": 86,
+      "unknown": 78
+    },
+    "contradiction_positive": 95,
+    "unique_passage_versions": 331,
+    "observed_passage_count": 471,
+    "citation_counts": {
+      "0": 2,
+      "1": 123,
+      "2": 96,
+      "3": 29
+    },
+    "flag_counts": {
+      "alternative_path": 1,
+      "alternatives": 45,
+      "ambiguous": 78,
+      "attribution": 69,
+      "boundary": 28,
+      "conditional": 20,
+      "conflict": 9,
+      "copy": 2,
+      "coreference": 42,
+      "correction": 5,
+      "coverage": 14,
+      "current": 16,
+      "exclusion": 57,
+      "first_person": 1,
+      "geography": 20,
+      "hard_negative": 75,
+      "hard_positive": 1,
+      "hypothetical": 8,
+      "independent_sources": 5,
+      "irrelevant": 4,
+      "misattribution": 3,
+      "multi": 240,
+      "preference": 9,
+      "quantifier": 15,
+      "quotation": 2,
+      "ratio": 5,
+      "role_swap": 18,
+      "scope": 36,
+      "sequence": 30,
+      "stale": 5,
+      "supersession": 14,
+      "time": 75,
+      "truncation": 8,
+      "units": 42
+    },
+    "spans": {
+      "rows_with_mandatory": 250,
+      "rows_with_optional": 155,
+      "rows_with_fields": 200,
+      "rows_with_coverage": 90
+    },
+    "paraphrase_label_counts": {
+      "match": 16,
+      "nonmatch": 16,
+      "unknown": 18
+    },
+    "counterfactual_transitions": {
+      "match to nonmatch": 19,
+      "match to unknown": 14,
+      "nonmatch to match": 11,
+      "nonmatch to unknown": 1,
+      "unknown to match": 4,
+      "unknown to nonmatch": 1
+    },
+    "family_counts_by_domain": {
+      "arithmetic": 1,
+      "art_instruction": 3,
+      "bookbinding": 2,
+      "botanical_illustration": 1,
+      "classroom_activities": 1,
+      "competitive_sport": 3,
+      "decorative_design": 2,
+      "exhibitions": 4,
+      "festivals": 1,
+      "geography": 3,
+      "geology": 1,
+      "historical_records": 2,
+      "housewares": 2,
+      "lexicography": 1,
+      "literature": 2,
+      "meteorology": 2,
+      "model_making": 3,
+      "observational_astronomy": 3,
+      "oral_history": 1,
+      "ornithology": 1,
+      "paper_crafts": 3,
+      "photography": 1,
+      "public_spaces": 1,
+      "sound_recording": 1,
+      "textile_measurement": 1,
+      "theatre": 2,
+      "timekeeping": 2
+    }
+  },
+  "files": {
+    "inputs.jsonl": {
+      "sha256": "ced49a77836d86b2483985de4743f707d0f4b0f16112dc805b6e2472c955a035",
+      "bytes": 169900
+    },
+    "keys.jsonl": {
+      "sha256": "ce854e0c28e68974f552739fbd846a458ed205e33ffe99aacd85f1ae73cf2db9",
+      "bytes": 135683
+    },
+    "notes.md": {
+      "sha256": "6913cde3b7f5bdc44b568a24a93e81ee22a8ecf7af78a288257c202019d84505",
+      "bytes": 4630
+    }
+  },
+  "families": [
+    {
+      "id": "02fcba9493f0ac81e7a846",
+      "domain": "oral_history",
+      "topic": "oral_history",
+      "base_ids": [
+        "0e81f71a6ad1d943b7ab8c",
+        "6ebc72b13e87a2e8aec7dc",
+        "1b9b486c1954ce0830642c"
+      ],
+      "counterfactual_id": "3aff2282b96aee376e7bbf",
+      "paraphrase_id": "9750ab36d5329f35ac08b3"
+    },
+    {
+      "id": "03af23642b0987aa414480",
+      "domain": "timekeeping",
+      "topic": "clockwork",
+      "base_ids": [
+        "b1c234ec08cc6fdd6b33e7",
+        "7689967003b72e2174c7d5",
+        "a7ac0986e18504afa9d107"
+      ],
+      "paraphrase_id": "5ff596ebe7812f620c4b2c",
+      "counterfactual_id": "c20c5b09208c1a91139726"
+    },
+    {
+      "id": "09065433f09cf64e9778ff",
+      "domain": "exhibitions",
+      "topic": "gallery_lighting",
+      "base_ids": [
+        "6c31ea1d734ef1238f0a81",
+        "227a23fdfcf7a034659ee5",
+        "7570d7341f33407be6470c"
+      ],
+      "counterfactual_id": "d640eaac6074e1db323db6",
+      "paraphrase_id": "9ef8e11203a65a93b5bcba"
+    },
+    {
+      "id": "0d6dd0a972feca37e3d1b6",
+      "domain": "theatre",
+      "topic": "shadow_theatre",
+      "base_ids": [
+        "398f7eeacbda0f5c06772c",
+        "eceb3c4f591c44513f996d",
+        "ff1ade2b265a564e40b079"
+      ],
+      "counterfactual_id": "7f70b36072b8eb7e9d2e87",
+      "paraphrase_id": "5b89ad52e6bedc57564dfb"
+    },
+    {
+      "id": "12ab5310d360f9c9ee865c",
+      "domain": "geography",
+      "topic": "dune_transects",
+      "base_ids": [
+        "c2aecbf4ec3e406fe127a8",
+        "070977af2bcdf6c295e8af",
+        "3cfc928070077ed8c56bda"
+      ],
+      "counterfactual_id": "aeda3bc27f02826a972d8b",
+      "paraphrase_id": "614f24657ee54e15ded658"
+    },
+    {
+      "id": "154d872eefd8f8ff3ec41b",
+      "domain": "exhibitions",
+      "topic": "planetarium_programmes",
+      "base_ids": [
+        "74d6c0a47dceea8a7657f8",
+        "6b22d692f0fd4625126c38",
+        "dcb3e40cde2e81fc815887"
+      ],
+      "paraphrase_id": "427b1265adfc5a1a662bae",
+      "counterfactual_id": "a439bb1133d00ee7079df0"
+    },
+    {
+      "id": "23821078e151cb22fb9602",
+      "domain": "meteorology",
+      "topic": "snow_gauges",
+      "base_ids": [
+        "1be25f5ce4a6539aea2dc3",
+        "aa416013374419a7b38af5",
+        "bf29dcef8b565092f2ec95"
+      ],
+      "paraphrase_id": "6e31543536c91f9de1ebbf",
+      "counterfactual_id": "4371536f22708726acfd05"
+    },
+    {
+      "id": "2a9aca2b3e5f2e97bb594a",
+      "domain": "competitive_sport",
+      "topic": "relay_results",
+      "base_ids": [
+        "3c564ce8155f556c8aab7b",
+        "d4d8d15a0b514b28be0e12",
+        "4627b289f7855622266b1f"
+      ],
+      "paraphrase_id": "0d6f818359ca6ba68dcd07",
+      "counterfactual_id": "8ef3115f8cf03bd5d34e73"
+    },
+    {
+      "id": "2d0ac3a60122c34c547d0b",
+      "domain": "timekeeping",
+      "topic": "dial_calibration",
+      "base_ids": [
+        "d0b061225d34030ebabbc3",
+        "bcd3443b311f57301853bb",
+        "b31f149c2994afd3d224f5"
+      ],
+      "paraphrase_id": "72e607cd473c25ebd8f586",
+      "counterfactual_id": "b2645e9482e05c20fb2a34"
+    },
+    {
+      "id": "2efbe520788933daf3746a",
+      "domain": "photography",
+      "topic": "landscape_photography",
+      "base_ids": [
+        "85ca60988a6ed52bf9714a",
+        "731706ca86b91ee818d38e",
+        "2502c5584bb298666986ab"
+      ],
+      "paraphrase_id": "270e7fe1fb6099e0bd5e52",
+      "counterfactual_id": "f55298d4090d110801fb4e"
+    },
+    {
+      "id": "3b842d151fc76be617e1a9",
+      "domain": "model_making",
+      "topic": "toy_railway",
+      "base_ids": [
+        "2a033d286e02bd9a5140bc",
+        "2c6df4631f8ce0ae8253a2",
+        "984969c310f851853a56d9"
+      ],
+      "paraphrase_id": "c43233018b2cce5ecfc163",
+      "counterfactual_id": "c2ecb0301b816794e68c4f"
+    },
+    {
+      "id": "4105e886cbb8eb81024a5e",
+      "domain": "bookbinding",
+      "topic": "notebook_binding",
+      "base_ids": [
+        "f8cc7ce9825f59092c666a",
+        "80dcae7a886aec8ea37826",
+        "d55bbffeb5c2960ab3bbbd"
+      ],
+      "counterfactual_id": "df4508d6b2937cc2e090df",
+      "paraphrase_id": "4a0c2cd6a038ae7f68d58a"
+    },
+    {
+      "id": "4719d754be33fb60ea1824",
+      "domain": "observational_astronomy",
+      "topic": "star_cataloguing",
+      "base_ids": [
+        "892382a1a7a82b1ddc9166",
+        "c949020ea376ed52938aa8",
+        "3abaa0e52815287677050d"
+      ],
+      "paraphrase_id": "020a68b8dd63f6308cce80",
+      "counterfactual_id": "251eeb9ad1b79de45ca0c7"
+    },
+    {
+      "id": "48d2b7dc96dfc07eee8218",
+      "domain": "literature",
+      "topic": "story_structure",
+      "base_ids": [
+        "db1057d4dfebf5b3591ae7",
+        "0fb5101dde683d43aeb2df",
+        "d41017b5d6296fb61e3716"
+      ],
+      "counterfactual_id": "68c192192635343610a190",
+      "paraphrase_id": "9404c9f2f5d83be063d06f"
+    },
+    {
+      "id": "4a153ba68c461195355ec1",
+      "domain": "decorative_design",
+      "topic": "glass_mosaics",
+      "base_ids": [
+        "3b1dd63762f7908a4a0c1a",
+        "0fcba5483295810a345736",
+        "179976e795579a6bf0efd5"
+      ],
+      "paraphrase_id": "67533c4b05243f1ab64307",
+      "counterfactual_id": "9ddc2ce2ceaf3346d30a40"
+    },
+    {
+      "id": "5b2f5395c1bb1d0081cfbe",
+      "domain": "bookbinding",
+      "topic": "book_conservation",
+      "base_ids": [
+        "9b67cf940c34809ace3bbf",
+        "72c372695a6623c6883ca1",
+        "8a9cfd89ec2f49d9a73c68"
+      ],
+      "counterfactual_id": "0eee9167b54775446ed93d",
+      "paraphrase_id": "43d6900371b5e3123fc371"
+    },
+    {
+      "id": "65f885e99902ef13416a5f",
+      "domain": "geography",
+      "topic": "model_geography",
+      "base_ids": [
+        "ae03cfb13af2298841be2f",
+        "7044b1f29b7eb1dfd1f357",
+        "00fefa734635195739c42f"
+      ],
+      "paraphrase_id": "99bb8aef9fcb5a15590111",
+      "counterfactual_id": "70f57543bafde2d14c2d8b"
+    },
+    {
+      "id": "6812f7f24ea2b38e755f25",
+      "domain": "festivals",
+      "topic": "procession_order",
+      "base_ids": [
+        "a0c21f8df8f0305284634e",
+        "176beea6181f919cf9c3cb",
+        "9f9346aa65b7ea0e8bad2c"
+      ],
+      "paraphrase_id": "dd2d91226fa0cfec938b99",
+      "counterfactual_id": "6e21b4bfaf965b9a4bf0da"
+    },
+    {
+      "id": "6bf278b29b7009b9109403",
+      "domain": "paper_crafts",
+      "topic": "lantern_exhibition",
+      "base_ids": [
+        "48c892c181e259ee660e4a",
+        "147ba5ec616828287b5b89",
+        "319b7db6f6a360d087856e"
+      ],
+      "counterfactual_id": "2ef2d366677171f5e23689",
+      "paraphrase_id": "a8c85aca9f8799cc26cc56"
+    },
+    {
+      "id": "7c9657d3195807dcaa482c",
+      "domain": "exhibitions",
+      "topic": "calendar_exhibits",
+      "base_ids": [
+        "924eaee80a1f5386b4c06f",
+        "c84f3fc8964cf136075cd0",
+        "0b76ce2c94da5499a2ff85"
+      ],
+      "paraphrase_id": "989c6999e8bc0449177055",
+      "counterfactual_id": "39a9df2169755c653ded58"
+    },
+    {
+      "id": "7e9bcce51676e60a9f4857",
+      "domain": "competitive_sport",
+      "topic": "paddle_races",
+      "base_ids": [
+        "c3717c0a57d5feb837a3b5",
+        "d01028d816beafd88b45cd",
+        "8d0561e3decc2c0c866449"
+      ],
+      "counterfactual_id": "12c90e9a3b34f87469c4c7",
+      "paraphrase_id": "7ce8493805ff473a8f9957"
+    },
+    {
+      "id": "82236824e83c46647d9118",
+      "domain": "observational_astronomy",
+      "topic": "astronomy_club",
+      "base_ids": [
+        "eed5f978c9837aae2e9e6f",
+        "617a5a4490f9c85700aa7f",
+        "6cc450965b1ff688c2f1d7"
+      ],
+      "paraphrase_id": "4725fdc960ba4cc9ddad81",
+      "counterfactual_id": "3ee005ca5df701f62e37ae"
+    },
+    {
+      "id": "8909770eee14d3127eedad",
+      "domain": "textile_measurement",
+      "topic": "fibre_measurement",
+      "base_ids": [
+        "25c42ac21c1a06cf37b40f",
+        "4a2703b2051528828406bf",
+        "eb07da41f95118c1bb543e"
+      ],
+      "paraphrase_id": "0369371f4ed9f3202bcf94",
+      "counterfactual_id": "580183ad4989ed490b88ba"
+    },
+    {
+      "id": "8a915b6055c92e7e3ccb6b",
+      "domain": "art_instruction",
+      "topic": "handwriting_samples",
+      "base_ids": [
+        "bdfa99dc3717816e1a76fe",
+        "11afbc73b98afd1070cca5",
+        "580e5d17681f2333f4e63e"
+      ],
+      "paraphrase_id": "4516ad2fcd8ca22ab70eda",
+      "counterfactual_id": "3ff22b74a9f98b2b0c4be9"
+    },
+    {
+      "id": "8ba73a1ec01f2602405680",
+      "domain": "meteorology",
+      "topic": "storm_diaries",
+      "base_ids": [
+        "0b3e84cbb7fa7992e66737",
+        "6c00de5b9d8b05df652cc5",
+        "7890b905ec6fa450cbe73e"
+      ],
+      "paraphrase_id": "add83d6db4cd07bf7d0fef",
+      "counterfactual_id": "b77cfce000e29e3d7a81db"
+    },
+    {
+      "id": "9114a142c34908a969b713",
+      "domain": "geography",
+      "topic": "desert_itineraries",
+      "base_ids": [
+        "70bfa036eec0aaeb5b928c",
+        "590a7266aa850fadb3a84c",
+        "ca9dcc65987d75e9581b6d"
+      ],
+      "counterfactual_id": "7b40cfa6856f25ba05e7e5",
+      "paraphrase_id": "d23bdfd209d61422e31f81"
+    },
+    {
+      "id": "97f5cb1719f0b82a5c9432",
+      "domain": "historical_records",
+      "topic": "civic_archives",
+      "base_ids": [
+        "f334a17e117b75e77ad544",
+        "b325fc4163afce4b93f3ba",
+        "6db767ad4a3be2ca6bb70e"
+      ],
+      "counterfactual_id": "c51b6b4d7e94499244632b",
+      "paraphrase_id": "c15a492144e01cfe802500"
+    },
+    {
+      "id": "9aa093b7c5ab0796c1ab56",
+      "domain": "model_making",
+      "topic": "marble_runs",
+      "base_ids": [
+        "af99fe8f2fcf688817c701",
+        "e8798f46a63b64a43687e0",
+        "cf73d78d0bc910c443c4f4"
+      ],
+      "paraphrase_id": "b6dd5a14d44a1f9d408703",
+      "counterfactual_id": "f5961ace7385c8cf186457"
+    },
+    {
+      "id": "a43c80e0e545aaeace9cce",
+      "domain": "housewares",
+      "topic": "measuring_jugs",
+      "base_ids": [
+        "6cc4707c4db403d5bb5857",
+        "100cee72e0a8996c2fc430",
+        "5ec5ef280ae661346faa8f"
+      ],
+      "counterfactual_id": "e410ec8739078c60a9c97f",
+      "paraphrase_id": "7ddc4a8bbb16ec2c674498"
+    },
+    {
+      "id": "a492aaefced3ff266dceeb",
+      "domain": "theatre",
+      "topic": "puppet_rehearsal",
+      "base_ids": [
+        "92fd35fed34e147b7c0ed8",
+        "09bf6571468ee11d6510eb",
+        "d7ad39c1ca1e815663eb8e"
+      ],
+      "counterfactual_id": "375200f413d9d3f6ef631e",
+      "paraphrase_id": "054163ce1dc98d0dc78931"
+    },
+    {
+      "id": "a6ea1d59e9f6140f785c9c",
+      "domain": "paper_crafts",
+      "topic": "paper_folding",
+      "base_ids": [
+        "5ac7c0cc712e852e06a4e0",
+        "cc99baf42bf7a979bfb6ac",
+        "90bb1b0cfb19d5b0f12d17"
+      ],
+      "counterfactual_id": "daae4c4722561d97db44b0",
+      "paraphrase_id": "0d17dd42a8314369103187"
+    },
+    {
+      "id": "a8342378a19562a0649014",
+      "domain": "paper_crafts",
+      "topic": "paper_engineering",
+      "base_ids": [
+        "feb293266a61166b7ea583",
+        "f58f58621bc27cfbbbc10b",
+        "48f0615680b6fe0265b702"
+      ],
+      "counterfactual_id": "1d8a35c8401a09e7f88b93",
+      "paraphrase_id": "1f05264a7397e295004b5a"
+    },
+    {
+      "id": "a8a5fade64dcbbad3b802b",
+      "domain": "art_instruction",
+      "topic": "watercolour_lessons",
+      "base_ids": [
+        "25d617ee862aedcc9d62ed",
+        "b4693180b167ebce3acb5a",
+        "d0852b2984ccb3038a3a06"
+      ],
+      "counterfactual_id": "ec162ab6833b80d897528c",
+      "paraphrase_id": "099751cbe0f222eec2b7f9"
+    },
+    {
+      "id": "c187bd87adf4310d0116e1",
+      "domain": "classroom_activities",
+      "topic": "exchange_tokens",
+      "base_ids": [
+        "c9f899a234999d7b06fbfb",
+        "691cf9d5d7d8a36d827f53",
+        "1b24143655d2e51ef04c6c"
+      ],
+      "counterfactual_id": "e9122bcdafc98ddd17ed5f",
+      "paraphrase_id": "17064b6699b9fc8ab88c4a"
+    },
+    {
+      "id": "c1f2ec66f2860e96b11610",
+      "domain": "competitive_sport",
+      "topic": "kite_trials",
+      "base_ids": [
+        "4e42806f4f2b026e943925",
+        "976df6d234d0ab934a1613",
+        "41233c4ce01da1fea7891b"
+      ],
+      "paraphrase_id": "2a4b3e21fd06f0789c46cc",
+      "counterfactual_id": "6a0b220cb5cd51a7026d81"
+    },
+    {
+      "id": "c45c8916419cd49d06ce99",
+      "domain": "art_instruction",
+      "topic": "ink_mixing",
+      "base_ids": [
+        "3a90ae060283926e57e23c",
+        "00ff0c1416d575d5493ec8",
+        "b1eec7685c255cb10a1bb4"
+      ],
+      "paraphrase_id": "a444ef9d1634594342839c",
+      "counterfactual_id": "7f237f5a53615a501cc09d"
+    },
+    {
+      "id": "c4bd55057312caa4ffbe31",
+      "domain": "literature",
+      "topic": "reading_club",
+      "base_ids": [
+        "a7beac2439ee45cfc356e0",
+        "4540ad04b354592332e760",
+        "4f3b33f16a583ae846ed6a"
+      ],
+      "counterfactual_id": "fc79dc7bb9c7a2d1acc6f7",
+      "paraphrase_id": "cfbce35c7c013dfa174ea6"
+    },
+    {
+      "id": "c6f5d1d78d39c8265bd85f",
+      "domain": "arithmetic",
+      "topic": "arithmetic_puzzles",
+      "base_ids": [
+        "522d1a1f0c21decb7333b1",
+        "1a5d7bfd43bf51c26faefa",
+        "1c6a12acdf61fb3225d9fb"
+      ],
+      "paraphrase_id": "4ccf97dac3a3b58b72f2a5",
+      "counterfactual_id": "675cfce5d1d8e4a6670c37"
+    },
+    {
+      "id": "ca38c4e712e276d6db6f67",
+      "domain": "exhibitions",
+      "topic": "museum_loans",
+      "base_ids": [
+        "d26258d6cfe6c5e07fb0d9",
+        "36144b14e862fe07eca1be",
+        "c2719cac388eb897ec12a2"
+      ],
+      "counterfactual_id": "34ad10e2339057a798cb52",
+      "paraphrase_id": "be235edfefd1c704eaeb80"
+    },
+    {
+      "id": "cc216049a6dc6d62f94fcc",
+      "domain": "sound_recording",
+      "topic": "field_recording",
+      "base_ids": [
+        "87f61ffd6ebe6a41b3dac8",
+        "938443ecfc6b3084304449",
+        "119716ca99d87348feef9e"
+      ],
+      "counterfactual_id": "b8289ef31fe34188402f95",
+      "paraphrase_id": "145bb6d389f449701057aa"
+    },
+    {
+      "id": "cddcbc1b9b75bb00dfc945",
+      "domain": "botanical_illustration",
+      "topic": "seed_illustration",
+      "base_ids": [
+        "0fa7adcca2a118e48825a0",
+        "f05a55de4f40c726246d31",
+        "e8aecc7627b0dfb00a8ee6"
+      ],
+      "counterfactual_id": "070bbd2e964b8b45736a42",
+      "paraphrase_id": "2fc60c722e2170edbb578a"
+    },
+    {
+      "id": "d117c15666f4e234eb6f37",
+      "domain": "housewares",
+      "topic": "ceramic_decoration",
+      "base_ids": [
+        "4602190bcb9684c60ba897",
+        "605560c818fbed5e668913",
+        "c324e36ef002df7aa38c2c"
+      ],
+      "counterfactual_id": "1e77d6c81436e9153b7816",
+      "paraphrase_id": "5078368c6e104cd6b5ae8e"
+    },
+    {
+      "id": "d6cf01b1a7d94c0de68f78",
+      "domain": "observational_astronomy",
+      "topic": "lunar_cartography",
+      "base_ids": [
+        "9a332a2756b79489f3be55",
+        "8fc7eaee63da3f74464f7d",
+        "c371635557b2339ac5d395"
+      ],
+      "counterfactual_id": "076ea8f5602663fd678069",
+      "paraphrase_id": "80a722168bd59481d824fe"
+    },
+    {
+      "id": "e01c3211cd92d7cdd8c72a",
+      "domain": "historical_records",
+      "topic": "canal_history",
+      "base_ids": [
+        "072f7718d02811dff8e56b",
+        "c861d49911fdd7765014a3",
+        "01d6a02640697fc77931b8"
+      ],
+      "counterfactual_id": "c4607e7e5e43d8664d27a9",
+      "paraphrase_id": "b20bbb477911bbbc4270a8"
+    },
+    {
+      "id": "eb08b34104bcf608b6a402",
+      "domain": "geology",
+      "topic": "rock_collection",
+      "base_ids": [
+        "a6b4d43a76a0efe3d4f35c",
+        "9526c4c0dd858012f53dcf",
+        "dba8da7c8693b07ad631bd"
+      ],
+      "counterfactual_id": "0d33ec4719fa5a41170562",
+      "paraphrase_id": "a28881a8a726f1c77273c0"
+    },
+    {
+      "id": "ee3375a11b1c03c2f8c0e6",
+      "domain": "model_making",
+      "topic": "assembly_models",
+      "base_ids": [
+        "5901f5f506c3ed18dc308e",
+        "cb105402246bb94dd13337",
+        "09f03a54a08a17a26722e3"
+      ],
+      "paraphrase_id": "b9f15a249a24efa619cc78",
+      "counterfactual_id": "721e89a0e2543b7d676646"
+    },
+    {
+      "id": "f7ac4d2d9e52acd81e86fc",
+      "domain": "ornithology",
+      "topic": "roost_observation",
+      "base_ids": [
+        "f72c4995b0f53982a23889",
+        "d387de08eca155b74ba55c",
+        "57eb8d92b44bb50b5875de"
+      ],
+      "paraphrase_id": "9f5551b182ecfdb1e37911",
+      "counterfactual_id": "0434e1d468d84c267021e4"
+    },
+    {
+      "id": "fb290e02fdafc397cfe809",
+      "domain": "lexicography",
+      "topic": "dialect_lexicography",
+      "base_ids": [
+        "cdc6d7131bf1aa7889f0f9",
+        "856ce3e472e58479727c14",
+        "765376f2ee9e91fc5e477b"
+      ],
+      "paraphrase_id": "d1ff3f5ee9a91712a9f9c1",
+      "counterfactual_id": "14050ba5793d450ebdcafc"
+    },
+    {
+      "id": "fb46ea1bcd22142f0207c0",
+      "domain": "decorative_design",
+      "topic": "badge_design",
+      "base_ids": [
+        "f4fae3c8c4e06f17cd7d06",
+        "9f86733cceb162b896a52d",
+        "6a4439fc8dd2398944e3b8"
+      ],
+      "paraphrase_id": "c6e917b1f4c0a42b7d7fa1",
+      "counterfactual_id": "58c943c5615ad0f7c5514e"
+    },
+    {
+      "id": "fe37e661faf786bbed4ee7",
+      "domain": "public_spaces",
+      "topic": "courtyard_survey",
+      "base_ids": [
+        "ca4902fec3ebe3e8049d54",
+        "4831d63d412940c94f70a4",
+        "b57944a2fd693c33f07796"
+      ],
+      "paraphrase_id": "499986b470c7f18f6e598c",
+      "counterfactual_id": "9af0297073d0d00bf8bd8b"
+    }
+  ]
+}

@@ -82,6 +82,10 @@ class AgentRunner(Runner):
                 "recent_actions": [],
                 **(task.memory or {}),
             }
+            from .adaptive.contract import bound, require_enabled, validate_scope
+            if bound(job, task):
+                require_enabled(self.options)
+                self.evaluator = validate_scope(self.memory, job, task)
             route = select_route(self.objective, self.options, bool(self.snapshot.get("extraction")))
             cached_route = self.memory.get("execution_route")
             if cached_route and route.name == "general" and not self.snapshot.get("extraction"):
@@ -103,7 +107,7 @@ class AgentRunner(Runner):
             self.embedding_cache = {}
             self.hints = (
                 relevant_memories(session, job.owner, job.website_id, self.objective)
-                if self.options["memory_enabled"]
+                if self.options["memory_enabled"] and not self.options.get("adaptive")
                 else []
             )
 
@@ -1044,6 +1048,11 @@ class AgentRunner(Runner):
         cached = self.memory.get("execution_route")
         has_dataset = bool(self.snapshot.get("extraction"))
         route = select_route(self.objective, self.options, has_dataset)
+        if self.options.get("adaptive"):
+            if cached and cached != asdict(route):
+                raise ValueError("A saved strategy cannot replace the bound evaluator")
+            self.memory["execution_route"] = asdict(route)
+            return route
         if cached and not (cached["name"] == "general" and route.name in {"informational", "research"}):
             return ExecutionRoute(**cached)
         if (not route.entity and route.name in {"general", "research"} and not has_dataset
@@ -1300,7 +1309,10 @@ class AgentRunner(Runner):
 
         target_page = landing.request(self.objective, self.options) if route.name == "navigation" else None
 
-        report = compile_report(self.objective, self.options, bool(self.snapshot.get("extraction")))
+        adaptive = self.options.get("adaptive") is True
+        if adaptive != (route.name == "adaptive"):
+            raise ValueError("The saved strategy conflicts with the submitted task")
+        report = None if adaptive else compile_report(self.objective, self.options, bool(self.snapshot.get("extraction")))
         if bool(report) != (route.name == "report"):
             raise RuntimeError("The saved report strategy differs from the original task")
         if report and self.memory.get("report_capture"):
@@ -1325,7 +1337,7 @@ class AgentRunner(Runner):
         directory = DirectoryCollection(route.entity, self.memory.setdefault("directory", {}),
                                         max_rows=cfg.agent_collection_max_rows, max_bytes=cfg.agent_collection_max_bytes) if route.entity else None
         collection_mode = route.entity
-        use_structure = not self.snapshot.get("extraction") and cfg.ai_provider != "disabled" and not self.informational_mode
+        use_structure = not adaptive and not self.snapshot.get("extraction") and cfg.ai_provider != "disabled" and not self.informational_mode
         structure_options = {"structure": "enumeration" if enumeration else True} if use_structure else {}
         if report:
             structure_options = {"structure": "report"}
@@ -1353,7 +1365,7 @@ class AgentRunner(Runner):
                 if observation is None:
                     observation = (await controller.observe(directory=collection_mode) if use_directory else
                                    await controller.observe(**observe_options, **structure_options))
-            await self.prepare_plan(observation, deterministic=bool(report) or enumeration or directory is not None or (
+            await self.prepare_plan(observation, deterministic=adaptive or bool(report) or enumeration or directory is not None or (
                 research and (bool(observation.get("research_chunks")) or len(comparison_entities(self.objective)) >= 2)
             ))
             permissions = self.memory["planning"]["specification"]["permissions"]
@@ -1397,6 +1409,9 @@ class AgentRunner(Runner):
                 return step_id
 
             step_id = await database_call(record_observation)
+            if adaptive:
+                await self.checkpoint(controller)
+                raise RuntimeError("Current evidence does not yet establish the requested conditions")
             requested_read = None
             if (self.factual_destination and self.mode == "autonomous" and not self.options["allow_form_input"]
                     and not self.memory.get("source_anchor", {}).get("identity") and len(self.memory["visited_urls"]) == 1):
@@ -2907,7 +2922,7 @@ class AgentRunner(Runner):
                 "entities": comparison_entities(self.objective, state["plan"]["intent"].get("entities", [])),
                 "criteria": list(dict.fromkeys([*self.verification_criteria(), *self.research_dimensions()])),
             }
-        state["complex_plan"] = needs_model_plan(expected)
+        state["complex_plan"] = (len(self.evaluator.atoms) > 1 if expected.get("adaptive") else needs_model_plan(expected))
         if not state.get("initialized"):
             proposed = False
             if not deterministic and state["complex_plan"]:

@@ -109,7 +109,9 @@ class Authority:
         # A claim can be paused before initialization or an operator may
         # turn off recall. Freeze the narrower capability before dispatch.
         # The submitted preference remains independently bound in contract.
+        from .adaptive.contract import bound
         permitted = (task.options.get("memory_enabled") is True
+                     and not bound(job, task)
                      and runner.options.get("memory_enabled") is True
                      and settings().agent_memory_enabled)
         return cls(_contract(job, task), tuple(budget[key] for key in _LIMITS), memory_enabled=permitted)
@@ -166,6 +168,15 @@ class Authority:
                 return "failed"
             if status == "retry_browser":
                 return None
+            from .adaptive.contract import bound, validate_scope
+            if bound(job, task) or hasattr(runner, "evaluator"):
+                if not settings().adaptive_intelligence:
+                    return "failed"
+                for snapshot in (task.memory, runner.memory):
+                    definition = validate_scope(snapshot, job, task)
+                if status == "completed" and (getattr(runner, "verified_result", None) or {}).get(
+                        "evaluator_digest") != definition.identity:
+                    return "failed"
             if job.status not in {"running", "paused"} or task.pending_step_id is not None:
                 return "failed"
             if status != "completed":

@@ -4,6 +4,7 @@ Model plans describe work; only the runner may advance statuses or authorize too
 The literal user contract is immutable across planning, compaction and recovery.
 """
 
+from copy import deepcopy
 import hashlib
 import json
 import re
@@ -84,6 +85,9 @@ class TaskPlan(Strict):
 
 
 def specification(objective, criteria, options, domains):
+    if options.get("adaptive") is True:
+        from .adaptive.contract import specification as adaptive_specification
+        return adaptive_specification(objective, criteria, options, domains)
     from .outcomes import quantity_request
     # Keep exact fragments: these are user requirements, not inferred facts.
     clauses = [part.strip() for part in re.split(r"(?<=[.;\n])\s+|\s+(?:and then|then)\s+", objective) if part.strip()]
@@ -264,6 +268,11 @@ def initial_plan(spec, max_steps=500, dataset=False):
     }
     route = select_route(spec["objective"], spec, dataset)
     state["route"] = route.name
+    if spec.get("adaptive"):
+        # The display summary is bounded by the legacy Intent API. The full
+        # literal preference list always travels with the evaluator.
+        state["plan"]["intent"]["optional_outcomes"] = spec["evaluator"]["roles"]["optional"][:10]
+        state["plan"]["intent"]["entities"] = [spec["execution_intent"]["target"]]
     if route.entity:
         state["plan"]["intent"]["entities"] = [route.entity.removeprefix("semantic:")]
     if route.name != "general":
@@ -277,6 +286,8 @@ def initial_plan(spec, max_steps=500, dataset=False):
 
 def restore_contract(state, expected, maximum):
     """A saved hash identifies the job. Only the current task supplies its grants."""
+    from .adaptive.contract import check_plan
+    check_plan(state, expected)
     if state["specification"].get("source_hash") != expected["source_hash"]:
         raise ValueError("Durable task constraints no longer match the authorized task")
     for node in state["plan"]["subtasks"]:
@@ -312,7 +323,7 @@ def restore_contract(state, expected, maximum):
         if node.kind == "verify" and node.status == "completed":
             node.status, node.evidence_ids, node.outcome = "pending", [], ""
     state["plan"] = saved.model_dump()
-    state["specification"] = expected
+    state["specification"] = deepcopy(expected)
 
 
 def _source_digest(row):

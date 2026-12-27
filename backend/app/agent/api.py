@@ -68,7 +68,7 @@ def task_output(job, task):
     if route.get("name") != "report" or not isinstance(report, dict) or report.get("version") != 1:
         report = None
     verification = result.get("verification") or {}
-    planning = task.memory.get("planning")
+    planning = progress.get("planning")
     # Earlier semantic inventories had no source-type gate. Preserve the stored
     # run for inspection without presenting its matches as verified.
     if entity.startswith("semantic:") and result.get("directory") and verification.get("complete") and not verification.get("dimensions"):
@@ -180,6 +180,7 @@ def task_output(job, task):
 def configuration(owner: Owner):
     cfg = settings()
     return {
+        "adaptive_intelligence": cfg.adaptive_intelligence,
         "provider": cfg.ai_provider,
         "model": cfg.ai_model,
         "fallback_provider": cfg.ai_fallback_provider,
@@ -208,7 +209,24 @@ def configuration(owner: Owner):
     }
 
 
+def _bind_evaluator(session, owner, data, options, website):
+    if not data.adaptive:
+        return
+    if data.dataset_id or website.configuration.get("extraction_dataset_id"):
+        raise HTTPException(422, "Use a read-only target without an extraction dataset")
+    if data.revision_of:
+        from .adaptive.contract import revision
+        job, previous = task_for(session, data.revision_of, owner)
+        if job.website_id != website.id:
+            raise HTTPException(404, "Agent task not found")
+        if job.status not in TERMINAL:
+            raise HTTPException(409, "Finish or cancel the previous revision before replacing its objective")
+        options["prior_evaluation"] = revision(job, previous)
+
+
 def resolved_task_options(data: TaskInput, cfg):
+    if data.adaptive and not cfg.adaptive_intelligence:
+        raise HTTPException(403, "Adaptive task intelligence is disabled")
     vision = cfg.vision_available()
     if data.visual_reasoning is True and not vision:
         raise HTTPException(422, "No configured vision-capable model is available")
@@ -219,6 +237,9 @@ def resolved_task_options(data: TaskInput, cfg):
     options["session_persistence"] = bool(cfg.browser_session_persistence) if data.session_persistence is None else data.session_persistence
     # Distinguish automatic budgets from explicit smaller budgets in request hashes.
     options["max_tokens"] = min(data.max_tokens, cfg.agent_max_tokens) if data.max_tokens is not None else cfg.agent_max_tokens
+    if data.adaptive:
+        options.update(allow_form_input=False, allow_search_input=False, allow_downloads=False, memory_enabled=False,
+                       session_persistence=False, visual_reasoning=False)
     return options
 
 
@@ -261,8 +282,9 @@ def create_task(data: TaskInput, owner: Owner, idempotency_key: Annotated[str | 
                         raise HTTPException(409, "Idempotency key was used for a different request")
                     return task_output(previous, session.get(AgentTask, previous.id))
             options = resolved_task_options(data, cfg)
+            _bind_evaluator(session, owner, data, options, website)
             options["max_steps"] = min(data.max_steps, cfg.agent_max_steps)
-            options["memory_enabled"] = data.memory_enabled and cfg.agent_memory_enabled
+            options["memory_enabled"] = not data.adaptive and data.memory_enabled and cfg.agent_memory_enabled
             try:
                 validate_post_endpoints(options["approved_post_search"], Policy(website.allowed_domains, website.configuration))
             except ValueError as exc:
@@ -272,7 +294,7 @@ def create_task(data: TaskInput, owner: Owner, idempotency_key: Annotated[str | 
             from .report_contract import compile_report
 
             has_dataset = bool(data.dataset_id or website.configuration.get("extraction_dataset_id"))
-            if (cfg.ai_provider == "disabled" and not directory_intent(data.objective, options, has_dataset)
+            if (not data.adaptive and cfg.ai_provider == "disabled" and not directory_intent(data.objective, options, has_dataset)
                     and not compile_report(data.objective, options, has_dataset)):
                 raise HTTPException(503, "This task requires a configured AI provider")
             job = make_job(
@@ -287,7 +309,16 @@ def create_task(data: TaskInput, owner: Owner, idempotency_key: Annotated[str | 
                     options["dataset_query"] = resolve_query(data.objective, extraction["definition"], options.get("dataset_query"))
                 except ValueError as exc:
                     raise HTTPException(422, str(exc)) from None
-            spec = specification(data.objective, data.success_criteria, options, website.allowed_domains)
+            try:
+                spec = specification(data.objective, data.success_criteria, options, website.allowed_domains)
+            except ValueError as exc:
+                if data.adaptive:
+                    raise HTTPException(422, str(exc)) from None
+                raise
+            if data.adaptive and spec["ambiguities"]:
+                raise HTTPException(422, spec["ambiguities"][0]["detail"])
+            if data.adaptive:
+                job.snapshot = {**job.snapshot, "evaluator_digest": spec["evaluator"]["digest"]}
             job.job_type = "agent"
             job.idempotency_key, job.payload_hash = idempotency_key, digest
             task = AgentTask(
@@ -326,6 +357,7 @@ def preview(data: TaskInput, owner: Owner):
                 raise HTTPException(422, "Dataset must belong to the selected website")
         try:
             options = resolved_task_options(data, settings())
+            _bind_evaluator(session, owner, data, options, website)
             validate_post_endpoints(options["approved_post_search"], Policy(website.allowed_domains, website.configuration))
             dataset_id = data.dataset_id or website.configuration.get("extraction_dataset_id")
             if dataset_id:

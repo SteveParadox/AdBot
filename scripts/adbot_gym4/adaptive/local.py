@@ -58,9 +58,12 @@ def local_server(server, model, threads=2, *, timeout=90):
             [server, "-m", model, "--host", "127.0.0.1", "--port", str(port), "--api-key-file", keyfile,
              "--log-disable", *flags], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         try:
+            # Verification is part of reported cold start but does not consume
+            # the server's opportunity to initialize after a large sequential read.
+            launched = time.monotonic()
             with httpx.Client(base_url=base, headers={"Authorization": "Bearer " + secret},
                               trust_env=False, timeout=timeout) as client:
-                while child.poll() is None and time.monotonic() - start < timeout:
+                while child.poll() is None and time.monotonic() - launched < timeout:
                     try:
                         if client.get("/health").status_code == 200:
                             break
@@ -110,8 +113,9 @@ if __name__ == "__main__":
     parser.add_argument("--model", type=Path, required=True)
     parser.add_argument("--server", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--timeout", type=int, choices=(90, 178), default=90)
     args = parser.parse_args()
-    with local_server(args.server, args.model) as (client, meta):
+    with local_server(args.server, args.model, timeout=args.timeout) as (client, meta):
         rows = context_test(client)
     with args.out.open("x") as file:
         json.dump(dict(**meta, rows=rows), file, indent=2)

@@ -305,6 +305,10 @@ def execution_intent(objective):
 
 
 def select_route(objective, options, has_dataset=False):
+    if options.get("adaptive") is True:
+        if has_dataset:
+            raise ValueError("Incompatible adaptive inventory target")
+        return ExecutionRoute("adaptive", "Inspect authorized sources against the original evidence requirements.")
     from .landing import request
     from .report_contract import compile_report
 

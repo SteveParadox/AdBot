@@ -1,4 +1,5 @@
 import { displayText } from "./agentDisplay";
+import { EvaluatorDetails, type Evaluator } from "./EvaluatorDetails";
 
 type Ambiguity = {detail: string; category: string};
 type Subtask = {
@@ -15,7 +16,9 @@ export type Planning = {
   specification: {
     dataset_query?: unknown; objective: string; instruction_clauses: string[]; constraints: string[];
     success_criteria: string[]; output_format: string; ambiguities: Ambiguity[];
-    quantity?: {minimum: number; maximum: number | null} | null;
+    adaptive?: boolean;
+    evaluator?: Evaluator;
+    quantity?: {minimum: number | null; maximum: number | null} | null;
     allowed_domains?: string[];
     permissions?: {form_input: boolean; read_search?: boolean; downloads: boolean; approved_post_search?: unknown[]};
   };
@@ -47,22 +50,25 @@ function Requirements({ planning }: {planning: Planning}) {
     <p>{displayText(spec.objective)}</p>
     {spec.dataset_query != null && <p className="hint">Dataset selection: {displayText(JSON.stringify(spec.dataset_query))}</p>}
     <p className="hint">Output: {spec.output_format} · Active: {planning.active_subtask || "None"} · Plan version {planning.generation}</p>
-    {quantity && <p>Record target · minimum {quantity.minimum}
+    {quantity && <p>Record target{quantity.minimum != null && " · minimum " + quantity.minimum}
       {quantity.maximum != null && " · maximum " + quantity.maximum}</p>}
+    {spec.adaptive && <EvaluatorDetails evaluator={spec.evaluator}/>}
     <details><summary>Original requirements and interpretation</summary>
       <ul>{spec.instruction_clauses.map((value, i) => <li key={i}>{displayText(value)}</li>)}</ul>
-      <p>Explicit constraints: {spec.constraints.map(displayText).join("; ") || "None supplied"}</p>
+      {!spec.adaptive && <p>Explicit constraints: {spec.constraints.map(displayText).join("; ") || "None supplied"}</p>}
       <p>Success criteria: {spec.success_criteria.map(displayText).join("; ") || "Original objective"}</p>
       {spec.allowed_domains && <p>Allowed domains · {spec.allowed_domains.join(", ")}</p>}
       {permissions && <p>Form input {permitted(permissions.form_input)} · downloads {permitted(permissions.downloads)}
         {permissions.read_search != null && " · read-only search " + permitted(permissions.read_search)}
         {!!permissions.approved_post_search?.length && " · " + permissions.approved_post_search.length + " approved POST search endpoints"}</p>}
-      <h3>Inferred from the objective</h3>
-      <p>Entities: {intent.entities.map(displayText).join(", ") || "No additional entities inferred"}</p>
-      <p>Secondary outcomes: {intent.secondary_objectives.map(displayText).join("; ") || "None"}</p>
-      <p>Optional outcomes: {intent.optional_outcomes.map(displayText).join("; ") || "None"}</p>
+      {!spec.adaptive && <>
+        <h3>Inferred from the objective</h3>
+        <p>Entities: {intent.entities.map(displayText).join(", ") || "No additional entities inferred"}</p>
+        <p>Secondary outcomes: {intent.secondary_objectives.map(displayText).join("; ") || "None"}</p>
+        <p>Optional outcomes: {intent.optional_outcomes.map(displayText).join("; ") || "None"}</p>
+      </>}
     </details>
-    {[...spec.ambiguities, ...intent.ambiguities].map((a, i) =>
+    {!spec.adaptive && [...spec.ambiguities, ...intent.ambiguities].map((a, i) =>
       <p className="agent-gaps" key={i}>{a.category.replaceAll("_", " ")} · {displayText(a.detail)}</p>)}
     {planning.warnings.map((warning, i) => <p role="status" key={i}>{displayText(warning)}</p>)}
   </>;

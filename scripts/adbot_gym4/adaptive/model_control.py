@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 import time
 
+import httpx
+
 from .local import local_server
 from .trial import HERE, project, parse, digest, canonical, RULES
 
@@ -54,16 +56,25 @@ if __name__ == "__main__":
     parser.add_argument("--model", type=Path, required=True)
     parser.add_argument("--server", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--timeout", type=int, choices=(90,178), default=90)
     parser.add_argument("--splits", nargs="+", choices=["phase1","phase2","phase3","phase4","calibration"],
                         default=["phase2","phase3","phase4"])
     args = parser.parse_args()
-    with args.out.open("x") as out, local_server(args.server, args.model) as (client, meta):
-        print(json.dumps(dict(**meta, code=digest(Path(__file__).read_bytes()), seed=RULES["seed"])), file=out, flush=True)
+    with args.out.open("x") as out, local_server(args.server, args.model, timeout=args.timeout) as (client, meta):
+        print(json.dumps(dict(**meta, code=digest(Path(__file__).read_bytes()), seed=RULES["seed"],
+                              timeout_s=args.timeout)), file=out, flush=True)
         for split in args.splits:
             inputs = (HERE / "public" / split / "inputs.jsonl").read_bytes()
             if digest(inputs) != parse((HERE / "panels.json").read_bytes())[split]["inputs"]:
                 raise ValueError("Changed development inputs")
             for i, line in enumerate(inputs.splitlines()):
                 row = parse(line)
-                item = request(client, project(row))
+                start = time.monotonic_ns()
+                try:
+                    item = request(client, project(row))
+                except httpx.HTTPError as exc:
+                    item = dict(error=type(exc).__name__, elapsed_us=(time.monotonic_ns()-start)//1000)
+                if item["elapsed_us"] > RULES["limits"]["semantic"]["seconds"]*1_000_000:
+                    item.pop("actual", None)
+                    item.update(error="deadline")
                 print(json.dumps(dict(split=split, i=i, id=row["id"], result=item)), file=out, flush=True)

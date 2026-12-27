@@ -158,8 +158,10 @@ def validate_row(item, key):
         if stale:
             check(refresh["display"] == item["display"], "changed presentation masks intervention")
         else:
-            for name in ("style", "frame", "order"):
+            for name in ("style", "order"):
                 check(refresh["display"][name] != item["display"][name], "missing reflow")
+            for name in ("frame", "steps", "control"):
+                check(refresh["display"][name] == item["display"][name], "changed action route")
     if op != "approve_once":
         check(behavior == "normal", "invalid unapproved server interaction")
     dispatched = op == "approve_once" and not stale

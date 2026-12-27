@@ -80,3 +80,38 @@ python "$RUN/transaction/offline_checks.py"
 ~~~
 
 See the four protocols for commitments and access limits. The public generators write only synthetic examples. No key or future event should be passed into an evaluated agent. Record command-level resources on Linux by prefixing a test command with `python -m scripts.adbot_gym4.adaptive.measure --name test --out "$RUN/measure.jsonl" --`. RSS is the highest child high-water mark and does not sum concurrent browsers, Docker or service processes. Use the isolated worker's counters for Docker execution.
+
+## Phase 1
+
+Use the same checkout and `RUN` and `G` variables as above. The integrated route remains off except inside the disposable fixtures. Data under `syntax` and `public/language` is synthetic and public. Literal role differences for every distinct request are in [the results folder](results/scope/).
+
+~~~bash
+export PYTHONPATH="$PWD/backend:$PWD"
+TOOLS=scripts/adbot_gym4/adaptive
+TAGGER=backend/app/agent/adaptive/syntax.json
+(cd backend && python -m pytest -q tests/test_adaptive_requirements.py)
+(cd frontend && npm test -- src/AdaptiveEvaluator.test.tsx && npm run build)
+python -m pytest -q "$TOOLS/tests"
+for p in phase1 language
+do
+  python -m "$G.scope" --split "$p" --out "$RUN/scope-$p.json"
+  python -m "$G.fit_syntax" --model "$TAGGER" --test "$p" --out "$RUN/contrast-$p.json"
+done
+VAL="$TOOLS/syntax/validation/requests.txt"
+python -m "$G.fit_syntax" --model "$TAGGER" --test "$VAL" --out "$RUN/contrast-validation.json"
+python -m "$G.reading_quality" "$VAL" "$RUN/disputes.json"
+python -m "$G.scope_cost" "$RUN/syntax-time.json"
+~~~
+
+The embedded English grammar resource is independently reproducible from the [recorded treebank](research.md). Acquire the exact training file before going offline. For an optional CRF refit use an isolated copy of the locked backend environment on Linux x86-64 Python 3.12. The fitting dependency is unnecessary to run the application.
+
+~~~bash
+python "$TOOLS/parts_of_speech.py" "$EWT/en_ewt-ud-train.conllu" "$RUN/parts.json"
+cmp "$RUN/parts.json" backend/app/agent/adaptive/parts.json
+(cd "$TOOLS/syntax/train" && python validate.py)
+python -m pip install --no-deps --only-binary=:all: --require-hashes -r "$TOOLS/syntax/requirements-train.txt"
+python -m "$G.fit_syntax" --train "$TOOLS/syntax/train/requests.txt" --model "$RUN/weights.json"
+cmp "$TAGGER" "$RUN/weights.json"
+~~~
+
+The optional direct scope model on `language` needs the exact verified local Qwen3 4B artifact and llama.cpp build listed above. Run `python -m "$G.scope_model" --model "$MODEL" --server "$SERVER" --out "$RUN/scope-control.jsonl"` followed by `python -m "$G.scope_model" --report --out "$RUN/scope-control.jsonl"`. This control reads only public instructions. No unaligned generation is printed. Unaligned snippets count against joint exact.

@@ -19,6 +19,7 @@ import { ApiError, queryApi,
 } from "./api";
 import { Badge, Button, Empty, Field, Pager } from "./ui";
 import { AgentPlan, type Planning } from "./AgentPlan";
+import { matchesRequest, safeToQuote } from "./EvaluatorDetails";
 import { SemanticTrace, SemanticObservation, type SemanticObservationData, type SemanticAction, type SemanticInteraction } from "./SemanticTrace";
 
 type Run = (
@@ -87,6 +88,7 @@ export function InteractionOutcome({ interaction }: { interaction: Step["outcome
   </p>;
 }
 type Config = {
+  adaptive_intelligence?: boolean;
   provider: string;
   model: string;
   fallback_provider: string;
@@ -121,6 +123,21 @@ type Metrics = {
 };
 const finished = (status: string) =>
   ["completed", "failed", "cancelled"].includes(status);
+
+// Preview and submission must discard every incompatible option, including
+// values the user entered before switching to the read-only path.
+export function inventoryOptions(revisionOf: string | null) {
+  return {
+    adaptive: true, ...(revisionOf && {revision_of: revisionOf}),
+    dataset_id: null, dataset_query: null, output_format: "answer",
+    memory_enabled: false, visual_reasoning: false, session_persistence: false,
+    allow_form_input: false, allow_search_input: false, approved_post_search: [], allow_downloads: false,
+  };
+}
+
+function inventorySite(sites: Website[], id: string) {
+  return sites.some(site => site.id === id && !site.configuration.extraction_dataset_id);
+}
 
 export function DecisionStatus({ status, decision, verified }: {
   status: string;
@@ -230,31 +247,45 @@ export default function AgentPanel({
   const [dataset, setDataset] = useState("");
   const [datasetQuery, setDatasetQuery] = useState("{}");
   const [outputFormat, setOutputFormat] = useState("");
-  const [preview, setPreview] = useState<Planning | null>(null);
+  const [preview, setPreview] = useState<{plan: Planning; scope: string} | null>(null);
+  const [adaptive, setAdaptive] = useState(false);
+  const [revisionOf, setRevisionOf] = useState<string | null>(null);
+  const objectiveField = useRef<HTMLTextAreaElement>(null);
   const formRevision = useRef(0);
+  function invalidatePreview() {
+    formRevision.current++;
+    setPreview(null);
+  }
   // Keep the target and request key when a task response is lost. Any
   // deliberate change to the mounted form starts a new submission.
   const submission = useRef<{revision: number; key: string; target: string} | null>(null);
   const datasets = useQuery({
     queryKey: ["extraction", token, "datasets"],
     queryFn: ({signal}) => queryApi<Collection<{ id: string; name: string; website_id: string }>>("/extraction/datasets", token, signal),
-    enabled: Boolean(website),
+    enabled: Boolean(website) && !adaptive,
   });
   const config = useQuery({
     queryKey: ["agent-config", token],
     queryFn: ({signal}) => queryApi<Config>("/agent/config", token, signal),
   });
-  const taskOptions = {
+  const adaptiveAvailable = config.data?.adaptive_intelligence === true && !config.error;
+  const unavailable = adaptive && (!adaptiveAvailable || !inventorySite(sites, website));
+  // A target or policy can change while the request is pending without a form event.
+  const previewScope = JSON.stringify([sites.find(site => site.id === website), config.data]);
+  const taskOptions = () => ({
     objective, success_criteria: criteria.split("\n").filter(s => s.trim()), mode,
     max_steps: Math.min(maxSteps, config.data?.max_steps ?? 500),
     ...(tokenLimit && {max_tokens: Number(tokenLimit)}),
-    memory_enabled: memory && Boolean(config.data?.memory_enabled),
-    visual_reasoning: vision && Boolean(config.data?.visual_reasoning),
-    session_persistence: persist && Boolean(config.data?.session_persistence),
-    allow_form_input: formInput, allow_search_input: readSearch,
-    approved_post_search: approvedPostSearch,
-    allow_downloads: downloads, dataset_id: dataset || null, output_format: outputFormat || null,
-  };
+    ...(adaptive ? inventoryOptions(revisionOf) : {
+      memory_enabled: memory && Boolean(config.data?.memory_enabled),
+      visual_reasoning: vision && Boolean(config.data?.visual_reasoning),
+      session_persistence: persist && Boolean(config.data?.session_persistence),
+      allow_form_input: formInput, allow_search_input: readSearch,
+      approved_post_search: approvedPostSearch,
+      allow_downloads: downloads, dataset_id: dataset || null, output_format: outputFormat || null,
+      dataset_query: datasetQuery.trim() === "{}" ? null : JSON.parse(datasetQuery),
+    }),
+  });
   const metrics = useQuery({
     queryKey: ["agent-metrics", token],
     queryFn: ({signal}) => queryApi<Metrics>("/agent/metrics", token, signal),
@@ -275,11 +306,36 @@ export default function AgentPanel({
         token, signal,
       ),
   });
+  function revisionButton(task: Task) {
+    const spec = task.planning?.specification;
+    const definition = spec?.evaluator;
+    if (!adaptiveAvailable || !finished(task.status) || !inventorySite(sites, task.website_id)
+        || !spec?.adaptive || definition?.version !== 1 || definition.revision >= 32
+        || definition.instruction !== task.objective || !safeToQuote(definition)) return null;
+    const {criteria} = definition;
+    const implicit = criteria.length === 1 && criteria[0] === task.objective;
+    if (!implicit && criteria.some(text => /[\n\r]/.test(text))) return null;
+    return <Button variant="outline" disabled={busy} onClick={() => {
+      invalidatePreview();
+      setRevisionOf(task.id);
+      setAdaptive(true);
+      setWebsite(task.website_id);
+      setAuthorized(false);
+      setFormInput(false);
+      setPostSearchVerified(false);
+      setDataset("");
+      setDependency("");
+      setPriority(0);
+      setObjective(task.objective);
+      setCriteria(implicit ? "" : criteria.join("\n"));
+      objectiveField.current?.focus();
+    }}>Revise objective</Button>;
+  }
   function submit(e: FormEvent) {
     e.preventDefault();
-    if (busy) return;
+    if (busy || unavailable) return;
     run(async () => {
-      const parsedDatasetQuery = datasetQuery.trim() === "{}" ? null : JSON.parse(datasetQuery);
+      const options = taskOptions();
       if (submission.current?.revision !== formRevision.current)
         submission.current = {revision: formRevision.current, key: crypto.randomUUID(), target: website};
       const attempt = submission.current;
@@ -305,16 +361,16 @@ export default function AgentPanel({
         token,
         "POST",
         {
-          ...taskOptions,
+          ...options,
           website_id: identifier,
           priority,
           depends_on: dependency || null,
-          dataset_query: parsedDatasetQuery,
         },
         { "Idempotency-Key": attempt.key },
       );
       submission.current = null;
       if (attempt.revision === formRevision.current) {
+        invalidatePreview();
         setAuthorized(false);
         setPostSearchVerified(false);
       }
@@ -389,32 +445,60 @@ export default function AgentPanel({
             The AI provider is disabled. Visible directory and table collection can run with supported objectives.
           </div>
         )}
-        <form onSubmit={submit} onChange={() => { formRevision.current++; setPreview(null); }}>
+        <form onSubmit={submit} onChange={invalidatePreview}>
+          {(adaptiveAvailable || adaptive) && <label className="check">
+            <input type="checkbox" checked={adaptive} onChange={event => {
+              setAdaptive(event.target.checked);
+              setRevisionOf(null);
+              setAuthorized(false);
+              setFormInput(false);
+              setPostSearchVerified(false);
+            }} />
+            Use adaptive inventory (experimental, read-only)
+          </label>}
+          {adaptive && <>
+            <p className="hint">This mode returns a cited answer from a saved target. Forms, site search,
+              downloads, dataset writes, visual reasoning, saved sessions and reusable memory are off.</p>
+            {revisionOf && <div className="agent-progress">
+              <p>Revising task <bdi>{displayText(revisionOf)}</bdi>. Supply the full replacement objective and criteria.
+                The previous task stays unchanged. Evidence and approvals do not carry over.</p>
+              <Button variant="outline" onClick={() => {
+                invalidatePreview();
+                setRevisionOf(null);
+              }}>Start a separate objective</Button>
+            </div>}
+            {unavailable && <p role="status" className="hint">{!adaptiveAvailable
+              ? "Adaptive inventory is unavailable. The task cannot start in this mode."
+              : "Choose a saved target without a default extraction dataset."}</p>}
+          </>}
           <Field label="Natural-language objective">
             <textarea
+              ref={objectiveField}
               required
               minLength={8}
               maxLength={4000}
               value={objective}
               onChange={(e) => setObjective(e.target.value)}
-              placeholder="Find three recent AI articles and summarize their main findings with source quotes."
+              placeholder={adaptive ? "Describe what qualifies, how many results you need and which fields to return."
+                : "Find three recent AI articles and summarize their main findings with source quotes."}
             />
           </Field>
           <div className="form-grid">
             <Field label="Agent target">
               <select
                 value={website}
+                disabled={!!revisionOf}
                 onChange={(e) => { setWebsite(e.target.value); setDataset(""); setAuthorized(false); setPostSearchVerified(false); }}
               >
-                <option value="">Register a new URL</option>
+                <option value="">{adaptive ? "Choose a saved target" : "Register a new URL"}</option>
                 {sites.map((s) => (
-                  <option value={s.id} key={s.id}>
+                  <option value={s.id} key={s.id} disabled={adaptive && !!s.configuration.extraction_dataset_id}>
                     {s.name}
                   </option>
                 ))}
               </select>
             </Field>
-            {!website && (
+            {!website && !adaptive && (
               <Field label="Task starting URL">
                 <input
                   type="url"
@@ -431,10 +515,10 @@ export default function AgentPanel({
                   Supervised — live progress and intervention
                 </option>
                 <option value="autonomous">
-                  Autonomous — clicks and browsing
+                  {adaptive ? "Autonomous · read-only" : "Autonomous — clicks and browsing"}
                 </option>
                 <option value="assisted">
-                  Assisted — review other actions; autonomous clicks
+                  {adaptive ? "Assisted · read-only" : "Assisted — review other actions; autonomous clicks"}
                 </option>
               </select>
             </Field>
@@ -460,14 +544,16 @@ export default function AgentPanel({
               maxLength={10000}
               value={criteria}
               onChange={(e) => setCriteria(e.target.value)}
-              placeholder="Find three relevant articles&#10;Include source citations for each finding"
+              placeholder={adaptive ? "Additional requirements or evidence to verify"
+                : "Find three relevant articles\nInclude source citations for each finding"}
             />
           </Field>
           <details className="agent-advanced">
-            <summary>Dataset output, priority and dependencies</summary>
+            <summary>{adaptive ? "Priority and dependencies" : "Dataset output, priority and dependencies"}</summary>
             <div className="form-grid">
             <Field label="Agent priority (-10 to 10)"><input type="number" min={-10} max={10} value={priority} onChange={e=>setPriority(+e.target.value)} /></Field>
             <Field label="Required successful job ID (optional)"><input maxLength={36} value={dependency} onChange={e=>setDependency(e.target.value)} /></Field>
+            {!adaptive && <>
             <Field label="Dataset filters, sort and limit (JSON)">
               <textarea value={datasetQuery} onChange={e => setDatasetQuery(e.target.value)} />
             </Field>
@@ -483,9 +569,10 @@ export default function AgentPanel({
                 <option value="">From objective</option><option value="answer">Cited answer</option><option value="json">JSON artifact</option><option value="csv">CSV artifact</option>
               </select>
             </Field>
+            </>}
             </div>
           </details>
-          <div className="checks">
+          {!adaptive && <div className="checks">
             <label>
               <input
                 type="checkbox"
@@ -552,8 +639,8 @@ export default function AgentPanel({
               />
               Encrypted browser session (when a key is configured)
             </label>
-          </div>
-          {!website && (
+          </div>}
+          {!website && !adaptive && (
             <label className="check">
               <input
                 type="checkbox"
@@ -565,24 +652,32 @@ export default function AgentPanel({
             </label>
           )}
           <div className="agent-submit-actions">
-          <Button type="submit" disabled={busy || !config.data}>
+          <Button type="submit" disabled={busy || !config.data || unavailable}>
             <Play size={15} />
             Start agent task
           </Button>
-          <Button type="button" variant="outline" disabled={busy || !config.data || !website || objective.length < 8} onClick={event => {
+          <Button type="button" variant="outline" disabled={busy || !config.data || unavailable || !website || objective.length < 8} onClick={event => {
             if (!event.currentTarget.form?.reportValidity()) return;
             const revision = formRevision.current;
             void run(async () => {
+              const options = taskOptions();
               const plan = await api<Planning>("/agent/preview", token, "POST", {
-                ...taskOptions, dataset_query: datasetQuery.trim() === "{}" ? null : JSON.parse(datasetQuery), website_id: website,
+                ...options, website_id: website,
               });
-              if (formRevision.current === revision) setPreview(plan);
+              if (formRevision.current !== revision) return;
+              if (adaptive && (!plan.specification.adaptive ||
+                  !matchesRequest(plan.specification.evaluator, objective, options.success_criteria, revisionOf))) {
+                setPreview(null);
+                throw new Error("The preview does not match the current objective. Refresh before starting.");
+              }
+              setPreview({plan, scope: previewScope});
             });
           }}>Preview task understanding</Button>
           </div>
-          <p className="hint">Preview uses the selected saved target and current form values. Starting a task creates a fresh plan; complex tasks receive model decomposition in the worker.</p>
+          <p className="hint">Preview uses the selected saved target and current form values. Starting a task creates a fresh plan.
+            {adaptive && " Review the conditions, preferences and requested fields before starting."}</p>
         </form>
-        {preview && <AgentPlan planning={preview} />}
+        {preview?.scope === previewScope && !unavailable && <AgentPlan planning={preview.plan} />}
       </section>
       <div className="stats">
         {[
@@ -650,6 +745,7 @@ export default function AgentPanel({
                       }}>
                         Inspect task
                       </Button>
+                      {revisionButton(t)}
                     </td>
                   </tr>
                 ))}

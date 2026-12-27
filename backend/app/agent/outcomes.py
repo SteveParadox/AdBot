@@ -371,6 +371,17 @@ def _adjudicate(task, job, result, *, publishable):
 def receipt_for(task, job, result, *, publishable):
     """Fail closed even if a damaged terminal snapshot cannot be projected."""
     try:
+        from .adaptive.contract import bound, validate_scope
+        if bound(job, task):
+            from .effects import uncertain
+            definition = validate_scope(task.memory, job, task)
+            unknown = uncertain(job.execution_state or {})
+            return {
+                "outcome": "external_outcome_unknown" if unknown else "insufficient_evidence",
+                "unit": "records", "verified_count": 0, "required_count": definition.minimum,
+                "missing": ["receipt" if unknown else "verification"], "version": 1,
+                "evaluator_digest": definition.identity, "revision": definition.revision,
+            }
         return _adjudicate(task, job, result, publishable=publishable)
     except (KeyError, AttributeError, TypeError, ValueError, IndexError):
         from .effects import uncertain

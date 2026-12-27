@@ -372,7 +372,7 @@ export default function App() {
           {tab === "Memory" && <MemoryPanel key={token} token={token} sites={items} />}
           {tab === "Content" && <ContentAdmin token={token} />}
           {tab === "AI Agent" && (
-            <AgentPanel token={token} sites={items} run={run} busy={busy} />
+            <AgentPanel key={token} token={token} sites={items} run={run} busy={busy} />
           )}
           {tab === "Overview" && (
             <>

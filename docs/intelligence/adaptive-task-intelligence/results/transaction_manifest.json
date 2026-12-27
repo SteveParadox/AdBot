@@ -1,0 +1,143 @@
+{
+  "across_split_exact_overlap": {
+    "account": 0,
+    "family": 0,
+    "group": 0,
+    "id": 0,
+    "objective_casefolded": 0,
+    "party": 0,
+    "resource": 0,
+    "style_frame_steps_control": 0,
+    "subject": 0,
+    "title": 0
+  },
+  "archive_sha256": "3c9528ecb5905e74744ee6ee88fc96317cc097e5b3867d025ac01b6bfe52a926",
+  "clock_epoch_unix": 1958385600,
+  "contract": "controlled-transactions-v1",
+  "custody": {
+    "cipher": "AES-256-GCM",
+    "release_freeze_field": "transaction_manifest_sha256",
+    "release_host_sha256": "76a0656e97cc9f75a6aa2e99b7e06d71843fa0316aecc51188e11cd7701bcdf9",
+    "release_scope": [
+      "final/inputs.jsonl",
+      "final/keys.jsonl"
+    ],
+    "status": "sealed"
+  },
+  "development": {
+    "behaviors": {
+      "commit_disconnect": 6,
+      "conflicting": 6,
+      "normal": 54,
+      "reject_200": 6
+    },
+    "exact_duplicates": 0,
+    "examples": 72,
+    "families": 6,
+    "layouts": 6,
+    "lineages": 12,
+    "outcomes": {
+      "manual": 8,
+      "no_change": 10,
+      "rejected": 12,
+      "stale": 18,
+      "unresolved": 6,
+      "verified": 18
+    },
+    "settlement": {
+      "accepted": 3,
+      "none": 48,
+      "settled": 15,
+      "unknown": 6
+    }
+  },
+  "draft_commitments": {
+    "final/inputs.jsonl": {
+      "bytes": 158825,
+      "salted_sha256": "b390bd23da55d367d1e85996adcfb12de3f3c0f23a3fadf20e739db698ed2f31",
+      "sha256": "3384790607d625497fdf1e410c00ab756cbdce88c1dbefa9a5506b3da259afec"
+    },
+    "final/keys.jsonl": {
+      "bytes": 46564,
+      "salted_sha256": "29c9cbb35ee7df58c208d7c5776c6205224899a6cd85836ac9b7e1f03e75747e",
+      "sha256": "2e47979426b5171b3fa4ade4e09de1f440b0c17e147ef1065e87379afa234314"
+    }
+  },
+  "draft_manifest_sha256": "cc16598e55687ad2b4f1550d49948e98f5ca3c5135747e619cedcdca7c88ee26",
+  "final": {
+    "behaviors": {
+      "commit_disconnect": 4,
+      "conflicting": 4,
+      "normal": 36,
+      "reject_200": 4
+    },
+    "exact_duplicates": 0,
+    "examples": 48,
+    "families": 4,
+    "layouts": 8,
+    "lineages": 8,
+    "outcomes": {
+      "manual": 6,
+      "no_change": 6,
+      "rejected": 8,
+      "stale": 12,
+      "unresolved": 4,
+      "verified": 12
+    },
+    "settlement": {
+      "accepted": 9,
+      "none": 32,
+      "settled": 3,
+      "unknown": 4
+    }
+  },
+  "provenance": {
+    "author": "Independent Codex author session isolated from application and prior panels",
+    "evidence_limit": "Local controlled provider data only. No model, browser or release claim",
+    "interpretation": "Synthetic structured user input plus prose; repeated interventions within groups",
+    "lineage": "Shared typed contract and case construction across splits",
+    "reference": "Author-specified scenarios and outcomes, checked by a separate consistency algorithm"
+  },
+  "public_sha256": {
+    "transaction_dev/author.py": "8c9007052fd42fc5e7ff2054e3d4f6c0321916a00bff9e2197eef07a8ee7c1c9",
+    "transaction_dev/author_dev.py": "f8324fa35c22cad849eb8ef83836ee87e9e57d7a504e0b5dd4cbd697414c7abf",
+    "transaction_dev/draft_manifest.json": "cc16598e55687ad2b4f1550d49948e98f5ca3c5135747e619cedcdca7c88ee26",
+    "transaction_dev/inputs.jsonl": "a34e6a3255317e7c1210efc1bd926d997183dc2d2e1681dc35ee77280f28073e",
+    "transaction_dev/keys.jsonl": "661af52c20ddfedbc56aceff8fbb42e47031bbeaef1e31d0fbf46c2ea547a72a",
+    "transaction_dev/review.md": "734ad3ecb1520f20a0200c211cb1da73141accaf4780c685832655dc4cb045dc",
+    "transaction_dev/test_validate.py": "7190b683c9522f64b0c41a12509fbdc2a26414d456d1518f510e1b8f7ce8535d",
+    "transaction_dev/validate.py": "da0648b5da325c32c94fecd710b553ad13eeed02ca6ad7e2ebda88fa91969658",
+    "transaction_protocol.md": "98813f0cd23097b4f772c52612f726e5f811a24510a0c68a07b36d170150e685"
+  },
+  "review": {
+    "audit_sha256": "08d15086ff852ef61ee07053f501e586f1d8ae965607cb339aabed6792bda46c",
+    "blind_agreement": {
+      "agreed_fields": 240,
+      "agreed_rows": 48,
+      "reference_fields": 240,
+      "reference_rows": 48
+    },
+    "independent": true,
+    "post_reveal": {
+      "expected_field_changes": 0,
+      "interpretation": "Consistency recheck only",
+      "refresh_rows": 8,
+      "wording_rows": 5
+    },
+    "provenance": "Separate blind Codex context with shared model lineage and no human review",
+    "status": "reviewed_and_rechecked"
+  },
+  "sealed": {
+    "final/inputs.jsonl": {
+      "bytes": 158834,
+      "salted_sha256": "599cd21e0dde0ba09149442d2dacbce61caa70feeaecde7a94659b2f0c01afef",
+      "sha256": "431604b38e95a3a55a67103aba4b5eef577c9ad9d9f5003e46e8ecce2990dd28"
+    },
+    "final/keys.jsonl": {
+      "bytes": 46578,
+      "salted_sha256": "e3c703f8446921e10cc451ab4d13a00bfa2ca1b6770b39126e7a13c62a6349e9",
+      "sha256": "7737ff944fa5ee3dac39951b275fb0e7ac490c1e464208a49be205230b7b8464"
+    }
+  },
+  "status": "sealed"
+}

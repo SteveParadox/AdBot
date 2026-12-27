@@ -166,6 +166,9 @@ from ..extraction.query import DatasetQuery  # noqa: E402
 
 class TaskInput(Strict):
     website_id: str
+    # Preserve the serialized form and idempotency of pre-experiment requests.
+    adaptive: bool = Field(False, strict=True, exclude_if=lambda enabled: not enabled)
+    revision_of: str | None = Field(None, min_length=1, max_length=36, exclude_if=lambda value: value is None)
     priority: int = Field(0, ge=-10, le=10)
     depends_on: str | None = Field(None, max_length=36)
     objective: str = Field(min_length=8, max_length=4000)
@@ -186,6 +189,10 @@ class TaskInput(Strict):
 
     @model_validator(mode="after")
     def criteria(self):
+        if self.revision_of and not self.adaptive:
+            raise ValueError("A versioned objective requires adaptive mode")
+        if self.adaptive and (self.allow_form_input or self.approved_post_search):
+            raise ValueError("Adaptive evidence collection is read-only")
         if any(not s.strip() or len(s) > 1000 for s in self.success_criteria):
             raise ValueError("Success criteria must be nonempty and at most 1000 characters")
         if not self.success_criteria:

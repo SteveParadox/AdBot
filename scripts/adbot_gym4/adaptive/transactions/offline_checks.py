@@ -84,6 +84,16 @@ class OfflinePanelTests(unittest.TestCase):
             with self.subTest(variant=variant, field=field), self.assertRaises(validate.Invalid):
                 validate.validate_row(item, key)
 
+    def test_visual_redraw_preserves_consequential_step(self):
+        for name in ("frame", "control", "steps"):
+            item, key = self.by_variant("paraphrase")
+            refresh = key["refresh"]["display"]
+            options = {"frame": [False, True], "control": ["button", "link", "input"],
+                       "steps": [1, 2, 3]}
+            refresh[name] = next(value for value in options[name] if value != item["display"][name])
+            with self.subTest(field=name), self.assertRaises(validate.Invalid):
+                validate.validate_row(item, key)
+
     def test_no_extra_hidden_fields_or_missing_labels(self):
         item, key = self.by_variant("paraphrase")
         item["provider"]["expected"] = key["expected"]

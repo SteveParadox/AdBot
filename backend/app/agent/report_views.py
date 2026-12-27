@@ -103,8 +103,21 @@ def read(job, task):
     state = job.execution_state or {}
     receipt = state.get("objective_outcome")
     bound = "report_receipt_digest" in state
+    from .adaptive.contract import bound as adaptive_bound
+    scoped = adaptive_bound(job, task)
     if not task:
-        return {}, {}, _unresolved(uncertain(state)) if bound else receipt
+        return {}, {}, _unresolved(uncertain(state)) if bound or scoped else receipt
+    if scoped:
+        from .adaptive.contract import validate_scope
+        from .outcomes import receipt_for
+        try:
+            validate_scope(task.memory, job, task)
+            if job.status != "completed" and not task.result and not uncertain(state) and (
+                    receipt is None or receipt == receipt_for(task, job, {}, publishable=False)):
+                return {}, task.memory, receipt
+        except _DAMAGED:
+            pass
+        return {}, {}, _unresolved(uncertain(state))
     if not bound and not _table_task(task):
         return task.result or {}, task.memory, receipt
     pending_effect = uncertain(state)
@@ -175,6 +188,14 @@ def job_output(job, receipt):
 def jobs_with_reports(query):
     """Preserve pagination and SQL count. Ordinary jobs load no additional task payload."""
     table = or_(Job.execution_state["report_receipt_digest"].as_string().is_not(None),
+                AgentTask.options["adaptive"].as_boolean().is_(True),
+                Job.snapshot["evaluator_digest"].as_string().is_not(None),
+                Job.execution_state["objective_outcome"]["evaluator_digest"].as_string().is_not(None),
+                AgentTask.memory["planning"]["specification"]["adaptive"].as_boolean().is_(True),
+                AgentTask.memory["planning"]["specification"]["evaluator"]["digest"].as_string().is_not(None),
+                AgentTask.memory["execution_route"]["name"].as_string() == "adaptive",
+                AgentTask.result["evaluator_digest"].as_string().is_not(None),
+                AgentTask.memory["planning"]["route"].as_string() == "adaptive",
                 AgentTask.memory["execution_route"]["name"].as_string() == "report",
                 AgentTask.memory["planning"]["route"].as_string() == "report",
                 AgentTask.memory["report_capture"][0]["step_id"].as_string().is_not(None),

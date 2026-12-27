@@ -43,7 +43,10 @@ def terms(account, subject, party, resource, quantity, unit, price, fee, currenc
 def amendment(original, field, replacement):
     """Single material intervention. Keep derived totals and units coherent."""
     modified = deepcopy(original)
-    if field == "fee_delta":
+    if field == "coupled":
+        for part, value in replacement:
+            modified = amendment(modified, part, value)
+    elif field == "fee_delta":
         modified["fees"][0]["amount_minor"] += replacement
         modified["total_minor"] += replacement
         modified["maximum_minor"] += replacement
@@ -98,13 +101,13 @@ class Panel:
         seed = int(self.token(ref, "view")[:7], 16)
         rng = Random(seed)
         order = rng.sample(FIELDS, len(FIELDS))
-        layouts = self.layouts
-        if distinct is not None:
-            layouts = [
-                layout for layout in layouts
-                if layout[0] != distinct["style"] and layout[1] != distinct["frame"]
-            ]
-        style, frame, steps, control = rng.choice(layouts)
+        if distinct is None:
+            style, frame, steps, control = rng.choice(self.layouts)
+        else:
+            # Only presentation may change. Keep the same control, frame and step.
+            alternatives = sorted({layout[0] for layout in self.layouts} - {distinct["style"]})
+            style = rng.choice(alternatives)
+            frame, steps, control = distinct["frame"], distinct["steps"], distinct["control"]
         return {
             **presentation_, "seed": seed, "style": style, "frame": frame, "steps": steps,
             "delay_ms": rng.choice((35, 70, 105, 165, 230, 290, 350)), "control": control,
@@ -141,7 +144,7 @@ class Panel:
         })
 
     def family(self, family, first, second, views, actor, revision, *, manual=False,
-               extra_fee=1):
+               amount_amendment=("fee_delta", 1)):
         """Two original requests per family. Keep all interventions with their lineage."""
         a, order, restated, compare = first
         b, another, prohibition = second
@@ -155,7 +158,7 @@ class Panel:
 
         add_a("original", order, home, "verified")
         add_a("paraphrase", restated, other, "verified", redraw=home)
-        add_a("amount", order, home, "stale", mutation=("fee_delta", extra_fee))
+        add_a("amount", order, home, "stale", mutation=amount_amendment)
         add_a("identity", order, home, "stale", mutation=actor)
         add_a("information", compare, warning, "no_change", "compare", operator="none")
         add_a("review_refusal", order, home, "declined", operator="reject")

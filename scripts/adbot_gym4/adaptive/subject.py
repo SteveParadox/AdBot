@@ -37,9 +37,18 @@ def historical(case):
 def evaluate(case, arm):
     if arm in ("A", "B"):
         return historical(case)
-    from app.agent.adaptive import assess
+    from app.agent.adaptive.requirements import compile_request
 
-    return assess(case["objective"], case["entity"], case["passages"], arm=arm)
+    spec = compile_request(case["objective"])
+    if arm == "C":
+        # Measure decomposition independently. Keep the historical row predicate
+        # to isolate the effect of passing just the target. A positive row still
+        # cannot complete an objective with additional unverified requirements.
+        result = historical(dict(case, objective=spec.target or case["objective"]))
+        if spec.clarification or (len(spec.atoms)>1 and result["label"]=="match"):
+            result.update(label="unknown", evidence=[])
+        return dict(result, roles=spec.roles(), method="bound_subject")
+    raise ValueError("Unsupported intervention")
 
 
 def execute(request):

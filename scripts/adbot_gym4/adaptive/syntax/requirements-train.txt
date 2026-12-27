@@ -1,0 +1,1 @@
+python-crfsuite==0.9.12 --hash=sha256:891bf2a5f410f17c5f9d76ab7330178a10142d48ed12f5c15b84f4c23fee80c7

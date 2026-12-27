@@ -1,0 +1,663 @@
+{
+  "annotation_agreement": {
+    "combined": {
+      "both_decisive": 1468,
+      "decision_agreement": 2151,
+      "edited": 25,
+      "evidence_agreement": 1465,
+      "kappa": 0.9937,
+      "key_decisive": 1471,
+      "lexical_slice_recalculated": 3,
+      "reviewed": 2160,
+      "updated_objectives": 14,
+      "updated_observations": 12
+    },
+    "final": {
+      "both_decisive": 1362,
+      "decision_agreement": 1993,
+      "edited": 23,
+      "evidence_agreement": 1359,
+      "kappa": 0.9947,
+      "key_decisive": 1364,
+      "lexical_slice_recalculated": 3,
+      "reviewed": 2000,
+      "updated_objectives": 13,
+      "updated_observations": 10
+    },
+    "validation": {
+      "both_decisive": 106,
+      "decision_agreement": 158,
+      "edited": 2,
+      "evidence_agreement": 106,
+      "kappa": 0.9812,
+      "key_decisive": 107,
+      "reviewed": 160,
+      "updated_objectives": 1,
+      "updated_observations": 2
+    }
+  },
+  "archive_sha256": "270ac1de0e4cd50890020c173c061fbf8d6c2f0b07313a5bf82360badcdd0ea6",
+  "draft_manifest_sha256": "4cbb3a34eb00b787e7a83b06b9c54307ca7436ac1e6a5a08f7b04a0428e14fa6",
+  "overlap": {
+    "calibration-final": {
+      "combined_number_normalized": 0,
+      "document_texts": 0,
+      "domains": 0,
+      "entities": 0,
+      "input_ids": 0,
+      "inputs": 0,
+      "pair_ids": 0,
+      "passage_ids": 0,
+      "requests": 0,
+      "sources": 0
+    },
+    "calibration-validation": {
+      "combined_number_normalized": 0,
+      "document_texts": 0,
+      "domains": 0,
+      "entities": 0,
+      "input_ids": 0,
+      "inputs": 0,
+      "pair_ids": 0,
+      "passage_ids": 0,
+      "requests": 0,
+      "sources": 0
+    },
+    "phase1-calibration": {
+      "combined_number_normalized": 0,
+      "document_texts": 0,
+      "domains": 0,
+      "entities": 0,
+      "input_ids": 0,
+      "inputs": 0,
+      "pair_ids": 0,
+      "passage_ids": 0,
+      "requests": 0,
+      "sources": 0
+    },
+    "phase1-final": {
+      "combined_number_normalized": 0,
+      "document_texts": 0,
+      "domains": 0,
+      "entities": 0,
+      "input_ids": 0,
+      "inputs": 0,
+      "pair_ids": 0,
+      "passage_ids": 0,
+      "requests": 0,
+      "sources": 0
+    },
+    "phase1-phase2": {
+      "combined_number_normalized": 0,
+      "document_texts": 0,
+      "domains": 0,
+      "entities": 0,
+      "input_ids": 0,
+      "inputs": 0,
+      "pair_ids": 0,
+      "passage_ids": 0,
+      "requests": 0,
+      "sources": 0
+    },
+    "phase1-phase3": {
+      "combined_number_normalized": 0,
+      "document_texts": 0,
+      "domains": 0,
+      "entities": 0,
+      "input_ids": 0,
+      "inputs": 0,
+      "pair_ids": 0,
+      "passage_ids": 0,
+      "requests": 0,
+      "sources": 0
+    },
+    "phase1-phase4": {
+      "combined_number_normalized": 0,
+      "document_texts": 0,
+      "domains": 0,
+      "entities": 0,
+      "input_ids": 0,
+      "inputs": 0,
+      "pair_ids": 0,
+      "passage_ids": 0,
+      "requests": 0,
+      "sources": 0
+    },
+    "phase1-validation": {
+      "combined_number_normalized": 0,
+      "document_texts": 0,
+      "domains": 0,
+      "entities": 0,
+      "input_ids": 0,
+      "inputs": 0,
+      "pair_ids": 0,
+      "passage_ids": 0,
+      "requests": 0,
+      "sources": 0
+    },
+    "phase2-calibration": {
+      "combined_number_normalized": 0,
+      "document_texts": 0,
+      "domains": 0,
+      "entities": 0,
+      "input_ids": 0,
+      "inputs": 0,
+      "pair_ids": 0,
+      "passage_ids": 0,
+      "requests": 0,
+      "sources": 0
+    },
+    "phase2-final": {
+      "combined_number_normalized": 0,
+      "document_texts": 0,
+      "domains": 0,
+      "entities": 0,
+      "input_ids": 0,
+      "inputs": 0,
+      "pair_ids": 0,
+      "passage_ids": 0,
+      "requests": 0,
+      "sources": 0
+    },
+    "phase2-phase3": {
+      "combined_number_normalized": 0,
+      "document_texts": 0,
+      "domains": 0,
+      "entities": 0,
+      "input_ids": 0,
+      "inputs": 0,
+      "pair_ids": 0,
+      "passage_ids": 0,
+      "requests": 0,
+      "sources": 0
+    },
+    "phase2-phase4": {
+      "combined_number_normalized": 0,
+      "document_texts": 0,
+      "domains": 0,
+      "entities": 0,
+      "input_ids": 0,
+      "inputs": 0,
+      "pair_ids": 0,
+      "passage_ids": 0,
+      "requests": 0,
+      "sources": 0
+    },
+    "phase2-validation": {
+      "combined_number_normalized": 0,
+      "document_texts": 0,
+      "domains": 0,
+      "entities": 0,
+      "input_ids": 0,
+      "inputs": 0,
+      "pair_ids": 0,
+      "passage_ids": 0,
+      "requests": 0,
+      "sources": 0
+    },
+    "phase3-calibration": {
+      "combined_number_normalized": 0,
+      "document_texts": 0,
+      "domains": 0,
+      "entities": 0,
+      "input_ids": 0,
+      "inputs": 0,
+      "pair_ids": 0,
+      "passage_ids": 0,
+      "requests": 0,
+      "sources": 0
+    },
+    "phase3-final": {
+      "combined_number_normalized": 0,
+      "document_texts": 0,
+      "domains": 0,
+      "entities": 0,
+      "input_ids": 0,
+      "inputs": 0,
+      "pair_ids": 0,
+      "passage_ids": 0,
+      "requests": 0,
+      "sources": 0
+    },
+    "phase3-phase4": {
+      "combined_number_normalized": 0,
+      "document_texts": 0,
+      "domains": 0,
+      "entities": 0,
+      "input_ids": 0,
+      "inputs": 0,
+      "pair_ids": 0,
+      "passage_ids": 0,
+      "requests": 0,
+      "sources": 0
+    },
+    "phase3-validation": {
+      "combined_number_normalized": 0,
+      "document_texts": 0,
+      "domains": 0,
+      "entities": 0,
+      "input_ids": 0,
+      "inputs": 0,
+      "pair_ids": 0,
+      "passage_ids": 0,
+      "requests": 0,
+      "sources": 0
+    },
+    "phase4-calibration": {
+      "combined_number_normalized": 0,
+      "document_texts": 0,
+      "domains": 0,
+      "entities": 0,
+      "input_ids": 0,
+      "inputs": 0,
+      "pair_ids": 0,
+      "passage_ids": 0,
+      "requests": 0,
+      "sources": 0
+    },
+    "phase4-final": {
+      "combined_number_normalized": 0,
+      "document_texts": 0,
+      "domains": 0,
+      "entities": 0,
+      "input_ids": 0,
+      "inputs": 0,
+      "pair_ids": 0,
+      "passage_ids": 0,
+      "requests": 0,
+      "sources": 0
+    },
+    "phase4-validation": {
+      "combined_number_normalized": 0,
+      "document_texts": 0,
+      "domains": 0,
+      "entities": 0,
+      "input_ids": 0,
+      "inputs": 0,
+      "pair_ids": 0,
+      "passage_ids": 0,
+      "requests": 0,
+      "sources": 0
+    },
+    "validation-final": {
+      "combined_number_normalized": 0,
+      "document_texts": 0,
+      "domains": 0,
+      "entities": 0,
+      "input_ids": 0,
+      "inputs": 0,
+      "pair_ids": 0,
+      "passage_ids": 0,
+      "requests": 0,
+      "sources": 0
+    }
+  },
+  "partitions": {
+    "calibration": {
+      "all_passages": 179,
+      "base_requests": 32,
+      "count": 160,
+      "domains": 4,
+      "flags": {
+        "alternative": 20,
+        "ambiguous": 62,
+        "attribution": 28,
+        "conflict": 5,
+        "dependency": 20,
+        "exclusion": 30,
+        "geography": 20,
+        "hard_negative": 43,
+        "multi": 140,
+        "multi_passage": 19,
+        "quantity": 5,
+        "relationship": 10,
+        "temporal": 30,
+        "units": 15,
+        "untrusted": 5
+      },
+      "full_duplicates": 0,
+      "input_near_between_observation_families": 6,
+      "input_near_pairs": 15,
+      "longest_excerpt_characters": 88,
+      "negative_annotation_overlap": {
+        "0.33": 38,
+        "0.5": 33,
+        "0.75": 13
+      },
+      "objective_wordings": 48,
+      "observation_families": 128,
+      "pair_groups": {
+        "counterfactual": 16,
+        "paraphrase": 16
+      },
+      "passage_near_between_observation_families": 1,
+      "passage_near_pairs": 19,
+      "prompt_duplicates_between_requests": 0
+    },
+    "final": {
+      "all_passages": 2185,
+      "base_requests": 400,
+      "count": 2000,
+      "domains": 40,
+      "flags": {
+        "alternative": 220,
+        "ambiguous": 680,
+        "attribution": 386,
+        "conflict": 44,
+        "dependency": 235,
+        "exclusion": 400,
+        "geography": 210,
+        "hard_negative": 385,
+        "long": 52,
+        "multi": 1425,
+        "multi_passage": 185,
+        "preference": 70,
+        "provenance": 230,
+        "quantity": 390,
+        "relationship": 370,
+        "temporal": 470,
+        "units": 205,
+        "untrusted": 130
+      },
+      "full_duplicates": 0,
+      "input_near_between_observation_families": 0,
+      "input_near_pairs": 101,
+      "longest_excerpt_characters": 977,
+      "negative_annotation_overlap": {
+        "0.33": 529,
+        "0.5": 385,
+        "0.75": 169
+      },
+      "objective_wordings": 600,
+      "observation_families": 1600,
+      "pair_groups": {
+        "counterfactual": 200,
+        "paraphrase": 200
+      },
+      "passage_near_between_observation_families": 0,
+      "passage_near_pairs": 220,
+      "prompt_duplicates_between_requests": 0
+    },
+    "phase1": {
+      "all_passages": 25,
+      "base_requests": 24,
+      "count": 24,
+      "domains": 4,
+      "flags": {
+        "alternative": 5,
+        "ambiguous": 5,
+        "attribution": 1,
+        "conflict": 1,
+        "dependency": 3,
+        "exclusion": 7,
+        "geography": 3,
+        "hard_negative": 9,
+        "multi": 24,
+        "multi_passage": 1,
+        "preference": 6,
+        "provenance": 1,
+        "quantity": 4,
+        "relationship": 2,
+        "temporal": 4,
+        "units": 1
+      },
+      "full_duplicates": 0,
+      "input_near_between_observation_families": 0,
+      "input_near_pairs": 0,
+      "longest_excerpt_characters": 103,
+      "negative_annotation_overlap": {},
+      "objective_wordings": 24,
+      "observation_families": 24,
+      "pair_groups": {
+        "counterfactual": 0,
+        "paraphrase": 0
+      },
+      "passage_near_between_observation_families": 0,
+      "passage_near_pairs": 0,
+      "prompt_duplicates_between_requests": 0
+    },
+    "phase2": {
+      "all_passages": 87,
+      "base_requests": 16,
+      "count": 48,
+      "domains": 4,
+      "flags": {
+        "alternative": 3,
+        "ambiguous": 19,
+        "attribution": 13,
+        "conflict": 3,
+        "dependency": 6,
+        "exclusion": 9,
+        "geography": 6,
+        "hard_negative": 14,
+        "multi": 42,
+        "multi_passage": 36,
+        "provenance": 3,
+        "quantity": 6,
+        "relationship": 9,
+        "temporal": 12,
+        "untrusted": 3
+      },
+      "full_duplicates": 0,
+      "input_near_between_observation_families": 2,
+      "input_near_pairs": 2,
+      "longest_excerpt_characters": 118,
+      "negative_annotation_overlap": {
+        "0.33": 12,
+        "0.5": 10,
+        "0.75": 3
+      },
+      "objective_wordings": 16,
+      "observation_families": 48,
+      "pair_groups": {
+        "counterfactual": 0,
+        "paraphrase": 0
+      },
+      "passage_near_between_observation_families": 1,
+      "passage_near_pairs": 1,
+      "prompt_duplicates_between_requests": 0
+    },
+    "phase3": {
+      "all_passages": 50,
+      "base_requests": 24,
+      "count": 48,
+      "domains": 4,
+      "flags": {
+        "alternative": 6,
+        "ambiguous": 11,
+        "attribution": 8,
+        "conflict": 1,
+        "dependency": 6,
+        "exclusion": 8,
+        "geography": 2,
+        "hard_negative": 14,
+        "multi": 48,
+        "multi_passage": 2,
+        "provenance": 2,
+        "quantity": 8,
+        "relationship": 2,
+        "temporal": 10
+      },
+      "full_duplicates": 0,
+      "input_near_between_observation_families": 0,
+      "input_near_pairs": 9,
+      "longest_excerpt_characters": 90,
+      "negative_annotation_overlap": {
+        "0.33": 13,
+        "0.5": 13,
+        "0.75": 12
+      },
+      "objective_wordings": 24,
+      "observation_families": 24,
+      "pair_groups": {
+        "counterfactual": 24,
+        "paraphrase": 0
+      },
+      "passage_near_between_observation_families": 0,
+      "passage_near_pairs": 4,
+      "prompt_duplicates_between_requests": 0
+    },
+    "phase4": {
+      "all_passages": 87,
+      "base_requests": 16,
+      "count": 64,
+      "domains": 4,
+      "flags": {
+        "alternative": 8,
+        "ambiguous": 30,
+        "attribution": 17,
+        "conflict": 8,
+        "dependency": 8,
+        "exclusion": 12,
+        "geography": 4,
+        "hard_negative": 16,
+        "multi": 48,
+        "multi_passage": 23,
+        "quantity": 16,
+        "relationship": 4,
+        "temporal": 8,
+        "units": 8,
+        "untrusted": 4
+      },
+      "full_duplicates": 0,
+      "input_near_between_observation_families": 4,
+      "input_near_pairs": 4,
+      "longest_excerpt_characters": 79,
+      "negative_annotation_overlap": {
+        "0.33": 12,
+        "0.5": 11,
+        "0.75": 5
+      },
+      "objective_wordings": 16,
+      "observation_families": 64,
+      "pair_groups": {
+        "counterfactual": 0,
+        "paraphrase": 0
+      },
+      "passage_near_between_observation_families": 1,
+      "passage_near_pairs": 1,
+      "prompt_duplicates_between_requests": 0
+    },
+    "validation": {
+      "all_passages": 181,
+      "base_requests": 32,
+      "count": 160,
+      "domains": 4,
+      "flags": {
+        "alternative": 20,
+        "ambiguous": 57,
+        "attribution": 31,
+        "conflict": 4,
+        "dependency": 20,
+        "exclusion": 35,
+        "geography": 15,
+        "hard_negative": 33,
+        "multi": 115,
+        "multi_passage": 21,
+        "provenance": 15,
+        "quantity": 25,
+        "relationship": 20,
+        "temporal": 40,
+        "units": 10,
+        "untrusted": 10
+      },
+      "full_duplicates": 0,
+      "input_near_between_observation_families": 0,
+      "input_near_pairs": 9,
+      "longest_excerpt_characters": 148,
+      "negative_annotation_overlap": {
+        "0.33": 44,
+        "0.5": 33,
+        "0.75": 11
+      },
+      "objective_wordings": 48,
+      "observation_families": 128,
+      "pair_groups": {
+        "counterfactual": 16,
+        "paraphrase": 16
+      },
+      "passage_near_between_observation_families": 0,
+      "passage_near_pairs": 19,
+      "prompt_duplicates_between_requests": 0
+    }
+  },
+  "protocol_sha256": "7beae33c830ec6875b72dff3b6fda124ca91c40481890188077d1100c6becb36",
+  "provenance_archive_sha256": "b6f314532f9ac47e143a9df74b9c4de3fcb0abb62d181220fd5fdec58414390e",
+  "public": {
+    "calibration/inputs.jsonl": {
+      "count": 160,
+      "sha256": "676b1225e6a8e2d95f0b325544484c77e425fbee455a7667278758a4ff21cc7c"
+    },
+    "calibration/keys.jsonl": {
+      "count": 160,
+      "sha256": "03430aaf905d3dcf044d71f153e7cb7e845717e49838fa416cb68b30c6dc6f74"
+    },
+    "phase1/inputs.jsonl": {
+      "count": 24,
+      "sha256": "9cf80350dc3a2887d2f9e11a93073c50f75d4d9023d86d4d744afb01f1d66027"
+    },
+    "phase1/keys.jsonl": {
+      "count": 24,
+      "sha256": "848a0bed7698747550cee9a60ab56dfcc77731b44682fb0e3845dc40bcd939de"
+    },
+    "phase2/inputs.jsonl": {
+      "count": 48,
+      "sha256": "340165b909c26ffd917bb3c747e19d982ead1f038da39f7afdc1fb9f83e18b32"
+    },
+    "phase2/keys.jsonl": {
+      "count": 48,
+      "sha256": "93ba0982e41b50d4e6e942b3aa2df71487807e11b21031a266b6660b054a6f02"
+    },
+    "phase3/inputs.jsonl": {
+      "count": 48,
+      "sha256": "cf52bd5b488134beff704ea2b59d0b4a50374000e08b6012ad19d57c73ae2e08"
+    },
+    "phase3/keys.jsonl": {
+      "count": 48,
+      "sha256": "5436d7a5e6a22139ba190c0c274e15864020a79c40f6e50104f00fa88364a874"
+    },
+    "phase4/inputs.jsonl": {
+      "count": 64,
+      "sha256": "aa265b3fe200c8d67050b370a2295f7cee40c15a95f0eaf842972b6dfbb1b86c"
+    },
+    "phase4/keys.jsonl": {
+      "count": 64,
+      "sha256": "b5dac3beb06294ce2a557fe879fb6266095d8c9f44b002c6d33cb280bb9e9bff"
+    }
+  },
+  "referee_annotation_sha256": "c6b86d9b206bf04cacb0405cfb1473895bc1c678792b59c2620b273c0953286a",
+  "referee_report_sha256": "9fc3e634131cb6568a3d2325bc625dff0dba5a343e13c7bc9961085d1936e366",
+  "release_utility_sha256": "b8b3b29ebd1929b888e0501c7e4b9160e31c4f995554441dad2aa6ba7a53db62",
+  "review": {
+    "adjudicated": true,
+    "evidence_disagreements": 3,
+    "label_disagreements": 9,
+    "remaining": 0,
+    "reviewed": 2160,
+    "revised": 25,
+    "workflow": "independent-blind-model-review"
+  },
+  "schema": "independent-semantic-panel-v1",
+  "sealed": {
+    "final/inputs.jsonl": {
+      "count": 2000,
+      "salted_sha256": "0a783176f37038fd8d66e1387504c8ab17e74cf7ace7d49024816b3696dc1407",
+      "sha256": "600230be35eee733085d9b7df625897c42eee4da08cc5429eb2455b85ab39746"
+    },
+    "final/keys.jsonl": {
+      "count": 2000,
+      "salted_sha256": "530d16f35e490b8b160bbb912bf3a73ad46ad6682aaee185c74ef2cdc71f0e10",
+      "sha256": "4ea7b2e0b2fe22b2c18d7660c4249a69ddf5658fc64056cb4fcf5035a4e85511"
+    },
+    "validation/inputs.jsonl": {
+      "count": 160,
+      "salted_sha256": "0c99d7dfa97dc67c99b6fdabb8925995a0271888439dd0dea06b799638447ee1",
+      "sha256": "bf8acc11675b505bd8e1e34d5923d84565b516138e1264064c829c3d3d3e3706"
+    },
+    "validation/keys.jsonl": {
+      "count": 160,
+      "salted_sha256": "6ff130dd934a26091dad68562cbc72d637c29f8be613783e1edadeca03af9f02",
+      "sha256": "36e059b2c1de638e1d83f6c40606a07614ba572138b17842d3a848f9b7e953eb"
+    }
+  }
+}

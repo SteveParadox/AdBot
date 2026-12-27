@@ -1,0 +1,23 @@
+{
+  "purpose": "Interim phase 1 independent grammar control. No tuning or acceptance use.",
+  "sha256": {
+    "backend/app/agent/adaptive/__init__.py": "6f9eb87d879424df0223a558e66d29035c3b565843a0d40cab76190b2942ead6",
+    "backend/app/agent/adaptive/contract.py": "bb07744cdb9aed69cefce5b9d8ed48bd20d8b364beeef0691e9a8726d82e6a15",
+    "backend/app/agent/adaptive/language.py": "c86ac740f0abdefac92123c4fd2037f94b8f052dc441a520b726ae22a15da84e",
+    "backend/app/agent/adaptive/logic.py": "57505e1ff480cfb8198c5bd8db8087e6c1263e3ba93680ea98ab3c1c4b957eab",
+    "backend/app/agent/adaptive/parts.json": "1267415097fecddc1467627e7aec1de105c9f4ad0482cc9122020024fdd8c130",
+    "backend/app/agent/adaptive/quantities.py": "3f84733919ca34cb7e287232f1541ab1ad069feae310f902157cc531cf7fd024",
+    "backend/app/agent/adaptive/requirements.py": "a0a05382a8806901f6ef002ad9edc041f94111c7002de80e84d61f172e41d74e",
+    "backend/app/agent/adaptive/syntax.json": "2183328cef3d9c56fa112c7d4b7dd07138fd3b5870a5cf60287376f4c763eccd",
+    "backend/app/agent/adaptive/syntax.py": "53ffa6caa875457e0a8df75b53d0c6f73c3c6611298f13d3052e997e3110704f",
+    "scripts/adbot_gym4/adaptive/fit_syntax.py": "9e2b9d627710daa3aa931825944fe5327096ce8c2cdde97e9800e8034dad89e9",
+    "scripts/adbot_gym4/adaptive/grade.py": "676ec2946a0f0e5e0f387789c309d66d142d4b41ffd3aed054a33ed6b2786251",
+    "scripts/adbot_gym4/adaptive/scope.py": "0a430009225dfc6220ff6651b66fc9fffc910c755411a8a5ce37569fd229f154",
+    "scripts/adbot_gym4/adaptive/reading_quality.py": "737b39377295073aff5195b3404b7bbde8d49c6c97bbebd4e70a3fa3bdb4ec1f",
+    "scripts/adbot_gym4/adaptive/syntax/train/requests.txt": "b8baad3d91b6d344b9246f1e29f7aade9eb8cc39bb6263ea6cf4f77e2cee249a",
+    "scripts/adbot_gym4/adaptive/syntax/requirements-train.txt": "dab15463c8fbc88c3beffe129182472ea6f227df8c63310336368ff73025ec06"
+  },
+  "utc": "2026-12-27T12:57:52.733447+00:00",
+  "validation_sha256": "89166f42a46bbbc14ad0a77035b536fd018dad3b516243b20c5097f6ec607333",
+  "metrics": "Per-role exact literal spans and characters, joint exact, errors, clarification, missing or duplicate target, correct directions on disputed roles"
+}
