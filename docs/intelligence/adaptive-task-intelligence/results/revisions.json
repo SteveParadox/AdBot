@@ -1,0 +1,178 @@
+[
+  {
+    "base": "main",
+    "base_sha": "ff02191853056399a96a5e8b033ed2bd6a4c2821",
+    "draft": false,
+    "head": "feature/objective-driven-classification",
+    "head_sha": "ef2bbc8d83de8e76cb912657e1586ba64bee4df0",
+    "merged": false,
+    "number": 40,
+    "state": "open",
+    "title": "Classify catalog records from the user’s objective and observed evidence"
+  },
+  {
+    "base": "feature/objective-driven-classification",
+    "base_sha": "45b28065f701af4d9eb592a4153b4f12e2a0caa3",
+    "draft": true,
+    "head": "feature/offline-generalization-evidence",
+    "head_sha": "1fecd61f5df69a8c1fd76c034fffd0c7de750781",
+    "merged": false,
+    "number": 42,
+    "state": "open",
+    "title": "Record offline classification experiments and independent transfer failures"
+  },
+  {
+    "base": "main",
+    "base_sha": "037d7f37781b2b7fd56c224950f774dfc787840e",
+    "draft": false,
+    "head": "feature/stage-4-reliability",
+    "head_sha": "a18be576ec83f3f516a0ec5fe22a217ed84c4226",
+    "merged": true,
+    "number": 50,
+    "state": "closed",
+    "title": "Harden Stage 4 evidence, authorization, provider accounting and export recovery"
+  },
+  {
+    "base": "main",
+    "base_sha": "bc84d6b493b7df92963407c6fea0fc899c0dbbfe",
+    "draft": false,
+    "head": "feature/stage-4-verification-followup",
+    "head_sha": "24ee66659ab51a32f054044205fe74dda47611c4",
+    "merged": true,
+    "number": 51,
+    "state": "closed",
+    "title": "Archive Stage 4 reliability comparisons and independent reviews"
+  },
+  {
+    "base": "main",
+    "base_sha": "5ee0482defc06afb49f02cff74752d89fd4be049",
+    "draft": false,
+    "head": "feature/terminal-authority",
+    "head_sha": "101eb8310a93a1e9962b791c0866136ec448200e",
+    "merged": true,
+    "number": 52,
+    "state": "closed",
+    "title": "Retain pre-dispatch authorization blockers and validate effect receipts"
+  },
+  {
+    "base": "feature/objective-driven-classification",
+    "base_sha": "ef2bbc8d83de8e76cb912657e1586ba64bee4df0",
+    "draft": true,
+    "head": "feature/offline-reference-scope",
+    "head_sha": "b598c35ac03040a33c57f0589686852095d6dac2",
+    "merged": false,
+    "number": 53,
+    "state": "open",
+    "title": "Evaluate offline evidence attribution and unresolved property disputes"
+  },
+  {
+    "base": "feature/offline-generalization-evidence",
+    "base_sha": "1fecd61f5df69a8c1fd76c034fffd0c7de750781",
+    "draft": true,
+    "head": "feature/offline-transfer-experiments",
+    "head_sha": "ffda589da8e6f9dc9c1a1e76b635940998506355",
+    "merged": false,
+    "number": 54,
+    "state": "open",
+    "title": "Compare offline semantic transfer, calibration and abstention costs"
+  },
+  {
+    "base": "main",
+    "base_sha": "521a04396a581d0d2e9f51d0de964e79a43f0384",
+    "draft": false,
+    "head": "feature/verified-event-ownership",
+    "head_sha": "cb8428905546b17612163603ab5793e4c5df168b",
+    "merged": true,
+    "number": 55,
+    "state": "closed",
+    "title": "Verify temporal claims against the requested event, owner and precision"
+  },
+  {
+    "base": "main",
+    "base_sha": "d4f389dfdf382f9a0885b1f038532a514f95eddb",
+    "draft": false,
+    "head": "feature/observed-source-redirect",
+    "head_sha": "ce9a7362eb8851e66a1f1852738d65482ff80e48",
+    "merged": true,
+    "number": 56,
+    "state": "closed",
+    "title": "Verify named-source redirects against the observed visit and rendered subject"
+  },
+  {
+    "base": "main",
+    "base_sha": "d220ae496b08caec27e71e132cb979ae23c44f4c",
+    "draft": false,
+    "head": "feature/preserve-observed-outcomes",
+    "head_sha": "20247ed2279c0393d587a6d71ce1d5b4db1ac7c1",
+    "merged": true,
+    "number": 57,
+    "state": "closed",
+    "title": "Commit research observations with action receipts and preserve uncertain outcomes"
+  },
+  {
+    "base": "main",
+    "base_sha": "6640a8905e347c0e5189152f02639b793a8cb273",
+    "draft": false,
+    "head": "feature/claim-review-recovery",
+    "head_sha": "ebe3c7203dce4155c992e256deae5ca6db17a766",
+    "merged": true,
+    "number": 58,
+    "state": "closed",
+    "title": "Recheck grouped literal citations and preserve independently reviewed partial evidence"
+  },
+  {
+    "base": "main",
+    "base_sha": "243580177211d2e772a3611752c895f769e77901",
+    "draft": false,
+    "head": "feature/verified-standalone-measurements",
+    "head_sha": "a9c537b313136e9727b472b85250595331f027fb",
+    "merged": true,
+    "number": 59,
+    "state": "closed",
+    "title": "Verify a physical field against the latest standalone document"
+  },
+  {
+    "base": "main",
+    "base_sha": "f5a1c1b817c1cbda72b7f6d9f6c43b42e888a389",
+    "draft": false,
+    "head": "feature/verified-objective-progress",
+    "head_sha": "b7fb7decde9dd0032e11d689fbad720229c1c2ef",
+    "merged": true,
+    "number": 60,
+    "state": "closed",
+    "title": "Verify objective branches, recover missing evidence and prioritize verified routes"
+  },
+  {
+    "base": "feature/verified-objective-progress",
+    "base_sha": "82d6745b296286284bc2d41c40cde18b3bf46fcd",
+    "draft": true,
+    "head": "feature/targeted-autonomy",
+    "head_sha": "9cb80469a568b10f4d5afb149be0debf42b88447",
+    "merged": false,
+    "number": 61,
+    "state": "open",
+    "title": "Evaluate asset-free context, negation and calibrated directory membership"
+  },
+  {
+    "base": "main",
+    "base_sha": "f59cdf3ba6bd71792080c83c6219ed299bcbaf94",
+    "draft": true,
+    "head": "feature/research-driven-semantic-generalisation",
+    "head_sha": "78030c46d6e5fe96eed39d41d579b6e0eceac12e",
+    "merged": false,
+    "number": 62,
+    "state": "open",
+    "title": "Bind scoped inventory decisions to observed evidence and verify completion"
+  },
+  {
+    "base": "feature/research-driven-semantic-generalisation",
+    "base_sha": "78030c46d6e5fe96eed39d41d579b6e0eceac12e",
+    "draft": true,
+    "head": "feature/semantic-generalisation-evaluation",
+    "head_sha": "e650946e0a52af4241e936ace97138d278858a05",
+    "merged": false,
+    "number": 63,
+    "state": "open",
+    "title": "Evaluate semantic transfer, review ranking and local CPU inference"
+  }
+]

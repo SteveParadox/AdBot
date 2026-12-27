@@ -1,0 +1,236 @@
+{
+  "archive_sha256": "fac25ec5c7eb90e57417379331dd25a4a56f943de22f1c9232b7beb2b6673417",
+  "public": {
+    "development/inputs.jsonl": {
+      "count": 8,
+      "sha256": "96a4e977d6133095f0473969e45b10ba6a46c121bb0eea40aedd6cb620557291"
+    },
+    "development/keys.jsonl": {
+      "count": 8,
+      "sha256": "a233a986f846fb03b958b105240cbee534e4cf3ad891b4f1829aebc29eae9c8f"
+    },
+    "smoke/inputs.jsonl": {
+      "count": 1,
+      "sha256": "36be7e963c4fc6b587ab95cbfd876e5295c720bb60f3cce24da50e706e389064"
+    },
+    "smoke/keys.jsonl": {
+      "count": 1,
+      "sha256": "4fbe4611f14971c92af824b5adffce5918efb6a67ca70f8a8dd05c0930a647af"
+    }
+  },
+  "release_script_sha256": "c8f7d46097ebca97302a010d74e2a1696c8018a6c20742789b99b3151fc1a0f2",
+  "sealed": {
+    "final/inputs.jsonl": {
+      "count": 112,
+      "salted_sha256": "e9e46cc974008618484984d7cac4e6505b5d9b6126c978aa183a4a29861489ad",
+      "sha256": "e4d5ca6f8057b00ca8decd56741adcc2de4fac756867fc14fecc1b93abf7000d"
+    },
+    "final/keys.jsonl": {
+      "count": 112,
+      "salted_sha256": "7d1bec78541badf011ed0ad96c6b628db2d58bfa93eacd5690eb3dd5b18b5b1a",
+      "sha256": "ff6027e9167c60227ca8a46f10f35fd93ddd3863e47ea6cb4359fba70c889f3d"
+    },
+    "supplemental/inputs.jsonl": {
+      "count": 26,
+      "salted_sha256": "c94043cf589a6690f28c40f8e5fc0b48355b198a08e20886f9e4ca0def3bf51b",
+      "sha256": "75e9d789d5f9664e52030a9ec786c82e40a9a6a8d7adbc97361bba07cb06a090"
+    },
+    "supplemental/keys.jsonl": {
+      "count": 26,
+      "salted_sha256": "289deb426c10fe47eabc9bd546de4b38fb8a74147e41d7559aadb012b0b48ac2",
+      "sha256": "536cf57533dc21317713b0cbb286e829733222f22b62809cb7201b4118e89513"
+    }
+  },
+  "statistics": {
+    "development": {
+      "complete": 6,
+      "distinct_names": 32,
+      "excluded": 13,
+      "fields": 3,
+      "layouts": 3,
+      "long": 2,
+      "long_complete": 2,
+      "long_partial": 0,
+      "match": 17,
+      "multi": 4,
+      "n": 8,
+      "narrow_topics": 8,
+      "near_objectives": {
+        "ge_50": 0,
+        "ge_80": 0,
+        "maximum": 0.0,
+        "pairs": 28
+      },
+      "objectives": 8,
+      "pages_required": 21,
+      "partial": 2,
+      "profiles": 32,
+      "recovery": 1,
+      "unresolved": 2,
+      "untrusted": 2
+    },
+    "final": {
+      "complete": 84,
+      "distinct_names": 531,
+      "excluded": 258,
+      "fields": 64,
+      "layouts": 12,
+      "long": 56,
+      "long_complete": 42,
+      "long_partial": 14,
+      "match": 245,
+      "multi": 88,
+      "n": 112,
+      "narrow_topics": 112,
+      "near_objectives": {
+        "ge_50": 0,
+        "ge_80": 0,
+        "maximum": 0.1739,
+        "pairs": 6216
+      },
+      "objectives": 112,
+      "pages_required": 409,
+      "partial": 28,
+      "profiles": 531,
+      "recovery": 14,
+      "unresolved": 28,
+      "untrusted": 14
+    },
+    "overlap": {
+      "final_supplemental": {
+        "ids": 0,
+        "layouts": 11,
+        "names": 124,
+        "narrow_topics": 26,
+        "near_objectives": {
+          "ge_50": 14,
+          "ge_80": 14,
+          "maximum": 1.0,
+          "pairs": 2912
+        },
+        "objectives": 14,
+        "pages": 133,
+        "three_word_prefixes": 15
+      },
+      "public_final": {
+        "ids": 0,
+        "layouts": 3,
+        "names": 0,
+        "narrow_topics": 0,
+        "near_objectives": {
+          "ge_50": 0,
+          "ge_80": 0,
+          "maximum": 0.0556,
+          "pairs": 1008
+        },
+        "objectives": 0,
+        "pages": 0,
+        "three_word_prefixes": 1
+      },
+      "public_supplemental": {
+        "ids": 0,
+        "layouts": 3,
+        "names": 0,
+        "narrow_topics": 0,
+        "near_objectives": {
+          "ge_50": 0,
+          "ge_80": 0,
+          "maximum": 0.0278,
+          "pairs": 234
+        },
+        "objectives": 0,
+        "pages": 0,
+        "three_word_prefixes": 1
+      },
+      "smoke_development": {
+        "ids": 0,
+        "layouts": 1,
+        "names": 0,
+        "narrow_topics": 0,
+        "near_objectives": {
+          "ge_50": 0,
+          "ge_80": 0,
+          "maximum": 0.0,
+          "pairs": 8
+        },
+        "objectives": 0,
+        "pages": 0,
+        "three_word_prefixes": 0
+      }
+    },
+    "primary_cohort_sizes": [
+      2,
+      3,
+      5,
+      5,
+      5,
+      6,
+      6,
+      6,
+      6,
+      7,
+      8,
+      8,
+      9,
+      9,
+      9,
+      9,
+      9
+    ],
+    "smoke": {
+      "complete": 1,
+      "distinct_names": 2,
+      "excluded": 1,
+      "fields": 0,
+      "layouts": 1,
+      "long": 0,
+      "long_complete": 0,
+      "long_partial": 0,
+      "match": 1,
+      "multi": 0,
+      "n": 1,
+      "narrow_topics": 1,
+      "near_objectives": {
+        "ge_50": 0,
+        "ge_80": 0,
+        "maximum": 0,
+        "pairs": 0
+      },
+      "objectives": 1,
+      "pages_required": 1,
+      "partial": 0,
+      "profiles": 2,
+      "recovery": 0,
+      "unresolved": 0,
+      "untrusted": 0
+    },
+    "supplemental": {
+      "complete": 25,
+      "distinct_names": 124,
+      "excluded": 66,
+      "fields": 18,
+      "layouts": 11,
+      "long": 12,
+      "long_complete": 12,
+      "long_partial": 0,
+      "match": 57,
+      "multi": 22,
+      "n": 26,
+      "narrow_topics": 26,
+      "near_objectives": {
+        "ge_50": 0,
+        "ge_80": 0,
+        "maximum": 0.0,
+        "pairs": 325
+      },
+      "objectives": 26,
+      "pages_required": 89,
+      "partial": 1,
+      "profiles": 124,
+      "recovery": 3,
+      "unresolved": 1,
+      "untrusted": 3
+    }
+  },
+  "version": "adaptive-workflow-v1"
+}

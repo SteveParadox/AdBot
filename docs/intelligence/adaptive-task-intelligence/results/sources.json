@@ -1,0 +1,395 @@
+{
+  "as_of": "2026-12-27",
+  "description": "Revisions, SHA-256 of review materials fetched and Stanza metadata. File inclusion records the source sample, without implying full-file or suite execution. Upstream arXiv PDFs may change.",
+  "repositories": [
+    {
+      "repository": "OWASP/CheatSheetSeries",
+      "git_sha": "63bf7898cb76772a3ea491ee2841d9c12ce38c76",
+      "archived": false,
+      "sha256": {
+        "LICENSE.md": "2b47ecdd5078e948395bc5980226933854228ff688f10d1dd059208be4956084",
+        "cheatsheets/AI_Agent_Security_Cheat_Sheet.md": "afca9dff81a91bf85522422afe5440dd713e15111ab459cfa40fb8fe78717466",
+        "cheatsheets/Transaction_Authorization_Cheat_Sheet.md": "27d1895544522c0185f2d5b91adf45b7d946f015d69b37b1e4d135254752a828"
+      }
+    },
+    {
+      "repository": "microsoft/DeBERTa",
+      "git_sha": "4d7fe0bd4fb3c7d4f4005a7cafabde9800372098",
+      "archived": false,
+      "sha256": {
+        "DeBERTa/apps/models/sequence_classification.py": "f16fe5d12ac81de0cf6ed44ad3c62547c4470227bb84e57ba6b88c1d2311cd5d",
+        "LICENSE": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383",
+        "experiments/language_model/rtd_xsmall.json": "daeb998c0ccebd4b779437af46b3a8ec99be705dfc0b8071a5bce03a50d4a291"
+      }
+    },
+    {
+      "repository": "facebookresearch/GradientEpisodicMemory",
+      "git_sha": "34c6b8e9a0607db7567301c48b727430d20bee7e",
+      "archived": true,
+      "sha256": {
+        "LICENSE": "336255dc30193e8e15d689d9481bb05673d89055718f3a96923a7ffb99adbbaf",
+        "metrics/metrics.py": "a10b1b836bff281432e031b1b15f930d0fba0daf102b57f59a4abb4057374cc5",
+        "model/gem.py": "578d2b53d6ed2fcb3f396631e7a7308538cd3ad2fd0629bf5b476b7b75bb99d3"
+      }
+    },
+    {
+      "repository": "lm-sys/RouteLLM",
+      "git_sha": "0b64fdafe049e596a3f5657c219329f24af24198",
+      "archived": false,
+      "sha256": {
+        "LICENSE": "43070e2d4e532684de521b885f385d0841030efa2b1a20bafb76133a5e1379c1",
+        "pyproject.toml": "24970a1b800f0d7ac545a675f9033da1e31c3e6aba288268241f9c43dd0c63cf",
+        "routellm/evals/evaluate.py": "948b9aea674a3a43919505aa1dae1f528ddf98e487da2067cef22bd371f46d52",
+        "routellm/routers/matrix_factorization/model.py": "81072b840e6dd389888e9f7a7198342693beab37b06aeab690083d67663da7ba",
+        "routellm/routers/routers.py": "2393da77f9049970f57dd6d8eada3cc68e99506b2a547e7662e7d2d56b5065b8"
+      }
+    },
+    {
+      "repository": "UniversalDependencies/UD_English-EWT",
+      "git_sha": "491be069d36e378f67c29f183699eea88308ea42",
+      "archived": false,
+      "sha256": {
+        "LICENSE.txt": "b3d1b0f4c6ae151f7eb78738f46ebd5ee140f8a7f76501ba26af123140d35ae7",
+        "README.md": "4827131e4a0653951a4a0bb8c32c28c5ddf76b1c7d04a9a5f317b641fa32f032"
+      }
+    },
+    {
+      "repository": "microsoft/agent-framework",
+      "git_sha": "e643cf85e1feca440ffecc48569489da0855e018",
+      "archived": false,
+      "sha256": {
+        "LICENSE": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383",
+        "python/packages/core/agent_framework/_workflows/_checkpoint.py": "6bab6ac69d9aed0e080f0a835fc61eecd668a8e8c2db95d858ad4e661dd5d1c8",
+        "python/packages/core/tests/workflow/test_checkpoint_validation.py": "d819491d0629645838938735655455a483f59dc4f7edc009629a2e5fd7b50e4a"
+      }
+    },
+    {
+      "repository": "facebookresearch/anli",
+      "git_sha": "b5ce27af54a53bd495af7260fdc485000eed15f8",
+      "archived": true,
+      "sha256": {
+        "LICENSE": "82656a050544ab820c9aa7b61433f5181f8e80cacd042377140962a3e3eb5721",
+        "mds/verifier_labels.md": "757e5371a33908374ed5c150eb6ab3c017a4ec30803a1816b22bd9f89fabd1d0",
+        "src/nli/training.py": "98f7cf8ed2d2cfb73f15471a3f3cc0634d14f3618848a3f5268ec2fd930c28cf"
+      }
+    },
+    {
+      "repository": "microsoft/autogen",
+      "git_sha": "8390985108cb1e3881f5f7297765758d8ad2540c",
+      "archived": true,
+      "sha256": {
+        "LICENSE": "7e7170e3cebf88a9f60c7b8421418323c09304da1af4d5e90f4da1dc1c8a2661",
+        "LICENSE-CODE": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383",
+        "README.md": "60fa90168565070a61b0f28296ff590bd6853da2477141f5ed0775007c20d7f2",
+        "python/packages/autogen-agentchat/pyproject.toml": "5ac2695523f388001f9d55c0f5cdf011c46871f9bb5560179bd851bbfadc8b79",
+        "python/packages/autogen-agentchat/src/autogen_agentchat/conditions/_terminations.py": "cd9c0da75906da1728432fc96ae0566591dfb180524d3fb585bfdb8ff0260f5d",
+        "python/packages/autogen-agentchat/src/autogen_agentchat/teams/_group_chat/_base_group_chat_manager.py": "73667dc739ab4b32660fba6e09c0d7f65e83ef6aae7f79fb45163709b519b266",
+        "python/packages/autogen-agentchat/tests/test_termination_condition.py": "5601af203d5a1f5e6a5bfa49e59cdd640bedebacbe2f07a940257b6d02302f0b"
+      }
+    },
+    {
+      "repository": "beir-cellar/beir",
+      "git_sha": "ef83d29307061c65d04b035b4f4e7c18bd8374af",
+      "archived": false,
+      "sha256": {
+        "LICENSE": "d4c454f2506fb94fd17f71498fd66177546a570676cbe85b48a64a9e98596794",
+        "NOTICE.txt": "b356f4e7cad7c2564c688253cb2bd5fe362a4e67dcd6e01896e99a415127da7b",
+        "beir/reranking/rerank.py": "a196123aa2b1c8c7818eedd34e48b137a7b1fe4495061a5988f82b8e113b9aa5",
+        "beir/retrieval/evaluation.py": "f346bd20f258e552895e438257e3cc91308b65e0b1ee6c09422e987084bc3bd0"
+      }
+    },
+    {
+      "repository": "marcotcr/checklist",
+      "git_sha": "4e6e5e33a26f30c20ed602b2050f6c73e123cc23",
+      "archived": false,
+      "sha256": {
+        "LICENSE": "a3705b886ca869d0b7c2c6e3ba7f301b63846cdcc729ee917d5d9fd9952cccde",
+        "checklist/expect.py": "3bc2aaf2690cff157d54ba8f3763bafb001267f9fba6f2280c721cc0505ea26d",
+        "checklist/test_types.py": "95c56200a1319abc6e23e49fb4c3d0665d0411917e14c2b89ff1a5f8d79fed77"
+      }
+    },
+    {
+      "repository": "cleanlab/cleanlab",
+      "git_sha": "750625747de1b26d8530954f51f0530bd0b51d3c",
+      "archived": false,
+      "sha256": {
+        "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+        "cleanlab/count.py": "1cb404a94d862f95f961687e0e3e2ec0df85d6eafc140bd3e8370533835d8c53",
+        "cleanlab/filter.py": "9c2a1d090710b06bec2944187fdd8ed21038b23f2739d7d6d176528c466dd929",
+        "cleanlab/multiannotator.py": "84888db886c969a9f5872475d4b9df3a269986df8371870a753e9ecf489bea82",
+        "cleanlab/rank.py": "3a76b231bd942a9922ee1fa7f92b57540fcea41f07c99211b2bae6979f2e793c",
+        "pyproject.toml": "1ff7767dd1af56837467c56078eac5377d030b845d7e48232d47aeadffd7294f",
+        "setup.py": "62aab42c5ec841307b029c901c67aaff5f174e0186edc4b50440488634778983",
+        "tests/test_filter_count.py": "adfe9113c7d579e6698caa7b860aa8f77f7f9263387a0b03fc0a438b5a36b758",
+        "tests/test_multiannotator.py": "fbb7330f4e97de12c7791bc79fd0177ea7db59dc508c382335d9b1fc74d69408"
+      }
+    },
+    {
+      "repository": "stanfordnlp/dspy",
+      "git_sha": "d6efe94560c759487afc4c7f746f3cd9ad74e128",
+      "archived": false,
+      "sha256": {
+        "LICENSE": "fc84421fcf968a696680dacf66ad53db769f699f557690127c5ccb3f6358cfdb",
+        "dspy/signatures/signature.py": "255dbed0035a2723e9101d3bf24c69c6703c3fce25c138ec515369fc39206089",
+        "dspy/teleprompt/bootstrap.py": "45946e67247573d6cc5f55f4afdf150d40d3993e2e85ca663d8967d3b82d29d1",
+        "dspy/teleprompt/gepa/gepa.py": "5f5f451c3871ebee092392fb15fe29c1bf6bbe885a184848eb82195e5a50be2a",
+        "dspy/teleprompt/mipro_optimizer_v2.py": "85b0ab4779f93ecc572620013e934aa3eb094bd60e32475c0a8009b4bae8c65f",
+        "pyproject.toml": "73296329b7709a6be23b5a6ca94617c9e057a66a85b1e3a5aec381625016e863",
+        "tests/teleprompt/test_bootstrap.py": "b1732d80f231a9dd3a42c8c7a1e074863ce1fea551d924dcd3bd63cbbe80e77d"
+      }
+    },
+    {
+      "repository": "clinicalml/human_ai_deferral",
+      "git_sha": "94c05bcdb6822009835fe051dc11a0a878f3e6f4",
+      "archived": false,
+      "sha256": {
+        "README.md": "805bab98d621821f8deb8e16a032b541274ecd4a4be9272e80aa5418ca93d247",
+        "baselines/lce_surrogate.py": "20c77b3794043742275eb8d302b62e464ef3438f2b457079f72b425616ef9b88",
+        "baselines/selective_prediction.py": "da47eb3abb2714b8e3d83e4854a6e6f38607bd5480d0979d9ac0e3a767661d8d",
+        "helpers/metrics.py": "3e9157adef0343738ff2c23e3d4e17bf4772ec975b05c2543d2eb8eeefb202ea"
+      }
+    },
+    {
+      "repository": "langchain-ai/langgraph",
+      "git_sha": "b792412387b682fae4e5468f39e197d6bafccd52",
+      "archived": false,
+      "sha256": {
+        "LICENSE": "d9bb52f2e3540d60ff50d8f0f5b6ba649b7fd346948c4c3d086c8afb120763c7",
+        "libs/checkpoint/langgraph/checkpoint/base/__init__.py": "8105921ccd472918b7709ecaff17d9ef9cf9d0cdbdd3b08dbf22267dfd449002",
+        "libs/langgraph/langgraph/pregel/_algo.py": "971060120e50a6f90321a0ddc6459a483e6b0dde3d8d724added2cb72050f992",
+        "libs/langgraph/langgraph/pregel/_loop.py": "f82b4d8bd4c9c44c433f674996ddd30f5fe8ab8db76e12b575aa7d921e96f357",
+        "libs/langgraph/langgraph/pregel/_retry.py": "41f0594ce3b74472d644a2d38fc5e19e8a047692774b9709308c2b3dbd42b5fd",
+        "libs/langgraph/langgraph/types.py": "e7faf2c419f5c86332d654aa968fbb5d74c61c9e153d285ab94e9a54d0222d2c",
+        "libs/langgraph/pyproject.toml": "8420fb00fcd9090d28afa73d0fca6fba3a83f6cca7dfd890584baa2c29bedab8",
+        "libs/langgraph/tests/test_interrupt_state.py": "ba43ff5bc9904bc2c8537eaa1ea493ef4167faa8681df61513b71b17cc4e3161",
+        "libs/langgraph/tests/test_retry.py": "5c61ba808f791668f40563477f33f519b0a4d8b3a3308f5b4a2122872525cb22"
+      }
+    },
+    {
+      "repository": "modAL-python/modAL",
+      "git_sha": "bba6f6fd00dbb862b1e09259b78caf6cffa2e755",
+      "archived": false,
+      "sha256": {
+        "LICENSE": "e9ad97986d03270bf7fdc39826ccfec4cc48357837500c8706a20157f2706c38",
+        "examples/ranked_batch_mode.py": "fa5e259c4b8f508fc924ff5d790fd914cf34352ae8bc9e536af46d92b6a4c22d",
+        "modAL/batch.py": "a30657c5215a637263ac7a4c5e5a5a5c64c3a98245a84d14857d507da4b32258",
+        "modAL/disagreement.py": "cbf80741568ea4d754eb6fb2d30c5320c7c243fe7888489f7084e22b8527b78a",
+        "modAL/models/base.py": "35883c2328a5246635ee63f10b54b4a974beb4f1e62ad8f1a35ef2a341996f94",
+        "modAL/models/learners.py": "94277213592f8ab0734c80cb1707eeda8f22588dc13ca9290e693ab8ac29da71",
+        "modAL/uncertainty.py": "b9ec6235c29e76199c5bbc5d39de51a32f0a4336201490b06f5cc3e732fe9c22",
+        "setup.py": "e0d9927947f10b10373a7e1fd854830ddeaf60c52158b8bf94e4af1d62b2f68b",
+        "tests/core_tests.py": "afea6b45b5febaf08bcf1f7b4e1ad0da3b804d8c9ed5dc2c22f3f9f5bd2fe8c7"
+      }
+    },
+    {
+      "repository": "openai/prm800k",
+      "git_sha": "7ecc794703b2877f63226f2477a49b34f9b25163",
+      "archived": true,
+      "sha256": {
+        "LICENSE": "22d61a2226e035da51c56149c3358c36d1f61716435866bc6e6fe0e54c7270db",
+        "README.md": "a721d8d35cd77c128352acb3378dd32c223a41b5d0f6ca2e8b85fb4bfe88b5fe",
+        "prm800k/eval/eval.py": "59501567f2e13bdafa6ad1f5dfc8caa9adff8f2a23385cd1bd0e2639405a7a2b",
+        "prm800k/grading/grader.py": "9e8bbb6f504ee0d8068e1eca031d78174f1c925cfec391996fdf45c21bb016a9"
+      }
+    },
+    {
+      "repository": "noahshinn/reflexion",
+      "git_sha": "218cf0ef1df84b05ce379dd4a8e47f17766733a0",
+      "archived": false,
+      "sha256": {
+        "LICENSE": "6e9db9e62fe5597c3f04a620136eadb7eb8e8f77ebb0e820f7098546fb8a08e6",
+        "alfworld_runs/alfworld_trial.py": "fd5ca08e13baed73d65d3c3b156ad4f1e82f94afc72444c53d45cbd208efc6a7",
+        "alfworld_runs/generate_reflections.py": "d7fbe4af7ff21ce9bc73ad2bcf16bf265682d1fb3554dc62985f3ada09997ef7",
+        "alfworld_runs/main.py": "847b7b5eb8a374f5a2220a7e371089ab71d8ecea1484eeab03e5acafded864e0"
+      }
+    },
+    {
+      "repository": "allenai/scifact",
+      "git_sha": "68b98a56d93e0f9da0d2aab4e6c3294699a0f72e",
+      "archived": false,
+      "sha256": {
+        "LICENSE.md": "56ee69bc639cbab8f0b2e4b67091ec5e9390aa99a1d65f0a35e4274686c9a806",
+        "verisci/evaluate/lib/metrics.py": "ffda621f72cf3f1c557cc88be1e02fdee49b3966f5892f9f08db49f1ed29200b",
+        "verisci/inference/label_prediction/transformer.py": "5dfa3f059268bc44512ffaf2889766db2ebd0f429602aebc8962d46c80933d63",
+        "verisci/inference/rationale_selection/transformer.py": "14c800eb054bde42715c07bb86542da8357fab100b11268329dfd134edb933b9"
+      }
+    },
+    {
+      "repository": "scikit-learn/scikit-learn",
+      "git_sha": "d7914e80432c3d0ae44911ab67b4aeb0e3c2d391",
+      "archived": false,
+      "sha256": {
+        "COPYING": "50d6a9d340f19ab355609917993114daf5f47e3161067bcf34955bbd05cd9cb0",
+        "pyproject.toml": "5d0808abba673c433e922a261782abf1af33f59a81cf7fc7d84e48db3ead9e9a",
+        "sklearn/calibration.py": "549de3126b7985b55762084d71dfb401bfd0a3d9480b299c4156df38b614063f",
+        "sklearn/linear_model/_logistic.py": "1344e980ed352cd0f575dc947e2e5b9dae4ca6ba23ee74e948aeeda09932455f",
+        "sklearn/model_selection/_split.py": "e2ec15353cae452919fb1d8c99d51c5d2f7718a67f3e62c44306985b23641560",
+        "sklearn/model_selection/tests/test_split.py": "8cb3361b394f66dbe21fabe43bdc930f0aea6808d190b9ca38f28f9af4b0cda5",
+        "sklearn/neighbors/_nearest_centroid.py": "c256c8f50274825c028b79ff11971d90b60211f47e53ce1c1aaf75ab8bd96e07",
+        "sklearn/tests/test_calibration.py": "6718b9885a275aa7c273b19920bef38e7cc64ca92534a1459fa64469c87bb8f0"
+      }
+    },
+    {
+      "repository": "madaan/self-refine",
+      "git_sha": "9a206d41e5d2d0c241bb441f41eeadb945afaa55",
+      "archived": false,
+      "sha256": {
+        "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+        "src/gsm/feedback.py": "ff5d7035147b92630f44f276f4531e2ec5ab4157089c057b7948889ecd9f0806",
+        "src/gsm/run.py": "7b381b420a2e7b5471def9c8893d22534b22a9260dc5c1225148a1efdac8c604"
+      }
+    },
+    {
+      "repository": "huggingface/sentence-transformers",
+      "git_sha": "127d1dea0ffe09097fcb08c57f71541c637e4e76",
+      "archived": false,
+      "sha256": {
+        "LICENSE": "624b030fd62b8b989dd502d5bb6322cbc0dbb524ab9c9708f32efe33d7275735",
+        "NOTICE.txt": "95f2f1af3516527c6d19d2ba6e0bec05140a6a360fcebb56dc48debae3253867",
+        "pyproject.toml": "d381c3cb9812127d24939b8fb29d117db4abddeeac02b8888b99c1d25df5e34a",
+        "sentence_transformers/cross_encoder/model.py": "f98bf3e25cc749e5044385bb23d074bccebb0a10bac07e8208d004357e05a340",
+        "sentence_transformers/sentence_transformer/evaluation/binary_classification.py": "d62b35fafe39d361553effb8c781474d0f44c4f633ad0d9c4779e6c89ecd98ee",
+        "sentence_transformers/util/hard_negatives.py": "3506a3fa5505aefdc53bffdcfbd3ada7f7007e79d31d6ca7857c2c8aad60855d",
+        "sentence_transformers/util/retrieval.py": "e7d52331f1ed675b5017846b7675cc131921e0e1b52f53c687d6c754df739993"
+      }
+    },
+    {
+      "repository": "explosion/spaCy",
+      "git_sha": "727aea115378008f8e890ee7a8ce0e43da5bbae6",
+      "archived": false,
+      "sha256": {
+        "LICENSE": "3f4378e67708fecacd3e27651c8bc0f977cf20789e19da0d81a2840e7cf573a2",
+        "setup.cfg": "338e37dc7b806f4c180df39c07faea858e1e4ae935b76a14c06fb7cb427cc283",
+        "spacy/pipeline/_parser_internals/arc_eager.pyx": "4ac0a984898c9828bbcc28b4258e8fab035e934c340c4b482716b84107a7b485",
+        "spacy/pipeline/dep_parser.pyx": "dd5dee573bbcef24a9339f3fe5c37055c7d211f5d066db0976f75f6fa4c3e1d8",
+        "spacy/pipeline/transition_parser.pyx": "ebbe70068cc581fd96a0dce57109eef51d65531cbf7d5c6bddbba004cc757134",
+        "spacy/tests/lang/en/test_parser.py": "228b75c7bc0bdb42e60cad60f78e7c46fab1086cc2fdc6a36726fd43004bbdb3",
+        "spacy/tests/parser/test_parse.py": "779881c6ae819614afb3df4d2d918ce3bf7784b62c6062f5e047ae0d794d1052"
+      }
+    },
+    {
+      "repository": "explosion/spacy-models",
+      "git_sha": "ca6f473afda3c4943d3919d3e39406c1b3f48b85",
+      "archived": false,
+      "sha256": {
+        "compatibility.json": "81e43801d65433264213a727da4a2125897a3f1f4a1ae0da7718aa7d2c3b0f9d",
+        "meta/en_core_web_sm-3.8.0.json": "62ca419ae6a35529f0f876b857b40ace9846e8c376d925b85cf2298b0e9577ee"
+      }
+    },
+    {
+      "repository": "stanfordnlp/stanfordnlp",
+      "git_sha": "62ef3f701fa5cf5e7987bf417b3ea83705b66118",
+      "archived": false,
+      "sha256": {
+        "LICENSE": "9e65adb49698e6f81223d81bae0ee00ac4ddf3cb8d429b85ef85e38b95ea8a50",
+        "README.md": "ab9e4661e066f6997a8107ec777097a1ce020dbb93ac64d295941baa3f1876e0",
+        "setup.py": "e983b2a06b27ea1ff5b0da737b37ff570d794f23d9f428c0bdfe1b692326cc8c"
+      }
+    },
+    {
+      "repository": "stanfordnlp/stanza",
+      "git_sha": "53d604d067c507837471354bbee16938585c164b",
+      "archived": false,
+      "sha256": {
+        "LICENSE": "9e65adb49698e6f81223d81bae0ee00ac4ddf3cb8d429b85ef85e38b95ea8a50",
+        "README.md": "a3c291f661a04bb52515fa0fc918f9d5eea1eb96d5e55cb58ca43b7b9e188f38",
+        "setup.py": "1fc51274ccdf820546aaa828fcccaef3bbef9d42085b44e1a7bdc61313914fab",
+        "stanza/models/common/doc.py": "5f40708c422e3c312ea6f2231d8c0eafc30cb643bcd1cc8927f8223b5e62e10d",
+        "stanza/models/depparse/model.py": "9d9789eef922b5a04899f153bd8573a7c849071792bfa28b99c07a8dc7bf9f68",
+        "stanza/models/depparse/trainer.py": "377a090069a79bceb03a45074d904c0a3a0d097ef2a6b7ead9e7bf4427afa996",
+        "stanza/pipeline/core.py": "b9cb1f01f731ad1c2ffa901a26e95966e54bd15eb21f8e6fdace22dad4a60d3b",
+        "stanza/pipeline/depparse_processor.py": "6b44465160f8ba63bea3f6889ccf9fe49d5aa93490abb1a6188c396f597088c0",
+        "stanza/resources/common.py": "2eadf6c4e9a1d884386dc5dd887a0a615791b22b6d7379930402e15edc5ce808",
+        "stanza/tests/pipeline/test_depparse.py": "1317f7822903b5656176e7fb419fcce9ddd2a641ff9b1a593a58e5d1007c11d3"
+      }
+    },
+    {
+      "repository": "stanfordnlp/stanza-resources",
+      "git_sha": "c5644ef16a92917aff46dd23aa940f8fa95fe6b9",
+      "archived": false,
+      "sha256": {
+        "resources_1.16.0.json": "04c1f6931eb31132ea67d340c6ae0cd1828f0943f0695d0b12318329b7904db2"
+      }
+    },
+    {
+      "repository": "gpleiss/temperature_scaling",
+      "git_sha": "ce1154ec7d5235eee046f28875c3dd8421f11d45",
+      "archived": false,
+      "sha256": {
+        "LICENSE": "2db8bc492d552f355e500205a8a31bf894fbbaee64356192130fdc327fd71dc3",
+        "temperature_scaling.py": "34efa1fc8da61dd216558cb12186a58e43f2a9bab1ce3e0e92ab60a3dae57ea8"
+      }
+    },
+    {
+      "repository": "DequanWang/tent",
+      "git_sha": "e9e926a668d85244c66a6d5c006efbd2b82e83e8",
+      "archived": true,
+      "sha256": {
+        "LICENSE": "c782f284d1caaab37e0022e826622f898b9527c5eec0eba3fa16c0d85f418df6",
+        "cifar10c.py": "33798feee14ee6ca928963a41b0162e9a30b03d22daf2cdf6fd5eeb9c046cf3a",
+        "requirements.txt": "74b8d3b4c43a0d08014597c27a24b2f4ec53d65d65b54416e59ee1974b0c6758",
+        "tent.py": "d854e1f65f741aa1632dfb55420ca1bcf5405c978bef890e45caad04980514c8"
+      }
+    },
+    {
+      "repository": "VowpalWabbit/vowpal_wabbit",
+      "git_sha": "00196b35f63bcb8a6d66966e2b4cf67d6a2bd335",
+      "archived": false,
+      "sha256": {
+        "LICENSE": "eac596b59b857ae64e91283840b4d278c8a6fca296cc8055f0ca82d0269272c9",
+        "vowpalwabbit/core/src/reductions/cb/cb_adf.cc": "7c33d1fe7fba1ae89439a3821aaa1948a87c1d1f90204c9e96f9bc06165518ae",
+        "vowpalwabbit/core/src/reductions/cb/cb_explore_adf_greedy.cc": "d20023feca2832c452751effd22a39c9998f545dbd255eb51753f683d9c2522b",
+        "vowpalwabbit/core/tests/cb_explore_adf_test.cc": "c45ca6c288571f8e926ac886b32cda55ab7a1bb6f27afd74c03609ef5ea6e7c6"
+      }
+    }
+  ],
+  "papers": {
+    "https://arxiv.org/pdf/1003.0146": "e98ae83073fd959e1e36bdb8bbe81e2e2b6e0a7767d147098fedddcf3deb9da0",
+    "https://arxiv.org/pdf/1503.02531": "74e6689115c539db499f9d6153edecb364059926fd45402454f8210442444c5a",
+    "https://arxiv.org/pdf/1705.08500": "91899dfcbc41553f571f7a491839733e4d16f81d82e9274278e8f06ffc42022b",
+    "https://arxiv.org/pdf/1706.04599": "cb654a65acb785ed4387d6c2db1301d065075dddc2d363676836a2f2a14bc50d",
+    "https://arxiv.org/pdf/1706.08840": "ddbc9c87d310b092b8621d47aeae1f97f4f664fd061e2406e944d0f9921cbb37",
+    "https://arxiv.org/pdf/1805.00979": "8de6d6a0ae0cb8209dd608c2bcfd9ab7e7cea679709ba6de48a609ac05c08918",
+    "https://arxiv.org/pdf/1906.03671": "d3901aa393acb598beed4a5432f52f080237e50ad443659a18e65b1b1f4ce176",
+    "https://arxiv.org/pdf/1908.10084": "92366d22fc0521350d6cbe0ad72bcee754f90e88181d7b4a8e2adb1e7e594fec",
+    "https://arxiv.org/pdf/1909.12434": "0997b9a4447cb079efd71bda36885956bfd303ab286cf9149a402294d5bfe890",
+    "https://arxiv.org/pdf/1910.14599": "f315a1d86bd7a88c4c384acdb8a76fb01f09fb50a10781f3045c71a5f992fe08",
+    "https://arxiv.org/pdf/1911.00068": "052ad95fb633d260461a04c7b86432d3dfe834a0d2b501a9cbcf6f69395345d7",
+    "https://arxiv.org/pdf/2003.07082": "f57cfc516e2cdf0a9a3ec0f689768393cafb0d2dc9feb17555993fe4ff497dc5",
+    "https://arxiv.org/pdf/2004.14974": "98306d0f9564be43d5828907e4d4ae13c6b96054b8ef4ec638363214fcb7bf24",
+    "https://arxiv.org/pdf/2005.04118": "357288dc12a905fa16cf5168e56957e37c5a5a253f30ca205cf3863c42a67a07",
+    "https://arxiv.org/pdf/2005.14165": "97fd272f1fdfc18677462d0292f5fbf26ca86b4d1b485c2dba03269b643a0e83",
+    "https://arxiv.org/pdf/2006.01862": "b38a2b5aaff66903346d46f70ed34a9ea72cc790641e6502db3147c8bd587a28",
+    "https://arxiv.org/pdf/2006.03654": "3d3d9c91ee5c9bb5795cbbd39479ff8f34e092a5d15ae899436f94a5be0df5ca",
+    "https://arxiv.org/pdf/2006.10726": "215223e9885dd7208cad9dbff2cf315f1cc96554fedc4660d0d2c4932364e5f7",
+    "https://arxiv.org/pdf/2101.06804": "2507fe260f51ca707b3b8bd623fae7250f3c4ccbd3a36e430ae71219b33544c4",
+    "https://arxiv.org/pdf/2104.08663": "1925755aeb627123d1a63c66f02e5aa2432f7e92751a02bea7c8c3b6bbb6ec33",
+    "https://arxiv.org/pdf/2210.06812": "1ada051944058b0ff928212b8f3d41e18281ef2168175cbeb2e776d3b0814748",
+    "https://arxiv.org/pdf/2301.06197": "26304ba1581c23b8e99f141a232345813134dcbd422a020515edfd2cff359ea2",
+    "https://arxiv.org/pdf/2301.11856": "7d6c254bc949f2366d99b1bdc40b6838463eda1f5d648667fa0acb370029bce4",
+    "https://arxiv.org/pdf/2303.11366": "6059b6f89fea9959bd3dab553fbb97756a3dfb1b15e3cbab2fbf3ab6664333bd",
+    "https://arxiv.org/pdf/2303.17651": "81e44592314d80218ad108d3490cd0b84ba5962fefd5c84819987afd77a57087",
+    "https://arxiv.org/pdf/2305.20050": "fbd170e2042c32950c3fe97d3a558d89e8a8dffaadc942e774ccb4b751abc123",
+    "https://arxiv.org/pdf/2308.08155": "fcf8b1acae6b1bd6f14c92463caa9726828bf998234ba9f10c2411087897c96b",
+    "https://arxiv.org/pdf/2310.01798": "15e1731e255ec6b217792a1e077926807da77e8e46b69e6c57dda30d67794761",
+    "https://arxiv.org/pdf/2310.03714": "5309836325c3a580b6c176242f49f21ca40e413b0acd514e74b67e16bb1b56bc",
+    "https://arxiv.org/pdf/2406.18665": "c9bc9c8171cab95bb3832cde8767c6b5e0925cd62930e51ddbd60d7cb2616741",
+    "https://www.jmlr.org/papers/volume12/pedregosa11a/pedregosa11a.pdf": "1c338a6b3c6c1dcafda3990a8098b8b50dd6c77616361396fb75f6822c6e0778"
+  },
+  "wheel": {
+    "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl": "1932429db727d4bff3deed6b34cfc05df17794f4a52eeb26cf8928f7c1a0fb85"
+  },
+  "metadata": {
+    "stanfordnlp/stanza-en": {
+      "revision": "8436d254696f0d75ab608667147bbf7748145e3f",
+      "bytes": {
+        "models/depparse/ewt_nocharlm.pt": 106178693,
+        "models/lemma/ewt_nocharlm.pt": 2220077,
+        "models/mwt/ewt.pt": 488725,
+        "models/pos/ewt_nocharlm.pt": 22914949,
+        "models/pretrain/conll17.pt": 106702441,
+        "models/tokenize/ewt_nocharlm.pt": 646015
+      }
+    }
+  }
+}

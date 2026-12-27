@@ -1,0 +1,12 @@
+{
+  "development": {
+    "count": 8,
+    "inputs": "96a4e977d6133095f0473969e45b10ba6a46c121bb0eea40aedd6cb620557291",
+    "keys": "a233a986f846fb03b958b105240cbee534e4cf3ad891b4f1829aebc29eae9c8f"
+  },
+  "smoke": {
+    "count": 1,
+    "inputs": "36be7e963c4fc6b587ab95cbfd876e5295c720bb60f3cce24da50e706e389064",
+    "keys": "4fbe4611f14971c92af824b5adffce5918efb6a67ca70f8a8dd05c0930a647af"
+  }
+}

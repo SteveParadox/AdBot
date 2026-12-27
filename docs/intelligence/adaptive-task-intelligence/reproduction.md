@@ -1,0 +1,82 @@
+# Reproduce the comparison locally
+
+Start with a clean checkout containing the draft. Run commands from its root. Use the repository's locked Python 3.12 and frontend environments, Playwright 1.56.0 with system dependencies and three installed engines, and the Gym4 [pinned Playwright image and runtime](../../../scripts/adbot_gym4/sandbox.py). All application tests use only loopback fixtures. Clear external provider settings, stored credentials and dotenv files. Never use a production database. Install dependencies and fetch Git objects separately before disconnecting. No model is needed for the smoke check.
+
+## Offline public smoke and historical references
+
+~~~bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r backend/requirements-dev.txt
+python -m playwright install chromium firefox webkit
+(cd frontend && npm ci)
+export RUN="$(mktemp -d)"
+G=scripts.adbot_gym4.adaptive
+python -m pytest -q scripts/adbot_gym4/adaptive/tests
+BASE=f59cdf3ba6bd71792080c83c6219ed299bcbaf94
+python -m "$G.trial" --public-local --split phase2 --arm A --revision "$BASE" --out "$RUN/a.json"
+python -m "$G.trial" --split phase2 --replay "$RUN/a.json"
+~~~
+
+This public smoke uses clean isolated processes and an archived app tree. Only run trusted code on the host. For the Docker variant remove `--public-local`. The original public comparisons need the separate references. The fetch steps below retrieve code only.
+
+~~~bash
+git fetch origin refs/pull/62/head refs/pull/63/head refs/pull/54/head
+git cat-file -e ffda589da8e6f9dc9c1a1e76b635940998506355^{commit}
+git worktree add --detach "$RUN/base" "$BASE"
+git worktree add --detach "$RUN/runtime" 78030c46d6e5fe96eed39d41d579b6e0eceac12e
+git worktree add --detach "$RUN/study" e650946e0a52af4241e936ace97138d278858a05
+python -m "$G.reference" "$RUN/ref" --base "$RUN/base" --comparator "$RUN/runtime" --study "$RUN/study"
+~~~
+
+Use the original SHA if a branch moves. The procedure runs Gym4 development and validation with replay and audit, all three accessible #63 panel comparisons, the Chromium worker, seven trace tasks per build, both extra public browser sets, all public component splits and the original paired Gym with its verifier. The #54 Git object is an archived dataset source. No branch is merged. `--collect-only` summarizes an already populated directory. Run in an empty directory for each trial. Timing digests naturally differ. The study's [weights and installation](https://github.com/SteveParadox/AdBot/blob/e650946e0a52af4241e936ace97138d278858a05/docs/intelligence/semantic-generalisation/model-selection.md) describe separate licensed assets for the optional prior refit. Use that isolated Python and its `PAIR_ASSETS` configuration.
+
+~~~bash
+(cd "$RUN/study" && bash scripts/adbot_gym4/generalisation/fit.sh "$RUN/fit")
+sha256sum "$RUN/fit/"{parameters,stack}.json "$RUN/study/scripts/adbot_gym4/generalisation/"{pair,context}.json
+~~~
+
+## Local CPU diagnostics
+
+These are separate commands and libraries outside the product. No checkpoint is automatically installed. Acquire the named model at an exact revision under its Apache-2.0 terms. For Qwen3 use `unsloth/Qwen3-4B-Instruct-2507-GGUF` at `a06e946bb6b655725eafa393f4a9745d460374c9`, file `Qwen3-4B-Instruct-2507-Q4_K_M.gguf`. Model identities and accepted SHA-256 digests are pinned in [local.py](../../../scripts/adbot_gym4/adaptive/local.py). Use the MIT [llama.cpp b13729 Ubuntu x64 archive](https://github.com/ggml-org/llama.cpp/releases/download/b13729/llama-b13729-bin-ubuntu-x64.tar.gz), SHA-256 `13beb4f4e63e957da0488131eaf19358097f2870ecb690e42eac845575c65d9e`, build `a7309679f`. Set `SERVER` and `WEIGHTS` to absolute paths to the verified local binary and GGUF. Run each model separately in a fresh output directory.
+
+~~~bash
+python -m "$G.local" --server "$SERVER" --model "$WEIGHTS" --out "$RUN/context.json"
+python -m "$G.model_control" --server "$SERVER" --model "$WEIGHTS" --out "$RUN/direct.jsonl"
+python -m "$G.control_report" --log "$RUN/direct.jsonl" --out "$RUN/direct-summary.json"
+~~~
+
+The diagnostic binds a local CPU process to loopback, authenticates using a disposable private file and tears it down at exit. Only the predefined synthetic inputs are submitted. Temperature 0, seed 700419, context 8192, two CPU threads, no GPU, no tool calls, no remote API, no private reasoning. Repeated calls can benefit from prompt caching. The four context probes explicitly turn off prefix reuse. Wall times include contention with other local workloads. Record model, hash, flags, usage, failure and process resources separately.
+
+## Regression gates
+
+Use the repository's normal isolated test settings. Bind test origins to loopback. Set `ADBOT_TEST_DATABASE_URL`, `ADBOT_TEST_REDIS_URL` and `ADBOT_TEST_PGVECTOR=1` for service cases. Use a new disposable PostgreSQL 17 with pgvector and Redis 7.4, and ephemeral authentication supplied out of band. Alembic requires a disposable `ADBOT_DATABASE_URL` and ephemeral `ADBOT_API_KEYS`. Never put secret values in a command or artifact.
+
+~~~bash
+(cd backend && python -m alembic upgrade head && python -m alembic check)
+(cd backend && python -m pytest -q -m 'not browser' -rs)
+(cd backend && python -m pytest -q -m 'not browser' tests/test_memory_pgvector.py \
+ tests/test_concurrency_audit.py::test_real_redis_atomic_rate_counter_across_clients tests/test_provider_reliability.py)
+(cd backend && python -m pytest -q -m browser -rs)
+(cd backend && python -m ruff check app tests)
+python -m ruff check scripts/adbot_gym4/adaptive
+(cd frontend && npm test && npm run build && npm run test:e2e)
+~~~
+
+Serialize suites using fixture port 8765. Firefox required normal host IPC here. The browser commands were split with `-k 'firefox or test_http_to_javascript_renderer_reuses_browser_and_blocks_writes or test_dynamic_shopping_semantics_with_long_static_text'` and its exact complement. The four service-dependent skips in the first SQLite run were executed on disposable services separately. Only count each test once.
+
+## Public learning and transaction controls
+
+~~~bash
+TOOLS=scripts/adbot_gym4/adaptive
+python "$TOOLS/experience/author_public.py" "$RUN/experience"
+python "$TOOLS/experience/audit.py" "$RUN/experience/phase5"
+python "$TOOLS/experience/audit.py" "$RUN/experience/phase6"
+mkdir "$RUN/transaction"
+cp "$TOOLS"/transactions/{author,author_dev,validate,offline_checks}.py "$RUN/transaction/"
+python "$RUN/transaction/author_dev.py"
+python "$RUN/transaction/validate.py"
+python "$RUN/transaction/offline_checks.py"
+~~~
+
+See the four protocols for commitments and access limits. The public generators write only synthetic examples. No key or future event should be passed into an evaluated agent. Record command-level resources on Linux by prefixing a test command with `python -m scripts.adbot_gym4.adaptive.measure --name test --out "$RUN/measure.jsonl" --`. RSS is the highest child high-water mark and does not sum concurrent browsers, Docker or service processes. Use the isolated worker's counters for Docker execution.

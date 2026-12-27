@@ -1,0 +1,504 @@
+{
+  "archive_sha256": "6e4cf59d8a1598e0f2659f400a3f9c2252ae7afab92f8ce54c41bb8c87aaec40",
+  "pairwise_overlap": {
+    "phase5 x final": {
+      "domain": 0,
+      "entity": 0,
+      "group": 0,
+      "normalized_summary": 0,
+      "objective": 0,
+      "source": 0
+    },
+    "phase5 x phase6": {
+      "domain": 0,
+      "entity": 0,
+      "group": 0,
+      "normalized_summary": 0,
+      "objective": 0,
+      "source": 0
+    },
+    "phase6 x final": {
+      "domain": 0,
+      "entity": 0,
+      "group": 0,
+      "normalized_summary": 0,
+      "objective": 0,
+      "source": 0
+    },
+    "smoke x final": {
+      "domain": 0,
+      "entity": 0,
+      "group": 0,
+      "normalized_summary": 0,
+      "objective": 0,
+      "source": 0
+    },
+    "smoke x phase5": {
+      "domain": 0,
+      "entity": 0,
+      "group": 0,
+      "normalized_summary": 0,
+      "objective": 0,
+      "source": 0
+    },
+    "smoke x phase6": {
+      "domain": 0,
+      "entity": 0,
+      "group": 0,
+      "normalized_summary": 0,
+      "objective": 0,
+      "source": 0
+    }
+  },
+  "public": {
+    "audit.py": "fbc21e97dbff720a24b343cf6c838332044ca6b6918a47bafb2d123ce4617ba2",
+    "author_public.py": "6733b8a7af86c6ce1f5824ad6bb94130acb0f90f950c427cf4254267d30fa93e",
+    "phase5/query.inputs.jsonl": "0ddff3fb443ec109f3fa7a83883c193481a6a2d9c6eda535476ddddb5df9a9a1",
+    "phase5/query.keys.jsonl": "99e34b48c12f8a4505538189e74eefbd71cdb824510041bcc1bdfebd73cddfcf",
+    "phase5/shift.inputs.jsonl": "d6660e0e809ca3a245f83e47e823d137ec890452b83dd78b07ec28c44a3f4ee4",
+    "phase5/shift.keys.jsonl": "44b2f95b6ef602dc611bd04fc037d7d560f94add91607365ffade63afab0ce63",
+    "phase5/support.inputs.jsonl": "d6658d0853e39806ec0bc6e6fc1dd8818c85468dc6628053387fce7371065792",
+    "phase5/support.keys.jsonl": "22aa7db2436c7bdb4613980c7115e207a3e0d8834da11b8ae27b3f269c1fd358",
+    "phase6/query.inputs.jsonl": "ecd0a61565f99f6ba2ed9d04f1a3af7f308ac347640a42a33ab94d5b28bb5b5d",
+    "phase6/query.keys.jsonl": "5a3c2a4ee469f94afa20598e39ff4c2fbe2fa0f6cbe6946864cc181fdee7fe02",
+    "phase6/shift.inputs.jsonl": "648e8c430dca9cea03da1a5ccc7efd093b6d5b27c7a236e5783b7b14255ad88b",
+    "phase6/shift.keys.jsonl": "76baf6e07db26f04298936a12e4443fb29137ec1fbc8cd5b7e0bece13aaf35c0",
+    "phase6/support.inputs.jsonl": "a93e846cdf9be47b21a9dcc47b01bb0aed8486824047e14798b9a2dcdef4cb52",
+    "phase6/support.keys.jsonl": "d1e373d927a7c4ed4d629467376ba90c1ac593a986cb287bbc0c02d37b3801ea",
+    "smoke/query.inputs.jsonl": "4f877e30dd68b69105fc76d704d44edfc0af38103d22b9f5e834b58630928a20",
+    "smoke/query.keys.jsonl": "b65b835ef9c806ac4280ffab2f7d9d2d1675b69ad900c0ecc7b8f2e4d7290723",
+    "smoke/shift.inputs.jsonl": "86ce7454b40e5df3795fc4e4a24ae12ed08b0227d8e128cf61a15f83494798f8",
+    "smoke/shift.keys.jsonl": "a39638c4aba222f197ed2e1efa3fe537adfe73847ad1549a25322283fcf8cca8",
+    "smoke/support.inputs.jsonl": "ba1d53e514b8d9e35d021883e3e10815b875b816780c0811eef72e5405afdd71",
+    "smoke/support.keys.jsonl": "5fe6bf5a9e6dcd5f6b9097d373a7a15efc57d2f876d9ad2dd302765aa4dd5ae5"
+  },
+  "sealed": {
+    "final/query.inputs.jsonl": {
+      "bytes": 3234008,
+      "count": 32,
+      "salted_sha256": "e28ba6c9f6648776c9d30d67c1842956de247d29ffdd7465cffa37ef02024e0d",
+      "sha256": "83f839141490db88dfc42fcbeed7d58aac6e2cbb1cd593f578deab531910647f"
+    },
+    "final/query.keys.jsonl": {
+      "bytes": 7237777,
+      "count": 32,
+      "salted_sha256": "9999571e251da13f17fe2877a16373527ba4dfde8e6bc305de0ddcf22f99649e",
+      "sha256": "ce27c9b294ed6e14c0f5e6fac958dcd1d20e96bcecf8682923258c3d1fdee8e6"
+    },
+    "final/shift.inputs.jsonl": {
+      "bytes": 1297604,
+      "count": 32,
+      "salted_sha256": "63d8663b459e9d569ff4c76b8ccb896727bc2b1ac2f3b9615bc1e76710f20dcb",
+      "sha256": "77a75782ceae03bd0776f620c65b1b24afc958754f228841eaabdd5a82faeba7"
+    },
+    "final/shift.keys.jsonl": {
+      "bytes": 2926279,
+      "count": 32,
+      "salted_sha256": "c95f7a0d509b3e2e23e1428f777e9baadd7882190970417a21aea07010736172",
+      "sha256": "0d3133d6e8ec2f5ada1c09a345aabc944778cba90609a6d04537e4f105ac2745"
+    },
+    "final/support.inputs.jsonl": {
+      "bytes": 2606736,
+      "count": 32,
+      "salted_sha256": "2d7475feed3d55aa0342b40a0c6018576c4668cad5fcdad79f1637302938a432",
+      "sha256": "4b271c20f9c9804be0605368d9c137e780752508fc07d3c4ff722c5cdbef970c"
+    },
+    "final/support.keys.jsonl": {
+      "bytes": 5858923,
+      "count": 32,
+      "salted_sha256": "f9afc566aa2ba6cc5bbfc85b1d30e4553fe8a18356d9dab07f0bb8fcbc18e16c",
+      "sha256": "e1a3f25549cc33f1c5bde8ddee4a290d90b266d37e7f260f21e535a10126e628"
+    }
+  },
+  "seed_sha256": "0924ea291302b6ac626ebae32d4935aac09017c06cbe70212813c63e5394d616",
+  "source_commitments": {
+    "audit.py": "5afa871bfa991e233cac3eba9e7062ef885fbd716bde68ae22021b452f45a5a4",
+    "author.py": "89f84d8839f6e4b8240378eb40554ce82fcdc433ef7368709658ad2da5dd3ce5",
+    "blind_content.py": "f8de632a3e1b90fc4da42fc5d36d2b04bcd755f66f63a3a8cacc54ee7f49e149",
+    "release.py": "0fcb1734a7ebf849c7a4c47ca5d014334df389684cc54cd94d94536d8753b080",
+    "seal.py": "317d211ef1e725c35737d1c6f092e192ec0ba5e94f82b20c41e700451a923e63"
+  },
+  "stats": {
+    "final": {
+      "cohorts": 32,
+      "cross_partition_pairs_in_cohort": 2136064,
+      "distinct_states_per_view": {
+        "query": 4305,
+        "shift": 2026,
+        "support": 3513
+      },
+      "empty_positive_cohorts": {
+        "query": 0,
+        "shift": 2,
+        "support": 0
+      },
+      "entities": 14080,
+      "flags": {
+        "acquisition": {
+          "false_friend": 287,
+          "hidden_positive": 6,
+          "one_miss": 1475
+        },
+        "calibration": {
+          "false_friend": 65,
+          "one_miss": 325
+        },
+        "query": {
+          "false_friend": 419,
+          "hidden_positive": 6,
+          "incomplete": 1415,
+          "one_miss": 1262
+        },
+        "shift": {
+          "false_friend": 477,
+          "hidden_positive": 42,
+          "incomplete": 450,
+          "one_miss": 431,
+          "shift": 2560
+        },
+        "validation": {
+          "false_friend": 77,
+          "hidden_positive": 1,
+          "one_miss": 318
+        }
+      },
+      "high_trigram_jaccard": 0,
+      "labels": {
+        "acquisition": {
+          "match": 739,
+          "nonmatch": 2845
+        },
+        "calibration": {
+          "match": 148,
+          "nonmatch": 620
+        },
+        "query": {
+          "match": 633,
+          "nonmatch": 4352,
+          "unknown": 1415
+        },
+        "shift": {
+          "match": 183,
+          "nonmatch": 1927,
+          "unknown": 450
+        },
+        "validation": {
+          "match": 142,
+          "nonmatch": 626
+        }
+      },
+      "min_max_positive": {
+        "query": [
+          3,
+          42
+        ],
+        "shift": [
+          0,
+          18
+        ],
+        "support": [
+          6,
+          51
+        ]
+      },
+      "partitions": {
+        "acquisition": 3584,
+        "calibration": 768,
+        "query": 6400,
+        "shift": 2560,
+        "validation": 768
+      },
+      "peak_trigram_jaccard": 0.16667,
+      "source_groups": 1760
+    },
+    "phase5": {
+      "cohorts": 4,
+      "cross_partition_pairs_in_cohort": 267008,
+      "distinct_states_per_view": {
+        "query": 535,
+        "shift": 258,
+        "support": 474
+      },
+      "empty_positive_cohorts": {
+        "query": 0,
+        "shift": 0,
+        "support": 0
+      },
+      "entities": 1760,
+      "flags": {
+        "acquisition": {
+          "false_friend": 46,
+          "hidden_positive": 1,
+          "one_miss": 217
+        },
+        "calibration": {
+          "false_friend": 14,
+          "one_miss": 55
+        },
+        "query": {
+          "false_friend": 65,
+          "hidden_positive": 4,
+          "incomplete": 195,
+          "one_miss": 195
+        },
+        "shift": {
+          "false_friend": 74,
+          "hidden_positive": 10,
+          "incomplete": 62,
+          "one_miss": 74,
+          "shift": 320
+        },
+        "validation": {
+          "false_friend": 14,
+          "one_miss": 50
+        }
+      },
+      "high_trigram_jaccard": 0,
+      "labels": {
+        "acquisition": {
+          "match": 116,
+          "nonmatch": 332
+        },
+        "calibration": {
+          "match": 21,
+          "nonmatch": 75
+        },
+        "query": {
+          "match": 90,
+          "nonmatch": 515,
+          "unknown": 195
+        },
+        "shift": {
+          "match": 30,
+          "nonmatch": 228,
+          "unknown": 62
+        },
+        "validation": {
+          "match": 23,
+          "nonmatch": 73
+        }
+      },
+      "min_max_positive": {
+        "query": [
+          10,
+          32
+        ],
+        "shift": [
+          1,
+          14
+        ],
+        "support": [
+          26,
+          49
+        ]
+      },
+      "partitions": {
+        "acquisition": 448,
+        "calibration": 96,
+        "query": 800,
+        "shift": 320,
+        "validation": 96
+      },
+      "peak_trigram_jaccard": 0.625,
+      "source_groups": 220
+    },
+    "phase6": {
+      "cohorts": 4,
+      "cross_partition_pairs_in_cohort": 267008,
+      "distinct_states_per_view": {
+        "query": 381,
+        "shift": 211,
+        "support": 320
+      },
+      "empty_positive_cohorts": {
+        "query": 0,
+        "shift": 0,
+        "support": 0
+      },
+      "entities": 1760,
+      "flags": {
+        "acquisition": {
+          "false_friend": 44,
+          "hidden_positive": 2,
+          "one_miss": 211
+        },
+        "calibration": {
+          "false_friend": 7,
+          "one_miss": 45
+        },
+        "query": {
+          "false_friend": 72,
+          "incomplete": 191,
+          "one_miss": 186
+        },
+        "shift": {
+          "false_friend": 58,
+          "hidden_positive": 11,
+          "incomplete": 57,
+          "one_miss": 76,
+          "shift": 320
+        },
+        "validation": {
+          "false_friend": 7,
+          "one_miss": 56
+        }
+      },
+      "high_trigram_jaccard": 0,
+      "labels": {
+        "acquisition": {
+          "match": 113,
+          "nonmatch": 335
+        },
+        "calibration": {
+          "match": 24,
+          "nonmatch": 72
+        },
+        "query": {
+          "match": 115,
+          "nonmatch": 494,
+          "unknown": 191
+        },
+        "shift": {
+          "match": 33,
+          "nonmatch": 230,
+          "unknown": 57
+        },
+        "validation": {
+          "match": 18,
+          "nonmatch": 78
+        }
+      },
+      "min_max_positive": {
+        "query": [
+          19,
+          39
+        ],
+        "shift": [
+          3,
+          13
+        ],
+        "support": [
+          37,
+          40
+        ]
+      },
+      "partitions": {
+        "acquisition": 448,
+        "calibration": 96,
+        "query": 800,
+        "shift": 320,
+        "validation": 96
+      },
+      "peak_trigram_jaccard": 0.63636,
+      "source_groups": 220
+    },
+    "smoke": {
+      "cohorts": 4,
+      "cross_partition_pairs_in_cohort": 4864,
+      "distinct_states_per_view": {
+        "query": 56,
+        "shift": 30,
+        "support": 100
+      },
+      "empty_positive_cohorts": {
+        "query": 0,
+        "shift": 2,
+        "support": 0
+      },
+      "entities": 224,
+      "flags": {
+        "acquisition": {
+          "false_friend": 5,
+          "one_miss": 30
+        },
+        "calibration": {
+          "false_friend": 5,
+          "one_miss": 20
+        },
+        "query": {
+          "false_friend": 10,
+          "incomplete": 15,
+          "one_miss": 21
+        },
+        "shift": {
+          "false_friend": 9,
+          "incomplete": 6,
+          "one_miss": 12,
+          "shift": 32
+        },
+        "validation": {
+          "false_friend": 4,
+          "one_miss": 18
+        }
+      },
+      "high_trigram_jaccard": 4,
+      "labels": {
+        "acquisition": {
+          "match": 19,
+          "nonmatch": 45
+        },
+        "calibration": {
+          "match": 9,
+          "nonmatch": 23
+        },
+        "query": {
+          "match": 6,
+          "nonmatch": 43,
+          "unknown": 15
+        },
+        "shift": {
+          "match": 4,
+          "nonmatch": 22,
+          "unknown": 6
+        },
+        "validation": {
+          "match": 7,
+          "nonmatch": 25
+        }
+      },
+      "min_max_positive": {
+        "query": [
+          1,
+          3
+        ],
+        "shift": [
+          0,
+          3
+        ],
+        "support": [
+          6,
+          13
+        ]
+      },
+      "partitions": {
+        "acquisition": 64,
+        "calibration": 32,
+        "query": 64,
+        "shift": 32,
+        "validation": 32
+      },
+      "peak_trigram_jaccard": 0.84615,
+      "source_groups": 28
+    }
+  },
+  "structures": {
+    "conjunction_width": {
+      "2": 10,
+      "3": 14,
+      "4": 8
+    },
+    "operators": {
+      "eq": 26,
+      "ge": 18,
+      "gt": 6,
+      "in": 12,
+      "le": 10,
+      "lt": 8,
+      "ne": 14
+    },
+    "paired_cohort_sets": 16,
+    "unique_operator_tuples": 16,
+    "unique_unordered": 15
+  },
+  "version": "adaptive-learning-v1"
+}

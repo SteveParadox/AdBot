@@ -1,0 +1,319 @@
+{
+  "sha": "78030c46d6e5fe96eed39d41d579b6e0eceac12e",
+  "mode": "simulated",
+  "rows": [
+    {
+      "case": "literal",
+      "expected": "match",
+      "attempts": [
+        "completed"
+      ],
+      "interruption": [],
+      "submitted": "List all thermal tools.",
+      "preview": "List all thermal tools.",
+      "saved": "List all thermal tools.",
+      "route": "semantic:thermal tools",
+      "original_chars": 24,
+      "original_hash": "2495c8ae2541e327",
+      "observations": [
+        {
+          "description_chars": 24,
+          "quote_chars": 38,
+          "description_hash": "2495c8ae2541e327"
+        }
+      ],
+      "model": [],
+      "calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "decision": "match",
+      "method": "visible_directory",
+      "id": "1175eadf954e3d51",
+      "verification": true,
+      "status": "completed",
+      "stored_status": "completed",
+      "published": [
+        "Aster",
+        "Bay"
+      ],
+      "outcome": "verified_complete",
+      "website_events": [
+        [
+          "GET",
+          "/",
+          200
+        ]
+      ]
+    },
+    {
+      "case": "denied",
+      "expected": "excluded",
+      "attempts": [
+        "completed"
+      ],
+      "interruption": [],
+      "submitted": "List all thermal tools.",
+      "preview": "List all thermal tools.",
+      "saved": "List all thermal tools.",
+      "route": "semantic:thermal tools",
+      "original_chars": 67,
+      "original_hash": "26efd8890b1fddb4",
+      "observations": [
+        {
+          "description_chars": 67,
+          "quote_chars": 81,
+          "description_hash": "26efd8890b1fddb4"
+        }
+      ],
+      "model": [],
+      "calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "decision": "excluded",
+      "method": "visible_directory",
+      "id": "1175eadf954e3d51",
+      "verification": true,
+      "status": "completed",
+      "stored_status": "completed",
+      "published": [
+        "Bay"
+      ],
+      "outcome": "verified_complete",
+      "website_events": [
+        [
+          "GET",
+          "/",
+          200
+        ]
+      ]
+    },
+    {
+      "case": "translated",
+      "expected": "match",
+      "attempts": [
+        "failed"
+      ],
+      "interruption": [],
+      "submitted": "List all thermal tools.",
+      "preview": "List all thermal tools.",
+      "saved": "List all thermal tools.",
+      "route": "semantic:thermal tools",
+      "original_chars": 42,
+      "original_hash": "914cef646b791f53",
+      "observations": [
+        {
+          "description_chars": 42,
+          "quote_chars": 48,
+          "description_hash": "914cef646b791f53"
+        }
+      ],
+      "model": [],
+      "calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "decision": "unknown",
+      "method": "visible_directory",
+      "id": "1175eadf954e3d51",
+      "verification": false,
+      "status": "failed",
+      "stored_status": "failed",
+      "published": [
+        "Bay"
+      ],
+      "outcome": "insufficient_evidence",
+      "website_events": [
+        [
+          "GET",
+          "/",
+          200
+        ]
+      ]
+    },
+    {
+      "case": "neutral",
+      "expected": "unknown",
+      "attempts": [
+        "failed"
+      ],
+      "interruption": [],
+      "submitted": "List all thermal tools.",
+      "preview": "List all thermal tools.",
+      "saved": "List all thermal tools.",
+      "route": "semantic:thermal tools",
+      "original_chars": 41,
+      "original_hash": "e978eff9a29211ee",
+      "observations": [
+        {
+          "description_chars": 41,
+          "quote_chars": 47,
+          "description_hash": "e978eff9a29211ee"
+        }
+      ],
+      "model": [],
+      "calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "decision": "unknown",
+      "method": "visible_directory",
+      "id": "1175eadf954e3d51",
+      "verification": false,
+      "status": "failed",
+      "stored_status": "failed",
+      "published": [
+        "Bay"
+      ],
+      "outcome": "insufficient_evidence",
+      "website_events": [
+        [
+          "GET",
+          "/",
+          200
+        ]
+      ]
+    },
+    {
+      "case": "wrong_exclusion",
+      "expected": "match",
+      "attempts": [
+        "failed"
+      ],
+      "interruption": [],
+      "submitted": "List all thermal tools.",
+      "preview": "List all thermal tools.",
+      "saved": "List all thermal tools.",
+      "route": "semantic:thermal tools",
+      "original_chars": 56,
+      "original_hash": "0e1e516ec194d1b5",
+      "observations": [
+        {
+          "description_chars": 56,
+          "quote_chars": 62,
+          "description_hash": "0e1e516ec194d1b5"
+        }
+      ],
+      "model": [],
+      "calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "decision": "unknown",
+      "method": "visible_directory",
+      "id": "1175eadf954e3d51",
+      "verification": false,
+      "status": "failed",
+      "stored_status": "failed",
+      "published": [
+        "Bay"
+      ],
+      "outcome": "insufficient_evidence",
+      "website_events": [
+        [
+          "GET",
+          "/",
+          200
+        ]
+      ]
+    },
+    {
+      "case": "context",
+      "expected": "match",
+      "attempts": [
+        "completed"
+      ],
+      "interruption": [],
+      "submitted": "List all thermal tools.",
+      "preview": "List all thermal tools.",
+      "saved": "List all thermal tools.",
+      "route": "semantic:thermal tools",
+      "original_chars": 891,
+      "original_hash": "c7dafae8a54499ce",
+      "observations": [
+        {
+          "description_chars": 600,
+          "quote_chars": 897,
+          "description_hash": "dcb2d1cf6fa08207"
+        }
+      ],
+      "model": [],
+      "calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "decision": "match",
+      "method": "visible_directory",
+      "id": "1175eadf954e3d51",
+      "verification": true,
+      "status": "completed",
+      "stored_status": "completed",
+      "published": [
+        "Aster",
+        "Bay"
+      ],
+      "outcome": "verified_complete",
+      "website_events": [
+        [
+          "GET",
+          "/",
+          200
+        ]
+      ]
+    },
+    {
+      "case": "recovered",
+      "expected": "match",
+      "attempts": [
+        "queued",
+        "completed"
+      ],
+      "interruption": [
+        {
+          "pages": 1,
+          "records": 2
+        }
+      ],
+      "submitted": "List all thermal tools.",
+      "preview": "List all thermal tools.",
+      "saved": "List all thermal tools.",
+      "route": "semantic:thermal tools",
+      "original_chars": 24,
+      "original_hash": "2495c8ae2541e327",
+      "observations": [
+        {
+          "description_chars": 24,
+          "quote_chars": 38,
+          "description_hash": "2495c8ae2541e327"
+        },
+        {
+          "description_chars": 24,
+          "quote_chars": 38,
+          "description_hash": "2495c8ae2541e327"
+        }
+      ],
+      "model": [],
+      "calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "decision": "match",
+      "method": "visible_directory",
+      "id": "1175eadf954e3d51",
+      "verification": true,
+      "status": "completed",
+      "stored_status": "completed",
+      "published": [
+        "Aster",
+        "Bay"
+      ],
+      "outcome": "verified_complete",
+      "website_events": [
+        [
+          "GET",
+          "/",
+          200
+        ],
+        [
+          "GET",
+          "/",
+          200
+        ]
+      ]
+    }
+  ]
+}

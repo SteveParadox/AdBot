@@ -1,0 +1,155 @@
+{
+  "version": 1,
+  "dataset_sha256": "6718f3e5109ef54d0e54b47759143f9ae101d5f91cc22252437e9d669072652d",
+  "harness": {
+    "v1.json": "6718f3e5109ef54d0e54b47759143f9ae101d5f91cc22252437e9d669072652d",
+    "__init__.py": "78ebc89c5b0361d3e825b947d70cefd4c74d707f47a03bc1a4b2d8883933f352",
+    "__main__.py": "4e9ef056ea204269c298b1c1b8e30762d585bcb22a4e05afabc39ec3bd646140",
+    "browser.py": "c926112cc54084f2d1b5b0a1d9cbd49eb498c9135fe268d86e4202312d5a78da",
+    "grade.py": "94c376cc11eb35934b590a4bca4c73138316f7eb70f61d610c14ba17ee4fae7a",
+    "worker.py": "3a2cc453028153511c12719ddea3203443548f8af784d0ab459620ad00e3a199"
+  },
+  "utc": "2026-12-27T12:02:11.931065+00:00",
+  "base": "f59cdf3ba6bd71792080c83c6219ed299bcbaf94",
+  "candidate": "78030c46d6e5fe96eed39d41d579b6e0eceac12e",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.14",
+  "packages": {
+    "SQLAlchemy": "2.0.44",
+    "pytest": "8.4.2",
+    "pydantic": "2.12.3",
+    "playwright": "1.56.0"
+  },
+  "configuration": {
+    "provider": "disabled",
+    "database": "fresh SQLite per split",
+    "vectors": false,
+    "model_calls": 0,
+    "tokens": 0,
+    "billed_cost_usd": 0,
+    "split_timeout_s": 60,
+    "plan_steps": 20,
+    "retrieval_limit": 3,
+    "history_context_tokens": 600
+  },
+  "deterministic": {
+    "development": {
+      "base": {
+        "split": "development",
+        "elapsed_s": 5.566,
+        "cases_per_wall_second": 1.797,
+        "peak_python_bytes": 3565741,
+        "count": 10,
+        "passed": 10
+      },
+      "candidate": {
+        "split": "development",
+        "elapsed_s": 4.348,
+        "cases_per_wall_second": 2.3,
+        "peak_python_bytes": 3569637,
+        "count": 10,
+        "passed": 10
+      },
+      "comparison": {
+        "regressions": [],
+        "improvements": [],
+        "added_coverage": [],
+        "candidate_failures": [],
+        "baseline_errors": []
+      }
+    },
+    "validation": {
+      "base": {
+        "split": "validation",
+        "elapsed_s": 6.051,
+        "cases_per_wall_second": 3.14,
+        "peak_python_bytes": 3694007,
+        "count": 19,
+        "passed": 19
+      },
+      "candidate": {
+        "split": "validation",
+        "elapsed_s": 5.855,
+        "cases_per_wall_second": 3.245,
+        "peak_python_bytes": 3691904,
+        "count": 19,
+        "passed": 19
+      },
+      "comparison": {
+        "regressions": [],
+        "improvements": [],
+        "added_coverage": [],
+        "candidate_failures": [],
+        "baseline_errors": []
+      }
+    },
+    "heldout": {
+      "base": {
+        "split": "heldout",
+        "elapsed_s": 6.46,
+        "cases_per_wall_second": 2.941,
+        "peak_python_bytes": 7140029,
+        "count": 19,
+        "passed": 19
+      },
+      "candidate": {
+        "split": "heldout",
+        "elapsed_s": 5.465,
+        "cases_per_wall_second": 3.477,
+        "peak_python_bytes": 7141892,
+        "count": 19,
+        "passed": 19
+      },
+      "comparison": {
+        "regressions": [],
+        "improvements": [],
+        "added_coverage": [],
+        "candidate_failures": [],
+        "baseline_errors": []
+      }
+    }
+  },
+  "loopback": {
+    "base": {
+      "elapsed_s": 135.858,
+      "chromium": "141.0.7390.37",
+      "count": 26,
+      "passed": 26
+    },
+    "candidate": {
+      "elapsed_s": 143.906,
+      "chromium": "141.0.7390.37",
+      "count": 26,
+      "passed": 26
+    },
+    "comparison": {
+      "regressions": [],
+      "improvements": [],
+      "added_coverage": [],
+      "candidate_failures": [],
+      "baseline_errors": []
+    },
+    "configuration": {
+      "fixtures": "f59cdf3ba6bd71792080c83c6219ed299bcbaf94",
+      "timeout_s": 360,
+      "billed_cost_usd": 0,
+      "worker": {
+        "provider": "local fixture-model-not-live-llm",
+        "retries": 0,
+        "steps": 12,
+        "tokens": 100000,
+        "max_output_tokens": 800,
+        "usage": "simulated serialized byte estimates"
+      },
+      "directory": {
+        "provider": "disabled",
+        "steps": [
+          3,
+          20
+        ],
+        "tokens": 2000
+      }
+    }
+  },
+  "passed_selected_checks": true
+}

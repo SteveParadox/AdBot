@@ -1,0 +1,68 @@
+"""Worker projection. It only receives the instruction, candidate and observed passages."""
+
+import json
+import os
+import resource
+import secrets
+import sys
+import time
+
+
+def historical(case):
+    from app.agent.directory import _classify
+    from app.agent.routing import directory_intent
+
+    objective = case["objective"]
+    entity = directory_intent(objective, {})
+    # Unlike Gym4's subject-assisted task, the product is not told the category.
+    routed = entity is not None
+    if not entity:
+        # Score an actual row decision even if the complete offline API could not admit it.
+        entity = "semantic:" + objective
+    descriptions = [p["text"] for p in case["passages"]]
+    row = dict(name=case["entity"], description="\n".join(descriptions), category="", topics=[],
+               quote="\n".join([case["entity"], *descriptions]))
+    try:
+        from app.agent.membership import interpret
+    except ModuleNotFoundError as exc:
+        if exc.name != "app.agent.membership":
+            raise
+        prediction, quote = _classify(entity, row)
+    else:
+        prediction, quote = _classify(entity, row, goal=interpret(objective, entity.removeprefix("semantic:")))
+    sources = [i for i, text in enumerate(descriptions) if quote and quote in text]
+    return dict(label="nonmatch" if prediction == "excluded" else prediction, evidence=sources, method="directory" if routed else "unrouted_full_instruction")
+
+
+def evaluate(case, arm):
+    if arm in ("A", "B"):
+        return historical(case)
+    from app.agent.adaptive import assess
+
+    return assess(case["objective"], case["entity"], case["passages"], arm=arm)
+
+
+def execute(request):
+    rows = []
+    for case in request["cases"]:
+        start = time.perf_counter_ns()
+        try:
+            item = dict(actual=evaluate(case, request["arm"]))
+        except Exception as exc:
+            item = dict(error=type(exc).__name__)
+        rows.append(dict(item, elapsed_us=(time.perf_counter_ns() - start)//1000))
+    usage = resource.getrusage(resource.RUSAGE_SELF)
+    return dict(rows=rows, python=sys.version.split()[0], max_rss_kib=usage.ru_maxrss,
+                user=usage.ru_utime, system=usage.ru_stime)
+
+
+if __name__ == "__main__":
+    sys.path[:0] = sys.argv[1:] or ["/submission", "/libs"]
+    os.environ.update(ADBOT_API_KEYS=secrets.token_hex(32), ADBOT_AI_PROVIDER="disabled",
+                      ADBOT_AI_PROVIDER_ORDER=" ", ADBOT_AI_FALLBACK_PROVIDER="disabled", ADBOT_REDIS_URL="",
+                      ADBOT_DATABASE_URL="sqlite:///:memory:", ADBOT_MEMORY_ENABLED="false")
+    pipe = os.dup(1)
+    os.dup2(2, 1)
+    result = execute(json.load(sys.stdin))
+    with os.fdopen(pipe, "wb") as dest:
+        dest.write(json.dumps(result, allow_nan=False).encode())

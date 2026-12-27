@@ -1,0 +1,27 @@
+{
+  "calibration": {
+    "count": 160,
+    "inputs": "676b1225e6a8e2d95f0b325544484c77e425fbee455a7667278758a4ff21cc7c",
+    "keys": "03430aaf905d3dcf044d71f153e7cb7e845717e49838fa416cb68b30c6dc6f74"
+  },
+  "phase1": {
+    "count": 24,
+    "inputs": "9cf80350dc3a2887d2f9e11a93073c50f75d4d9023d86d4d744afb01f1d66027",
+    "keys": "848a0bed7698747550cee9a60ab56dfcc77731b44682fb0e3845dc40bcd939de"
+  },
+  "phase2": {
+    "count": 48,
+    "inputs": "340165b909c26ffd917bb3c747e19d982ead1f038da39f7afdc1fb9f83e18b32",
+    "keys": "93ba0982e41b50d4e6e942b3aa2df71487807e11b21031a266b6660b054a6f02"
+  },
+  "phase3": {
+    "count": 48,
+    "inputs": "cf52bd5b488134beff704ea2b59d0b4a50374000e08b6012ad19d57c73ae2e08",
+    "keys": "5436d7a5e6a22139ba190c0c274e15864020a79c40f6e50104f00fa88364a874"
+  },
+  "phase4": {
+    "count": 64,
+    "inputs": "aa265b3fe200c8d67050b370a2295f7cee40c15a95f0eaf842972b6dfbb1b86c",
+    "keys": "b5dac3beb06294ce2a557fe879fb6266095d8c9f44b002c6d33cb280bb9e9bff"
+  }
+}

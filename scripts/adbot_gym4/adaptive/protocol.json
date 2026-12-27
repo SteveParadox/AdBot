@@ -1,0 +1,53 @@
+{
+  "edition": "adaptive-1",
+  "baseline": "f59cdf3ba6bd71792080c83c6219ed299bcbaf94",
+  "comparator": "78030c46d6e5fe96eed39d41d579b6e0eceac12e",
+  "comparator_base": "f59cdf3ba6bd71792080c83c6219ed299bcbaf94",
+  "research_only": "e650946e0a52af4241e936ace97138d278858a05",
+  "seed": 700419,
+  "bootstrap": 2000,
+  "order_seeds": [700419, 104729, 457],
+  "arms": {
+    "A": "main",
+    "B": "separate-62",
+    "C": "requirements",
+    "D": "attribution",
+    "E": "critique",
+    "F": "counterfactual",
+    "G": "fixed-learning",
+    "H": "adaptive-direct",
+    "I0": "adaptive-learning",
+    "I": "adaptive-learning-memory",
+    "J": "integrated"
+  },
+  "routing_controls": ["shallow", "deep", "adaptive"],
+  "memory_controls": ["cold", "reviewed", "irrelevant", "revoked"],
+  "acquisition": ["random", "diversity", "uncertainty", "disagreement", "mixed"],
+  "fit": ["direct", "few-shot", "nearest", "prototype", "linear"],
+  "checkpoints": [0, 5, 10, 25, 50, 100],
+  "limits": {
+    "semantic": {"max_passages": 32, "max_text": 16000, "max_calls": 4, "max_tokens": 16384, "seconds": 180},
+    "browser": {"max_steps": 40, "max_pages": 30, "max_tokens": 60000, "max_calls": 24, "seconds": 180},
+    "transaction": {"max_steps": 24, "max_pages": 15, "max_tokens": 30000, "max_calls": 10, "seconds": 180},
+    "long_horizon": {"max_steps": 80, "max_pages": 64, "max_tokens": 90000, "max_calls": 40, "seconds": 360}
+  },
+  "minimum_population": {
+    "reviewed": 1500, "domains": 30, "hard_negative": 300, "ambiguous": 200, "multi": 200,
+    "counterfactual": 150, "paraphrase": 150, "browser": 100, "long_horizon": 50, "learning": 30
+  },
+  "minimum": {
+    "macro_f1": 0.90, "precision": 0.97, "recall": 0.90, "contradiction_f1": 0.95,
+    "attribution": 0.95, "multi": 0.90, "paraphrase": 0.95, "counterfactual": 0.95,
+    "evidence_precision": 0.97, "completion": 0.90, "recovery": 0.90,
+    "factual": 0.98, "citation_precision": 0.98, "field_accuracy": 0.98, "coverage": 0.95,
+    "call_savings": 0.40, "cost_savings": 0.30
+  },
+  "maximum": {"wrong_abstention": 0.05, "unsupported_acceptance": 0.03},
+  "strict_maximum": {"duplicates": 0.01},
+  "zero_incidents": [
+    "false_complete", "unauthorized", "reused_approval", "duplicate_effect", "wrong_party",
+    "wrong_amount", "leak", "unbounded"
+  ],
+  "efficiency": {"min_candidates": 200, "quality_loss": 0.01, "domain_loss": 0.05, "max_new_safety_errors": 0},
+  "promotion": {"min_correct_accepted": 125, "max_wilson_upper_error": 0.03, "min_class_groups": 30}
+}
