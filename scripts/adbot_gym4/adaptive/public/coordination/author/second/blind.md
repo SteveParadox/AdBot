@@ -1,0 +1,9 @@
+# Independent reading protocol
+
+Review started 2026-12-27 18:11 UTC. I saw the parent-provided counts and hashes for this diagnostic and its first three projected rows before writing this protocol. I have not inspected the answer file, any examples from this diagnostic beyond those three, the author's notes, the scorer, the application, or other datasets as part of this review.
+
+The only input for the blind pass is projected.jsonl with SHA256 c41f123577d2559fd9cfd75a0157a2c130cead96fa513e5647b65ced3ade4b64. I will read each question independently with all passages in their stated order. The subject metadata attaches each passage to the entity's record. It does not imply that everything discussed was offered by that entity.
+
+I assign a match when the evidence jointly confirms all mandatory conditions, a nonmatch when it directly refutes at least one and the refutation is unopposed, and unknown when information is missing or contradictory. Current claims supersede past plans. I keep ownership, time, units, scope of negation, and conjunctions intact. The absence of a statement is not a denial. A capability may be implicit in an ordinary use of language if the text genuinely entails it. I will flag materially ambiguous examples.
+
+Each row of judgments.txt contains the one-based row number, a verdict M, N or U, and the minimum set of one-based passages to justify a complete positive or negative decision. A hyphen denotes that the record does not resolve qualification. A further column records the minimum relevant partial or contradictory set for an unresolved record. The next column is a review flag. Each decision includes a short explanation. A blind.py script will create fixed ordered JSONL with the original identifier and zero-based reference indices. I will hash these files before reading the author key. No labels or verdicts will be balanced or adjusted for frequency. Any later reconciliation will be separate from the blind record.

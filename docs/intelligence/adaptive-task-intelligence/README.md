@@ -10,6 +10,7 @@ Branch `feature/adaptive-task-intelligence` starts at `f59cdf3ba6bd71792080c83c6
 * [Objective contracts and language controls](dynamic-evaluators.md) and [per-request results](results/scope/)
 * [Attribution, inference and review](attribution.md) and [development observations](results/evidence/)
 * [Independent review and publication](adjudication.md), [fresh context comparisons](context.md) and [application and model results](results/adjudication/)
+* [Reasoning budgets, retrieval costs and independent language failures](budgets.md) and [paired comparisons](results/routing/)
 * [Reproduction](reproduction.md) and [executable Gym4 supplement](../../../scripts/adbot_gym4/adaptive/)
 
 ## Reading a result

@@ -14,6 +14,7 @@ from .language import tags, tokenize
 from .logic import Evaluator, Record, Status
 from .nominals import different_subject, nominal_form
 from .arguments import exclusive_event
+from .scope_proofs import denials, independent_count, direct_activity
 from .predicates import (
     CONDITIONAL,
     FUTURE,
@@ -219,6 +220,8 @@ def _measurement(q, words, text, *, possession):
         left = _bare(_words([w for w in tokens if w.end <= values[0].start]))
         if left and left[0] in (_POSSESSION | _COPULA) - {"without"}:
             left = _bare(left[1:])
+        elif left[:2] in {("consists", "of"), ("consist", "of")}:
+            left = _bare(left[2:])
         if left and left[-1] in {"of", "is", "are", ":"}:
             left = left[:-1]
         right = _words([w for w in tokens if w.start >= values[-1].end])
@@ -253,6 +256,8 @@ def _subject(values, target, who, local, clear, *, words, owner):
         return len(who), "named_subject"
     if not local:
         return None
+    if clear and values[:2] == ("the", "same") and _same_nominal(values[2 : 2 + len(target)], target):
+        return len(target) + 2, "speaker"
     if clear and values[0] in _SUBJECT and _same_nominal(values[1 : 1 + len(target)], target):
         return len(target) + 1, "speaker"
     if len(values) > 1 and (
@@ -497,7 +502,8 @@ def _conjoined(spec, typed, target, words):
 
 def _read(spec, who, material, predicates, sentences):
     """Yield (atom, status, grounds, start, end, actor). No previous decision available."""
-    from .assertions import restricted_header, _scope, restricted_tail
+    from .assertions import restricted_header, heading_scope, restricted_tail
+    from .coordination import parallel_claims
 
     owner = _words(tokenize(who))
     local = identity(material.subject) == identity(who)
@@ -506,7 +512,7 @@ def _read(spec, who, material, predicates, sentences):
         not owner
         or not target
         or restricted_header(tokenize(material.label))
-        or _scope(tokenize(material.heading))
+        or heading_scope(tokenize(material.heading))
         or any(w.value in _UNSTABLE or negative(w.value) for w in tokenize(material.heading + " " + material.label))
     ):
         return
@@ -516,7 +522,11 @@ def _read(spec, who, material, predicates, sentences):
     eligible = {
         i: q
         for i, q in predicates.items()
-        if not q.target and not q.qualifiers and q.node.governed_by is None and len(q.words) <= 128
+        if not q.target
+        and not q.qualifiers
+        and q.node.governed_by is None
+        and len(q.words) <= 128
+        and q.parallel is None
     }
     # A genitive binds an embedded actor only when the objective
     # actually requested that actor. Never let the owner be the actor.
@@ -526,20 +536,33 @@ def _read(spec, who, material, predicates, sentences):
         for i, q in eligible.items()
         if not q.amounts and sources[q.node.source][: q.node.start].rstrip().casefold().endswith(" whose")
     }
-    if local and len(sentences) == 1 and sentences[0] and len(sentences[0]) <= 128:
+    paired = {i: q for i, q in predicates.items() if q.parallel is not None}
+    if not paired and local and len(sentences) == 1 and sentences[0] and len(sentences[0]) <= 128:
         yield from _conjoined(spec, typed, target, sentences[0])
     shorter = len(target) > 1 and _same(_words(tokenize(material.heading)), target)
     known = False
     clear = True
-    for words in sentences:
+    for position, words in enumerate(sentences):
         values = _words(words)
         if (
             not values
             or len(values) > 128
             or restricted_tail(words)
             or set(values) & ((_UNSTABLE - {"except"}) | {"when", "or", ":", "“", "”", '"', "(", ")", "?"})
-            or any(v.endswith("n't") for v in values)
         ):
+            known = clear = False
+            continue
+        if paired and local:
+            # A preceding clause can introduce another referent. Resolve
+            # a pronoun only at the start or after an exact type anchor.
+            prior = _words(sentences[position - 1]) if position else ()
+            bound = not position or (
+                prior[: len(owner)] == owner
+                and prior[len(owner) : len(owner) + 1] in {("is",), ("are",)}
+                and _same_nominal(_bare(prior[len(owner) + 1 :]), target)
+            )
+            yield from parallel_claims(words, paired, typed, target, who, clear and bound)
+        if any(v.endswith("n't") for v in values):
             known = clear = False
             continue
         anchor = _subject(values, target, owner, local, clear, words=words, owner=who)
@@ -565,6 +588,8 @@ def _read(spec, who, material, predicates, sentences):
             known = clear = False
             continue
         if not anchor:
+            if local and clear and "same" in values:
+                yield from _reported(target, eligible, words, material.text)
             if owned and len(words) > len(owner):
                 name = " ".join(w.raw for w in words[: len(owner)]).replace("’", "'")
                 if name == identity(who) + "'s":
@@ -593,6 +618,7 @@ def _read(spec, who, material, predicates, sentences):
             and (
                 not body
                 or body[0].value in _TENSE
+                or values[head : head + 2] in {("consists", "of"), ("consist", "of")}
                 or any(
                     _simple(q, _words(body)) == Status.SUPPORTED
                     for q in eligible.values()
@@ -617,6 +643,18 @@ def _read(spec, who, material, predicates, sentences):
         clear = True
         if not body or any(negative(v) for v in values[:head]):
             continue
+        if local:
+            for n, begin, finish in denials(eligible, values[0], body, target):
+                yield (
+                    n,
+                    Status.CONTRADICTED,
+                    "argument_scope",
+                    begin if begin != body[0].start else start,
+                    finish,
+                    actor,
+                )
+        if body[0].value in _COPULA and actor in {"named_subject", "speaker"}:
+            yield from _axes(eligible, body, material.text, start, end, actor)
         for pos, part in enumerate(_parts(body)):
             clause = _words(part)
             if pos and (
@@ -639,8 +677,18 @@ def _read(spec, who, material, predicates, sentences):
                 continue
             for n, q in eligible.items():
                 if q.amounts:
+                    if clause[:2] in {("consists", "of"), ("consist", "of")} and len(part) != len(body):
+                        continue
+                    if not pos and independent_count(q, body, material.text):
+                        yield n, Status.CONTRADICTED, "bound_phrase", start, end, actor
+                        continue
                     status = _compound(q, part) or _measurement(
-                        q, part, material.text, possession=clause[0] in {"has", "have"}
+                        q,
+                        part,
+                        material.text,
+                        possession=(
+                            clause[0] in {"has", "have"} or clause[:2] in {("consists", "of"), ("consist", "of")}
+                        ),
                     )
                     reason = "bound_phrase"
                 else:
@@ -654,6 +702,8 @@ def _read(spec, who, material, predicates, sentences):
                             and not q.node.negative
                         ),
                     )
+                    if status is None and len(part) == len(body) and local and direct_activity(q, eligible, clause):
+                        status = Status.SUPPORTED
                     reason = "whole_predicate"
                 if status in {Status.SUPPORTED, Status.CONTRADICTED}:
                     yield n, status, reason, start, end, actor
@@ -662,29 +712,58 @@ def _read(spec, who, material, predicates, sentences):
 def _withdrawn(sentences):
     # A local correction applies to its grammatical antecedent. It cannot
     # erase unrelated assertions, a replacement, or another publisher.
+    from .assertions import contested
+
     regions = []
     for index, words in enumerate(sentences):
         if not words:
             continue
         values = _words(words)
-        negated_truth = values[-2:] == ("not", "true")
-        if (values[-1] not in {"false", "retracted"} and not negated_truth) or not (
-            values[0] in {"this", "that", "these", "those", "it"}
-            or set(values) & {"previous", "following", "above", "below"}
+        linking = next((i for i, w in enumerate(values) if w in _COPULA | {"was", "were", "been"}), 0)
+        if not linking or linking + 1 >= len(values):
+            continue
+        subject, predicate = values[:linking], values[linking + 1 :]
+        if values[linking] == "been" and subject[-1] in {"has", "have", "had"}:
+            subject = subject[:-1]
+        if not subject:
+            continue
+        pointer = {"previous", "preceding", "following", "above", "below"}
+        # An adjacent demonstrative that determines an unrelated noun is
+        # not an anaphor to the previous assertion. Keep both facts intact.
+        # Relative position alone does not identify a claim. Require a
+        # bare referent or an explicit reference to text or measurements.
+        kinds = {"assertion", "claim", "statement", "sentence", "fact", "numbers", "dimensions"}
+        bare = len(subject) == 1 and subject[0] in {"this", "that", "these", "those", "it"}
+        anchored = (
+            subject[0] in {"the", "this", "that", "these", "those"}
+            and (subject[0] != "the" or set(subject) & pointer)
+            and len(set(subject[1:]) - pointer) == 1
+            and (set(subject[1:]) - pointer) <= kinds
+        )
+        if not (bare or anchored):
+            continue
+        if (
+            set(subject) & PREPOSITION
+            or any(w.raw[:1].isupper() or negative(w.value) for w in words[1:linking])
+            or any(t in CONDITIONAL or t in {"and", "but", "or", "?"} for t in predicate)
         ):
             continue
-        phrase = values[:-2] if negated_truth else values[:-1]
-        if not (set(phrase) & (_COPULA | {"was", "were", "been"})) or any(negative(t) for t in phrase):
+        denial = any(negative(t) for t in predicate)
+        # Keep the whole predication. A withdrawal mentioned as a plan,
+        # object, or comparison is not a withdrawal of this claim.
+        contested_scope = bool(
+            set(predicate[:-1]) - {"currently", "now", "not", "no", "longer", "only", "also", "still"}
+        )
+        if denial:
+            if predicate[-1] not in {"true", "correct", "accurate"} or sum(negative(t) for t in predicate) != 1:
+                continue
+        elif not (contested(words[-1:]) or predicate[-1] == "estimates" and set(subject) & {"numbers", "dimensions"}):
             continue
-        # An explicitly qualified subject cannot silently rewrite the
-        # previous record. Only a bare anaphor can bind by adjacency.
-        if set(phrase) & PREPOSITION or any(w.raw[:1].isupper() for w in words[1 : len(phrase)]):
-            continue
-        antecedent = index + (1 if set(phrase) & {"following", "below"} else -1)
+        antecedent = index + (1 if set(subject) & {"following", "below"} else -1)
         if not 0 <= antecedent < len(sentences) or not sentences[antecedent]:
             continue
         lo, hi = sorted([index, antecedent])
-        regions.append((sentences[lo][0].start, sentences[hi][-1].end))
+        regions.append((sentences[lo][0].start, sentences[hi][-1].end, contested_scope))
     # A finding retains at most five edges per passage, including an
     # opposing pair and a possible parser error.
     if len(regions) > 2:
@@ -710,11 +789,18 @@ def critique(original: Evaluator, entity: str, passages: tuple[Passage, ...], *,
         try:
             sentences = list(_sentences(item.text, inquiry=original.inquiry is not None))
             corrections = _withdrawn(sentences)
-            for a, b in corrections:
-                qualifier = Relation(reference=key, start=a, end=b, relation="qualification", reason="retraction")
+            for a, b, uncertain in corrections:
+                qualifier = Relation(
+                    reference=key,
+                    start=a,
+                    end=b,
+                    relation="qualification",
+                    reason="objection" if uncertain else "retraction",
+                )
                 for matches in edges.values():
                     matches.append(qualifier)
-                sentences = [() if words and a <= words[0].start < b else words for words in sentences]
+                if not uncertain:
+                    sentences = [() if words and a <= words[0].start < b else words for words in sentences]
             if original.inquiry is not None:
                 from .inquiry import readings
 
@@ -734,7 +820,13 @@ def critique(original: Evaluator, entity: str, passages: tuple[Passage, ...], *,
                         reference=key,
                         start=start,
                         end=end,
-                        relation="support" if state == Status.SUPPORTED else "opposition",
+                        relation=(
+                            "qualification"
+                            if state == Status.UNKNOWN
+                            else "support"
+                            if state == Status.SUPPORTED
+                            else "opposition"
+                        ),
                         reason=reason,
                         attribution=attribution,
                     ),
@@ -794,10 +886,10 @@ def _split_rule(values):
 
 
 def _rules(spec, entity, item, claims, sentences):
-    from .assertions import restricted_header, _scope
+    from .assertions import restricted_header, heading_scope
 
     if (
-        _scope(tokenize(item.heading))
+        heading_scope(tokenize(item.heading))
         or restricted_header(tokenize(item.label))
         or any(w.value in _UNSTABLE or negative(w.value) for w in tokenize(item.heading))
     ):
@@ -915,3 +1007,75 @@ def _incompatible(left, trigger, right, premise):
         return False
     clean = [word for word in premise if not negative(word) and word not in {"does", "do"}]
     return sum(negative(w) for w in premise) == 1 and _same(trigger, tuple(clean))
+
+
+def _axes(questions, body, text, start, end, actor):
+    """A copula may govern coordinated measured adjectives.
+
+    Keep every complete measure attached to its own dimension. A second
+    owner, qualifier or incomplete comparison breaks ellipsis for the group.
+    """
+    from .quantities import scalar_unit
+
+    if len(body) < 3 or body[-1].value in {"and", "but"}:
+        return
+    axes = []
+    for part in _parts(body[1:]):
+        values = bounds(text[part[0].start : part[-1].end], part[0].start)
+        if (
+            len(values) != 1
+            or not scalar_unit(values[0].unit)
+            or values[0].start != part[0].start
+            or len(part) < 2
+            or part[-2].end != values[0].end
+            or not part[-1].value.isalpha()
+        ):
+            return
+        axes.append((part[-1].value, values))
+    for n, q in questions.items():
+        if len(q.amounts) != 1 or not scalar_unit(q.amounts[0].unit):
+            continue
+        measure = q.amounts[0]
+        left = _words([word for word in q.words if word.end <= measure.start])
+        right = _words([word for word in q.words if word.start >= measure.end])
+        if left and (len(left) != 1 or left[0] not in _COPULA) or len(right) != 1:
+            continue
+        for adjective, observed in axes:
+            if adjective != right[0]:
+                continue
+            status = q.compare(observed)
+            if status in {Status.SUPPORTED, Status.CONTRADICTED}:
+                yield n, status, "bound_phrase", start, end, actor
+
+
+def _reported(target, questions, words, text):
+    """An attributed report can invalidate certainty without proving an alternative.
+
+    Require a reference back to the same nominal, a finite assertion and
+    an incompatible count of the exact required noun. Never infer a positive
+    from this indirect construction or read a second subject's figures into it.
+    """
+    values = _words(words)
+    i = values.index("same")
+    if i < 2 or values[i - 1] != "the" or values[i - 2] not in PREPOSITION:
+        return
+    for head in (target, target[-1:]):
+        stop = i + 1 + len(head)
+        if (
+            stop + 2 >= len(values)
+            or not _same_nominal(values[i + 1 : stop], head)
+            or not (values[stop].endswith("s") or set(tags(values[stop])) & {"VBZ", "VBP"})
+        ):
+            continue
+        amounts = bounds(text[words[stop + 1].start : words[-1].end], words[stop + 1].start)
+        if (
+            len(amounts) != 1
+            or not is_count_unit(amounts[0].unit)
+            or amounts[0].start != words[stop + 1].start
+            or amounts[0].end != words[-1].end
+        ):
+            continue
+        for n, q in questions.items():
+            if not q.wanted and q.amounts and q.compare(amounts) == Status.CONTRADICTED:
+                yield n, Status.UNKNOWN, "objection", words[0].start, words[-1].end, "unbound"
+        return

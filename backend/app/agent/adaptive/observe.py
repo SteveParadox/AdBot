@@ -11,6 +11,7 @@ from collections import Counter
 from dataclasses import dataclass
 from urllib.parse import parse_qsl, urlsplit
 import re
+import unicodedata
 
 from ...public_urls import credential_name, sensitive_url
 from ..rendering import PAINTED_EVIDENCE
@@ -173,6 +174,25 @@ def _multiple(values):
     return len({v.casefold() for v in values}) != len(values)
 
 
+_PRIVATE_PROSE = re.compile(
+    r"\b(?:pass\s?(?:word|code|phrase|wd)|otp|credentials?|one\s?time\s?(?:code|password)|"
+    r"(?:2fa|mfa|verification|security|login|recovery|authentication|sign\s?in|reset|"
+    r"secret|access|auth|session|private|api|refresh|id|bearer)\s?(?:code|pin|phrase|id|token|key)|"
+    r"(?:your|enter|personal)\s+pin|pin(?=\s*(?:is\b|of\b|code\b|[:=#]|\d))|"
+    r"(?:billing\s+address|card\s+number)|bearer\s+\w+|(?:token|secret)\s+(?:is|was)\b)\b|"
+    r"(?<!\d)\+?\d(?:[\s.()/\-]{0,3}\d){9,14}(?!\d)",
+    re.I,
+)
+
+
+def private_prose(text):
+    """Withhold possible secret assignments, including visually joined runs."""
+    normal = unicodedata.normalize("NFKC", text)
+    normal = "".join(c for c in normal if unicodedata.category(c) != "Cf")
+    labels = re.sub(r"[_\s.\-‐‑‒–—]+", " ", normal)
+    return bool(PRIVATE_FIELD.search(normal) or _PRIVATE_PROSE.search(normal) or _PRIVATE_PROSE.search(labels))
+
+
 def _private_label(label):
     # Apply the report's existing privacy restriction only to explicit
     # field labels. This veto is independent of any classification decision.
@@ -197,9 +217,7 @@ def _withheld(block):
     for node in block.walk():
         # Boundaries are typographical as well as structural. Adjacent inline
         # fragments can be parts of a single key or a single sensitive value.
-        if PRIVATE_FIELD.search(node.text) or any(
-            _private_label(label) for label in re.split(r"[:：=—]", node.text)[:-1]
-        ):
+        if private_prose(node.text) or any(_private_label(label) for label in re.split(r"[:：=—]", node.text)[:-1]):
             return True
         for sibling in node.children[:-1]:
             if len(sibling.text) <= 160 and _private_label(sibling.text):
@@ -367,6 +385,30 @@ def _card(block, role):
     return title, quote, description, parts
 
 
+def _prose_span(block, title, quote):
+    """Permit one separable paragraph. Keep field adjacency out of optional ranking.
+
+    The full ordered quote, including inline and leading fields, remains
+    available to local evidence assessment. Offsets are sealed with the row.
+    """
+    parts = [n for n in block.children if n is not title and n.kind != "dl"]
+    if len(parts) != 1 or title not in block.children:
+        return None
+    paragraph = parts[0]
+    if (
+        paragraph.kind not in {"p", "paragraph"}
+        or not paragraph.text
+        or paragraph.cut
+        or any(n.kind != "#" for n in paragraph.children)
+        or re.search(r"[:：=—]", paragraph.text)
+    ):
+        return None
+    start = dict(_positions(block)).get(paragraph)
+    if start is None or not quote.startswith(paragraph.text, start):
+        return None
+    return [start, start + len(paragraph.text)]
+
+
 def _table(block):
     rows = block.find(ROW)
     if not rows or len(block.find(TABLE)) != 1:
@@ -497,7 +539,7 @@ def verify_render(read, source):
         return False
 
 
-def _scope_warning(text, *, allow_directive):
+def _scope_warning(text, *, allow_directive, structural=False):
     """A free-standing negative imperative offers no descriptive fact.
 
     Keep every qualifier in its complement, as well as restrictions in
@@ -506,12 +548,23 @@ def _scope_warning(text, *, allow_directive):
     """
     from .language import NEGATIVE, CONDITIONAL, tokenize
 
-    from .assertions import _scope
+    from .assertions import _scope, contested
 
     tokens = tokenize(text)
-    if not allow_directive and _scope(tokens):
+    scope = _scope(tokens)
+    if structural and contested(tokens):
+        return True
+    if structural and scope in {"historical", "future"}:
+        # A temporal modifier of the pagination link alone is not
+        # a temporal qualification on all the neighboring assertions.
+        scope = None
+    if scope and (not allow_directive or scope in {"historical", "future", "conditional", "modal"}):
         return True
     words = [w.value for w in tokens]
+    # Unbound indicative assertions can qualify an entire list. Do not
+    # project the assertion onto any one entity. Keep coverage unresolved.
+    if allow_directive and set(words) & {"is", "are", "am", "was", "were"}:
+        return True
     for i, word in enumerate(words):
         if word in CONDITIONAL | {"none", "only", "false", "hypothetical", "expired", "retracted"}:
             return True
@@ -557,7 +610,27 @@ def _context(content, regions, read, safe, reasons):
     if _withheld(content) or safe(content.text) != content.text:
         reasons.add("withheld_context")
         return []
-    for node in content.walk(omit=NAV):
+    # A short link with an explicit ordering relation and a current
+    # sibling is structural. It cannot lend its tense to an adjacent row.
+    # Keep all warnings and denials, including one-word disavowals.
+    for parent in content.walk():
+        grouped = any(c.attrs.get("current") for c in parent.children)
+        for link in parent.children:
+            if (
+                link.kind != "a"
+                or not link.attrs.get("paging")
+                or link.cut
+                or not link.attrs.get("href")
+                or len(link.text.split()) > 1 + int(grouped)
+                or len(link.text) > 80
+            ):
+                continue
+            if _scope_warning(link.text, allow_directive=True, structural=True):
+                reasons.add("unresolved_context")
+            covered.update(link.walk())
+    # A navigation region and siblings outside the principal landmark can
+    # qualify an entire collection. They can veto, never supply row facts.
+    for node in content.walk():
         if node in covered or node.children or not node.text or node.text in (read["heading"], read.get("total_quote")):
             continue
         if len(surrounding) >= 24 or sum(map(len, surrounding)) + len(node.text) > 2400:
@@ -691,7 +764,7 @@ def inventory(snapshot, *, source, generation, limit, safe, blocked=False, incom
         # outside its article. It has no evidence of a collection by itself.
         article = regions[0][0]
         regions = [(article if article.find(HEAD) else content, "profile")]
-    result["context"] = _context(content, regions, result, safe, reasons)
+    result["context"] = _context(root, regions, result, safe, reasons)
     if content.cut:
         reasons.add("incomplete_context")
     rows = result["rows"]
@@ -747,6 +820,8 @@ def inventory(snapshot, *, source, generation, limit, safe, blocked=False, incom
                 "role": "row" if role in TABLE else block.kind if role == "repeated" and block.kind in ITEM else role,
             }
             try:
+                if not cut and role not in TABLE and (span := _prose_span(block, title, quote)):
+                    row["prose_span"] = span
                 if row["role"] == "row" or not row["fields"]:
                     row["offsets"] = field_offsets(row["role"], row["fields"].items(), row["quote"])
                 else:

@@ -1,0 +1,5 @@
+# Scheduling amendment
+
+Recorded 2026-12-27 at 14:52 UTC, during primary inference and before any grading or public key access. Following unexpectedly high contention on the shared CPU, the original two-hour scheduling allowance was extended by up to 90 minutes. This changes the run-level wall time only. The registered prompt, grammar, checkpoint, example order, per-example time, call and token ceilings, grading and direct comparator are unchanged.
+
+The initial process has a 6,650 s process wall cap. If it reaches the cap, preserve every attempted decision, including errors, from that exact prefix. Resume the remaining positions in the original order with the same one-thread server, never repeating a model call. Use up to another 5,400 s to finish the primary sample and as much of the seeded control prefix as time permits. At the final wall boundary, count any omitted primary rows as errors and leave unattempted control rows out of paired comparisons. Commit the amendment, initial prefix hash, new run metadata and complete predictions before opening keys. Both batches share the original per-position ceilings.

@@ -1,0 +1,49 @@
+{
+  "cases": {
+    "match": {
+      "both_equal": 60,
+      "evidence_equal": 60,
+      "first_contains_second": 60,
+      "n": 60,
+      "verdict_equal": 60
+    },
+    "nonmatch": {
+      "both_equal": 60,
+      "evidence_equal": 60,
+      "first_contains_second": 60,
+      "n": 60,
+      "verdict_equal": 60
+    },
+    "overall": {
+      "both_equal": 178,
+      "evidence_equal": 178,
+      "first_contains_second": 180,
+      "n": 180,
+      "verdict_equal": 180
+    },
+    "unknown": {
+      "both_equal": 58,
+      "evidence_equal": 58,
+      "first_contains_second": 60,
+      "n": 60,
+      "verdict_equal": 60
+    }
+  },
+  "changed_labels": [],
+  "changed_references": [],
+  "domains": 30,
+  "exclusions": [],
+  "inputs": {
+    "blind": "bf4553c790864623eba26af70916d84ed0c2d58c1dea86c4daf6562b666a4ed5",
+    "key": "c9b2105d132289ea2c7a61a948ae80e7cb54c6129eb3e96b80b33ee87ab95ad5",
+    "pre_key_commitment": "cffbd890e75620558425927ba0de904da469a04288f769b57a67f255eaf4e07d",
+    "projected": "c41f123577d2559fd9cfd75a0157a2c130cead96fa513e5647b65ced3ade4b64"
+  },
+  "pairs": {
+    "both_equal": 88,
+    "evidence_equal": 88,
+    "n": 90,
+    "verdict_equal": 90
+  },
+  "reconciled_records": 3
+}

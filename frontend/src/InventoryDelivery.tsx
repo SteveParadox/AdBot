@@ -5,6 +5,7 @@ export type Inventory = {
   records: {name: string; fields: Record<string, string>; evidence_ids: string[]}[];
   reviews: {
     name: string; status: string; primary: string; initial: string;
+    level?: number; route_reason?: string;
     findings?: {node: number; status: string; steps: number[]}[];
     sources?: {step_id: number; record_subject: string; quote: string}[];
     checks: number; pivotal: number[]; objections: number; missing: string[];
@@ -57,11 +58,13 @@ export function InventoryDelivery({inventory, evidence}: {inventory: Inventory; 
     </div>}
     <details>
       <summary>Review decisions and missing evidence ({reviews.length})</summary>
-      <p>Both readings use the same sources. Clause numbers refer to the objective revision.</p>
+      <p>Each reading uses the recorded sources. Clause numbers refer to the objective revision.</p>
       <ol>{reviews.slice(0, limit).map((row, i) => <li key={i}>
         <strong><bdi>{displayText(row.name)}</bdi> · {displayText(row.status)}</strong>
-        <p>Initial readings · {displayText(row.primary)} and {displayText(row.initial)}
-          {" · "}{row.objections} objections · {row.checks} changes tested</p>
+        {row.level && <p>Level {row.level} · {displayText(row.route_reason ?? "").replaceAll("_", " ")}</p>}
+        {row.initial === "not_run" ? <p>Direct reading · {displayText(row.primary)}</p> :
+          <p>Initial readings · {displayText(row.primary)} and {displayText(row.initial)}
+            {" · "}{row.objections} objections · {row.checks} changes tested</p>}
         {!!row.steps.length && <p>Source steps · {row.steps.join(", ")}</p>}
         {!!row.findings?.length && <ul>{row.findings.map((f, j) => <li key={j}>
           Clause {f.node + 1} · {displayText(f.status)}{f.steps.length ? " · Steps " + f.steps.join(", ") : ""}

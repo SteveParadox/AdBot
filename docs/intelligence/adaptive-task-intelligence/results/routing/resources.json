@@ -1,0 +1,1559 @@
+[
+  {
+    "at": "2026-12-27T12:03:29+00:00",
+    "elapsed_s": 1704.369,
+    "max_rss_kib": 22111084,
+    "rc": 1,
+    "slug": "oss-public",
+    "system_s": 187.456,
+    "user_s": 442.906
+  },
+  {
+    "at": "2026-12-27T12:32:54+00:00",
+    "elapsed_s": 9379.321,
+    "max_rss_kib": 22111512,
+    "rc": 0,
+    "slug": "oss-retry",
+    "system_s": 327.996,
+    "user_s": 13935.596
+  },
+  {
+    "at": "2026-12-27T15:06:31+00:00",
+    "elapsed_s": 2303.981,
+    "max_rss_kib": 22111052,
+    "rc": 0,
+    "slug": "terminal-oss",
+    "system_s": 111.464,
+    "user_s": 4128.638
+  },
+  {
+    "at": "2026-12-27T17:09:14+00:00",
+    "elapsed_s": 11.78,
+    "max_rss_kib": 136844,
+    "rc": 1,
+    "slug": "p4-red",
+    "system_s": 3.132,
+    "user_s": 10.118
+  },
+  {
+    "at": "2026-12-27T17:11:17+00:00",
+    "elapsed_s": 5.799,
+    "max_rss_kib": 115076,
+    "rc": 1,
+    "slug": "p4-logic-red",
+    "system_s": 1.298,
+    "user_s": 4.433
+  },
+  {
+    "at": "2026-12-27T17:11:33+00:00",
+    "elapsed_s": 4.28,
+    "max_rss_kib": 113300,
+    "rc": 1,
+    "slug": "p4-connect1",
+    "system_s": 0.708,
+    "user_s": 3.533
+  },
+  {
+    "at": "2026-12-27T17:11:48+00:00",
+    "elapsed_s": 16.338,
+    "max_rss_kib": 127400,
+    "rc": 0,
+    "slug": "p4-connect2",
+    "system_s": 1.394,
+    "user_s": 14.07
+  },
+  {
+    "at": "2026-12-27T17:13:42+00:00",
+    "elapsed_s": 4.659,
+    "max_rss_kib": 113824,
+    "rc": 0,
+    "slug": "p4-routing1",
+    "system_s": 0.572,
+    "user_s": 4.025
+  },
+  {
+    "at": "2026-12-27T17:18:11+00:00",
+    "elapsed_s": 12.696,
+    "max_rss_kib": 137204,
+    "rc": 1,
+    "slug": "p4-admission-red",
+    "system_s": 2.292,
+    "user_s": 8.598
+  },
+  {
+    "at": "2026-12-27T17:19:19+00:00",
+    "elapsed_s": 10.078,
+    "max_rss_kib": 137204,
+    "rc": 0,
+    "slug": "p4-read-1",
+    "system_s": 2.168,
+    "user_s": 7.324
+  },
+  {
+    "at": "2026-12-27T17:19:46+00:00",
+    "elapsed_s": 21.832,
+    "max_rss_kib": 120748,
+    "rc": 1,
+    "slug": "p4-external1",
+    "system_s": 5.287,
+    "user_s": 18.671
+  },
+  {
+    "at": "2026-12-27T17:20:36+00:00",
+    "elapsed_s": 11.61,
+    "max_rss_kib": 140508,
+    "rc": 0,
+    "slug": "p4-admission1",
+    "system_s": 1.96,
+    "user_s": 8.841
+  },
+  {
+    "at": "2026-12-27T17:20:43+00:00",
+    "elapsed_s": 23.11,
+    "max_rss_kib": 120016,
+    "rc": 0,
+    "slug": "p4-external2",
+    "system_s": 5.456,
+    "user_s": 19.633
+  },
+  {
+    "at": "2026-12-27T17:21:47+00:00",
+    "elapsed_s": 10.097,
+    "max_rss_kib": 144136,
+    "rc": 0,
+    "slug": "p4-route2",
+    "system_s": 2.472,
+    "user_s": 8.819
+  },
+  {
+    "at": "2026-12-27T17:24:21+00:00",
+    "elapsed_s": 7.79,
+    "max_rss_kib": 135196,
+    "rc": 1,
+    "slug": "p4-advice-red",
+    "system_s": 1.718,
+    "user_s": 6.546
+  },
+  {
+    "at": "2026-12-27T17:26:15+00:00",
+    "elapsed_s": 11.265,
+    "max_rss_kib": 142340,
+    "rc": 0,
+    "slug": "p4-advice1",
+    "system_s": 2.752,
+    "user_s": 9.952
+  },
+  {
+    "at": "2026-12-27T17:27:21+00:00",
+    "elapsed_s": 2.98,
+    "max_rss_kib": 161120,
+    "rc": 1,
+    "slug": "p4-ui-red",
+    "system_s": 1.03,
+    "user_s": 2.391
+  },
+  {
+    "at": "2026-12-27T17:27:00+00:00",
+    "elapsed_s": 28.008,
+    "max_rss_kib": 145256,
+    "rc": 0,
+    "slug": "p4-advice2",
+    "system_s": 7.24,
+    "user_s": 26.677
+  },
+  {
+    "at": "2026-12-27T17:27:57+00:00",
+    "elapsed_s": 2.922,
+    "max_rss_kib": 140164,
+    "rc": 0,
+    "slug": "p4-ui-1",
+    "system_s": 1.644,
+    "user_s": 2.995
+  },
+  {
+    "at": "2026-12-27T17:27:58+00:00",
+    "elapsed_s": 17.153,
+    "max_rss_kib": 690704,
+    "rc": 0,
+    "slug": "p4-build1",
+    "system_s": 5.713,
+    "user_s": 25.226
+  },
+  {
+    "at": "2026-12-27T17:31:49+00:00",
+    "elapsed_s": 6.807,
+    "max_rss_kib": 112868,
+    "rc": 1,
+    "slug": "p4-measures-red",
+    "system_s": 0.735,
+    "user_s": 5.786
+  },
+  {
+    "at": "2026-12-27T17:32:40+00:00",
+    "elapsed_s": 7.027,
+    "max_rss_kib": 112508,
+    "rc": 0,
+    "slug": "p4-measures1",
+    "system_s": 0.827,
+    "user_s": 5.951
+  },
+  {
+    "at": "2026-12-27T17:28:44+00:00",
+    "elapsed_s": 323.884,
+    "max_rss_kib": 179608,
+    "rc": 0,
+    "slug": "p4-broad1",
+    "system_s": 69.227,
+    "user_s": 276.728
+  },
+  {
+    "at": "2026-12-27T17:36:20+00:00",
+    "elapsed_s": 8.34,
+    "max_rss_kib": 130064,
+    "rc": 0,
+    "slug": "browser-H1-chromium-smoke",
+    "system_s": 1.844,
+    "user_s": 6.913
+  },
+  {
+    "at": "2026-12-27T17:36:20+00:00",
+    "elapsed_s": 8.818,
+    "max_rss_kib": 30776,
+    "rc": 1,
+    "slug": "depth-H1-phase4",
+    "system_s": 1.631,
+    "user_s": 6.954
+  },
+  {
+    "at": "2026-12-27T17:36:28+00:00",
+    "elapsed_s": 57.179,
+    "max_rss_kib": 133084,
+    "rc": 0,
+    "slug": "browser-H1-chromium-development",
+    "system_s": 10.184,
+    "user_s": 52.297
+  },
+  {
+    "at": "2026-12-27T17:37:26+00:00",
+    "elapsed_s": 10.034,
+    "max_rss_kib": 30652,
+    "rc": 0,
+    "slug": "depth-H1b-phase4",
+    "system_s": 1.777,
+    "user_s": 8.07
+  },
+  {
+    "at": "2026-12-27T17:42:33+00:00",
+    "elapsed_s": 23.852,
+    "max_rss_kib": 155848,
+    "rc": 1,
+    "slug": "p4-effort-red",
+    "system_s": 5.942,
+    "user_s": 22.147
+  },
+  {
+    "at": "2026-12-27T17:45:33+00:00",
+    "elapsed_s": 22.939,
+    "max_rss_kib": 122492,
+    "rc": 1,
+    "slug": "p4-effort1",
+    "system_s": 1.962,
+    "user_s": 16.685
+  },
+  {
+    "at": "2026-12-27T17:45:26+00:00",
+    "elapsed_s": 59.477,
+    "max_rss_kib": 160120,
+    "rc": 1,
+    "slug": "p4-lifecycle1",
+    "system_s": 14.011,
+    "user_s": 55.676
+  },
+  {
+    "at": "2026-12-27T17:46:17+00:00",
+    "elapsed_s": 19.593,
+    "max_rss_kib": 106488,
+    "rc": 0,
+    "slug": "p4-effort2",
+    "system_s": 1.563,
+    "user_s": 14.717
+  },
+  {
+    "at": "2026-12-27T17:46:32+00:00",
+    "elapsed_s": 56.875,
+    "max_rss_kib": 146792,
+    "rc": 0,
+    "slug": "p4-lifecycle2",
+    "system_s": 12.874,
+    "user_s": 54.39
+  },
+  {
+    "at": "2026-12-27T17:47:43+00:00",
+    "elapsed_s": 7.005,
+    "max_rss_kib": 130148,
+    "rc": 0,
+    "slug": "browser-H2-chromium-smoke",
+    "system_s": 1.596,
+    "user_s": 5.62
+  },
+  {
+    "at": "2026-12-27T17:47:38+00:00",
+    "elapsed_s": 27.406,
+    "max_rss_kib": 119860,
+    "rc": 0,
+    "slug": "p4-external3",
+    "system_s": 6.407,
+    "user_s": 22.766
+  },
+  {
+    "at": "2026-12-27T17:47:50+00:00",
+    "elapsed_s": 54.06,
+    "max_rss_kib": 133688,
+    "rc": 0,
+    "slug": "browser-H2-chromium-development",
+    "system_s": 10.039,
+    "user_s": 45.75
+  },
+  {
+    "at": "2026-12-27T17:48:06+00:00",
+    "elapsed_s": 137.87,
+    "max_rss_kib": 131448,
+    "rc": 0,
+    "slug": "priority-H2det",
+    "system_s": 23.334,
+    "user_s": 122.22
+  },
+  {
+    "at": "2026-12-27T17:48:07+00:00",
+    "elapsed_s": 264.811,
+    "max_rss_kib": 5427740,
+    "rc": 0,
+    "slug": "priority-H2real",
+    "system_s": 42.43,
+    "user_s": 340.316
+  },
+  {
+    "at": "2026-12-27T17:52:30+00:00",
+    "elapsed_s": 7.816,
+    "max_rss_kib": 107092,
+    "rc": 1,
+    "slug": "p4-wire-red",
+    "system_s": 0.776,
+    "user_s": 6.241
+  },
+  {
+    "at": "2026-12-27T17:52:47+00:00",
+    "elapsed_s": 15.297,
+    "max_rss_kib": 159772,
+    "rc": 1,
+    "slug": "p4-review-red",
+    "system_s": 3.787,
+    "user_s": 13.909
+  },
+  {
+    "at": "2026-12-27T17:54:25+00:00",
+    "elapsed_s": 7.373,
+    "max_rss_kib": 108656,
+    "rc": 0,
+    "slug": "p4-wire1",
+    "system_s": 0.906,
+    "user_s": 5.441
+  },
+  {
+    "at": "2026-12-27T17:54:38+00:00",
+    "elapsed_s": 8.326,
+    "max_rss_kib": 109056,
+    "rc": 1,
+    "slug": "p4-restart-red",
+    "system_s": 0.589,
+    "user_s": 6.738
+  },
+  {
+    "at": "2026-12-27T17:54:25+00:00",
+    "elapsed_s": 48.453,
+    "max_rss_kib": 158060,
+    "rc": 0,
+    "slug": "p4-review1",
+    "system_s": 12.748,
+    "user_s": 47.415
+  },
+  {
+    "at": "2026-12-27T17:55:34+00:00",
+    "elapsed_s": 7.639,
+    "max_rss_kib": 125816,
+    "rc": 1,
+    "slug": "p4-denial-red",
+    "system_s": 1.24,
+    "user_s": 6.165
+  },
+  {
+    "at": "2026-12-27T17:55:33+00:00",
+    "elapsed_s": 9.016,
+    "max_rss_kib": 103392,
+    "rc": 1,
+    "slug": "p4-stop-red",
+    "system_s": 1.068,
+    "user_s": 6.926
+  },
+  {
+    "at": "2026-12-27T17:56:44+00:00",
+    "elapsed_s": 4.748,
+    "max_rss_kib": 103324,
+    "rc": 0,
+    "slug": "p4-stop1",
+    "system_s": 0.715,
+    "user_s": 3.496
+  },
+  {
+    "at": "2026-12-27T17:57:00+00:00",
+    "elapsed_s": 5.664,
+    "max_rss_kib": 130804,
+    "rc": 0,
+    "slug": "p4-denial1",
+    "system_s": 0.904,
+    "user_s": 4.656
+  },
+  {
+    "at": "2026-12-27T17:57:00+00:00",
+    "elapsed_s": 7.16,
+    "max_rss_kib": 106600,
+    "rc": 0,
+    "slug": "p4-restart1",
+    "system_s": 0.876,
+    "user_s": 5.199
+  },
+  {
+    "at": "2026-12-27T17:57:25+00:00",
+    "elapsed_s": 8.989,
+    "max_rss_kib": 106316,
+    "rc": 0,
+    "slug": "p4-wire2",
+    "system_s": 1.174,
+    "user_s": 6.819
+  },
+  {
+    "at": "2026-12-27T17:57:24+00:00",
+    "elapsed_s": 19.101,
+    "max_rss_kib": 106600,
+    "rc": 0,
+    "slug": "p4-effort3",
+    "system_s": 1.577,
+    "user_s": 13.935
+  },
+  {
+    "at": "2026-12-27T17:57:26+00:00",
+    "elapsed_s": 68.744,
+    "max_rss_kib": 158400,
+    "rc": 0,
+    "slug": "p4-lifecycle3",
+    "system_s": 17.571,
+    "user_s": 64.287
+  },
+  {
+    "at": "2026-12-27T17:58:41+00:00",
+    "elapsed_s": 4.963,
+    "max_rss_kib": 114604,
+    "rc": 1,
+    "slug": "p4-coord-red",
+    "system_s": 0.622,
+    "user_s": 4.209
+  },
+  {
+    "at": "2026-12-27T17:59:02+00:00",
+    "elapsed_s": 7.169,
+    "max_rss_kib": 103812,
+    "rc": 1,
+    "slug": "p4-wire-deep-red",
+    "system_s": 0.855,
+    "user_s": 5.656
+  },
+  {
+    "at": "2026-12-27T17:59:33+00:00",
+    "elapsed_s": 14.097,
+    "max_rss_kib": 106104,
+    "rc": 1,
+    "slug": "p4-evidence-red",
+    "system_s": 1.44,
+    "user_s": 10.619
+  },
+  {
+    "at": "2026-12-27T17:59:49+00:00",
+    "elapsed_s": 6.323,
+    "max_rss_kib": 114328,
+    "rc": 0,
+    "slug": "p4-coord1",
+    "system_s": 0.566,
+    "user_s": 5.53
+  },
+  {
+    "at": "2026-12-27T17:59:34+00:00",
+    "elapsed_s": 26.506,
+    "max_rss_kib": 143440,
+    "rc": 1,
+    "slug": "p4-native-red",
+    "system_s": 6.448,
+    "user_s": 22.324
+  },
+  {
+    "at": "2026-12-27T18:00:17+00:00",
+    "elapsed_s": 7.853,
+    "max_rss_kib": 103148,
+    "rc": 0,
+    "slug": "p4-wire-deep1",
+    "system_s": 0.962,
+    "user_s": 5.975
+  },
+  {
+    "at": "2026-12-27T18:00:18+00:00",
+    "elapsed_s": 23.514,
+    "max_rss_kib": 142248,
+    "rc": 0,
+    "slug": "p4-native1",
+    "system_s": 5.631,
+    "user_s": 19.544
+  },
+  {
+    "at": "2026-12-27T18:01:11+00:00",
+    "elapsed_s": 7.681,
+    "max_rss_kib": 112968,
+    "rc": 1,
+    "slug": "p4-context-red",
+    "system_s": 1.094,
+    "user_s": 6.408
+  },
+  {
+    "at": "2026-12-27T18:01:34+00:00",
+    "elapsed_s": 14.312,
+    "max_rss_kib": 105888,
+    "rc": 0,
+    "slug": "p4-evidence1",
+    "system_s": 1.274,
+    "user_s": 10.933
+  },
+  {
+    "at": "2026-12-27T18:01:35+00:00",
+    "elapsed_s": 105.926,
+    "max_rss_kib": 147972,
+    "rc": 0,
+    "slug": "p4-context1",
+    "system_s": 38.107,
+    "user_s": 103.787
+  },
+  {
+    "at": "2026-12-27T18:06:02+00:00",
+    "elapsed_s": 60.321,
+    "max_rss_kib": 114312,
+    "rc": 1,
+    "slug": "p4-reading-total-red",
+    "system_s": 4.503,
+    "user_s": 42.835
+  },
+  {
+    "at": "2026-12-27T18:07:05+00:00",
+    "elapsed_s": 15.64,
+    "max_rss_kib": 141072,
+    "rc": 1,
+    "slug": "p4-outer-red",
+    "system_s": 2.968,
+    "user_s": 14.202
+  },
+  {
+    "at": "2026-12-27T18:07:53+00:00",
+    "elapsed_s": 13.52,
+    "max_rss_kib": 144524,
+    "rc": 0,
+    "slug": "p4-outer1",
+    "system_s": 3.108,
+    "user_s": 12.031
+  },
+  {
+    "at": "2026-12-27T18:08:30+00:00",
+    "elapsed_s": 5.974,
+    "max_rss_kib": 113776,
+    "rc": 1,
+    "slug": "p4-fields-red",
+    "system_s": 0.828,
+    "user_s": 4.931
+  },
+  {
+    "at": "2026-12-27T18:08:51+00:00",
+    "elapsed_s": 10.154,
+    "max_rss_kib": 114312,
+    "rc": 0,
+    "slug": "p4-fields1",
+    "system_s": 1.101,
+    "user_s": 8.611
+  },
+  {
+    "at": "2026-12-27T18:08:51+00:00",
+    "elapsed_s": 55.582,
+    "max_rss_kib": 114432,
+    "rc": 0,
+    "slug": "p4-reading-total1",
+    "system_s": 4.097,
+    "user_s": 38.076
+  },
+  {
+    "at": "2026-12-27T18:10:38+00:00",
+    "elapsed_s": 19.004,
+    "max_rss_kib": 122904,
+    "rc": 1,
+    "slug": "p4-twice-red",
+    "system_s": 1.503,
+    "user_s": 16.438
+  },
+  {
+    "at": "2026-12-27T18:11:07+00:00",
+    "elapsed_s": 8.68,
+    "max_rss_kib": 130444,
+    "rc": 0,
+    "slug": "browser-H3-chromium-smoke",
+    "system_s": 2.123,
+    "user_s": 6.455
+  },
+  {
+    "at": "2026-12-27T18:11:00+00:00",
+    "elapsed_s": 28.964,
+    "max_rss_kib": 123008,
+    "rc": 0,
+    "slug": "p4-twice1",
+    "system_s": 1.463,
+    "user_s": 22.985
+  },
+  {
+    "at": "2026-12-27T18:11:15+00:00",
+    "elapsed_s": 64.742,
+    "max_rss_kib": 131948,
+    "rc": 0,
+    "slug": "browser-H3-chromium-development",
+    "system_s": 9.105,
+    "user_s": 49.011
+  },
+  {
+    "at": "2026-12-27T18:12:29+00:00",
+    "elapsed_s": 12.087,
+    "max_rss_kib": 113624,
+    "rc": 1,
+    "slug": "p4-clauses-red",
+    "system_s": 0.791,
+    "user_s": 9.451
+  },
+  {
+    "at": "2026-12-27T18:13:33+00:00",
+    "elapsed_s": 8.988,
+    "max_rss_kib": 113332,
+    "rc": 0,
+    "slug": "p4-clauses1",
+    "system_s": 0.595,
+    "user_s": 7.078
+  },
+  {
+    "at": "2026-12-27T18:11:13+00:00",
+    "elapsed_s": 167.413,
+    "max_rss_kib": 131088,
+    "rc": 0,
+    "slug": "priority-H3det",
+    "system_s": 23.757,
+    "user_s": 136.907
+  },
+  {
+    "at": "2026-12-27T18:15:26+00:00",
+    "elapsed_s": 8.082,
+    "max_rss_kib": 113828,
+    "rc": 1,
+    "slug": "p4-purpose-red",
+    "system_s": 1.076,
+    "user_s": 6.752
+  },
+  {
+    "at": "2026-12-27T18:15:51+00:00",
+    "elapsed_s": 8.064,
+    "max_rss_kib": 113908,
+    "rc": 1,
+    "slug": "p4-purpose1",
+    "system_s": 0.54,
+    "user_s": 7.235
+  },
+  {
+    "at": "2026-12-27T18:11:12+00:00",
+    "elapsed_s": 307.322,
+    "max_rss_kib": 5429792,
+    "rc": 0,
+    "slug": "priority-H3real",
+    "system_s": 46.457,
+    "user_s": 383.086
+  },
+  {
+    "at": "2026-12-27T18:16:24+00:00",
+    "elapsed_s": 7.944,
+    "max_rss_kib": 113756,
+    "rc": 1,
+    "slug": "p4-purpose2",
+    "system_s": 0.767,
+    "user_s": 6.92
+  },
+  {
+    "at": "2026-12-27T18:17:17+00:00",
+    "elapsed_s": 8.74,
+    "max_rss_kib": 113344,
+    "rc": 0,
+    "slug": "p4-purpose3",
+    "system_s": 1.156,
+    "user_s": 7.252
+  },
+  {
+    "at": "2026-12-27T18:21:04+00:00",
+    "elapsed_s": 8.375,
+    "max_rss_kib": 114296,
+    "rc": 1,
+    "slug": "p4-caption-red",
+    "system_s": 0.732,
+    "user_s": 7.162
+  },
+  {
+    "at": "2026-12-27T18:21:32+00:00",
+    "elapsed_s": 8.042,
+    "max_rss_kib": 114212,
+    "rc": 1,
+    "slug": "p4-adverse-red",
+    "system_s": 0.713,
+    "user_s": 6.989
+  },
+  {
+    "at": "2026-12-27T18:23:09+00:00",
+    "elapsed_s": 9.938,
+    "max_rss_kib": 128512,
+    "rc": 1,
+    "slug": "p4-capabilities-red",
+    "system_s": 0.99,
+    "user_s": 8.544
+  },
+  {
+    "at": "2026-12-27T18:17:35+00:00",
+    "elapsed_s": 357.965,
+    "max_rss_kib": 218872,
+    "rc": 0,
+    "slug": "p4-broad2",
+    "system_s": 72.739,
+    "user_s": 312.414
+  },
+  {
+    "at": "2026-12-27T18:22:55+00:00",
+    "elapsed_s": 52.402,
+    "max_rss_kib": 126876,
+    "rc": 0,
+    "slug": "p4-care1",
+    "system_s": 2.633,
+    "user_s": 46.795
+  },
+  {
+    "at": "2026-12-27T18:23:38+00:00",
+    "elapsed_s": 16.857,
+    "max_rss_kib": 133448,
+    "rc": 0,
+    "slug": "p4-capabilities1",
+    "system_s": 1.241,
+    "user_s": 13.705
+  },
+  {
+    "at": "2026-12-27T18:24:16+00:00",
+    "elapsed_s": 5.49,
+    "max_rss_kib": 128364,
+    "rc": 1,
+    "slug": "p4-and-red",
+    "system_s": 0.704,
+    "user_s": 4.7
+  },
+  {
+    "at": "2026-12-27T18:24:35+00:00",
+    "elapsed_s": 17.798,
+    "max_rss_kib": 133480,
+    "rc": 0,
+    "slug": "p4-and1",
+    "system_s": 1.673,
+    "user_s": 14.122
+  },
+  {
+    "at": "2026-12-27T18:25:14+00:00",
+    "elapsed_s": 5.56,
+    "max_rss_kib": 129392,
+    "rc": 1,
+    "slug": "p4-repeating-red",
+    "system_s": 0.688,
+    "user_s": 4.799
+  },
+  {
+    "at": "2026-12-27T18:25:23+00:00",
+    "elapsed_s": 18.789,
+    "max_rss_kib": 134060,
+    "rc": 0,
+    "slug": "p4-repeating1",
+    "system_s": 1.37,
+    "user_s": 15.257
+  },
+  {
+    "at": "2026-12-27T18:25:47+00:00",
+    "elapsed_s": 10.213,
+    "max_rss_kib": 179164,
+    "rc": 0,
+    "slug": "p4-ui2",
+    "system_s": 5.53,
+    "user_s": 14.465
+  },
+  {
+    "at": "2026-12-27T18:25:35+00:00",
+    "elapsed_s": 26.463,
+    "max_rss_kib": 107504,
+    "rc": 0,
+    "slug": "p4-effort4",
+    "system_s": 1.687,
+    "user_s": 17.064
+  },
+  {
+    "at": "2026-12-27T18:26:14+00:00",
+    "elapsed_s": 1.56,
+    "max_rss_kib": 36948,
+    "rc": 1,
+    "slug": "p4-order-red",
+    "system_s": 0.19,
+    "user_s": 1.352
+  },
+  {
+    "at": "2026-12-27T18:25:47+00:00",
+    "elapsed_s": 31.906,
+    "max_rss_kib": 120320,
+    "rc": 1,
+    "slug": "p4-external4",
+    "system_s": 5.71,
+    "user_s": 24.218
+  },
+  {
+    "at": "2026-12-27T18:25:35+00:00",
+    "elapsed_s": 64.73,
+    "max_rss_kib": 115184,
+    "rc": 0,
+    "slug": "p4-reading-total2",
+    "system_s": 4.292,
+    "user_s": 41.816
+  },
+  {
+    "at": "2026-12-27T18:26:53+00:00",
+    "elapsed_s": 1.751,
+    "max_rss_kib": 52360,
+    "rc": 2,
+    "slug": "p4-gym1",
+    "system_s": 0.285,
+    "user_s": 1.464
+  },
+  {
+    "at": "2026-12-27T18:26:52+00:00",
+    "elapsed_s": 10.337,
+    "max_rss_kib": 115604,
+    "rc": 1,
+    "slug": "p4-paging-red",
+    "system_s": 0.955,
+    "user_s": 8.83
+  },
+  {
+    "at": "2026-12-27T18:27:12+00:00",
+    "elapsed_s": 2.978,
+    "max_rss_kib": 49928,
+    "rc": 0,
+    "slug": "p4-gym2",
+    "system_s": 0.37,
+    "user_s": 1.976
+  },
+  {
+    "at": "2026-12-27T18:27:13+00:00",
+    "elapsed_s": 2.203,
+    "max_rss_kib": 56396,
+    "rc": 0,
+    "slug": "p4-cascade",
+    "system_s": 0.197,
+    "user_s": 1.18
+  },
+  {
+    "at": "2026-12-27T18:27:11+00:00",
+    "elapsed_s": 10.904,
+    "max_rss_kib": 113540,
+    "rc": 0,
+    "slug": "p4-paging1",
+    "system_s": 0.795,
+    "user_s": 8.601
+  },
+  {
+    "at": "2026-12-27T18:27:11+00:00",
+    "elapsed_s": 25.229,
+    "max_rss_kib": 119608,
+    "rc": 0,
+    "slug": "p4-external5",
+    "system_s": 5.246,
+    "user_s": 20.653
+  },
+  {
+    "at": "2026-12-27T18:27:54+00:00",
+    "elapsed_s": 10.029,
+    "max_rss_kib": 114628,
+    "rc": 1,
+    "slug": "p4-withdraw-red",
+    "system_s": 1.064,
+    "user_s": 8.651
+  },
+  {
+    "at": "2026-12-27T18:28:13+00:00",
+    "elapsed_s": 9.071,
+    "max_rss_kib": 113908,
+    "rc": 0,
+    "slug": "p4-withdraw1",
+    "system_s": 0.935,
+    "user_s": 7.8
+  },
+  {
+    "at": "2026-12-27T18:28:35+00:00",
+    "elapsed_s": 6.102,
+    "max_rss_kib": 127480,
+    "rc": 1,
+    "slug": "p4-property-red",
+    "system_s": 0.854,
+    "user_s": 5.121
+  },
+  {
+    "at": "2026-12-27T18:28:51+00:00",
+    "elapsed_s": 16.363,
+    "max_rss_kib": 134376,
+    "rc": 0,
+    "slug": "p4-property1",
+    "system_s": 1.409,
+    "user_s": 13.027
+  },
+  {
+    "at": "2026-12-27T18:29:17+00:00",
+    "elapsed_s": 7.349,
+    "max_rss_kib": 130192,
+    "rc": 0,
+    "slug": "browser-H4-chromium-smoke",
+    "system_s": 1.731,
+    "user_s": 6.184
+  },
+  {
+    "at": "2026-12-27T18:29:52+00:00",
+    "elapsed_s": 8.682,
+    "max_rss_kib": 115172,
+    "rc": 1,
+    "slug": "p4-antecedent-red",
+    "system_s": 0.63,
+    "user_s": 7.739
+  },
+  {
+    "at": "2026-12-27T18:29:24+00:00",
+    "elapsed_s": 43.157,
+    "max_rss_kib": 131928,
+    "rc": 0,
+    "slug": "browser-H4-chromium-development",
+    "system_s": 6.581,
+    "user_s": 39.495
+  },
+  {
+    "at": "2026-12-27T18:30:21+00:00",
+    "elapsed_s": 9.922,
+    "max_rss_kib": 114604,
+    "rc": 1,
+    "slug": "p4-antecedent1",
+    "system_s": 0.69,
+    "user_s": 8.867
+  },
+  {
+    "at": "2026-12-27T18:31:02+00:00",
+    "elapsed_s": 9.747,
+    "max_rss_kib": 115076,
+    "rc": 0,
+    "slug": "p4-antecedent2",
+    "system_s": 0.983,
+    "user_s": 8.378
+  },
+  {
+    "at": "2026-12-27T18:31:42+00:00",
+    "elapsed_s": 4.113,
+    "max_rss_kib": 76596,
+    "rc": 1,
+    "slug": "p4-explicit-red",
+    "system_s": 0.257,
+    "user_s": 3.827
+  },
+  {
+    "at": "2026-12-27T18:31:03+00:00",
+    "elapsed_s": 47.732,
+    "max_rss_kib": 128140,
+    "rc": 0,
+    "slug": "p4-care2",
+    "system_s": 2.578,
+    "user_s": 41.772
+  },
+  {
+    "at": "2026-12-27T18:32:22+00:00",
+    "elapsed_s": 3.869,
+    "max_rss_kib": 76484,
+    "rc": 0,
+    "slug": "p4-explicit1",
+    "system_s": 0.55,
+    "user_s": 3.323
+  },
+  {
+    "at": "2026-12-27T18:32:23+00:00",
+    "elapsed_s": 11.059,
+    "max_rss_kib": 115684,
+    "rc": 0,
+    "slug": "p4-antecedent3",
+    "system_s": 0.894,
+    "user_s": 9.627
+  },
+  {
+    "at": "2026-12-27T18:32:34+00:00",
+    "elapsed_s": 7.262,
+    "max_rss_kib": 130788,
+    "rc": 0,
+    "slug": "browser-H5-chromium-smoke",
+    "system_s": 1.242,
+    "user_s": 6.482
+  },
+  {
+    "at": "2026-12-27T18:32:53+00:00",
+    "elapsed_s": 16.249,
+    "max_rss_kib": 31148,
+    "rc": 0,
+    "slug": "depth-H5-routing_pairs",
+    "system_s": 1.446,
+    "user_s": 10.693
+  },
+  {
+    "at": "2026-12-27T18:32:41+00:00",
+    "elapsed_s": 56.594,
+    "max_rss_kib": 132052,
+    "rc": 0,
+    "slug": "browser-H5-chromium-development",
+    "system_s": 7.971,
+    "user_s": 44.664
+  },
+  {
+    "at": "2026-12-27T18:33:30+00:00",
+    "elapsed_s": 21.925,
+    "max_rss_kib": 32264,
+    "rc": 0,
+    "slug": "depth-H5-coordination",
+    "system_s": 1.686,
+    "user_s": 17.464
+  },
+  {
+    "at": "2026-12-27T18:35:48+00:00",
+    "elapsed_s": 12.096,
+    "max_rss_kib": 128764,
+    "rc": 1,
+    "slug": "p4-polite-red",
+    "system_s": 1.037,
+    "user_s": 10.044
+  },
+  {
+    "at": "2026-12-27T18:36:28+00:00",
+    "elapsed_s": 1.861,
+    "max_rss_kib": 56964,
+    "rc": 0,
+    "slug": "p4-cascade2",
+    "system_s": 0.209,
+    "user_s": 1.267
+  },
+  {
+    "at": "2026-12-27T18:36:28+00:00",
+    "elapsed_s": 11.211,
+    "max_rss_kib": 31184,
+    "rc": 0,
+    "slug": "depth-H5-phase4",
+    "system_s": 1.542,
+    "user_s": 7.736
+  },
+  {
+    "at": "2026-12-27T18:36:12+00:00",
+    "elapsed_s": 30.239,
+    "max_rss_kib": 135808,
+    "rc": 1,
+    "slug": "p4-polite1",
+    "system_s": 1.649,
+    "user_s": 22.502
+  },
+  {
+    "at": "2026-12-27T18:32:53+00:00",
+    "elapsed_s": 261.985,
+    "max_rss_kib": 131332,
+    "rc": 0,
+    "slug": "priority-H5det",
+    "system_s": 40.734,
+    "user_s": 226.734
+  },
+  {
+    "at": "2026-12-27T18:36:58+00:00",
+    "elapsed_s": 27.354,
+    "max_rss_kib": 133880,
+    "rc": 0,
+    "slug": "p4-polite2",
+    "system_s": 2.016,
+    "user_s": 21.866
+  },
+  {
+    "at": "2026-12-27T18:37:47+00:00",
+    "elapsed_s": 6.651,
+    "max_rss_kib": 131012,
+    "rc": 0,
+    "slug": "browser-H6-chromium-smoke",
+    "system_s": 1.144,
+    "user_s": 5.548
+  },
+  {
+    "at": "2026-12-27T18:37:54+00:00",
+    "elapsed_s": 47.952,
+    "max_rss_kib": 131960,
+    "rc": 0,
+    "slug": "browser-H6-chromium-development",
+    "system_s": 6.929,
+    "user_s": 40.703
+  },
+  {
+    "at": "2026-12-27T18:32:52+00:00",
+    "elapsed_s": 515.939,
+    "max_rss_kib": 5430616,
+    "rc": 0,
+    "slug": "priority-H5real",
+    "system_s": 59.306,
+    "user_s": 699.511
+  },
+  {
+    "at": "2026-12-27T18:41:58+00:00",
+    "elapsed_s": 11.328,
+    "max_rss_kib": 114688,
+    "rc": 1,
+    "slug": "p4-paired-red",
+    "system_s": 0.911,
+    "user_s": 9.897
+  },
+  {
+    "at": "2026-12-27T18:43:07+00:00",
+    "elapsed_s": 10.955,
+    "max_rss_kib": 114944,
+    "rc": 0,
+    "slug": "p4-paired1",
+    "system_s": 0.872,
+    "user_s": 9.316
+  },
+  {
+    "at": "2026-12-27T18:43:19+00:00",
+    "elapsed_s": 2.906,
+    "max_rss_kib": 75656,
+    "rc": 0,
+    "slug": "p4-recert1",
+    "system_s": 0.211,
+    "user_s": 2.634
+  },
+  {
+    "at": "2026-12-27T18:37:29+00:00",
+    "elapsed_s": 392.402,
+    "max_rss_kib": 187488,
+    "rc": 1,
+    "slug": "p4-broad3",
+    "system_s": 74.099,
+    "user_s": 339.114
+  },
+  {
+    "at": "2026-12-27T18:43:55+00:00",
+    "elapsed_s": 13.591,
+    "max_rss_kib": 114852,
+    "rc": 1,
+    "slug": "p4-relative-red",
+    "system_s": 1.089,
+    "user_s": 11.917
+  },
+  {
+    "at": "2026-12-27T18:43:18+00:00",
+    "elapsed_s": 53.364,
+    "max_rss_kib": 127768,
+    "rc": 0,
+    "slug": "p4-merge1",
+    "system_s": 2.489,
+    "user_s": 47.549
+  },
+  {
+    "at": "2026-12-27T18:45:13+00:00",
+    "elapsed_s": 12.293,
+    "max_rss_kib": 115068,
+    "rc": 1,
+    "slug": "p4-shared-defects-red",
+    "system_s": 1.164,
+    "user_s": 10.533
+  },
+  {
+    "at": "2026-12-27T18:46:26+00:00",
+    "elapsed_s": 13.54,
+    "max_rss_kib": 115972,
+    "rc": 1,
+    "slug": "p4-relative1",
+    "system_s": 1.065,
+    "user_s": 11.843
+  },
+  {
+    "at": "2026-12-27T18:46:54+00:00",
+    "elapsed_s": 34.109,
+    "max_rss_kib": 119060,
+    "rc": 1,
+    "slug": "p4-relative2",
+    "system_s": 2.084,
+    "user_s": 29.994
+  },
+  {
+    "at": "2026-12-27T18:47:29+00:00",
+    "elapsed_s": 6.078,
+    "max_rss_kib": 116004,
+    "rc": 0,
+    "slug": "p4-replace3",
+    "system_s": 0.666,
+    "user_s": 5.251
+  },
+  {
+    "at": "2026-12-27T18:49:23+00:00",
+    "elapsed_s": 16.544,
+    "max_rss_kib": 115384,
+    "rc": 1,
+    "slug": "p4-object-red",
+    "system_s": 1.082,
+    "user_s": 14.703
+  },
+  {
+    "at": "2026-12-27T18:50:49+00:00",
+    "elapsed_s": 1.876,
+    "max_rss_kib": 44440,
+    "rc": 0,
+    "slug": "p4-pair-recheck1",
+    "system_s": 0.095,
+    "user_s": 1.767
+  },
+  {
+    "at": "2026-12-27T18:50:50+00:00",
+    "elapsed_s": 13.377,
+    "max_rss_kib": 115644,
+    "rc": 0,
+    "slug": "p4-safety1",
+    "system_s": 0.93,
+    "user_s": 11.612
+  },
+  {
+    "at": "2026-12-27T18:51:40+00:00",
+    "elapsed_s": 9.55,
+    "max_rss_kib": 130660,
+    "rc": 0,
+    "slug": "browser-H7-chromium-smoke",
+    "system_s": 2.044,
+    "user_s": 7.668
+  },
+  {
+    "at": "2026-12-27T18:51:50+00:00",
+    "elapsed_s": 54.234,
+    "max_rss_kib": 132636,
+    "rc": 0,
+    "slug": "browser-H7-chromium-development",
+    "system_s": 7.871,
+    "user_s": 47.496
+  },
+  {
+    "at": "2026-12-27T18:52:44+00:00",
+    "elapsed_s": 10.09,
+    "max_rss_kib": 31192,
+    "rc": 0,
+    "slug": "depth-H7-phase4",
+    "system_s": 1.547,
+    "user_s": 7.719
+  },
+  {
+    "at": "2026-12-27T18:52:50+00:00",
+    "elapsed_s": 6.716,
+    "max_rss_kib": 127236,
+    "rc": 0,
+    "slug": "p4-collect",
+    "system_s": 0.539,
+    "user_s": 5.96
+  },
+  {
+    "at": "2026-12-27T18:52:55+00:00",
+    "elapsed_s": 11.927,
+    "max_rss_kib": 31176,
+    "rc": 0,
+    "slug": "depth-H7-routing_pairs",
+    "system_s": 1.659,
+    "user_s": 9.546
+  },
+  {
+    "at": "2026-12-27T18:53:07+00:00",
+    "elapsed_s": 17.466,
+    "max_rss_kib": 32260,
+    "rc": 0,
+    "slug": "depth-H7-coordination",
+    "system_s": 1.393,
+    "user_s": 14.905
+  },
+  {
+    "at": "2026-12-27T18:51:26+00:00",
+    "elapsed_s": 130.432,
+    "max_rss_kib": 148936,
+    "rc": 1,
+    "slug": "p4-joined2",
+    "system_s": 6.053,
+    "user_s": 113.155
+  },
+  {
+    "at": "2026-12-27T18:53:21+00:00",
+    "elapsed_s": 40.812,
+    "max_rss_kib": 471620,
+    "rc": 0,
+    "slug": "p4-context-H7-small",
+    "system_s": 3.062,
+    "user_s": 35.671
+  },
+  {
+    "at": "2026-12-27T18:53:47+00:00",
+    "elapsed_s": 18.143,
+    "max_rss_kib": 32536,
+    "rc": 0,
+    "slug": "depth-H6-retell",
+    "system_s": 1.451,
+    "user_s": 14.516
+  },
+  {
+    "at": "2026-12-27T18:53:47+00:00",
+    "elapsed_s": 22.248,
+    "max_rss_kib": 32544,
+    "rc": 0,
+    "slug": "depth-H7-retell",
+    "system_s": 1.953,
+    "user_s": 17.763
+  },
+  {
+    "at": "2026-12-27T18:54:08+00:00",
+    "elapsed_s": 2.191,
+    "max_rss_kib": 44044,
+    "rc": 0,
+    "slug": "p4-pair-recheck2",
+    "system_s": 0.122,
+    "user_s": 1.793
+  },
+  {
+    "at": "2026-12-27T18:54:09+00:00",
+    "elapsed_s": 4.069,
+    "max_rss_kib": 75928,
+    "rc": 0,
+    "slug": "p4-recert2",
+    "system_s": 0.395,
+    "user_s": 3.247
+  },
+  {
+    "at": "2026-12-27T18:47:46+00:00",
+    "elapsed_s": 429.846,
+    "max_rss_kib": 219292,
+    "rc": 0,
+    "slug": "p4-broad4",
+    "system_s": 85.032,
+    "user_s": 367.896
+  },
+  {
+    "at": "2026-12-27T18:54:02+00:00",
+    "elapsed_s": 95.407,
+    "max_rss_kib": 843412,
+    "rc": 0,
+    "slug": "p4-context-H7-base",
+    "system_s": 5.39,
+    "user_s": 88.922
+  },
+  {
+    "at": "2026-12-27T18:56:50+00:00",
+    "elapsed_s": 15.551,
+    "max_rss_kib": 115336,
+    "rc": 1,
+    "slug": "p4-paging2-red",
+    "system_s": 1.76,
+    "user_s": 12.98
+  },
+  {
+    "at": "2026-12-27T18:57:26+00:00",
+    "elapsed_s": 6.336,
+    "max_rss_kib": 131008,
+    "rc": 0,
+    "slug": "browser-H8-chromium-smoke",
+    "system_s": 1.89,
+    "user_s": 5.131
+  },
+  {
+    "at": "2026-12-27T18:57:26+00:00",
+    "elapsed_s": 11.077,
+    "max_rss_kib": 115164,
+    "rc": 0,
+    "slug": "p4-paging3",
+    "system_s": 1.083,
+    "user_s": 9.442
+  },
+  {
+    "at": "2026-12-27T18:57:53+00:00",
+    "elapsed_s": 4.611,
+    "max_rss_kib": 76796,
+    "rc": 0,
+    "slug": "p4-recert3",
+    "system_s": 0.591,
+    "user_s": 3.877
+  },
+  {
+    "at": "2026-12-27T18:57:33+00:00",
+    "elapsed_s": 53.35,
+    "max_rss_kib": 133412,
+    "rc": 0,
+    "slug": "browser-H8-chromium-development",
+    "system_s": 8.329,
+    "user_s": 48.599
+  },
+  {
+    "at": "2026-12-27T18:58:54+00:00",
+    "elapsed_s": 1.703,
+    "max_rss_kib": 50168,
+    "rc": 1,
+    "slug": "p4-gym-final",
+    "system_s": 0.282,
+    "user_s": 1.401
+  },
+  {
+    "at": "2026-12-27T18:58:54+00:00",
+    "elapsed_s": 6.927,
+    "max_rss_kib": 130320,
+    "rc": 0,
+    "slug": "browser-H9-chromium-smoke",
+    "system_s": 1.856,
+    "user_s": 5.556
+  },
+  {
+    "at": "2026-12-27T18:59:40+00:00",
+    "elapsed_s": 6.097,
+    "max_rss_kib": 113680,
+    "rc": 1,
+    "slug": "p4-retract-red",
+    "system_s": 0.737,
+    "user_s": 5.132
+  },
+  {
+    "at": "2026-12-27T18:59:01+00:00",
+    "elapsed_s": 51.183,
+    "max_rss_kib": 133528,
+    "rc": 0,
+    "slug": "browser-H9-chromium-development",
+    "system_s": 7.896,
+    "user_s": 46.133
+  },
+  {
+    "at": "2026-12-27T19:00:00+00:00",
+    "elapsed_s": 2.314,
+    "max_rss_kib": 50968,
+    "rc": 0,
+    "slug": "p4-gymlast",
+    "system_s": 0.26,
+    "user_s": 2.022
+  },
+  {
+    "at": "2026-12-27T19:00:01+00:00",
+    "elapsed_s": 3.103,
+    "max_rss_kib": 41944,
+    "rc": 0,
+    "slug": "p4-pair-recheck3",
+    "system_s": 0.182,
+    "user_s": 2.793
+  },
+  {
+    "at": "2026-12-27T19:00:01+00:00",
+    "elapsed_s": 9.158,
+    "max_rss_kib": 119792,
+    "rc": 0,
+    "slug": "p4-retract2",
+    "system_s": 0.756,
+    "user_s": 7.949
+  },
+  {
+    "at": "2026-12-27T19:00:20+00:00",
+    "elapsed_s": 7.407,
+    "max_rss_kib": 130544,
+    "rc": 0,
+    "slug": "browser-H10-chromium-smoke",
+    "system_s": 1.42,
+    "user_s": 6.021
+  },
+  {
+    "at": "2026-12-27T19:00:29+00:00",
+    "elapsed_s": 9.641,
+    "max_rss_kib": 31192,
+    "rc": 0,
+    "slug": "depth-H10-phase4",
+    "system_s": 1.273,
+    "user_s": 7.227
+  },
+  {
+    "at": "2026-12-27T19:00:39+00:00",
+    "elapsed_s": 14.096,
+    "max_rss_kib": 31176,
+    "rc": 0,
+    "slug": "depth-H10-routing_pairs",
+    "system_s": 1.335,
+    "user_s": 11.425
+  },
+  {
+    "at": "2026-12-27T19:00:53+00:00",
+    "elapsed_s": 20.246,
+    "max_rss_kib": 32136,
+    "rc": 0,
+    "slug": "depth-H10-coordination",
+    "system_s": 1.789,
+    "user_s": 16.956
+  },
+  {
+    "at": "2026-12-27T19:01:13+00:00",
+    "elapsed_s": 17.079,
+    "max_rss_kib": 32540,
+    "rc": 0,
+    "slug": "depth-H10-retell",
+    "system_s": 1.728,
+    "user_s": 14.398
+  },
+  {
+    "at": "2026-12-27T19:00:27+00:00",
+    "elapsed_s": 69.112,
+    "max_rss_kib": 133824,
+    "rc": 0,
+    "slug": "browser-H10-chromium-development",
+    "system_s": 9.631,
+    "user_s": 58.789
+  },
+  {
+    "at": "2026-12-27T19:01:40+00:00",
+    "elapsed_s": 2.595,
+    "max_rss_kib": 49668,
+    "rc": 0,
+    "slug": "p4-hostlast",
+    "system_s": 0.163,
+    "user_s": 2.397
+  },
+  {
+    "at": "2026-12-27T19:00:20+00:00",
+    "elapsed_s": 143.417,
+    "max_rss_kib": 149376,
+    "rc": 0,
+    "slug": "p4-publish-final",
+    "system_s": 7.149,
+    "user_s": 121.746
+  },
+  {
+    "at": "2026-12-27T18:57:53+00:00",
+    "elapsed_s": 442.16,
+    "max_rss_kib": 187940,
+    "rc": 0,
+    "slug": "p4-broad5",
+    "system_s": 83.819,
+    "user_s": 379.474
+  }
+]

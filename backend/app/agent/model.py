@@ -48,6 +48,10 @@ class ModelProvidersUnavailable(ModelError):
         super().__init__("All configured model providers unavailable: " + summary)
 
 
+class ModelDispatchPrevented(InterruptedError):
+    """The final pre-wire permission check failed. No request body was sent."""
+
+
 class ModelDeadlineExceeded(ModelError):
     pass
 
@@ -151,7 +155,8 @@ class ModelClient:
                              "estimated_output": 0, "reasoning_tokens": 0, "cached_tokens": 0}
         self.usage_id = uuid.uuid4().hex
 
-    async def request(self, kind, payload, schema, account, image_path: Path | None = None, timeout_cap_seconds=None, *, system_prompt=None):
+    async def request(self, kind, payload, schema, account, image_path: Path | None = None, timeout_cap_seconds=None, *,
+                      system_prompt=None, pinned_local=None, before_send=None):
         async def charge(*args):
             try:
                 result = account(*args)
@@ -186,6 +191,10 @@ class ModelClient:
         if cfg.ai_provider == "disabled":
             raise ModelError("AI provider is disabled")
         providers = cfg.model_providers()
+        if pinned_local is not None:
+            if (before_send is None or len(providers) != 1 or not cfg.model_provider_is_local(0)
+                    or pinned_local != (providers[0][0], providers[0][2])):
+                raise PermissionError("The requested local model deployment changed")
         attempt_limit = self.provider_attempt_limit
         if attempt_limit is not None and attempt_limit <= 0:
             raise ModelProvidersUnavailable([{
@@ -317,6 +326,8 @@ class ModelClient:
         body = {
             "max_tokens": cfg.ai_max_output_tokens,
         }
+        if pinned_local is not None:
+            body["temperature"] = 0
         if cfg.ai_json_mode:
             body["response_format"] = {"type": "json_object"}
         # Reserve a conservative upper bound, including each ambiguous transport
@@ -478,7 +489,10 @@ class ModelClient:
                 provider_body["messages"] = [{"role": "system", "content": system}, {"role": "user", "content": content}]
                 if native:
                     origin = urlsplit(base)
-                    endpoint = f"{origin.scheme}://{origin.netloc}/api/chat"
+                    # A scoped loopback deployment can be nested under a
+                    # tenant prefix. Never widen the approved URL to its host.
+                    prefix = origin.path.rstrip("/").removesuffix("/v1") if pinned_local is not None else ""
+                    endpoint = f"{origin.scheme}://{origin.netloc}{prefix}/api/chat"
                     stored = (
                         payload.get("session_memory", {}).get("evidence", [])
                         if kind == "decide"
@@ -557,9 +571,12 @@ class ModelClient:
                 # a byte-based heuristic with slack. Unknown tokenizers keep a conservative bound.
                 uses_gpt_oss = provider_name in {"groq", "groq_secondary", "openrouter"} and model.startswith("openai/gpt-oss-")
                 def estimate():
-                    return request_estimate(provider_body, compact_tokenizer=uses_gpt_oss or native)
+                    return request_estimate(provider_body, compact_tokenizer=uses_gpt_oss or (native and pinned_local is None))
 
                 def rebuild(limit, *, aggressive=False, text_limit=None, drop_image=False):
+                    if pinned_local is not None:
+                        # All indexed excerpts and the complete evaluator are required together.
+                        return False
                     original = provider_body["messages"][1]["content"]
                     old_text = original[0]["text"] if isinstance(original, list) else original
                     # Start near the current size: halving immediately can put
@@ -731,6 +748,29 @@ class ModelClient:
                         await record_unavailable("Provider time slice exhausted", failure_category="timeout")
                         unavailable = True
                         break
+                    if pinned_local is not None:
+                        # Admission may have committed before a queued revocation.
+                        # Revalidate after any SQL waits and before stream entry.
+                        try:
+                            from ..provider_quota import QuotaBlocked, current, validate_reservation
+
+                            def revalidate(db):
+                                validate_reservation(db, quota_key, quota_receipt, cfg.ai_provider_rpm, cfg.ai_provider_tpm)
+
+                            provider_deadline = min(provider_deadline, await before_send(revalidate))
+                            if not current(quota_receipt):
+                                raise QuotaBlocked(1)
+                            if time.monotonic() >= provider_deadline:
+                                raise InterruptedError("Ranking permit expired")
+                        except asyncio.CancelledError:
+                            await admission.reject(unissued=True)
+                            raise
+                        except Exception as exc:
+                            await admission.reject(unissued=True)
+                            if isinstance(exc, QuotaBlocked):
+                                raise ModelQuotaExceeded("Shared ranking capacity unavailable",
+                                                         retry_after=exc.retry_after) from None
+                            raise ModelDispatchPrevented("Ranking permit withdrawn") from exc
                     dispatched_attempts += 1
                     provider_retry_after = cfg.ai_failure_cooldown_seconds
                     retryable = True
@@ -770,11 +810,18 @@ class ModelClient:
                                     self.fallback_active = True
                                     self.active_provider_index = next_provider_index
                                     logger.warning("provider_quota_low; next model selected for remaining task")
-                            raw = await response_bytes(response)
+                            try:
+                                raw = await response_bytes(response)
+                            except ModelError:
+                                if pinned_local is not None:
+                                    raise ModelUnclearRejection("Ranking response unavailable for inspection") from None
+                                raise
                         # Release the HTTP stream and deadline before any settlement,
                         # compatibility negotiation, notification or retry.
                         if status != 200:
                             rejection = classify_rejection(status, raw, provider_body, native=native)
+                            if pinned_local is not None and status in (403, 451):
+                                raise ModelUnclearRejection("Provider denied the ranking request")
                             if rejection.context:
                                 if rejection.status == 413:
                                     size_retry = True
@@ -824,11 +871,17 @@ class ModelClient:
                                     await backoff(shared_reset, attempt)
                                     continue
                             raise ModelError(rejection.reason)
-                        data = parse_envelope(raw, native=native)
+                        try:
+                            data = parse_envelope(raw, native=native)
+                        except (TypeError, ValueError, RecursionError):
+                            if pinned_local is not None:
+                                raise ModelUnclearRejection("Invalid local ranking envelope") from None
+                            raise
                         try:
                             prompt, completion = record_usage(
                                 data, self.usage_totals, native=native,
                                 estimated_input=provider_estimate, estimated_output=output_limit,
+                                require_nonzero=pinned_local is not None,
                             )
                         except ModelError:
                             if not explicit_refusal(data, native=native):
@@ -877,6 +930,8 @@ class ModelClient:
                             await admission.reject(unissued=True)
                         else:
                             await admission.retain()
+                            if pinned_local is not None:
+                                raise ModelUnclearRejection("Ranking response inspection timed out") from None
                         raise
                     except ModelContextExceeded as exc:
                         # A rejected payload used one request. Release only the token
@@ -928,8 +983,11 @@ class ModelClient:
                     except (httpx.TransportError, TimeoutError) as exc:
                         # Dispatch may incur usage even without a response.
                         await admission.retain()
-                        if status is not None and status != 200:
-                            # A partial diagnostic could omit a terminal refusal.
+                        if (status is not None and status != 200
+                                or pinned_local is not None and not isinstance(exc, (
+                                    httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout))):
+                            # Losing a local priority reply after dispatch can hide
+                            # a refusal even if the provider already returned 200.
                             raise ModelUnclearRejection("Provider rejection interrupted before inspection") from None
                         if has_fallback or cloud_chain:
                             await quota_update(cooldown, quota_key, cfg.ai_failure_cooldown_seconds)

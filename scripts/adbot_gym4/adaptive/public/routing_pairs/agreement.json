@@ -1,0 +1,83 @@
+{
+  "cases": 120,
+  "citations": {
+    "0": 4,
+    "1": 86,
+    "2": 26,
+    "3": 4
+  },
+  "classes": {
+    "match": 48,
+    "nonmatch": 38,
+    "unknown": 34
+  },
+  "compound": {
+    "match": 15,
+    "nonmatch": 11,
+    "unknown": 14
+  },
+  "context": {
+    "match": 14,
+    "nonmatch": 13,
+    "unknown": 13
+  },
+  "domains": 20,
+  "flags": {
+    "alternative": 8,
+    "ambiguous": 34,
+    "attribution": 32,
+    "conflict": 5,
+    "dependency": 32,
+    "exclusion": 14,
+    "geography": 10,
+    "hard_negative": 28,
+    "multi": 100,
+    "multi_passage": 40,
+    "quantity": 14,
+    "relationship": 18,
+    "temporal": 32,
+    "units": 8,
+    "untrusted": 2
+  },
+  "members": {
+    "counterfactual": 80,
+    "paraphrase": 40
+  },
+  "objectives": 80,
+  "pairs": 60,
+  "passages": 172,
+  "review": {
+    "agreement": {
+      "all": 120,
+      "citations": 120,
+      "contradiction": 120,
+      "label": 120,
+      "label_and_citations": 120
+    },
+    "class_matrix": {
+      "match": {
+        "match": 48,
+        "nonmatch": 0,
+        "unknown": 0
+      },
+      "nonmatch": {
+        "match": 0,
+        "nonmatch": 38,
+        "unknown": 0
+      },
+      "unknown": {
+        "match": 0,
+        "nonmatch": 0,
+        "unknown": 34
+      }
+    },
+    "kappa": 1.0,
+    "n": 120,
+    "sha256": "2292b3b2c806959bb7869a27af5986ae94b65e5094afa5e4e552e6fe71e29182"
+  },
+  "simple": {
+    "match": 19,
+    "nonmatch": 14,
+    "unknown": 7
+  }
+}

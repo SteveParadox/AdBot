@@ -205,6 +205,24 @@ def segments(words, cuts):
         yield words[start:]
 
 
+def operands(words, cuts):
+    """Treat a separator before a connective as punctuation on that connective.
+
+    Keep original source offsets and internal punctuation. Require one
+    nonempty argument between any two independently selected connectives.
+    """
+    start = 0
+    for i in cuts:
+        end = i - 1 if i and words[i - 1].value == "," and words[i].value in LOGICAL else i
+        if end <= start:
+            raise ValueError("Every connector needs its operands")
+        yield words[start:end]
+        start = i + 1
+    if start >= len(words):
+        raise ValueError("Missing final operand")
+    yield words[start:]
+
+
 def omit(words, symbols):
     i = 0
     while i < len(words) and words[i].value in symbols:
@@ -279,6 +297,8 @@ def prefix(words):
     if i >= len(words):
         return 0
     if values[i] in {"i", "we", "i'm", "we're", "i'd", "we'd"}:
+        if values[i + 1 : i + 2] == ["only"] and values[i + 2 : i + 3] in (["want"], ["need"]):
+            i += 1
         i += 2
     elif values[i] in {"which", "what"}:
         i += 1

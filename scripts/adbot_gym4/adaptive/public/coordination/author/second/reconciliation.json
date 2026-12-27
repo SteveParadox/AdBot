@@ -1,0 +1,54 @@
+[
+  {
+    "blind": [
+      0
+    ],
+    "blind_review": true,
+    "first": [
+      0
+    ],
+    "id": "3k3efQsr4vunT7V",
+    "issue": "Unstated placement",
+    "keep": true,
+    "row": 9,
+    "ruling": "The display of a new case leaves the original case's whereabouts unresolved. Both readers agree. A separate display would be consistent with the listing.",
+    "same_evidence": true,
+    "same_label": true
+  },
+  {
+    "blind": [
+      0,
+      2
+    ],
+    "blind_review": false,
+    "first": [
+      0,
+      1,
+      2
+    ],
+    "id": "y7g2D62cnSP39Ma",
+    "issue": "Additional context in an unresolved record",
+    "keep": true,
+    "row": 48,
+    "ruling": "The second passage supplies a competing origin for the product at the farm gate. The first and third suffice to show the two relevant operations and their missing link. Retain the author's broader context reference and record the minimal subset as a valid alternate explanation.",
+    "same_evidence": false,
+    "same_label": true
+  },
+  {
+    "blind": [
+      0
+    ],
+    "blind_review": false,
+    "first": [
+      0,
+      1
+    ],
+    "id": "1hOV9dJQbQlpZuB",
+    "issue": "Additional context in an unresolved record",
+    "keep": true,
+    "row": 139,
+    "ruling": "The second passage mentions a proposed transfer without establishing the current owner. The first supplies partial support on its own. The author's additional passage directly explains why the second obligation remains open. Preserve both readings.",
+    "same_evidence": false,
+    "same_label": true
+  }
+]

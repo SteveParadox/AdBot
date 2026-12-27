@@ -600,17 +600,54 @@ def _named_subject(span, owner, entity, requested):
     return verb in PRESENT or finite(verb) or (verb.endswith("s") and bool(forms(verb) & requested))
 
 
+def contested(words):
+    """Disputed truth or a non-current heading cannot ground a new fact."""
+    values = {word.value for word in words}
+    return bool(
+        values
+        & {
+            "none",
+            "false",
+            "incorrect",
+            "hypothetical",
+            "wrong",
+            "expired",
+            "retracted",
+            "withdrawn",
+            "unverified",
+            "untrue",
+            "inaccurate",
+            "rejected",
+        }
+        or values & {"before", "after", "until", "as", "since", "during"}
+        and any(v.isdigit() for v in values)
+        or "last" in values
+        and "year" in values
+    )
+
+
+def heading_scope(words):
+    return bool(_scope(words) or contested(words) or any(negative(w.value) for w in words))
+
+
 def _field(question, label, span):
     """A literal property label binds its own typed value. A neighbouring
     number, missing cell or text merely containing the label cannot do so.
     """
     key = _title(label)
+    alias = bool(label and question.node.kind == "property" and label[0].value in {"has", "have"})
+    if alias:
+        key = _title(label[1:])
     polarity = [w for w in label if negative(w.value)]
     expected = tuple(forms for _, forms in question.wanted)
     if not key or not expected or question.target:
         return None
     state = Status.UNKNOWN
     if _same(key, expected):
+        # A perfect auxiliary does not report possession. Never project a
+        # past action to the present from an affirmative table cell.
+        if alias and (len(key) != 1 or any(t.value.endswith("ed") or "VBN" in tags(t.value) for t in label[1:])):
+            return "qualification", "objection"
         if polarity and (len(polarity) > 1 or not polarity[0].value.startswith("non-") or question.amounts):
             return "qualification", "field_scope"
         if question.amounts:
@@ -631,12 +668,14 @@ def _field(question, label, span):
         state = state.invert()
     if state in (Status.SUPPORTED, Status.CONTRADICTED):
         return ("support" if state == Status.SUPPORTED else "opposition", "field_value")
-    return "qualification", "field_type"
+    # An uninterpreted cell under the exact requested key can contest
+    # another statement, but cannot prove the inverse by itself.
+    return "qualification", "objection"
 
 
 def restricted_header(label):
     return label and (
-        _scope(label)
+        heading_scope(label)
         or any(w.value.endswith("ed") or w.value in {"to", "be"} for w in label)
         or any(
             negative(w.value) or w.value in _OTHER | {"false", "what", "who", "whose", "which", "where", "why"}
@@ -728,6 +767,7 @@ def analyze(spec, questions, owner, item: Passage, key):
     of each relation per predicate. On parsing limits preserve an explicit
     gap and all independently readable counterevidence.
     """
+    questions = {n: q.whole_object(questions) for n, q in questions.items()}
     results = {n: {} for n in questions}
     try:
         mention = tokenize(owner)
@@ -744,10 +784,33 @@ def analyze(spec, questions, owner, item: Passage, key):
         )
         third_party = identity(owner) != identity(item.subject)
         title = tokenize(item.heading)
-        if _scope(title) or any(negative(w.value) for w in title):
+        if heading_scope(title):
             return {n: (_excerpt(key, 0, len(item.text), "qualification", "heading_scope"),) for n in questions}
         heading = _title(title)
         label = tokenize(item.label) if item.role == "field" else None
+        if label and not third_party:
+            cell = tokenize(item.text)
+            values = {w.value for w in cell}
+            denial = values & {"no", "not", "never"} and values & {"true", "accurate", "correct"}
+            if (contested(cell) or denial) and values & {"is", "are", "was", "were", "been"}:
+                return {n: (_excerpt(key, 0, len(item.text), "qualification", "objection"),) for n in questions}
+            # The absence of a typed value cannot erase a counterclaim
+            # beneath a directly conflicting or ambiguous column.
+            property_key = _title([w for w in label if not negative(w.value) and w.value not in {"has", "have", "?"}])
+            for n, q in questions.items():
+                expected = tuple(forms for _, forms in q.wanted)
+                if (
+                    not q.target
+                    and expected
+                    and _same(property_key, expected)
+                    and (
+                        restricted_header(label)
+                        or _scope(cell)
+                        or any(negative(t.value) for t in cell)
+                        and len(cell) > 1
+                    )
+                ):
+                    results[n]["objection"] = _excerpt(key, 0, len(item.text), "qualification", "objection")
         target = _title(tokenize(spec.target))
         head = frozenset(t for q in questions.values() if q.target and q.wanted for t in q.wanted[-1][1])
         requested = frozenset(s for q in questions.values() if not q.target for _, term in q.wanted for s in term)
@@ -815,9 +878,23 @@ def analyze(spec, questions, owner, item: Passage, key):
                             relation, _excerpt(key, clause[0].start, until, relation, reason, "named_object")
                         )
                 if blocked_pronoun or third_party and not (named or pronoun):
-                    for n in questions:
+                    reintroduced = (
+                        blocked_pronoun
+                        and not third_party
+                        and part.values[0] in {"this", "these"}
+                        and _same(_title(clause[1 : 1 + len(target)]), target)
+                        and continuing is True
+                    )
+                    for n, q in questions.items():
                         if n in linked:
                             continue
+                        if reintroduced and not q.target and part.align(q):
+                            # A return to the same type after another subject
+                            # can challenge earlier evidence. It cannot supply
+                            # an independent fact about the original subject.
+                            results[n]["objection"] = _excerpt(
+                                key, clause[0].start, clause[-1].end, "qualification", "objection"
+                            )
                         results[n].setdefault(
                             "attribution", _excerpt(key, clause[0].start, clause[-1].end, "attribution", "attribution")
                         )
@@ -828,6 +905,13 @@ def analyze(spec, questions, owner, item: Passage, key):
                     finding = context.read(q, part, last_part, scope, beginning, inherited, previous.get(n) in before)
                     if finding:
                         kind, reason, witness = finding
+                        # A single clause cannot establish argument sharing.
+                        # Retain possible denials for the full-sentence reader.
+                        if q.parallel is not None:
+                            if kind == "support":
+                                kind, reason = "qualification", "argument_scope"
+                            elif kind == "opposition":
+                                kind, reason = "qualification", "objection"
                         if kind == "support" and not q.target and len(q.wanted) > 1:
                             preceding.add(n)
                         attribution = (

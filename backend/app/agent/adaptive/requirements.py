@@ -21,6 +21,7 @@ from .language import (
     is_negative,
     negative_word,
     omit,
+    operands,
     possible_prohibition,
     predicative,
     prefix,
@@ -150,7 +151,7 @@ class Compiler:
                 terms = omit(words[j + 1 :], {"either"})
                 if not terms:
                     continue
-                parts = list(segments(terms, list(choices(terms))))
+                parts = list(operands(terms, list(choices(terms))))
                 if not all(_nominal_group(term) and term[0].value not in AUXILIARY | NEGATIVE for term in parts):
                     continue
                 choices_node = self.logic(terms, kind, "operand", depth + 1)
@@ -191,11 +192,11 @@ class Compiler:
             self.note(
                 "ambiguous_grouping", None, "Which alternatives belong together? Use parentheses around each group."
             )
-            branch, parts = "all", list(segments(words, conjunction))
+            branch, parts = "all", list(operands(words, conjunction))
         elif alternatives:
-            branch, parts = "any", list(segments(words, alternatives))
+            branch, parts = "any", list(operands(words, alternatives))
         elif conjunction:
-            branch, parts = "all", list(segments(words, conjunction))
+            branch, parts = "all", list(operands(words, conjunction))
         if branch:
             if not all(parts) or (len(parts) < 2 and branch != "not"):
                 raise ValueError("Every connector needs its operands")
@@ -368,7 +369,7 @@ class Compiler:
         if soft(words) and not list(independent(words, {"but", "required", "must"})) and soft(words[:1]):
             self.add(words, "optional", "property", origin="preference")
             return
-        for clause in segments(words, cuts):
+        for clause in operands(words, cuts):
             if soft(clause):
                 self.add(clause, "optional", "property", origin="preference")
                 continue
@@ -458,9 +459,18 @@ class Compiler:
                 return
         for boundary_index in independent(words, {"and", "then", "&"}):
             tail = words[boundary_index + 1 :]
-            if tail and (
-                soft(tail[:1]) or len(tail) > 2 and tail[1].value in {"its", "their"} and "VB" in tags(tail[0].value)
-            ):
+            # Inside a restrictive relative clause the second verb may
+            # take its own possessive object. It must remain testable.
+            possessive = (
+                len(tail) > 2
+                and tail[1].value in {"its", "their"}
+                and "VB" in tags(tail[0].value)
+                and (
+                    words[boundary_index].value == "then"
+                    or not any(w.value in RELATIVE for w in words[:boundary_index])
+                )
+            )
+            if tail and (soft(tail[:1]) or possessive):
                 self.first(words[:boundary_index])
                 self.field_or_constraint(tail)
                 return

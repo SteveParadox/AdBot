@@ -1,0 +1,20 @@
+[
+  {
+    "row":9,
+    "issue":"Unstated placement",
+    "keep":true,
+    "ruling":"The display of a new case leaves the original case's whereabouts unresolved. Both readers agree. A separate display would be consistent with the listing."
+  },
+  {
+    "row":48,
+    "issue":"Additional context in an unresolved record",
+    "keep":true,
+    "ruling":"The second passage supplies a competing origin for the product at the farm gate. The first and third suffice to show the two relevant operations and their missing link. Retain the author's broader context reference and record the minimal subset as a valid alternate explanation."
+  },
+  {
+    "row":139,
+    "issue":"Additional context in an unresolved record",
+    "keep":true,
+    "ruling":"The second passage mentions a proposed transfer without establishing the current owner. The first supplies partial support on its own. The author's additional passage directly explains why the second obligation remains open. Preserve both readings."
+  }
+]

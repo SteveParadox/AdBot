@@ -39,7 +39,7 @@ def _parts(words):
         yield result
 
 
-def _uncertain(words):
+def _uncertain(words, *, supplemental=False):
     if possible_prohibition(words):
         return True
     values = [w.value for w in words]
@@ -68,10 +68,154 @@ def _uncertain(words):
         "domains",
         "url",
         "urls",
+        "listing",
+        "listings",
+        "index",
     }
+    # Scope checks apply equally to the objective and to each acceptance
+    # criterion. Negative deontics can veto work even in a passive sentence.
+    if set(values) & {
+        "forbidden",
+        "prohibited",
+        "disallowed",
+        "barred",
+        "banned",
+        "forbid",
+        "prohibit",
+        "disallow",
+        "refrain",
+    }:
+        return True
+    resources = locations | {
+        "ai",
+        "model",
+        "models",
+        "inference",
+        "llm",
+        "llms",
+        "network",
+        "internet",
+        "api",
+        "browser",
+        "provider",
+        "providers",
+        "generation",
+        "request",
+        "requests",
+        "external",
+        "navigation",
+        "browsing",
+        "tokens",
+        "call",
+        "calls",
+        "clicks",
+        "click",
+    }
+    # Read permission and server settings cannot override a user's extra
+    # precondition. A separate resource clause is outside the inventory
+    # grammar, except for a simple request to display an observed column.
+    tokens = set(values)
+    if tokens & {"permission", "consent", "approval", "authorization", "unauthorized", "unapproved"}:
+        return True
+    # An imperative may also follow an item-level relative predicate. Scan
+    # each coordinated part once without inheriting the former subject.
+    operators = {"you", "your", "manually", "offline", "locally", "disabled", "please"}
+    begin = 0
+    for end in [i for i, v in enumerate(values) if v in {"and", "then", "but", ",", "&"}] + [len(values)]:
+        clause = values[begin:end]
+        if clause and (begin or supplemental):
+            names = set(clause)
+            # A short compound display column can carry a definite
+            # article. Never drop a negative quantifier or extend the
+            # exemption to a trailing modifier or another instruction.
+            display = (
+                clause[0] in {"show", "list", "include", "display", "return"}
+                and not names & {"nothing", "nobody", "none", "nowhere", "neither"}
+                and (
+                    len(clause) <= 3
+                    or len(clause) == 5
+                    and clause[1:4] == ["the", "number", "of"]
+                    or len(clause) == 4
+                    and clause[1] == "the"
+                    and clause[2] in resources
+                    and "NN" in tags(clause[-1])
+                )
+            )
+            # Distinguish a resource word modifying an item noun from
+            # a resource as the object of an instruction. Exclusions,
+            # amounts and additional operators are still checked below.
+            complement = (
+                begin
+                and not supplemental
+                and len(clause) >= 3
+                and clause[-2] in resources
+                and clause[-1] not in resources
+                # A bare coordinated verb could introduce a prohibition
+                # on what the agent may use. Even a polite imperative can
+                # have a verb tag. Require an explicit relative subject,
+                # nominal complement, or a possessive auxiliary.
+                and (
+                    clause[0] in {"a", "an"}
+                    or set(values[:begin]) & RELATIVE
+                    and (clause[0] in RELATIVE or clause[0] in {"has", "have"} and clause[1] in {"a", "an"})
+                )
+                and all(t.isalpha() and t not in {"no", "never", "without", "one"} for t in clause)
+                and not set(tags(clause[-1])) & {"RB", "VBD", "VBN"}
+            )
+            if (
+                names & operators
+                or clause[0] == "ask"
+                or clause[0] == "no"
+                and "automated" in names
+                or names & resources
+                and not (display or complement)
+            ):
+                return True
+        begin = end + 1
+    if values[0] == "you":
+        return True
+    if tokens & resources and (
+        tokens
+        & {
+            "only",
+            "solely",
+            "exclusively",
+            "single",
+            "restricted",
+            "limited",
+            "zero",
+            "0",
+            "disabled",
+            "off",
+            "not",
+            "approved",
+            "limits",
+            "before",
+            "after",
+        }
+        or any(v.endswith("n't") for v in values)
+        or any(v in {"most", "fewer", "less", "maximum", "limit"} for v in values)
+        or values[:1] == ["with"]
+        and any(v.isnumeric() or v == "one" for v in values)
+    ):
+        return True
     if "here" in values or "elsewhere" in values:
         return True
     for i, word in enumerate(values):
+        # A user can deny a capability through the object of an imperative.
+        # Never move these restrictions into the candidate's eligibility criteria.
+        if word == "no" and i and values[i + 1 : i + 3] not in (["more", "than"], ["less", "than"], ["fewer", "than"]):
+            head = values[:i]
+            start = max((j + 1 for j, v in enumerate(head) if v in {"and", "but", "then", ","}), default=0)
+            lead = head[start:]
+            if lead and lead[0] == "please":
+                lead = lead[1:]
+            if len(lead) == 1 and lead[0] not in {"with", "under", "of", "have", "has"}:
+                return True
+        if word in {"no", "without", "avoid", "excluding"}:
+            tail = values[i + 1 :]
+            if set(tail) & resources:
+                return True
         if word in locations and (
             set(values[max(0, i - 3) : i])
             & {
@@ -116,12 +260,16 @@ def _uncertain(words):
 
 def restriction(documents):
     for index, document in enumerate(documents):
-        for words in _parts(tokenize(document)):
-            if _uncertain(words):
+        # TaskInput supplies the objective itself as the default criterion.
+        # Repeating that text does not turn an item into an operator directive.
+        if index and document == documents[0]:
+            continue
+        for clause, words in enumerate(_parts(tokenize(document))):
+            if _uncertain(words, supplemental=bool(index or clause)):
                 subject = "instruction" if not index else f"criterion {index}"
                 return {
                     "detail": f"Does the {subject} allow the agent to read the selected website and save task evidence? "
-                    "State any exclusions as conditions on the requested items.",
+                    "State exclusions as item conditions. Repeat the relative pronoun for a second item condition.",
                     "quote": document[words[0].start : words[-1].end][:200],
                     "category": "clarify",
                 }
@@ -145,7 +293,8 @@ def _informational(words, first):
     if values[0] in {"what", "which"}:
         return first
     if values[0] in {"i", "we"}:
-        return len(values) > 1 and values[1] in {"want", "need"}
+        rest = values[2:] if values[1:2] == ["only"] else values[1:]
+        return bool(rest) and rest[0] in {"want", "need"}
     if values[0] == "give":
         return values[1:2] in (["me"], ["us"])
     if first:
@@ -169,6 +318,16 @@ def listing_request(definition):
     intents = [node for node in definition.nodes if node.role == "intent"]
     if definition.inquiry is not None or not intents or intents[0].source != 0:
         return clarify(definition.instruction)
+    first = tokenize(intents[0].text)
+    if first and first[0].value in {"i", "we"}:
+        # A requested infinitive or a new recipient is not a list objective.
+        target = tokenize(definition.target)
+        if (
+            not target
+            or target[0].value in {"you", "to"}
+            or any(a.value == "to" and "VB" in tags(b.value) for a, b in zip(target, target[1:]))
+        ):
+            return clarify(definition.target)
     for i, node in enumerate(intents):
         words = tokenize(node.text)
         if not _informational(words, i == 0):
@@ -255,7 +414,7 @@ def check_review(job, step, mode, *, dispatch=False):
     if mode == "assisted":
         if step.approved is not True or (step.outcome or {}).get("read_review") != read_binding(job, step):
             raise ValueError("Missing or changed review for this observation and read")
-    elif mode != "autonomous" or step.approved is not None:
+    elif mode not in {"autonomous", "supervised"} or step.approved is not None:
         raise ValueError("The read and its authorization mode differ")
 
 
@@ -268,16 +427,21 @@ def restrictions_retained(previous, current):
             raise InterruptedError("Task restrictions changed before checkpoint")
 
 
-def window(db, runner, url):
+def check_scope(db, runner, job, task, url):
+    """Validate the same live scope for all data sent on behalf of this task."""
     from ...automation import get_policy
-    from ..publication import review_window
     from ..policy_memory import destination_restricted
     from .contract import require_enabled, validate_scope
+    from .limits import current
 
-    job, task, lease, deadline = review_window(db, runner.id, runner.token)
     require_enabled(task.options)
+    current(job, task, runner)
     live_target(db, job)
     control = get_policy(db)
+    if (job.pause_requested or job.status == "paused" or control.paused) and job.execution_state.get("worker_started"):
+        from ..model_accounting import AdmissionPaused
+
+        raise AdmissionPaused(runner.gate)
     if (
         job.status != "running"
         or job.pause_requested
@@ -285,7 +449,7 @@ def window(db, runner, url):
         or task.pending_step_id is not None
         or task.mode != runner.mode
         or job.snapshot != runner.snapshot
-        or job.pages_visited >= job.snapshot["configuration"]["max_pages"]
+        or (job.owner, job.website_id) != (runner.memory_owner, runner.memory_namespace)
         or task.memory.get("adaptive_budget") != runner.memory.get("adaptive_budget")
         or validate_scope(task.memory, job, task).identity != runner.evaluator.identity
         or destination_restricted(task.memory, url)
@@ -293,7 +457,46 @@ def window(db, runner, url):
     ):
         raise InterruptedError("The read authority or limits changed")
     restrictions_retained(task.memory, runner.memory)
+
+
+def window(db, runner, url, *, document=True):
+    from ..publication import review_window
+
+    from .advice import permit
+
+    job, task, lease, deadline = review_window(db, runner.id, runner.token)
+    permit(job, task)
+    check_scope(db, runner, job, task, url)
+    if document and job.pages_visited >= job.snapshot["configuration"]["max_pages"]:
+        raise InterruptedError("Session page limit reached")
     return job, lease, deadline
+
+
+def asset_window(runner, url):
+    from fnmatch import fnmatchcase
+    from ...db import transaction
+    from ..publication import commit_fence
+
+    from .limits import cutoff
+
+    with transaction() as db:
+        job, lease, deadline = window(db, runner, url, document=False)
+        deadline = cutoff(runner, deadline)
+        if any(fnmatchcase(url, pattern) for pattern in job.snapshot["configuration"]["excluded_patterns"]):
+            raise PermissionError("Background resource excluded by target policy")
+        commit_fence(db, lease, deadline)
+    return min(lease, deadline)
+
+
+async def check_resource(runner, url):
+    """Acquire after local preflight and immediately before network handoff."""
+    import time
+    from .limits import checked_call
+
+    until = await checked_call(runner, asset_window, runner, url)
+    if not runner.gate.is_set() or time.time() >= until:
+        raise InterruptedError("Browser resource permission expired")
+    return until
 
 
 def ticket_for(job, step, url):
@@ -365,13 +568,19 @@ def check_fetch(runner, url):
     from ...db import AgentStep, transaction
     from ..publication import commit_fence
 
+    from .limits import cutoff
+
     with transaction() as db:
         job, lease, deadline = window(db, runner, url)
+        deadline = cutoff(runner, deadline)
         _, sid, _ = runner.read_ticket
         source = db.get(AgentStep, sid, with_for_update=True) if sid else None
         if source:
             _source(db, job, source, runner)
         if ticket_for(job, source, url) != runner.read_ticket:
             raise ValueError("The read no longer matches its recorded source")
+        # Debit before network handoff. A lost response, cancellation or
+        # worker crash cannot prove a document was never requested.
+        job.pages_visited += 1
         commit_fence(db, lease, deadline)
     return min(lease, deadline)

@@ -122,6 +122,8 @@ def _public_review(row):
         ],
         sources=sources,
         status=row["classification"],
+        level=summary.get("level"),
+        route_reason=summary.get("reason"),
         primary=summary.get("primary", "insufficient"),
         initial=summary.get("initial", "insufficient"),
         checks=summary.get("checks", 0),
@@ -316,8 +318,15 @@ def _history(db, job, task, spec, draft, *, projection=False):
     cfg = settings()
     snapshot = job.snapshot
     conf = snapshot["configuration"]
-    budget = task.memory["adaptive_budget"]
-    maximum = min(task.options["max_steps"], budget["max_steps"], cfg.agent_max_steps)
+    from .limits import recorded
+    from .advice import permit
+
+    try:
+        budget = recorded(job, task, live=not projection)
+        advice = permit(job, task)
+    except (InterruptedError, PermissionError):
+        raise ValueError("Cannot verify reading budgets or local ranking history") from None
+    maximum = budget["max_steps"]
     policy = Policy(snapshot["allowed_domains"], conf)
     book = AttributedDirectory(
         spec,
@@ -395,6 +404,8 @@ def _history(db, job, task, spec, draft, *, projection=False):
         # Always replay before issuing a receipt. Never seed this pass from
         # the proposal, retained rows, previous statuses or citations.
         book.replay(steps)
+        if "reasoning" in task.memory and fingerprint(task.memory["reasoning"]) != fingerprint(book.work.summary()):
+            raise ValueError("Assessment history changed during publication")
         if original != fingerprint(book.state) or fingerprint(draft) != fingerprint(assemble(spec, book.state)):
             raise ValueError("Reconstructed evidence differs from the proposed delivery")
         if changed_day:
@@ -412,11 +423,18 @@ def _history(db, job, task, spec, draft, *, projection=False):
             snapshot,
             task.options,
             job.pages_visited,
-            budget,
+            job.execution_state["adaptive_limits"],
+            job.execution_state.get("ranking_skipped"),
+            advice,
+            [task.model_calls, task.prompt_tokens, task.completion_tokens],
+            task.memory.get("model_requests"),
+            task.memory.get("model_usage"),
+            task.memory.get("provider_failures"),
             binding,
             task.memory["planning"],
             task.memory.get("policy_restrictions"),
             task.memory.get("execution_route"),
+            task.memory.get("reasoning"),
             original,
             fingerprint(draft),
         ]

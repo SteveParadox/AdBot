@@ -1,0 +1,22 @@
+{
+  "protocol": "Evaluate all cases from an independent, newly authored reading panel. Compare H6 against H7 via depth in the same harness before looking at the references. Apply the existing small and base CPU context studies as proposal controls. Strict label and minimal citation set. All cases count. No fitting. Retire upon review. No production promotion.",
+  "revisions": {
+    "H6": [
+      "d801ba521a7a34a2625f6030fcb92891194353dd",
+      "339996084a349d3e9e729bc8dce39fd51e1151cb"
+    ],
+    "H7": [
+      "c46596ba9a62f5c1b112bbb428c3dfdeb1dabff6",
+      "83ac30978ee8c114464315c204d5a76a4bd75357"
+    ]
+  },
+  "source": {
+    "depth.py": "1793c2c84cd0d9028aa1ccd2e6f02910f8406e27001412b1330b2c46037b9819",
+    "grade.py": "676ec2946a0f0e5e0f387789c309d66d142d4b41ffd3aed054a33ed6b2786251",
+    "protocol.json": "56ce426512824089e1310f07a45f5153c32bcb1d173410f4fd60e3814d914120",
+    "studies/context/assess.py": "ed740847185255bbaf84956e7101ee4db7dd9f5a064ecabf9c97ad5bd42ea917",
+    "studies/context/run.py": "c9e57e82ab266c1c57e55bf3ec2ad1e7aa768708d9165d3b763b2658449b5100",
+    "subject.py": "27e99891b0fcad8ae5ebb8004ad6b4c88c5f02abbf94f110272faf2d5f32d4e0",
+    "trial.py": "a4cd7aef4509a9ca2da8853f93a273e6186ae5c151ccde379ecd7f84b2646764"
+  }
+}

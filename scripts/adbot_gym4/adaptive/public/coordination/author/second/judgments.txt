@@ -1,0 +1,180 @@
+1 U - 1 - Separation during the remaining winter is unspecified.
+2 M 13 - - Both operations concern the same juice and farm. Sale is irrelevant.
+3 N 2 - - The shop sends every bellows repair elsewhere.
+4 M 1 - - The published survey provides both views of one cave.
+5 U - 12 - A piece may or may not suffice to make the sail.
+6 U - 1 - Station instruction for experienced members leaves beginner access open.
+7 U - 1 - Porter checks do not exclude additional driver checks.
+8 N 2 - - The transcript never corresponds to the current recording.
+9 U - 1 potential The original case might be exhibited separately from the replacement.
+10 N 3 - - All bells cast here go elsewhere for tuning.
+11 N 1 - - The watchmaker explicitly denies regulating pocket watches.
+12 M 13 - - Both operations apply to quince crates at intake.
+13 N 1 - - The owner never receives the old cover after a joint replacement.
+14 M 2 - - Both vehicle types are carried on the specified sailing.
+15 N 12 - - Girths enter the south-room stitching class whose members are all dyed.
+16 U - 13 - Cleaning and packing are local. Paper is established only for another seed.
+17 N 1 - - The shop outsources all relevant work.
+18 U - 1 - Nothing says they make clappers for their own castings.
+19 U - 1 - The flight evidence concerns other kites.
+20 M 12 - - Nonlending covers every kit item and includes all light boxes.
+21 M 1 - - Both verbs apply to fennel.
+22 M 13 - - Each student moors and steers the same named boat through a tunnel.
+23 N 2 - - Glue accompanies every relevant sewing operation.
+24 M 12 - - Both universal statements share the same atlas.
+25 M 2 - - The project holds originals and lends narrators their own interviews on copy.
+26 U - 1 - Translation of tailor interviews remains unspecified.
+27 U - 2 - The text confirms return of grain only. Chaff may also be returned.
+28 M 2 - - Raised elements on all maps are explicit. Printing is separate.
+29 N 1 - - Braille embossing of building numbers is denied.
+30 N 2 - - The candidate cannot crush whole pears.
+31 N 1 - - Strict separation rules out joint loads.
+32 M 1 - - The studio sizes and marbles its sheets. Trimming is outside the request.
+33 U - 1 - Reuse of original stones is unspecified.
+34 M 123 - - The kit includes this compass, the club owns it and presently owns the kit's clinometer.
+35 N 1 - - All pomace stays with the press house.
+36 U - 1 - The text leaves frame removal unresolved.
+37 M 12 - - Both measurements occur at the named jetty.
+38 M 13 - - The dye house uses its own identified crop on wool.
+39 N 1 - - Night visits to that vault are explicitly excluded.
+40 U - 1 - Passenger policy at midday leaves morning carriage open.
+41 N 1 - - Removal is prohibited even if the originals return.
+42 M 1 - - Borrowing both items from the cellar establishes its lending.
+43 M 12 - - Each named operation occurs in the specified interval.
+44 U - 12 - The location of the temperature measurement is unspecified.
+45 U - 12 - The bass reed operation lacks evidence about removing blocks.
+46 U - 1 - A final state leaves temporary removal unresolved.
+47 U - 1 - The visiting crew's check leaves room for additional local checks.
+48 U - 13 - The text leaves the source of farm gate cheddar unresolved.
+49 M 12 - - Both shapes are made without mortar by the same mason.
+50 N 12 - - The loan includes all kit items, a set including the light boxes.
+51 U - 1 - Sharpening customer skates leaves rental blade care open.
+52 N 2 - - The observatory denies hosting night tours of the vault.
+53 N 12 - - The named inlet is the one excluded from monthly publication.
+54 M 12 - - The club flies the box kites it builds over the requested terrain.
+55 N 2 - - The studio explicitly excludes polishing customer garnets.
+56 N 13 - - The dairy excludes from these sales every product carrying the required maturation label.
+57 U - 1 - Bottling other fruit juice gives no answer about the pressed apple juice.
+58 U - 1 - The original case is unaddressed.
+59 M 12 - - The original case accompanies every return and cleaning preserves the hands.
+60 N 1 - - Sharing during part of winter precludes continual separation.
+61 U - 1 - Rehearsal at the theatre need not include stage use.
+62 N 2 - - The school denies teaching thread repair.
+63 N 2 - - No apprentice cuts glass.
+64 N 23 - - The base uses exclusively the wall lining material, which contains no firebrick.
+65 N 13 - - The named sorting line now belongs entirely to a different entity.
+66 M 13 - - The lid uses firebrick and the base uses that same material.
+67 M 1 - - The wagon tracks and wagons rent together.
+68 M 1 - - The statement applies both work items to side saddles.
+69 M 134 - - The crew cleans and packs the same seed on site and its sacks are paper.
+70 N 1 - - Teaching manual closing is expressly denied.
+71 N 2 - - The cutter supplies raw stone on every relevant job.
+72 U - - - An unrelated sailing and deck work leave the request open.
+73 N 2 - - The shop denies runner replacement for the specified skate class.
+74 N 12 - - Every class includes a lesson that necessarily includes grinding.
+75 M 13 - - This foundry tunes its own castings locally without dispatch.
+76 U - - - Information on the exhibition leaves loan terms open.
+77 N 1 - - The shop excludes runner replacement on touring skates.
+78 N 1 - - Weighing fennel is denied.
+79 N 1 - - Every sail receives glue during sewing.
+80 U - 1 - Repairing racing saddles leaves side saddle flap work open.
+81 U - 2 - Receiving a trip kit does not settle rights to keep the items.
+82 U - - - The exhibition offers no evidence on this loan.
+83 U - 2 - Return of the repaired bridles remains open.
+84 U - 1 - The description leaves grinding open.
+85 M 12 - - The railway owns the first shed and explicitly neither owns nor leases the second.
+86 N 1 - - The service expressly excludes its rentals.
+87 N 12 - - Exclusive quarry supply and lack of previous use rule out original stones.
+88 M 12 - - Both materials are fired in the same kiln on separate days.
+89 N 1 - - The worker states that every job includes supplying raw stone.
+90 U - 1 - Absence of loose buckle sales does not rule out replacing buckles.
+91 U - 1 - Grain return leaves chaff return unspecified.
+92 U - 13 - Ownership of the teacher's kiln is established, while use concerns another kiln.
+93 M 12 - - The observatory operates and still owns the west dome telescope.
+94 N 12 - - The only displayed transit clock's original case is off display.
+95 M 12 - - Clappers are made for each of the foundry's own castings.
+96 N 2 - - Participants supply the sailcloth themselves and the workshop supplies none.
+97 M 1 - - Both components are explicitly replaced.
+98 M 12 - - The cutter drills the same opal pieces that they shape.
+99 N 12 - - The sole route to the pool requires the steps.
+100 U - 1 - The photo restriction concerns a different subject.
+101 M 12 - - The shop stitches the specified items and denies dyeing them.
+102 U - 2 - The bunk room restriction concerns a different animal.
+103 M 12 - - Both skills are taught to students.
+104 U - 2 - Permission to photograph the tuning room remains unresolved.
+105 M 2 - - Both articles may be borrowed by the specified hikers.
+106 N 2 - - Block removal always accompanies bass reed tuning.
+107 N 12 - - The candidate's guides all belong to the series bound entirely by another press.
+108 N 1 - - Neither of the only two cabins contains both items.
+109 U - 1 - Morning comb policy leaves the evening classes open.
+110 M 1 - - The teacher demonstrates both patterns during one lesson.
+111 U - 1 - Storage in bins leaves the final destination of pomace open.
+112 N 1 - - Members cannot borrow a lap.
+113 M 1 - - This kiln fires both requested materials.
+114 N 1 - - The sole inspectors of one gauge belong to a different crew.
+115 U - 1 - Permission for teachers to borrow a lap leaves membership rights open.
+116 M 2 - - Both demonstrations occur in the first lesson.
+117 M 1 - - Both actions occur in the yard and concern the requested skeins.
+118 U - 1 - The named drawings concern different caves. Other drawings are possible.
+119 M 1 - - Homegrown madder is used on wool.
+120 M 1 - - Both parts return to the owner when jointly replaced.
+121 M 123 - - Naming, daily use and transfer establish both conditions on one line.
+122 U - 2 - A return trip establishes no outward tricycle policy.
+123 N 13 - - The refuge draws only from a spring owned outright by another party.
+124 U - 1 - Acceptance of both items leaves joint loading open.
+125 M 234 - - The loom's name, ownership and weaving permission align.
+126 N 3 - - The club borrows the clinometer, which belongs wholly to the landowner.
+127 U - 1 - Staff care for lilies remains unknown.
+128 U - 2 - Borrowing sleeping mats without a reservation remains open.
+129 M 1 - - The conservators mend tears and explicitly never wash those pages.
+130 N 1 - - Moving the sole screen requires removal from the frame.
+131 U - 1 - Return after repair is unspecified.
+132 M 1 - - One cabin has both amenities.
+133 U - 1 - Large type does not exclude braille alongside.
+134 N 1 - - The station excludes monthly tables for the specified inlet.
+135 M 1 - - Both manual operations are taught.
+136 U - - - Neither passage bears on carriage to the named pier after sunset.
+137 M 1 - - The displayed transcript always corresponds to the current account.
+138 N 1 - - No apprentice cuts glass.
+139 U - 1 - A proposed transfer does not establish ownership.
+140 U - 1 - Lending at the rink leaves access for trip participants unresolved.
+141 N 2 - - Manual brushing of sheep's milk wheels is excluded.
+142 N 2 - - The studio explicitly excludes comb provision for evening classes.
+143 N 1 - - The fruit press cannot crush whole pears.
+144 M 23 - - Both loan permissions apply to aging cheeses.
+145 U - 13 - One volunteer does not establish that all students steer.
+146 M 12 - - The club runs the trips and offers poles to the participants.
+147 N 1 - - Every route to the lily pool uses steps.
+148 M 2 - - This firm mends paper tears and never washes the referenced pages.
+149 M 12 - - The press makes the guides and binds the series that contains all of them.
+150 M 13 - - Current ownership and use concern the same former teacher's kiln.
+151 N 1 - - Translation of the specified interviews is expressly denied.
+152 U - 2 - The theatrical company may rehearse without using the revolving stage.
+153 N 2 - - Leasing the engine shed violates a mandatory exclusion.
+154 N 1 - - The studio expressly does no sizing.
+155 N 1 - - Visitors may take pond photographs, violating the requested exclusion.
+156 U - 23 - Visitors can weave on the teaching loom. Access to the demonstration loom is unstated.
+157 M 1 - - Both actions concern the same opal pieces.
+158 M 1 - - Each job is assigned to the requested group.
+159 U - 12 - The method for curved walls remains unspecified.
+160 N 1 - - The theatre excludes rental of the wagons' tracks.
+161 N 1 - - Drying occurs exclusively away from the yard.
+162 N 2 - - A fee always applies to the second loan.
+163 U - 1 - The bunk room policy for dogs remains unspecified.
+164 N 2 - - The workshop uses only purchased mainsprings in carriage clocks.
+165 U - 1 - Permission to photograph another room leaves the tuning room open.
+166 M 123 - - Drawing, hiker access and current ownership concern the same source.
+167 M 1 - - The troupe's artists carve the figures and its musicians perform behind the screen.
+168 U - 1 - Marking lessons for beginners remain unconfirmed.
+169 M 12 - - Both manual procedures apply to sheep's milk wheels.
+170 U - 12 - The statements do not connect the installed springs to the ones made here.
+171 U - 1 - The kit's provision leaves retention rights open.
+172 U - 12 - Loan permission leaves paddle charges open.
+173 U - 12 - The timing of the second operation is unspecified.
+174 N 2 - - This watchmaker explicitly denies regulation of pocket watches.
+175 M 12 - - The studio cuts these customer items and polishes every such item cut.
+176 M 12 - - Both activities are attributed to the troupe's own members.
+177 U - 2 - Morning passenger policy is unspecified.
+178 M 1 - - Both operations at intake are explicit.
+179 M 12 - - The project keeps originals and allows the necessary borrowing by narrators.
+180 M 1 - - Respectively maps each worker group to its requested check.

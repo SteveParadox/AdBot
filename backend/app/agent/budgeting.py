@@ -22,7 +22,16 @@ def adaptive_budget(objective, route, options, *, started_at, duration, previous
                 and read_only_candidate(objective)
                 and all(read_only_candidate(criterion) for criterion in criteria))
     tier = "configured"
-    if eligible:
+    if route.name == "adaptive":
+        # One optional batch per observation. Hold back the final admission
+        # for verification even though the current terminal replay is local.
+        from ..config import settings
+
+        tier = "adaptive"
+        hard["max_tokens"] = min(hard["max_tokens"], settings().agent_max_tokens)
+        hard["max_steps"] = min(hard["max_steps"], settings().agent_max_steps)
+        hard["max_model_calls"] = min(24, hard["max_steps"] + 1)
+    elif eligible:
         from .outcomes import quantity_request
 
         terms = len(objective.split())
@@ -45,7 +54,7 @@ def adaptive_budget(objective, route, options, *, started_at, duration, previous
         # expand a partially consumed execution envelope.
         if (not isinstance(previous, dict) or type(previous.get("version")) is not int
                 or previous["version"] != 1 or not {"max_tokens", "max_steps", "deadline", "max_model_calls", "tier"} <= previous.keys()
-                or previous["tier"] not in {"configured", "simple", "moderate", "complex"}):
+                or previous["tier"] not in {"configured", "simple", "moderate", "complex", "adaptive"}):
             raise ValueError("Invalid adaptive budget checkpoint")
         for name in ("max_tokens", "max_steps", "deadline", "max_model_calls"):
             old = previous.get(name)
@@ -65,6 +74,8 @@ def model_call_available(envelope, admitted, purpose):
     if maximum is None:
         return True
     # Configured workflows do not necessarily have separate synthesis or verification calls.
+    if envelope.get("tier") == "adaptive":
+        return admitted < maximum - int(purpose != "verify")
     if envelope.get("tier") == "configured":
         return admitted < maximum
     # Leave two admissions for synthesis/verification where possible.

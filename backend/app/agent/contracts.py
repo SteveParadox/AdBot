@@ -168,6 +168,7 @@ class TaskInput(Strict):
     website_id: str
     # Preserve the serialized form and idempotency of pre-experiment requests.
     adaptive: bool = Field(False, strict=True, exclude_if=lambda enabled: not enabled)
+    adaptive_advice: bool = Field(False, strict=True, exclude_if=lambda enabled: not enabled)
     revision_of: str | None = Field(None, min_length=1, max_length=36, exclude_if=lambda value: value is None)
     priority: int = Field(0, ge=-10, le=10)
     depends_on: str | None = Field(None, max_length=36)
@@ -189,6 +190,8 @@ class TaskInput(Strict):
 
     @model_validator(mode="after")
     def criteria(self):
+        if self.adaptive_advice and not self.adaptive:
+            raise ValueError("Local reading suggestions require an adaptive inventory")
         if self.revision_of and not self.adaptive:
             raise ValueError("A versioned objective requires adaptive mode")
         if self.adaptive and (self.allow_form_input or self.approved_post_search):

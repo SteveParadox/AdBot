@@ -86,6 +86,8 @@ class AgentRunner(Runner):
             if bound(job, task):
                 require_enabled(self.options)
                 self.evaluator = validate_scope(self.memory, job, task)
+                from .adaptive.advice import permit
+                permit(job, task)
             route = select_route(self.objective, self.options, bool(self.snapshot.get("extraction")))
             cached_route = self.memory.get("execution_route")
             if cached_route and route.name == "general" and not self.snapshot.get("extraction"):
@@ -95,6 +97,9 @@ class AgentRunner(Runner):
                 started_at=job.started_at, duration=self.cfg["max_duration_seconds"],
                 previous=self.memory.get("adaptive_budget"),
             )
+            if self.options.get("adaptive"):
+                from .adaptive.limits import anchor
+                anchor(job, task, envelope)
             self.memory["adaptive_budget"] = envelope
             self.deadline = envelope["deadline"]
             self.options["max_tokens"] = envelope["max_tokens"]
@@ -137,6 +142,13 @@ class AgentRunner(Runner):
         )
 
     async def goto_document(self, page, url, **options):
+        if getattr(self, "options", {}).get("adaptive"):
+            from .adaptive.limits import cutoff
+
+            seconds = cutoff(self, self.deadline) - time.time()
+            options["timeout"] = max(1, min(options["timeout"], int(seconds * 1000)))
+            async with asyncio.timeout(seconds):
+                return await self.controller.goto_document(url, page=page, **options)
         return await self.controller.goto_document(url, page=page, **options)
 
     async def dispatch_effect(self, step_id, key):
@@ -179,6 +191,19 @@ class AgentRunner(Runner):
             envelope = task.memory.get("adaptive_budget")
             if envelope and envelope["deadline"] <= time.time():
                 raise ModelDeadlineExceeded("Task time budget exhausted before provider dispatch")
+            from .adaptive.contract import bound
+            if self.options.get("adaptive") or bound(job, task):
+                from .adaptive.read_scope import check_scope
+
+                check_scope(session, self, job, task, self.snapshot["base_url"])
+                from .adaptive.advice import reserve as reserve_advice
+
+                metadata = reservation or {}
+                from .adaptive.limits import cutoff
+
+                lease_until = cutoff(self, lease_until)
+                reserve_advice(session, job, task, metadata.get("reading"), metadata, envelope["max_tokens"],
+                               task.prompt_tokens + task.completion_tokens, prompt + completion)
             if not model_call_available(envelope, task.model_calls, (reservation or {}).get("purpose")):
                 raise ModelCallBudgetExceeded("Task model-call budget exhausted before provider dispatch")
             provider_index = (reservation or {}).get("provider_index", 0)
@@ -302,7 +327,17 @@ class AgentRunner(Runner):
                 raise ModelCallBudgetExceeded("No task calls remain for provider recovery")
 
     async def ask_model(self, kind, payload, schema, observation=None, *, wait_for_provider=True, client=None,
-                        isolated_review=False):
+                        isolated_review=False, reading=None):
+        extra = {}
+        if getattr(self, "options", {}).get("adaptive") or reading is not None:
+            from .adaptive.advice import PROMPT, Batch, Selection, available, handoff
+
+            if (not isinstance(reading, Batch) or not available(self.options) or schema is not Selection
+                    or kind != "route" or client or wait_for_provider or observation or isolated_review
+                    or payload != json.loads(reading.content)):
+                raise PermissionError("Only local prioritization of observed readings is available")
+            extra = {"system_prompt": PROMPT, "pinned_local": (settings().ai_base_url, settings().ai_model),
+                     "before_send": lambda validate_quota: handoff(self, reading, validate_quota)}
         research = getattr(self, "research_mode", False)
         image = (
             settings().artifact_dir / observation["screenshot_path"]
@@ -321,6 +356,8 @@ class AgentRunner(Runner):
                 args = (*args[:4], {**args[4], "purpose": kind})
                 if isolated_review:
                     args[4]["isolated_review"] = True
+                if reading is not None:
+                    args[4]["reading"] = reading
             # All model purposes share one serialized admission/accounting path.
             async with self.classification_account_lock:
                 if not args[3] and hasattr(selected_client, "usage_totals"):
@@ -353,11 +390,11 @@ class AgentRunner(Runner):
                                 and self.memory.get("evidence") else 0)
                 selected_client = client or self.model
                 tier = self.memory.get("adaptive_budget", {}).get("tier")
-                attempt_limit = 1 if isolated_review else (4 if tier == "configured" else 3)
+                attempt_limit = 1 if isolated_review or reading is not None else (4 if tier == "configured" else 3)
                 selected_client.provider_attempt_limit = max(0, attempt_limit - inference_admissions)
                 try:
                     return await selected_client.request(
-                        kind, payload, schema, account_async, image, timeout_cap_seconds=remaining - time_reserve,
+                        kind, payload, schema, account_async, image, timeout_cap_seconds=remaining - time_reserve, **extra,
                     )
                 finally:
                     # Each client owns its counters; avoid double counting cumulative
@@ -405,8 +442,8 @@ class AgentRunner(Runner):
                 or digest(task.memory.get("adaptive_budget")) != digest(saved_memory["adaptive_budget"])):
             raise InterruptedError("The task budget changed before checkpoint")
         if self.options.get("adaptive"):
-            from .adaptive.read_scope import restrictions_retained
-            restrictions_retained(task.memory, saved_memory)
+            from .adaptive.limits import checkpoint
+            saved_memory = checkpoint(job, task, self, saved_memory)
         task.memory = saved_memory
         return task
 
@@ -1308,6 +1345,9 @@ class AgentRunner(Runner):
                 started_at=job.started_at, duration=self.cfg["max_duration_seconds"],
                 previous=task.memory.get("adaptive_budget"),
             )
+            if self.options.get("adaptive"):
+                from .adaptive.limits import anchor
+                anchor(job, task, envelope)
             task.memory = {**task.memory, "adaptive_budget": envelope, "execution_route": asdict(route)}
         self.memory["adaptive_budget"] = envelope
         self.deadline = envelope["deadline"]
@@ -1351,10 +1391,12 @@ class AgentRunner(Runner):
         start = await database_call(read_start)
         if adaptive:
             from .adaptive.inventory import open_inventory
+            from .adaptive.limits import checked_call
             if start >= self.options["max_steps"]:
                 raise RuntimeError("Agent step budget exhausted before restoring an observation")
-            inventory = await database_call(open_inventory, self)
+            inventory = await checked_call(self, open_inventory, self)
             self.memory["directory"] = inventory.state
+            self.memory["reasoning"] = inventory.work.summary()
             self.read_ticket = inventory.ticket
             await controller.navigate(inventory.resume_url)
         else:
@@ -1448,9 +1490,16 @@ class AgentRunner(Runner):
             if adaptive:
                 await asyncio.to_thread(inventory.record, step_id, observation)
                 self.memory["directory"] = inventory.state
+                self.memory["reasoning"] = inventory.work.summary()
                 await self.checkpoint(controller)
-                if number < self.options["max_steps"] and remaining_pages > 0:
-                    inventory_read = inventory.propose(self.memory)
+                from .adaptive.advice import order
+                from .adaptive.limits import can_research
+
+                capacity = min(self.options["max_steps"] - number, remaining_pages)
+                if capacity > 0 and can_research(self):
+                    inventory_read = await order(self, inventory, number, capacity)
+                    if not can_research(self):
+                        inventory_read = None
                 if inventory_read is None:
                     from .adaptive.delivery import propose
                     await database_call(propose, self, observation, step_id)
@@ -1897,7 +1946,7 @@ class AgentRunner(Runner):
                         if reviewed_mapping:
                             commit_fence(session, until)
 
-                ticket = await database_call(mark_executing)
+                ticket = await (checked_call(self, mark_executing) if adaptive else database_call(mark_executing))
                 if adaptive:
                     self.read_ticket = ticket
                     if decision is not inventory_read or decision.decision != "NAVIGATE":

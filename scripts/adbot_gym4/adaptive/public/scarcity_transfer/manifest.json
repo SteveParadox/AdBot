@@ -1,0 +1,11 @@
+{
+  "arms": [
+    "deterministic",
+    "Qwen3-4B-Instruct-2507-Q4_K_M"
+  ],
+  "cohort": "scarcity_transfer",
+  "inputs": "c8258450a93b900116aeaed676f7b0a4061714b8767c248b31001687d45d109d",
+  "keys": "ff68c4d78272484f90be711751822d00dacf5e892ef02d6a33a4e3ea9423f167",
+  "n": 20,
+  "objective": "one useful supporting record after two reads, both permutations"
+}

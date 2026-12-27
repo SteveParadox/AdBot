@@ -113,3 +113,22 @@ it("shows a shared predicate as a source reference even under negation", () => {
   const html = renderToStaticMarkup(<AgentPlan planning={{...planning, specification}}/>);
   expect(html).toContain("Uses the predicate from clause 1");
 });
+
+it("keeps local prioritization opt-in even for an objective revision", () => {
+  expect(inventoryOptions("prior")).not.toHaveProperty("adaptive_advice");
+  expect(inventoryOptions("prior", true)).toHaveProperty("adaptive_advice", true);
+});
+
+it("distinguishes review work, reservations and unresolved items from verification", async () => {
+  const {AgentResources} = await import("./AgentResources");
+  const task = {options: {max_tokens: 2048, max_steps: 4}, pages_visited: 3, model_calls: 0,
+    prompt_tokens: 0, completion_tokens: 0, model_latency_ms: 0,
+    reasoning: {policy_revision: "reading-1", verified: false, unresolved: 2, cache_hits: 4,
+      levels: [2,1,0,3,0], decisions: 6, visited: 2, controls: 8, deescalations: 1,
+      escalations: 0, limitations: ["model_unavailable"], advice: "not_used"}};
+  const html = renderToStaticMarkup(<AgentResources steps={2} task={task}/>);
+  for (const item of ["3 page attempts", "2 observations", "6 assessments", "4 reused", "2 unresolved",
+    "Local model unavailable", "3 · Counterfactual review", "Verification incomplete"])
+    expect(html).toContain(item);
+  expect(html).not.toContain("Verified completion");
+});

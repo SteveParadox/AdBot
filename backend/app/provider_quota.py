@@ -82,3 +82,30 @@ def release(key, receipt):
         if row.window == receipt[0]:
             row.requests = max(0, row.requests - 1)
             row.tokens = max(0, row.tokens - receipt[1])
+
+
+def validate_reservation(session, key, receipt, rpm, tpm):
+    """Confirm local authorization after any pause or task ledger wait.
+
+    A stale slot cannot travel across a window boundary. The gateway can
+    release a known unissued attempt but cannot replay it automatically.
+    """
+    row = session.get(ProviderQuota, key, populate_existing=True, with_for_update=True)
+    now = time.time()
+    window, tokens = receipt
+    if (
+        row is None
+        or row.window != window
+        or not window * 60 <= now < (window + 1) * 60
+        or row.requests < 1
+        or row.tokens < tokens
+        or rpm and row.requests > rpm
+        or tpm and row.tokens > tpm
+    ):
+        raise QuotaBlocked(60 - now % 60)
+    if row.cooldown_until > now:
+        raise QuotaBlocked(row.cooldown_until - now)
+
+
+def current(receipt):
+    return int(time.time() // 60) == receipt[0]

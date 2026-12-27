@@ -110,6 +110,16 @@ def different_subject(values, entity, target):
     if pos + 1 >= len(values):
         return False
     noun = tags(values[pos])
+    # A plural noun followed by another unambiguously plural noun cannot
+    # serve as the subject of a third-person singular verb. Consider the
+    # inflected verbal reading of the first token when its lemma allows it.
+    if (
+        noun[:1] == ["NNS"]
+        and any("VB" in tags(t) for t in forms(values[pos]))
+        and tags(values[pos + 1]) == ["NNS"]
+        and (pos + 2 == len(values) or tags(values[pos + 2])[:1] == ["IN"])
+    ):
+        return False
     return bool(
         noun
         and noun[0] in {"NN", "NNP", "NNS"}

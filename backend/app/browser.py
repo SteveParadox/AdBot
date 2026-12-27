@@ -75,7 +75,14 @@ class Runner:
                 async with httpx.AsyncClient(proxy=self.proxy, trust_env=False, timeout=15) as client:
                     for _ in range(6):
                         self.policy.check(target, navigation=False)
-                        async with client.stream("GET", target, headers={"User-Agent": self.user_agent}) as response:
+                        remaining = None
+                        if getattr(self, "options", {}).get("adaptive"):
+                            from .agent.adaptive.read_scope import check_resource
+
+                            remaining = await check_resource(self, target) - time.time()
+                        async with asyncio.timeout(remaining), client.stream(
+                            "GET", target, headers={"User-Agent": self.user_agent},
+                        ) as response:
                             if response.is_redirect:
                                 target = urljoin(target, response.headers.get("location", ""))
                                 continue
@@ -161,16 +168,29 @@ class Runner:
                     except NavigationTimeout:
                         if attempt >= self.cfg["retries"]:
                             raise
+                        if screened:
+                            with transaction() as session:
+                                if owned_job(session, self.id, self.token).pages_visited >= self.cfg["max_pages"]:
+                                    raise
                         delay = 2**attempt
+                        backoff = delay * random.uniform(0.9, 1.1)
+                        if screened and getattr(self, "options", {}).get("adaptive"):
+                            from .agent.adaptive.limits import research_deadline
+                            if time.time() + backoff >= research_deadline(self):
+                                raise
                         self.log("retry_scheduled", "Navigation timed out; retry scheduled", seconds=delay)
-                        await asyncio.sleep(delay * random.uniform(0.9, 1.1))
+                        await asyncio.sleep(backoff)
             else:
                 response = self.response_for(page)
             self.policy.check(page.url)
             if response and response.status in {429, 503}:
                 raise RateLimited(response.headers.get("retry-after"))
             if self.cfg["wait_selector"]:
-                await page.locator(self.cfg["wait_selector"]).first.wait_for(timeout=self.cfg["navigation_timeout_ms"])
+                allowance = self.cfg["navigation_timeout_ms"]
+                if screened and getattr(self, "options", {}).get("adaptive"):
+                    from .agent.adaptive.limits import cutoff
+                    allowance = max(1, min(allowance, int((cutoff(self, self.deadline) - time.time()) * 1000)))
+                await page.locator(self.cfg["wait_selector"]).first.wait_for(timeout=allowance)
             if self.cfg["scroll"] and not research and not screened:
                 for _ in range(random.randint(3, 6)):
                     await page.mouse.wheel(0, polymorph.get_random_scroll_amount())
@@ -215,7 +235,10 @@ class Runner:
             )
             session.add(visit)
             session.flush()
-            job.pages_visited += 1
+            # Adaptive documents are already charged at each route.fetch
+            # handoff, including timeouts that never produce a PageVisit.
+            if not (screened and getattr(self, "options", {}).get("adaptive")):
+                job.pages_visited += 1
             if frontier_id:
                 session.get(Frontier, frontier_id).crawl_status = "failed" if error else "visited"
             emit(

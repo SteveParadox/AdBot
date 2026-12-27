@@ -304,7 +304,7 @@ def completion_text(data, *, native):
     return message["content"]
 
 
-def record_usage(data, totals, *, native, estimated_input, estimated_output):
+def record_usage(data, totals, *, native, estimated_input, estimated_output, require_nonzero=False):
     """Account each dimension separately. Unknown values retain their reservation."""
     usage = data if native else data.get("usage", {})
     if not isinstance(usage, dict):
@@ -340,6 +340,11 @@ def record_usage(data, totals, *, native, estimated_input, estimated_output):
             if type(value) is not int or not 0 <= value <= limit:
                 raise ModelError("Invalid model usage subset")
             subsets[field] = value
+    if require_nonzero:
+        # Both the prompt and requested answer contain text. A zero
+        # dimension is unconfirmed usage, never credit for further calls.
+        usage = {k: v for k, v in usage.items() if k not in (input_key, output_key) or v}
+        prompt, output = prompt or estimated_input, output or estimated_output
     # Validate the entire receipt before modifying even one aggregate.
     totals["reported_input" if input_key in usage else "estimated_input"] += prompt
     totals["reported_output" if output_key in usage else "estimated_output"] += output

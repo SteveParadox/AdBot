@@ -1,0 +1,71 @@
+{
+  "model": "ggml-org/gpt-oss-20b-GGUF",
+  "revision": "41e8a94d15d62070b36cf4553a0250717ecf46b8",
+  "weights": "27cd6c432c7672cb812a92f611cf3ba7bbc35928262bb1e1253ff4ee6ae35901",
+  "build": "a7309679f",
+  "flags": [
+    "--ctx-size",
+    "8192",
+    "-np",
+    "1",
+    "-t",
+    "2",
+    "-tb",
+    "2",
+    "-ngl",
+    "0",
+    "--no-webui",
+    "--no-slots",
+    "--cache-ram",
+    "0",
+    "--reasoning",
+    "off"
+  ],
+  "cold_s": 83.066,
+  "rows": [
+    {
+      "full": false,
+      "chars": 240,
+      "claim": "Aster is a thermal tool for controlled measurement.",
+      "answer": "malformed",
+      "usage": {
+        "prompt_tokens": 182,
+        "completion_tokens": 12
+      },
+      "elapsed_ms": 34719.22
+    },
+    {
+      "full": false,
+      "chars": 240,
+      "claim": "Aster is not a thermal tool. That function is discontinued.",
+      "answer": "malformed",
+      "usage": {
+        "prompt_tokens": 182,
+        "completion_tokens": 12
+      },
+      "elapsed_ms": 29531.57
+    },
+    {
+      "full": true,
+      "chars": 891,
+      "claim": "Aster is a thermal tool for controlled measurement.",
+      "answer": "malformed",
+      "usage": {
+        "prompt_tokens": 306,
+        "completion_tokens": 12
+      },
+      "elapsed_ms": 47435.8
+    },
+    {
+      "full": true,
+      "chars": 899,
+      "claim": "Aster is not a thermal tool. That function is discontinued.",
+      "answer": "malformed",
+      "usage": {
+        "prompt_tokens": 309,
+        "completion_tokens": 12
+      },
+      "elapsed_ms": 51592.66
+    }
+  ]
+}

@@ -63,6 +63,8 @@ def task_output(job, task):
     steps = state.get("observed_steps")
     if steps is None and not job.started_at:
         steps = 0
+    elif type(steps) is not int or steps < 0:
+        steps = None
     directory = progress.get("directory") or {}
     structured = progress.get("structured_capture") or {}
     records = directory.get("records") or {}
@@ -107,7 +109,9 @@ def task_output(job, task):
         result = {**result, "planning": _plan_view(result["planning"], **lifecycle)}
     outcome = ("unverified_effect" if uncertain else "verified" if confirmed else "partial" if result.get("partial")
                else "failed" if job.status == "failed" else "cancelled" if job.status == "cancelled" else "unresolved")
+    from .adaptive.reasoning import presentation
     return report_views.job_output(job, receipt) | {
+        **(presentation(visible, job, task, confirmed, now) if bound(job, task) else {}),
         "traffic_kind": "automated",
         "automation_session_id": job.id,
         "objective": task.objective,
@@ -182,9 +186,12 @@ def task_output(job, task):
 
 @router.get("/config")
 def configuration(owner: Owner):
+    from .adaptive.advice import deployment
+
     cfg = settings()
     return {
         "adaptive_intelligence": cfg.adaptive_intelligence,
+        "adaptive_advice": cfg.adaptive_intelligence and bool(deployment(cfg)),
         "provider": cfg.ai_provider,
         "model": cfg.ai_model,
         "fallback_provider": cfg.ai_fallback_provider,
@@ -244,6 +251,10 @@ def resolved_task_options(data: TaskInput, cfg):
     options["session_persistence"] = bool(cfg.browser_session_persistence) if data.session_persistence is None else data.session_persistence
     # Distinguish automatic budgets from explicit smaller budgets in request hashes.
     options["max_tokens"] = min(data.max_tokens, cfg.agent_max_tokens) if data.max_tokens is not None else cfg.agent_max_tokens
+    if data.adaptive_advice:
+        from .adaptive.advice import deployment
+
+        options["advice_identity"] = deployment(cfg)
     if data.adaptive:
         options.update(allow_form_input=False, allow_search_input=False, allow_downloads=False, memory_enabled=False,
                        session_persistence=False, visual_reasoning=False)
@@ -326,6 +337,8 @@ def create_task(data: TaskInput, owner: Owner, idempotency_key: Annotated[str | 
                 raise HTTPException(422, spec["ambiguities"][0]["detail"])
             if data.adaptive:
                 job.snapshot = {**job.snapshot, "evaluator_digest": spec["evaluator"]["digest"]}
+                if data.adaptive_advice:
+                    job.snapshot = {**job.snapshot, "advice_identity": options["advice_identity"]}
             job.job_type = "agent"
             job.idempotency_key, job.payload_hash = idempotency_key, digest
             task = AgentTask(

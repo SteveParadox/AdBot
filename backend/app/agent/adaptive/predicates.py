@@ -203,6 +203,10 @@ class Question:
     amounts: tuple[Bound, ...]
     independent: int
     qualifiers: frozenset[str]
+    # Possible right-hand argument sharing. It is sufficient to prove the
+    # stronger reading. This must never turn its denial into disproof of
+    # an independent intransitive reading.
+    parallel: int | None = None
 
     @classmethod
     def from_node(cls, node):
@@ -219,6 +223,17 @@ class Question:
             count,
             frozenset(w.value for w in words if w.value in PAST | CONDITIONAL | FUTURE | UNCERTAIN | {"today"}),
         )
+
+    def whole_object(self, questions):
+        """Use the full argument for alignment and typed fields.
+
+        The independent reader retains the bare form as well, for example
+        to recognize denials which apply to every object.
+        """
+        if self.parallel is None or len(self.wanted) > 1:
+            return self
+        words = (self.words[-1], *questions[self.parallel].words[1:])
+        return replace(self, words=words, wanted=content(words))
 
     @property
     def target(self):
@@ -247,6 +262,54 @@ def governor(lead):
     return lead.words[first:end]
 
 
+def _joint_argument(first, second, target, sources):
+    """Resolve a bare predicate coordinated with a transitive predicate.
+
+    A full assertion on the same object satisfies either reading. Standalone
+    evidence for a bare verb does not eliminate the stronger interpretation.
+    Retain the original atom spans and the provenance of the complement.
+    """
+    a, b = first.node, second.node
+    if (
+        a.source != b.source
+        or a.source != target.source
+        or not target.predicate
+        or target.kind != "target"
+        or sources[a.source][target.end : a.start].strip().casefold() not in {"", "that", "which", "who"}
+        or sources[a.source][a.end : b.start].strip().casefold() != "and"
+        or any(
+            q.node.kind != "property"
+            or q.node.negative
+            or q.node.governed_by is not None
+            or q.qualifiers
+            or q.independent != 1
+            or q.amounts
+            or not q.wanted
+            for q in (first, second)
+        )
+        or len(first.wanted) != 1
+        or len(first.words) != 1 + (first.words[0].value == "both")
+        or len(second.wanted) < 2
+        or second.wanted[0][0] != 0
+        or second.wanted[-1][0] + 1 != len(second.words)
+    ):
+        return None
+    verb, partner = first.words[-1], second.words[0]
+    if (
+        not {"VB", "VBP", "VBZ"} & set(tags(verb.value))
+        or tags(partner.value)
+        and not {"VB", "VBP", "VBZ"} & set(tags(partner.value))
+        or any(w.raw != w.value or not w.value.isalpha() or w.value in PREPOSITION | PRESENT for w in (verb, partner))
+        or any(
+            not w.value.isalpha() or negative(w.value) or w.value in RELATIVE | LOGICAL | AUXILIARY
+            for w in second.words[1:]
+        )
+        or second.words[1].value in PREPOSITION
+    ):
+        return None
+    return True
+
+
 def questions(spec):
     """A coordinated scalar limit may share an explicit measurement predicate.
 
@@ -268,7 +331,12 @@ def questions(spec):
             continue
         for a, b in zip(parent.children, parent.children[1:]):
             first, second = parts.get(a), parts.get(b)
-            if not first or not second or not first.wanted or second.wanted:
+            if not first or not second or not first.wanted:
+                continue
+            if second.wanted:
+                if parent.op == "all" and _joint_argument(first, second, spec.nodes[parent.children[0]], sources):
+                    parts[a] = replace(first, parallel=b)
+                    parts[b] = replace(second, parallel=a)
                 continue
             x, y = first.node, second.node
             if (

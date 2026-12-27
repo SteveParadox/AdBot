@@ -59,7 +59,7 @@ def evaluate(case, arm):
         if spec.clarification or (len(spec.atoms) > 1 and result["label"] == "match"):
             result.update(label="unknown", evidence=[])
         return dict(result, roles=spec.roles(), method="bound_subject")
-    if arm in ("D", "E", "F"):
+    if arm in ("D", "E", "F", "H", "shallow", "deep", "adaptive"):
         from app.agent.adaptive.evidence import Passage, assess, verify
         from app.agent.adaptive.logic import Status
 
@@ -72,14 +72,33 @@ def evaluate(case, arm):
                 status, "unknown"
             )
 
-        if arm == "D":
+        if arm in ("D", "shallow"):
             decision = assess(spec, case["entity"], observations, now=0)
             if not verify(spec, case["entity"], observations, decision, now=0):
                 raise ValueError("Rejected observation binding")
+        elif arm in ("H", "adaptive"):
+            from app.agent.adaptive.reasoning import resolve, validated
+
+            routed = resolve(spec, case["entity"], observations, now=0)
+            if not validated(spec, case["entity"], observations, routed, now=0):
+                raise ValueError("Rejected routed observation")
+            decision = routed.decision
+            review_data = routed.summary()
+            metadata = dict(
+                level=routed.level,
+                selection=routed.reason,
+                controls=len(review_data["controls"]),
+                checks=review_data["checks"],
+                objections=len(review_data["objections"]),
+                seeking=len(review_data["seek"]),
+                unverified=len(decision.gaps),
+            )
         else:
             from app.agent.adaptive.adjudication import review, verify_review
 
-            scope = dict(now=0, counterfactual=arm == "F")
+            scope = dict(now=0, counterfactual=arm in ("F", "deep"))
+            if arm == "deep":
+                scope["force_challenge"] = True
             read = review(spec, case["entity"], observations, **scope)
             if not verify_review(spec, case["entity"], observations, read, **scope):
                 raise ValueError("Rejected review binding")

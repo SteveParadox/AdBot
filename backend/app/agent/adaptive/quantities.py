@@ -281,3 +281,8 @@ def entails(wanted, actual, *, denied=False):
     if candidates and all(low <= a and b <= high for a, b in candidates):
         return Status.SUPPORTED
     return Status.UNKNOWN
+
+
+def scalar_unit(unit):
+    """Recognized scale symbols, distinct from open-world count nouns."""
+    return unit in _SCALE

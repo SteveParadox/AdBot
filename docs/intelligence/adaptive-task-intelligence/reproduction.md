@@ -259,3 +259,76 @@ do
 done
 python -m "$CTX.language_control" "$TOOLS/public/renewal/cases.jsonl" "$RUN/models/qwen-renewal.jsonl" --assess "$C2"
 ~~~
+
+## Phase 4 · Effort, priority and pressure
+
+Use the environment above with `PYTHONPATH="$PWD:$PWD/backend"`. Start a clean process per model. Use one large model server at a time. The earlier 20B process and a concurrent local model exceeded available memory. The warm measurements here include unrelated host activity. For exact harness checks use a worktree at checkpoint 4, whose application tree is `b41929190ff8bf432c48324f753f8be6e2c2b37c`.
+
+~~~bash
+G=scripts.adbot_gym4.adaptive
+TOOLS=scripts/adbot_gym4/adaptive
+X=docs/intelligence/adaptive-task-intelligence/results/routing
+P4=$(git log -1 --format=%H --grep='^4\. ' HEAD)
+test "$(git rev-parse "$P4:backend/app")" = b41929190ff8bf432c48324f753f8be6e2c2b37c
+python "$TOOLS/public/retell/prepare.py"
+python "$TOOLS/public/coordination/prepare.py"
+(cd "$TOOLS/public/routing_pairs" && sha256sum -c SHA256SUMS && python -B audit.py --review review.jsonl | cmp agreement.json -)
+for split in phase4 routing_pairs coordination retell
+do
+  python -m "$G.depth" --public-local --revision "$P4" --split "$split" --out "$RUN/depth-$split"
+done
+for saved in "$X"/depth-*
+do
+  ident=$(python -c 'import json,sys;print(json.load(open(sys.argv[1]))["revision"])' "$saved/frozen.json")
+  split=$(basename "$saved" | cut -d- -f3)
+  python -m "$G.depth" --public-local --replay --revision "$ident" --split "$split" --out "$saved"
+done
+python -m "$G.studies.routes_report" "$X" | cmp "$X/paired-H.json" -
+python -m "$G.studies.consent" | cmp "$X/polite-after.json" -
+python -m "$G.browsers" --public-local --adaptive --browser chromium --revision "$P4" --split development --out "$RUN/reader.json"
+(cd backend && python -m pytest -q -m 'browser or not browser' tests/test_adaptive*.py tests/test_provider*.py tests/test_model*.py)
+~~~
+
+The `H` numbers distinguish local appraisal snapshots in the [budget study](budgets.md). H2 and H3 are the original and revised acquisition policy, H5 is the first multi-panel freeze, H6 changed resource restrictions, H7 changed shared arguments, H8 corrected pagination and output-field handling, H9 reformatted, H10 corrected withdrawal scope. Every snapshot can be reconstructed in a scratch Git index from checkpoint 4. Only the application package, depth and priority runners are restored. No branch, working-tree edits, labels or model weights are needed. The recreated local commit ID will differ, so verify the tree against the recorded build. Use the same public inputs and grading program.
+
+~~~bash
+recreate_route_snapshot() (
+  export GIT_INDEX_FILE="$RUN/route-index-$1"
+  git read-tree "$P4" || exit 1
+  gzip -dc "$X/replay/$1.patch.gz" | git apply --cached --binary - || exit 1
+  tree=$(git write-tree) || exit 1
+  test "$(git rev-parse "$tree:backend/app")" = "$2" || exit 1
+  git commit-tree "$tree" -p "$P4" -m "Isolated local measurement"
+)
+H5=$(recreate_route_snapshot H5 3151dcf3a43802576e5b9abd4d148d8047ed6323)
+for order in det real
+do
+  args=()
+  if test "$order" = real
+  then
+    args=(--server "$SERVER" --model "$WEIGHTS")
+  fi
+  python -m "$G.studies.priority" --transfer --revision "$H5" --out "$RUN/transfer-$order" "${args[@]}"
+done
+for order in det real
+do
+  python -m "$G.studies.priority" --transfer --out "$RUN/transfer-$order" --score
+done
+~~~
+
+`WEIGHTS` is the same Qwen3 4B file as in the phase 2 instructions. Omit `--transfer` on both commands for the earlier paired panel. The earlier application tree IDs are in the corresponding priority config files. The current harness accepts those archived predictions. For the studies below use the verified local assets, with `OSS` pointing to the GPT-OSS graph identified in the [terminal record](results/routing/terminal-oss/direct.jsonl). The xsmall and base names correspond to the previous calibration section.
+
+~~~bash
+python -m "$G.model_control" --model "$OSS" --server "$SERVER" --timeout 178 --out "$RUN/oss-chat.jsonl"
+python -m "$G.studies.terminal" --model "$OSS" --server "$SERVER" --out "$RUN/oss-final"
+python -m "$G.control_report" --log "$X/terminal-oss/direct.jsonl" --out "$RUN/terminal-replay.json"
+mkdir "$RUN/retell"
+cp docs/intelligence/adaptive-task-intelligence/results/adjudication/models/{small,base}-calibration.json* "$RUN/retell"
+for m in small base
+do
+  "$N" -m "$G.studies.context.run" "$m" "$ASSETS" "$TOOLS/public/retell/inputs.jsonl" "$RUN/retell/$m-retell.jsonl"
+  python -m "$G.studies.context.assess" "$RUN/retell" "$m" retell
+done
+~~~
+
+The [selective reading](../../../scripts/adbot_gym4/adaptive/studies/cascade/README.md), [citation extension](../../../scripts/adbot_gym4/adaptive/studies/cascade/ext/README.md) and [compact response](../../../scripts/adbot_gym4/adaptive/studies/qwen/README.md) directories contain separate local inference and replay commands. Replace host-specific example paths with your own verified cache and Python environment. Run optional model checks separately from the locked application environment.

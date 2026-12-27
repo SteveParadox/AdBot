@@ -281,7 +281,7 @@ class Documents:
         if getattr(self.runner, "deadline", None) is not None:
             remaining = self.runner.deadline - time.time()
             timeout = min(timeout, _remaining(time.monotonic() + remaining))
-        async with asyncio.timeout(timeout / 1000), self.assets:
+        async with asyncio.timeout(timeout / 1000) as allowance, self.assets:
             if read and read.seen:
                 await self.runner.permitted(url)
             if read:
@@ -293,6 +293,13 @@ class Documents:
             if str(outgoing.url) != address:
                 raise PolicyError("Unexpected resource URL normalization")
             async with httpx.AsyncHTTPTransport(proxy=proxy, retries=0, trust_env=False, verify=_tls()) as transport:
+                if getattr(self.runner, "options", {}).get("adaptive"):
+                    from .adaptive.read_scope import check_resource
+
+                    until = await check_resource(self.runner, url)
+                    allowance.reschedule(min(allowance.when(), asyncio.get_running_loop().time() + until - time.time()))
+                    if read:
+                        read.check()
                 response = await transport.handle_async_request(outgoing)
                 try:
                     target = None
@@ -429,13 +436,17 @@ class Documents:
         # chain. A final check after page.goto would allow earlier forbidden
         # hops and leave rejected content accessible to the observer.
         if inventory:
-            from ..concurrency import database_call
+            from .adaptive.limits import checked_call
             from .adaptive.read_scope import check_fetch
 
-            valid_until = await database_call(check_fetch, self.runner, request.url)
-            if (request.method != "GET" or self.pending.get(frame) is not chain or not self.runner.gate.is_set()
+            if request.method != "GET" or not self.runner.gate.is_set():
+                raise PolicyError("Document read outside permission")
+            _remaining(deadline)
+            valid_until = await checked_call(self.runner, check_fetch, self.runner, request.url)
+            if (self.pending.get(frame) is not chain or not self.runner.gate.is_set()
                     or time.time() >= valid_until):
                 raise PolicyError("Document read permission expired")
+            deadline = min(deadline, time.monotonic() + valid_until - time.time())
         response = await route.fetch(max_redirects=0, max_retries=0, timeout=_remaining(deadline))
         try:
             if 300 <= response.status < 400 and "location" in response.headers:

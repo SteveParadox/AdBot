@@ -10,6 +10,7 @@ from collections import defaultdict, deque
 from dataclasses import dataclass
 import time
 import re
+import unicodedata
 from urllib.parse import urlsplit
 
 from ...document_status import usable_document
@@ -20,6 +21,7 @@ from ..policy_memory import destination_restricted
 from .evidence import MAX_CHARS, MAX_PASSAGES, Assessment, Passage, identity, reporting_day
 from .logic import Evaluator, Status, fingerprint
 from .observe import private_address, verify_render
+from .reasoning import REVISION, Work, resolve
 
 
 def _stamp(step_id, observation):
@@ -132,8 +134,16 @@ def _label(name):
 
 
 def _present(text):
-    # Empty cells and conventional missing-value markers cannot be proof.
-    return bool(text.strip()) and not re.fullmatch(r"(?:[\s.⋯…−—–\-‐_*?]+|n\s*/\s*a)", text.strip(), re.I)
+    # A concrete zero or Boolean false is data. Standard missing cells
+    # and unresolved states cannot be a value for a mandatory column.
+    normalized = unicodedata.normalize("NFKC", text)
+    value = "".join(c for c in normalized if unicodedata.category(c) != "Cf").strip()
+    value = value.strip("()[]{} .⋯…−—–-‐_*?!")
+    if not value or re.fullmatch(r"(?:n\s*[/\.]\s*a|t\.?b\.?[cda])", value, re.I):
+        return False
+    return not re.match(
+        r"(?:none|null|unknown|pending|unavailable|unspecified|undisclosed|(?:not|no)[\s\-‐_]+\w+)\b", value, re.I
+    )
 
 
 def _fields(definition, items):
@@ -163,10 +173,12 @@ def passages(items):
         if text and text not in row["quote"]:
             raise ValueError("Source excerpt detached from its record")
         # Do not read adjacent cells as one sentence or a heading as a capability.
+        # A display placeholder can still contest a positive assertion.
+        # Preserve every nonempty cell for inference and counterevidence.
         values = [
             (key, row["fields"][key])
             for key, _ in sorted(row["offsets"].items(), key=lambda p: p[1])
-            if _present(row["fields"][key]) and row["fields"][key] != row["name"]
+            if row["fields"][key].strip() and row["fields"][key] != row["name"]
         ]
         if row["role"] != "row" and text:
             values.insert(0, ("", text))
@@ -254,7 +266,7 @@ def describe(spec, subject, items, assessment, *, earlier=(), clock=None):
     now = max(sheet.at for sheet, _ in items) if clock is None else clock
     from .adjudication import review
 
-    judgment = review(spec, subject, facts, now=now, reader=assessment, counterfactual=True)
+    judgment = resolve(spec, subject, facts, now=now, reader=assessment)
     decision = judgment.decision
     material["review"] = judgment.summary()
     if earlier:
@@ -327,6 +339,7 @@ class AttributedDirectory(DirectoryCollection):
         self._previous = (0, 0)
         self._readers = {}
         self._versions = {}
+        self.work = Work()
         self._retired = set()
         self._pending = ()
         self._next_read = self.base
@@ -456,6 +469,7 @@ class AttributedDirectory(DirectoryCollection):
                 if any(other.get(k) != row.get(k) for k in ("quote", "fields", "text", "role")):
                     self._earlier[url, key].append((previous, row))
         self.sheets[url] = sheet
+        self.work.visited += 1
         self._summarize()
 
     def refresh(self, now):
@@ -469,10 +483,20 @@ class AttributedDirectory(DirectoryCollection):
         records = {}
         versions = {}
         for name, pieces in items.items():
-            stamp = fingerprint([self._previous[1] // 86400, [(p.step, r["binding"]) for p, r in pieces]])
+            # Each book is local to one worker and re-created from observations
+            # after a lease or policy change. No model or memory output enters it.
+            stamp = fingerprint(
+                [
+                    self.digest,
+                    REVISION,
+                    self._previous[1] // 86400,
+                    [(p.step, p.read["render"], r["binding"]) for p, r in pieces],
+                ]
+            )
             if name in self._versions and self._versions[name][0] == stamp:
                 result = self.state["records"][name]
                 size = self._versions[name][1]
+                self.work.reused += 1
             else:
                 reader = self._readers.get(name) or Assessment(self.spec, name)
                 prior = [part for p, _ in pieces for part in self._earlier.get((normalize(p.url), name), ())]
@@ -490,6 +514,8 @@ class AttributedDirectory(DirectoryCollection):
                     result = describe(
                         self.spec, name, pieces, reader, earlier=prior, clock=self._previous[1] if now is None else now
                     )
+                if now is None:
+                    self.work.include(result, self.state["records"].get(name))
                 self._readers[name] = reader
                 size = self.record_size(result)
             if used + size > self.max_bytes:
@@ -548,18 +574,15 @@ class AttributedDirectory(DirectoryCollection):
         if not leads:
             return None
 
-        # Prefer fresh coverage, then cases for which several gaps can be
-        # investigated with a single detail read. Stable ties use display order.
-        def value(link):
-            if not link.subject:
-                return (1, 0)
-            entry = self.state["records"][link.subject]
-            seek = entry.get("review", {}).get("seek", ())
-            # A detail that can settle a one-fact gap may avoid several
-            # other reads. A missing cell has an equally direct witness.
-            return (0, int(bool(entry["missing"]) or len(seek) == 1), len(entry["missing"]), -len(seek))
+        return max(leads, key=self.priority).action()
 
-        return max(leads, key=value).action()
+    def priority(self, link):
+        """Prefer coverage, then the details that could close the last gap."""
+        if not link.subject:
+            return (1, 0)
+        entry = self.state["records"][link.subject]
+        seek = entry.get("review", {}).get("seek", ())
+        return (0, int(bool(entry["missing"]) or len(seek) == 1), len(entry["missing"]), -len(seek))
 
     def issued(self, url):
         dest = normalize(url)
@@ -617,9 +640,15 @@ def open_inventory(runner):
             .order_by(AgentStep.number)
             .limit(runner.options["max_steps"] + 1)
         ).all()
-        if len(rows) > runner.options["max_steps"]:
-            raise ValueError("Observation history exceeds the current budget")
+        if (
+            len(rows) >= runner.options["max_steps"]
+            or len(rows) != job.execution_state.get("observed_steps", 0)
+            or any(row.number != n for n, row in enumerate(rows, 1))
+        ):
+            raise ValueError("Inconsistent or exhausted observation budget")
         visits = {v.id: v for v in db.scalars(select(PageVisit).where(PageVisit.job_id == runner.id))}
+        if len({s.observation.get("visit_id") for s in rows}) > job.pages_visited:
+            raise ValueError("Recorded visits exceed charged page attempts")
         for row in rows:
             check_visit(row, visits.get(row.observation.get("visit_id")), time.time())
             check_review(job, row, runner.mode)

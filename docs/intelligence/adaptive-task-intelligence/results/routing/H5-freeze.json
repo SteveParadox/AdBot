@@ -1,0 +1,38 @@
+{
+  "app": "3151dcf3a43802576e5b9abd4d148d8047ed6323",
+  "coordination": {
+    "keys": "c9b2105d132289ea2c7a61a948ae80e7cb54c6129eb3e96b80b33ee87ab95ad5",
+    "n": 180,
+    "projected": "c41f123577d2559fd9cfd75a0157a2c130cead96fa513e5647b65ced3ade4b64",
+    "second": "d973e58ef242ce2e80bd6abfe6de7bf08a291c82a3c7e20cf3899f67b6e0c4fc"
+  },
+  "paired": {
+    "arms": [
+      "deterministic",
+      "Qwen3-4B-Instruct-2507-Q4_K_M"
+    ],
+    "cohort": "scarcity_transfer",
+    "inputs": "c8258450a93b900116aeaed676f7b0a4061714b8767c248b31001687d45d109d",
+    "keys": "ff68c4d78272484f90be711751822d00dacf5e892ef02d6a33a4e3ea9423f167",
+    "n": 20,
+    "objective": "one useful supporting record after two reads, both permutations"
+  },
+  "protocol": "All authored examples including abstentions. Measure three seeds per semantic arm with grade.py, use author evidence sets for exact score. No adjustment to outcomes or cases. Any required schema conversion is host-only. Retire all three after first use. This is separate from final evaluation.",
+  "routing_pairs": {
+    "inputs": "8bbd70668b399c0e2b2b9e07f1604285832476e020f35b7f6aede3d3e2c39555",
+    "keys": "8ddee3a398e3c7b9dabcfc03ac530b8687c61935bd093103c838e19884d645cb",
+    "n": 120
+  },
+  "runtime_sha": "5de5bc88b7862524bced8a66cf635b4ab2fd3811",
+  "scorer": {
+    "depth.py": "6b17cd05f87d2c7e57279e3ecdff91afe9df0511d752dd8601f3958c232aa5eb",
+    "grade.py": "676ec2946a0f0e5e0f387789c309d66d142d4b41ffd3aed054a33ed6b2786251",
+    "lab.py": "6965faf4c55c16c90e002b543e022c9d14958dd67c9ea4aa3359ad2cba1c5fc1",
+    "local.py": "28d231865a0e0fc15e38fec111df4fbfe14eb03199e1f8979f8f8e187b5a7781",
+    "protocol.json": "56ce426512824089e1310f07a45f5153c32bcb1d173410f4fd60e3814d914120",
+    "studies/priority.py": "e3c7e4768ef82ac9c8483c042ee9b959b5668bd7d42aba8378cc966e8dabfc2f",
+    "studies/priority_worker.py": "cff876f23b595668c4fc42dc163df58021a5a3817dd2009c9794b29ae22ef34b",
+    "subject.py": "27e99891b0fcad8ae5ebb8004ad6b4c88c5f02abbf94f110272faf2d5f32d4e0",
+    "trial.py": "a4cd7aef4509a9ca2da8853f93a273e6186ae5c151ccde379ecd7f84b2646764"
+  }
+}

@@ -117,6 +117,14 @@ class Authority:
         return cls(_contract(job, task), tuple(budget[key] for key in _LIMITS), memory_enabled=permitted)
 
     def within_budget(self, job, task, runner):
+        if hasattr(runner, "evaluator"):
+            from .adaptive.advice import permit
+            from .adaptive.limits import current
+            try:
+                current(job, task, runner)
+                permit(job, task)
+            except (InterruptedError, PermissionError):
+                return False
         budget = task.memory["adaptive_budget"]
         if (digest(budget) != digest(runner.memory["adaptive_budget"])
                 or budget["deadline"] != runner.deadline or budget["deadline"] <= time.time()):

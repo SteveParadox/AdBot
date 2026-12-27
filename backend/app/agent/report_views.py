@@ -120,7 +120,8 @@ def read(job, task):
             validate_scope(task.memory, job, task)
             if job.status != "completed" and not task.result and not uncertain(state) and (
                     receipt is None or receipt == receipt_for(task, job, {}, publishable=False)):
-                return {}, task.memory, receipt
+                from .adaptive.reasoning import visible_progress
+                return {}, visible_progress(task.memory), receipt
         except _DAMAGED:
             pass
         return {}, {}, _unresolved(uncertain(state))
