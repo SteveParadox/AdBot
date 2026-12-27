@@ -10,11 +10,25 @@ from urllib.parse import urlsplit
 
 from pydantic import Field, model_validator
 
-from .logic import Evaluator, Record, Status, combine, fingerprint, resolve
+from .logic import Evaluator, Record, Status, combine, fingerprint
 
 MAX_PASSAGES = 32
 MAX_CHARS = 16_000
 METHOD = "attributable-clauses-1"
+
+
+def reporting_day(*parts):
+    """A relative reporting date may modify a whole region or a single field."""
+    return any(
+        re.search(
+            r"\b(?:today|yesterday|tomorrow|tonight|now|currently|at present|"
+            r"(?:this|last|next|previous|current)\s+(?:morning|afternoon|evening|night|day|week(?:end)?|month|year|"
+            r"quarter|season|monday|tuesday|wednesday|thursday|friday|saturday|sunday))\b",
+            s,
+            re.I,
+        )
+        for s in parts
+    )
 
 
 def identity(value: str) -> str:
@@ -75,9 +89,7 @@ class Passage(Record):
             return "clipped"
         # Do not carry a deictic assertion over a UTC reporting boundary.
         # A source may supply an even shorter explicit validity interval.
-        if now // 86400 != self.observed_at // 86400 and re.search(
-            r"\b(?:today|yesterday|tomorrow|tonight|now|currently)\b", self.text, re.I
-        ):
+        if now // 86400 != self.observed_at // 86400 and reporting_day(self.text, self.heading, self.label):
             return "expired"
         return None
 
@@ -234,8 +246,17 @@ def _finding(index, n, node, edges, required):
     )
 
 
-def _path(spec: Evaluator, statuses):
-    """Trace one sufficient path, or all unresolved alternatives. No ranking cuts."""
+def conclusion(spec: Evaluator, statuses):
+    """Trace one sufficient proof or all gaps. A rule is not an observation of its trigger."""
+    if not set(spec.atoms) <= statuses.keys() or any(
+        type(i) is not int
+        or i < 0
+        or i >= len(spec.nodes)
+        or not (spec.nodes[i].predicate or spec.nodes[i].op in {"if", "unless"})
+        or not isinstance(s, Status)
+        for i, s in statuses.items()
+    ):
+        raise ValueError("Finding is not attached to a testable condition")
     values = dict(statuses)
     paths = {n: (n,) for n in statuses}
     for i, node in enumerate(spec.nodes):
@@ -250,7 +271,24 @@ def _path(spec: Evaluator, statuses):
             paths[i] = paths[node.children[parts.index(winner)]]
         else:
             paths[i] = tuple(k for j in node.children for k in paths[j])
-    return paths[spec.root]
+        assertion = statuses.get(i)
+        if assertion in {Status.SUPPORTED, Status.CONFLICT}:
+            if assertion == Status.CONFLICT or values[i] in {Status.CONTRADICTED, Status.CONFLICT}:
+                values[i] = Status.CONFLICT
+                paths[i] = (*paths[i], i)
+            else:
+                values[i] = assertion
+                paths[i] = (i,)
+        elif assertion == Status.CONTRADICTED and parts[0] == Status.CONTRADICTED:
+            # Direct denial of a conditional effect is decisive only when
+            # its precondition actually holds. Otherwise do not invent it.
+            if parts[1] in {Status.CONFLICT, Status.SUPPORTED}:
+                values[i] = Status.CONFLICT
+                paths[i] = (*paths[i], *paths[node.children[0]], i)
+            else:
+                values[i] = Status.CONTRADICTED
+                paths[i] = (*paths[node.children[0]], i)
+    return (Status.UNKNOWN if spec.clarification else values[spec.root]), tuple(dict.fromkeys(paths[spec.root]))
 
 
 def _gap(finding):
@@ -273,8 +311,7 @@ def _gap(finding):
 def decide(spec, entity, index, findings):
     by_node = {f.node: f for f in findings}
     states = {i: f.status for i, f in by_node.items()}
-    state = resolve(spec, states)
-    used = _path(spec, states)
+    state, used = conclusion(spec, states)
     refs, gaps, reasons = [], [], set()
     for n in used:
         finding = by_node[n]
@@ -293,6 +330,9 @@ def decide(spec, entity, index, findings):
                 refs.extend(e.reference for e in finding.references if e.reason == "objection")
             if not (finding.ids("support") or finding.ids("opposition")):
                 refs.extend(finding.ids("qualification")[:1])
+    if state == Status.CONFLICT and "conflict" not in reasons:
+        reasons.add("conflict")
+        gaps.append(Gap(node=spec.root, reason="conflict", check="independent_source"))
     if spec.clarification:
         gaps.insert(0, Gap(node=spec.root, reason="scope", check="clarify"))
         reasons.add("scope")
@@ -344,7 +384,14 @@ class Assessment:
             elif key in self._parts and self._parts[key][0] is None:
                 parts[key] = self._parts[key]
             else:
-                parts[key] = (None, analyze(self.spec, self.questions, self.entity, item, key))
+                if self.spec.inquiry is None:
+                    sections = analyze(self.spec, self.questions, self.entity, item, key)
+                else:
+                    from .inquiry import literal
+
+                    node = self.spec.inquiry
+                    sections = {node: literal(self.spec.nodes[node], self.entity, item, key)}
+                parts[key] = (None, sections)
         findings = {}
         for n, q in self.questions.items():
             edges = tuple(r for _, results in parts.values() for r in results.get(n, ()))

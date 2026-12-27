@@ -100,7 +100,10 @@ def _unresolved(pending_effect):
 
 def read(job, task):
     """Return visible result, progress and outcome. Treat a missing witness as unresolved."""
-    state = job.execution_state or {}
+    state = job.execution_state
+    if state is not None and not isinstance(state, dict):
+        return {}, {}, _unresolved(True)
+    state = state or {}
     receipt = state.get("objective_outcome")
     bound = "report_receipt_digest" in state
     from .adaptive.contract import bound as adaptive_bound
@@ -111,6 +114,9 @@ def read(job, task):
         from .adaptive.contract import validate_scope
         from .outcomes import receipt_for
         try:
+            if task.result and isinstance(receipt, dict) and receipt.get("delivery_digest"):
+                from .adaptive.delivery import project
+                return project(job, task, receipt)
             validate_scope(task.memory, job, task)
             if job.status != "completed" and not task.result and not uncertain(state) and (
                     receipt is None or receipt == receipt_for(task, job, {}, publishable=False)):

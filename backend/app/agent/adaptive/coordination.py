@@ -5,7 +5,8 @@ or new fact enters a witness. The witness spans both halves of a join.
 """
 
 from .language import DETERMINER, tokenize
-from .predicates import Span, forms, negative
+from .predicates import Span, forms, negative, content
+from .quantities import is_count_unit
 
 
 def type_anchor(span, entity, target):
@@ -62,6 +63,23 @@ def _share(lead, tail, q, source):
 
 def coordinate(q, part, previous, source):
     """Resolve a directly adjacent coordinated object, including a negated disjunction."""
+    # The second of two adjacent, fully measured objects may inherit
+    # the first predicate. Never copy the previous quantity or its unit.
+    if (
+        previous
+        and q.amounts
+        and len(q.wanted) == 1
+        and len(part.numbers) == len(previous.numbers) == 1
+        and all(is_count_unit(b.unit) and b.value.isdigit() for b in (*previous.numbers, *part.numbers))
+        and previous.numbers[0].end == previous.words[-1].end
+        and part.numbers[0].start == part.words[0].start
+        and part.numbers[0].end == part.words[-1].end
+        and source[previous.words[-1].end : part.words[0].start].strip().casefold() == "and"
+    ):
+        prefix = tuple(w for w in previous.words if w.end <= previous.numbers[0].start)
+        if prefix and forms(prefix[-1].value) & q.wanted[0][1] and not any(negative(w.value) for w in prefix):
+            joined = (*prefix, *part.words)
+            return Span(joined, part.numbers, content(joined, part.numbers), tuple(w.value for w in joined))
     if q.target or len(q.wanted) < 2 or q.amounts:
         return part
     if part.values.count("or") == 1:

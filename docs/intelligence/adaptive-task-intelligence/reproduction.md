@@ -155,3 +155,107 @@ cmp "$RUN/xscore.json" "$X/nli-xscore1.json"
 ~~~
 
 A fresh encoding after parser changes measures a new structural feature set. Install the small NLI dependencies and exact asset hashes explicitly using that study's guide, then run `python -m "$NLI.proposals" --project "$STUDY/corpus/train.jsonl" --views "$RUN/views"` followed by `python -m "$NLI.proposals" --views "$RUN/views" --out "$RUN/encoded"`. Save the digest of the newly fitted weights before scoring. The included original forecasts are independent of later app changes. No production code reads any of these files.
+
+## Phase 3
+
+Run in a clean worktree at the Phase 3 checkpoint (the fourth branch commit including the baseline). Only one fixture server may occupy 127.0.0.1 port 8765. Run browser suites serially. Keep the same public files for all arms.
+
+~~~bash
+export PYTHONPATH="$PWD/backend:$PWD"
+G=scripts.adbot_gym4.adaptive
+TOOLS=scripts/adbot_gym4/adaptive
+X=docs/intelligence/adaptive-task-intelligence/results/adjudication
+P3=$(git rev-parse HEAD)
+RUN=$(mktemp -d)
+CTX="$G.studies.context"
+(cd backend && python -m pytest -q -m 'browser or not browser' tests/test_adaptive*.py)
+python -m pytest -q "$TOOLS/tests"
+(cd frontend && npm test -- --maxWorkers=2 && npm run build)
+for a in D E F
+do
+  python -m "$G.trial" --public-local --split phase3 --arm "$a" --revision "$P3" --out "$RUN/$a.json"
+done
+python -m "$CTX.critique" "$RUN/D.json" "$RUN/E.json" "$RUN/F.json" --out "$RUN/critique.json"
+for split in smoke development
+do
+  for engine in chromium firefox webkit
+  do
+    python -m "$G.browsers" --public-local --browser "$engine" --split "$split" --revision "$P3" --out "$RUN/f-$engine-$split.json" --adaptive
+  done
+done
+python "$TOOLS/irregular.py" "$UNIMORPH/eng" "$RUN/past.json"
+cmp "$RUN/past.json" backend/app/agent/adaptive/past.json
+~~~
+
+For the final two optional regeneration commands, `UNIMORPH` is a checkout of [English UniMorph](https://github.com/unimorph/eng) at `66e0e9e8e2dcd196da081a25a48e5c1fe3d8b49b`. The included derivative is complete. No model or corpus download occurs in application tests.
+
+### Replay without inference
+
+~~~bash
+python -m "$CTX.agreement" | cmp - "$X/agreement.json"
+python -m "$CTX.browser_replay" "$X"/browser-*-*.json --out "$RUN/browser-replay.json"
+cmp "$X/browser-comparison.json" "$RUN/browser-replay.json"
+python -m "$CTX.replay" challenges "$X/p3-frozen"
+python -m "$CTX.replay" challenges "$X/p3-revisit"
+python -m "$CTX.replay" renewal "$X/p3-new"
+python -m "$CTX.replay" catalog "$X/p3-catalog"
+for p in challenges renewal catalog
+do
+  python -m "$CTX.replay" "$p" "$RUN" --projection
+done
+C1=0810dd0a5bb56a651b092762cee16e00e45b77a26816f3739d7a07f5278008ca
+C2=fedc0b934bf5a6a7d0e0819b0f551947c2812806337ade490f9a93708333ccaf
+C3=85d65358c56a5449390737d9052bc359e4dc1275975dc2b946e4a9707f9e6dc7
+python -m "$G.challenges" "$TOOLS/public/catalog/cases.jsonl" "$C3" "$P3" "$RUN/new-catalog"
+~~~
+
+The first four replays verify the distinct keys, forecasts and original grade files. The last command repeats the public directory assessment. Its measurements of time and process memory will differ. To reconstruct earlier application trees for the other panels, use a scratch Git index at this checkpoint. Verify the recorded runtime before measurement. This creates transient local Git objects only. It does not alter the checkout or import any development branch.
+
+~~~bash
+rebuild_snapshot() (
+  export GIT_INDEX_FILE="$RUN/index-$1"
+  git read-tree "$P3" || exit 1
+  gzip -dc "$X/replay/$1.patch.gz" | git apply --cached --binary - || exit 1
+  tree=$(git write-tree) || exit 1
+  test "$(git rev-parse "$tree:backend/app")" = "$2" || exit 1
+  git commit-tree "$tree" -p "$P3" -m "Scratch public replay"
+)
+EARLY=$(rebuild_snapshot d1338db19ec23b0795501c91c3132e9b217e3fd7 1621076a8cda4d08fbd16d313dc638d775691658)
+MIDDLE=$(rebuild_snapshot 878625c03adf69d6eddd63fc3b79f63750fffe44 5ac189c2ac7b93aa560ead66d9c4b51addc1733a)
+python -m "$G.challenges" "$TOOLS/public/challenges/cases.jsonl" "$C1" "$EARLY" "$RUN/first"
+python -m "$G.challenges" "$TOOLS/public/challenges/cases.jsonl" "$C1" "$MIDDLE" "$RUN/revisit"
+python -m "$G.challenges" "$TOOLS/public/renewal/cases.jsonl" "$C2" "$MIDDLE" "$RUN/second"
+~~~
+
+### Optional research controls
+
+Use `N` for a separate Python 3.12 environment with the [study requirements](../../../scripts/adbot_gym4/adaptive/studies/nli/) and the project on `PYTHONPATH`. Use an empty folder `ASSETS` for verified local checkpoints. For a first install the explicit research preparation step uses the network and checks file sizes and SHA-256 before linking files. For offline reuse remove `--download-for-research`. Check [licences and caveats](context.md) first. The full command set below includes the research-only large model. Keep inference on CPU. Do not run multiple large services at once.
+
+~~~bash
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false
+mkdir "$RUN/models"
+for model in small base large
+do
+  "$N" -m "$CTX.assets" "$ASSETS" "$model" --download-for-research
+  for panel in calibration phase3 challenges renewal catalog
+  do
+    inputs="$TOOLS/public/$panel/inputs.jsonl"
+    if test -f "$RUN/$panel.jsonl"; then inputs="$RUN/$panel.jsonl"; fi
+    "$N" -m "$CTX.run" "$model" "$ASSETS" "$inputs" "$RUN/models/$model-$panel.jsonl"
+  done
+done
+python -m "$CTX.language_control" "$RUN/renewal.jsonl" "$RUN/models/qwen-renewal.jsonl" --model "$WEIGHTS" --server "$SERVER"
+~~~
+
+To grade the installed forecasts without model assets, replace the inference commands with `cp -R "$X/models" "$RUN/models"` in a fresh output folder. Run these host joins after prediction.
+
+~~~bash
+for m in small base large
+do
+  python -m "$CTX.assess" "$RUN/models" "$m" phase3
+  python -m "$CTX.assess" "$RUN/models" "$m" challenges --public-digest "$C1"
+  python -m "$CTX.assess" "$RUN/models" "$m" renewal --public-digest "$C2"
+  python -m "$CTX.assess" "$RUN/models" "$m" catalog --public-digest "$C3"
+done
+python -m "$CTX.language_control" "$TOOLS/public/renewal/cases.jsonl" "$RUN/models/qwen-renewal.jsonl" --assess "$C2"
+~~~

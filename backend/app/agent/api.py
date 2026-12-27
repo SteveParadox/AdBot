@@ -12,7 +12,7 @@ from ..db import AgentMemory, AgentStep, AgentTask, Job, PageVisit, Session, Web
 from ..jobs import TERMINAL, make_job
 from ..api_support import Limit, Offset, Owner, collection, owned
 from . import report_views
-from .contracts import ReviewInput, TaskInput
+from .contracts import EvidenceInquiry, ReviewInput, TaskInput
 from .search import validate_post_endpoints
 from ..security import Policy
 
@@ -51,19 +51,23 @@ def _plan_view(state, *, running, terminal, confirmed):
 def task_output(job, task):
     now = job.completed_at or time.time()
     elapsed = max(0, now - job.started_at) if job.started_at else 0
-    adaptive = task.memory.get("adaptive_budget") or {}
+    from .adaptive.contract import bound
+    result, progress, receipt = report_views.read(job, task)
+    visible = progress if bound(job, task) else task.memory
+    options = task.options if isinstance(task.options, dict) else {}
+    state = job.execution_state if isinstance(job.execution_state, dict) else {}
+    adaptive = visible.get("adaptive_budget") or {}
     maximum_calls = adaptive.get("max_model_calls")
-    submitted = task.options.get("max_steps", settings().agent_max_steps)
+    submitted = options.get("max_steps", settings().agent_max_steps)
     step_ceiling = min(submitted, adaptive.get("max_steps", submitted))
-    steps = (job.execution_state or {}).get("observed_steps")
+    steps = state.get("observed_steps")
     if steps is None and not job.started_at:
         steps = 0
-    directory = task.memory.get("directory") or {}
-    structured = task.memory.get("structured_capture") or {}
-    records = directory.get("records", {})
-    route = task.memory.get("execution_route") or {}
+    directory = progress.get("directory") or {}
+    structured = progress.get("structured_capture") or {}
+    records = directory.get("records") or {}
+    route = progress.get("execution_route") or {}
     entity = route.get("entity") or directory.get("entity") or ""
-    result, progress, receipt = report_views.read(job, task)
     report = (result or progress.get("research_partial") or {}).get("report")
     if route.get("name") != "report" or not isinstance(report, dict) or report.get("version") != 1:
         report = None
@@ -87,9 +91,9 @@ def task_output(job, task):
         supported.clear()
     available_ids = {row["id"] for row in result.get("evidence", progress.get("evidence", []))}
     phase = ("partially_completed" if result.get("partial") else "completed" if job.status == "completed" else
-             "failed" if job.status == "failed" else task.memory.get("current_stage", "inspecting_content"))
-    provider_request = (task.memory.get("model_requests") or [{}])[-1]
-    review = task.memory.get("claim_review")
+             "failed" if job.status == "failed" else visible.get("current_stage", "inspecting_content"))
+    provider_request = (visible.get("model_requests") or [{}])[-1]
+    review = visible.get("claim_review")
     confirmed = job.status == "completed" and verification.get("complete") is True and not result.get("partial")
     from .effects import summary
     effects = summary(job.execution_state or {})
@@ -108,7 +112,7 @@ def task_output(job, task):
         "automation_session_id": job.id,
         "objective": task.objective,
         "mode": task.mode,
-        "options": task.options,
+        "options": options,
         "result": result,
         "pending_step_id": task.pending_step_id,
         "memory": {key: planning if key == "planning" else value for key, value in progress.items()
@@ -120,7 +124,7 @@ def task_output(job, task):
         "planning": planning,
         "execution": {
             "strategy": "structured_discovery" if structured else route.get(
-                "name", (task.memory.get("planning") or {}).get("route")
+                "name", (visible.get("planning") or {}).get("route")
                 or ("directory_collection" if directory.get("pages") else "general"),
             ),
             "entity": entity or None,
@@ -137,29 +141,29 @@ def task_output(job, task):
             "recovery_actions": directory.get("recovery_actions", 0),
             "classification_calls": (structured.get("classification_calls", 0) if structured else
                                      directory.get("classification_calls", 0)),
-            "prevented_repetitions": task.memory.get("prevented_repetitions", 0) + directory.get("repeated_pages", 0),
+            "prevented_repetitions": visible.get("prevented_repetitions", 0) + directory.get("repeated_pages", 0),
             "evidence_count": (len(result.get("evidence", [])) if result else
                                len(progress.get("evidence", [])) + sum(row.get("classification") == "match" for row in records.values())),
             "verified_evidence_count": len(supported & available_ids),
             "phase": phase,
-            "requirement_coverage": {key: bool(ids) for key, ids in task.memory.get("research_coverage", {}).get("criteria", {}).items()},
+            "requirement_coverage": {key: bool(ids) for key, ids in visible.get("research_coverage", {}).get("criteria", {}).items()},
             "coverage_verified": confirmed,
             "assessment": {
                 "outcome": outcome,
                 "objective_outcome": receipt,
                 "record_review": progress.get("quantity_review"),
                 "effects": effects,
-                "runtime": task.memory.get("runtime_kind", "unknown"),
+                "runtime": visible.get("runtime_kind", "unknown"),
                 "review": review,
                 "model": provider_request.get("model"),
                 "routing": provider_request.get("routing"),
             },
-            "page_relevance": task.memory.get("page_relevance"),
-            "provider": (task.memory.get("model_requests") or [{}])[-1].get("provider"),
-            "provider_failures": len(task.memory.get("provider_failures", [])),
-            "observation_telemetry": task.memory.get("observation_telemetry"),
-            "time_to_first_evidence": max(0, task.memory["first_evidence_at"] - job.started_at)
-                if task.memory.get("first_evidence_at") and job.started_at else None,
+            "page_relevance": visible.get("page_relevance"),
+            "provider": (visible.get("model_requests") or [{}])[-1].get("provider"),
+            "provider_failures": len(visible.get("provider_failures", [])),
+            "observation_telemetry": visible.get("observation_telemetry"),
+            "time_to_first_evidence": max(0, visible["first_evidence_at"] - job.started_at)
+                if visible.get("first_evidence_at") and job.started_at else None,
         },
         "budget": {
             "effective_max_steps": step_ceiling,
@@ -168,7 +172,7 @@ def task_output(job, task):
             "remaining_seconds": max(0, min(job.snapshot["configuration"]["max_duration_seconds"] - elapsed,
                                             adaptive.get("deadline", float("inf")) - now)),
             "remaining_pages": max(0, job.snapshot["configuration"]["max_pages"] - job.pages_visited),
-            "remaining_tokens": max(0, min(task.options["max_tokens"], adaptive.get("max_tokens", task.options["max_tokens"]))
+            "remaining_tokens": max(0, min(options.get("max_tokens", 0), adaptive.get("max_tokens", options.get("max_tokens", 0)))
                                     - task.prompt_tokens - task.completion_tokens),
             "remaining_model_calls": max(0, maximum_calls - task.model_calls) if maximum_calls is not None else None,
             "adaptive_tier": adaptive.get("tier"),
@@ -416,6 +420,23 @@ def steps(identifier: str, owner: Owner, offset: Offset = 0, limit: Limit = 100,
         return page
 
 
+@router.post("/tasks/{identifier}/check-evidence")
+def check_evidence(identifier: str, data: EvidenceInquiry, owner: Owner):
+    """Read-only question about one delivered record. No new authority or conclusion for the original task."""
+    from .adaptive.inspection import inspect_record, question
+
+    with Session() as session:
+        job, task = task_for(session, identifier, owner)
+        try:
+            plan = question(data.question)
+        except (ValueError, IndexError):
+            raise HTTPException(422, "Ask one yes or no question about the selected record") from None
+        try:
+            return inspect_record(session, job, task, data, plan)
+        except (KeyError, TypeError, AttributeError, IndexError, ValueError, OverflowError, PermissionError):
+            raise HTTPException(409, "No current, verified record for this question") from None
+
+
 @router.post("/tasks/{identifier}/review")
 def review(identifier: str, data: ReviewInput, owner: Owner):
     from .publication import DeadlineExpired, commit_fence, review_window
@@ -442,10 +463,25 @@ def review(identifier: str, data: ReviewInput, owner: Owner):
             or step.approved is not None
         ):
             raise HTTPException(409, "This review is stale or already answered")
+        applied = dict(approved=data.approved, user_answer=data.answer)
+        if task.options.get("adaptive"):
+            from .adaptive.read_scope import confirm_read
+            # Additional instructions require a new, independently validated
+            # objective. Never persist unvalidated review prose as authority.
+            if data.answer.strip():
+                applied.update(approved=False, user_answer="Revision requested")
+            elif data.approved:
+                try:
+                    binding = confirm_read(session, job, task, step)
+                except (KeyError, TypeError, AttributeError, IndexError, ValueError, PermissionError):
+                    raise HTTPException(409, "The reviewed source changed or is unavailable") from None
+                applied.update(user_answer="", outcome={"read_review": binding})
+            else:
+                applied.update(user_answer="")
         changed = session.execute(
             update(AgentStep)
             .where(AgentStep.id == step.id, AgentStep.status == "waiting_user", AgentStep.approved.is_(None))
-            .values(approved=data.approved, user_answer=data.answer)
+            .values(**applied)
         ).rowcount
         if not changed:
             raise HTTPException(409, "This review is stale or already answered")
@@ -453,7 +489,7 @@ def review(identifier: str, data: ReviewInput, owner: Owner):
             session,
             identifier,
             "review_answered",
-            "User approved action" if data.approved else "User declined action",
+            "User approved action" if applied["approved"] else "User declined action",
             step_id=step.id,
         )
         try:

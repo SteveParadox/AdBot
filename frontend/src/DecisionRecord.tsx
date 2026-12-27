@@ -74,6 +74,8 @@ function WorkerReview({ assessment, outcome }: {assessment: Assessment; outcome:
       {" · "}{units(effects.blocked_duplicates, "duplicate action")} blocked</p>}
     {(outcome === "unverified_effect" || outcome === "external_outcome_unknown") &&
       <p role="alert" className="agent-gaps">An action may have changed the site. Check the site before retrying.</p>}
+    {outcome === "unresolved_conflict" &&
+      <p role="status">Sources disagree. The affected items remain unresolved. Review the evidence before acting.</p>}
     {outcome === "blocked_by_authorization" &&
       <p role="status">The task needs authorization. Review the permitted scope before starting another task.</p>}
   </>;

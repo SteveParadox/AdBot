@@ -130,7 +130,14 @@ class Block:
                     children.append(cls("#", part.strip(), [], {}))
             else:
                 child = cls.read(part)
-                if child.text or child.cut or child.kind in CELL:
+                if (
+                    child.text
+                    or child.cut
+                    or child.children
+                    or child.kind in CELL | ITEM | TABLE
+                    or child.attrs.get("paging")
+                    or child.attrs.get("current")
+                ):
                     children.append(child)
                 block = part.get("block") or child.kind == "br"
                 text.extend(
@@ -197,6 +204,28 @@ def _withheld(block):
         for sibling in node.children[:-1]:
             if len(sibling.text) <= 160 and _private_label(sibling.text):
                 return True
+    return False
+
+
+def _private_context(root):
+    """An unattached label can govern a sibling heading, count or whole section.
+
+    Decide whether structural isolation is possible before deriving any
+    metadata. A self-contained, private row is screened separately.
+    """
+    for node in root.walk(omit=ITEM):
+        if node.kind in {"caption"} and _withheld(node):
+            return True
+        # Do not reclassify an entire catalog by joining the private
+        # contents of a self-contained article with its public siblings.
+        if node.children and any(n.kind in ITEM for n in node.walk()):
+            continue
+        value = node.text
+        if not value or len(value) > 160:
+            continue
+        parts = re.split(r"[:：=—]", value, maxsplit=1)
+        if (len(parts) == 1 or not parts[1].strip()) and _private_label(parts[0]):
+            return True
     return False
 
 
@@ -377,13 +406,20 @@ def _size_signals(content, regions):
     for block in content.walk(omit=SKIP):
         if size := block.attrs.get("size"):
             yield (int(size) - int(block.kind in TABLE) if re.fullmatch(r"[0-9]{1,9}", size) else -1), ""
+    for title in content.find({"h1"}):
+        if size := re.search(r"\((\d{1,9})\)\s*$", title.text):
+            yield int(size[1]), title.text
     # A short isolated number next to a collection is only a coverage
     # hypothesis. Retain its exact context for independent validation.
     for block in content.children:
         if block.kind in SKIP | HEAD or block.cut:
             continue
         if block.kind not in {"p", "output", "status", "span", "small"}:
-            break
+            continue
+        if len(block.text) <= 128 and (
+            summary := re.search(r"\b\d{1,9}\s*[-–—]\s*\d{1,9}\s*(?:of|/)\s*(\d{1,9})\b", block.text, re.I)
+        ):
+            yield int(summary[1]), block.text
         if len(block.text) <= 80 and len(block.text.split()) <= 5 and re.fullmatch(r"[\w\s:：()]+", block.text):
             numbers = re.findall(r"\d+", block.text)
             if len(numbers) == 1 and re.search(r"\b\d{1,9}\b", block.text):
@@ -470,9 +506,14 @@ def _scope_warning(text, *, allow_directive):
     """
     from .language import NEGATIVE, CONDITIONAL, tokenize
 
-    words = [w.value for w in tokenize(text)]
+    from .assertions import _scope
+
+    tokens = tokenize(text)
+    if not allow_directive and _scope(tokens):
+        return True
+    words = [w.value for w in tokens]
     for i, word in enumerate(words):
-        if word in CONDITIONAL | {"none", "only", "false"}:
+        if word in CONDITIONAL | {"none", "only", "false", "hypothetical", "expired", "retracted"}:
             return True
         if word not in NEGATIVE and not word.endswith("n't"):
             continue
@@ -493,10 +534,29 @@ def _scope_warning(text, *, allow_directive):
 def _context(content, regions, read, safe, reasons):
     """Retain nearby instructions and limitations without attaching them as claims."""
 
-    covered = {node for group, _ in regions for node in group.walk()}
+    covered = set()
+    for group, kind in regions:
+        # A caption can disavow all cells. Trailing links and page furniture
+        # can challenge a profile even though neither is a positive source.
+        if kind in TABLE:
+            covered.update(n for row in group.find(ROW) for n in row.walk())
+        elif kind == "profile":
+            for c in reversed(group.children):
+                if c.kind not in SKIP | {"a"}:
+                    break
+            else:
+                continue
+            covered.update(n for b in group.children[: group.children.index(c) + 1] for n in b.walk())
+        else:
+            covered.update(group.walk())
     surrounding = []
     if content in covered:
         return surrounding
+    # A label and value may live in separate DOM leaves. Screen their
+    # common context first, before any leaf can reach the observation log.
+    if _withheld(content) or safe(content.text) != content.text:
+        reasons.add("withheld_context")
+        return []
     for node in content.walk(omit=NAV):
         if node in covered or node.children or not node.text or node.text in (read["heading"], read.get("total_quote")):
             continue
@@ -505,7 +565,7 @@ def _context(content, regions, read, safe, reasons):
             break
         if _withheld(node) or safe(node.text) != node.text:
             reasons.add("withheld_context")
-            continue
+            return []
         surrounding.append(node.text)
     try:
         if _scope_warning(read["heading"], allow_directive=False) or _scope_warning(
@@ -542,12 +602,33 @@ def inventory(snapshot, *, source, generation, limit, safe, blocked=False, incom
         result["uncertain"] = ["missing_document"]
         return _seal(result, source)
     root = Block.read(snapshot["tree"])
+    if _private_context(root):
+        result["uncertain"] = ["withheld_context"]
+        return _seal(result, source)
     mains = root.find({"main"})
     if len(mains) > 1:
         result["uncertain"] = ["ambiguous_region"]
         return _seal(result, source)
     content = mains[0] if mains else root
     regions = list(_inventory_regions(content))
+    if content is not root:
+        inside = set(content.walk())
+        if any(b not in inside and b.kind in ITEM | TABLE for b in root.walk(omit=NAV)):
+            reasons.add("unscoped_collection")
+    seen = {n for block, _ in regions for n in block.walk()}
+    if regions and any(
+        node not in seen
+        and (
+            node.kind in ITEM | TABLE
+            or (
+                len(node.children) > 1
+                and node.children[0].kind in {"strong", "b", "a"}
+                and any(c.attrs.get("block") for c in node.children[1:])
+            )
+        )
+        for node in content.walk(omit=NAV)
+    ):
+        reasons.add("unbound_record")
     titles = content.find(HEAD)
     if titles and titles[0].kind == "h1" and not titles[0].cut:
         title = titles[0].text
@@ -578,12 +659,22 @@ def inventory(snapshot, *, source, generation, limit, safe, blocked=False, incom
         if nav.kind not in NAV and not any(n.attrs.get("current") for n in nav.children):
             continue
         current = any(n.attrs.get("current") for n in nav.walk())
-        members = nav.walk() if nav.kind in NAV else nav.children
+        members = list(nav.walk()) if nav.kind in NAV else nav.children
         links = [n for n in members if n.kind == "a" and re.fullmatch(r"\d{1,6}", n.text)]
-        if current or len(links) > 1:
+        number = any(n.kind not in {"a", "#"} and re.fullmatch(r"\d{1,6}", n.text) for n in members)
+        labels = " ".join(n.text for n in nav.walk() if n.kind == "#")
+        sequence = re.search(r"\b(\d{1,6})\s*(?:of|/)\s*(\d{1,6})\b", labels, re.I)
+        if current or len(links) > 1 or (links and number):
             paging.extend(n for n in links if not n.attrs.get("current"))
-        if current and (nav.cut or not paging):
+        if sequence and int(sequence[2]) > 1:
+            result.setdefault("positions", []).append([int(sequence[1]), int(sequence[2])])
+        if (current or sequence) and (nav.cut or not paging):
             reasons.add("unresolved_navigation")
+        # A lone navigation edge following the records can signal an
+        # unobserved continuation. Wording does not authorize a read.
+        if nav.kind in NAV and not current and not paging and sum(n.kind == "a" for n in members) == 1:
+            if nav in content.children and any(b in seen for b in content.children[: content.children.index(nav)]):
+                reasons.add("unresolved_navigation")
     result["pages"] = public_links(paging)
 
     if not regions and len(titles) == 1:

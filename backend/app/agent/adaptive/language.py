@@ -298,6 +298,11 @@ def prefix(words):
     return i if i < len(words) else 0
 
 
+def predicative(value):
+    readings = tags(value)
+    return readings[:1] == ["JJ"] and not any(t.startswith("VB") for t in readings)
+
+
 def boundary(words, question=False):
     """Head noun phrase boundary. Keep compound nouns and restrictive modifiers."""
     values = [w.value for w in words]
@@ -340,6 +345,7 @@ def boundary(words, question=False):
                 and (plural or "NN" in tags(values[i - 1]))
                 and values[i + 1] in (DETERMINER | {"by", "for", "at", "in", "to", "with"})
             )
+            or (plural and values[i + 1] == "with" and predicative(v))
             or (plural and values[i + 1] in (TIME | {"on", "to", "in", "for"}) and v not in LOGICAL)
         ):
             return i

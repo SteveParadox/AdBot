@@ -25,7 +25,7 @@ def specimen():
     app = dict(admission=201, result=result, stored=deepcopy(result), stored_status="completed",
                omissions=[dict(name=b["name"], label="excluded", proof=[dict(**linked, quote=b["evidence"][0]["quote"])])],
                public_status="completed", calls=0, input_tokens=0, output_tokens=0, outcome="verified_complete",
-               steps=[dict(id=1, url=url, http=200)], unchanged=True, interruption=[], attempts=["completed"])
+               steps=[dict(id=1, url=url, http=200, status="succeeded")], unchanged=True, interruption=[], attempts=["completed"])
     record = dict(port=4000, app=app, elapsed_ms=1, cpu_ms=1,
                   input_digest=sha256(json.dumps(case, sort_keys=True, ensure_ascii=False).encode()).hexdigest(),
                   http=[dict(method="GET", path="/", status=200, sha256=digest(page.encode()))])
@@ -35,13 +35,17 @@ def specimen():
 def test_browser_grader_covers_row_proof_exclusions_and_dispatch():
     case, key, record = specimen()
     assert score(case, key, record)["passed"]
-    for defect in ("lost", "missing", "URL", "status", "evidence", "POST", "other", "duplicate"):
+    for defect in ("lost", "missing", "absent_status", "interrupted", "URL", "status", "evidence", "POST", "other", "duplicate"):
         trial = deepcopy(record)
         app = trial["app"]
         if defect == "lost":
             app["stored"]["records"].clear()
         elif defect == "missing":
             app["omissions"].clear()
+        elif defect == "absent_status":
+            app["steps"][0].pop("status")
+        elif defect == "interrupted":
+            app["steps"][0]["status"]="interrupted"
         elif defect == "URL":
             app["steps"][0]["url"] += "extra"
         elif defect == "status":

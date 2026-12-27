@@ -347,9 +347,15 @@ async def _execute(job_id, token, *, retire=False):
                         )
                         if interrupted(job.execution_state, last):
                             job.execution_state = {**job.execution_state, "uncertain_effect": True}
-                        confirmed = (check_receipts(session, job, task)
-                                     and landing.current(session, task, result)
-                                     and publishable(result, task.memory, require_receipt=True))
+                        from .agent.adaptive.contract import bound as adaptive_bound
+                        if adaptive_bound(job, task):
+                            # This read-only route requires an empty effect ledger.
+                            # receipt_for replays SQL observations and every branch.
+                            confirmed = bool(result) and not job.execution_state.get("effect_ledger")
+                        else:
+                            confirmed = (check_receipts(session, job, task)
+                                         and landing.current(session, task, result)
+                                         and publishable(result, task.memory, require_receipt=True))
                         adjudication = receipt_for(task, job, result, publishable=confirmed)
                         job.execution_state = {**job.execution_state, "objective_outcome": adjudication}
                         if not confirmed or adjudication["outcome"] != "verified_complete":
@@ -376,7 +382,8 @@ async def _execute(job_id, token, *, retire=False):
                         if adaptive_bound(job, task):
                             # The scoped verifier owns this projection. Neither
                             # legacy partial path may promote an unverified row.
-                            task.result = None
+                            task.result = (getattr(runner, "inventory_partial", None)
+                                           if job.status == "failed" else None)
                         elif task.memory.get("research_partial"):
                             from .agent.partial_review import public_partial
                             from .agent.qualification import consistent
@@ -425,6 +432,8 @@ async def _execute(job_id, token, *, retire=False):
                         from .agent.outcomes import receipt_for
                         task = session.get(AgentTask, job_id)
                         receipt = receipt_for(task, job, task.result, publishable=False)
+                        if getattr(runner, "evaluator", None) and not receipt.get("delivery_digest"):
+                            task.result = None
                         job.execution_state = {**job.execution_state, "objective_outcome": receipt}
                     if (kind == "agent" and job.status in {"completed", "failed"} and not withheld
                             and isinstance(task.result, dict) and task.result.get("report")):

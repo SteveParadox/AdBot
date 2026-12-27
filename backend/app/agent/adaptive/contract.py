@@ -2,7 +2,7 @@
 
 from .logic import Parent, fingerprint
 from .requirements import check_proposal, compile_request
-from .read_scope import restriction
+from .read_scope import restriction, listing_request
 
 
 def bound(job, task):
@@ -51,7 +51,7 @@ def projection(definition, options, domains):
     ):
         raise ValueError("The adaptive inventory currently supports cited answers without dataset writes")
     evaluated = definition.serialize()
-    limits = restriction((objective, *criteria))
+    limits = restriction((objective, *criteria)) or listing_request(definition)
     source = [definition.identity, list(domains), options.get("mode"), options.get("revision_of")]
     return {
         "objective": objective,

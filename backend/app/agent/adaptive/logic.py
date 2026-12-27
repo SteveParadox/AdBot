@@ -222,6 +222,10 @@ class Evaluator(Record):
         return tuple(i for i, n in enumerate(self.nodes) if n.predicate)
 
     @property
+    def inquiry(self):
+        return next((p.node for p in self.issues if p.code == "polar_inquiry"), None)
+
+    @property
     def target(self):
         return next((node.text for node in self.nodes if node.kind == "target" and node.role == "mandatory"), "")
 

@@ -2,11 +2,15 @@ import { useState } from "react";
 import { displayedSource, displayText, exportPath, sourceLink, units } from "./agentDisplay";
 import { confirmed, type Outcome } from "./taskAssessment";
 import { SkillReport, type SkillReportData } from "./SkillRegistry";
+import { InspectEvidence } from "./InspectEvidence";
+import { InventoryDelivery, type Inventory } from "./InventoryDelivery";
 import { Button } from "./ui";
 
-type Evidence = {id: string; url: string; quote: string; step_id: number};
+type Evidence = {id: string; record_subject?: string; url: string; quote: string; step_id: number};
 type RecordRow = {identity?: string; fields: Record<string, string>; source_url: string; step_id: number};
 export type AgentResult = {
+  evaluator_digest?: string;
+  directory?: Inventory;
   skill_report?: SkillReportData;
   report?: {
     version: number; requested: number; qualifying: number; duplicates: number; disputed: number; sources: number;
@@ -139,7 +143,12 @@ export function AgentResults({result, outcome, id, token, busy, run}: {
     <ReportSummary result={result} verified={verified}/>
     {verified && <SkillReport report={result.skill_report} />}
     {!!records?.length && <StructuredRecords records={records}/>}
-    {partial && !claims?.length && !records?.length && <p>No verified matches were collected.</p>}
+    {result.evaluator_digest && result.directory?.reviews &&
+      <InventoryDelivery inventory={result.directory} evidence={result.evidence ?? []}/>}
+    {result.evaluator_digest && result.directory?.reviews && (verified || outcome === "verified_partial") &&
+      <InspectEvidence key={id + result.evaluator_digest} id={id} token={token} digest={result.evaluator_digest}
+        records={result.directory.records}/> }
+    {partial && !claims?.length && !records?.length && !result.directory?.records?.length && <p>No verified matches were collected.</p>}
     <Citations claims={claims} evidence={result.evidence}/>
   </section>;
 }

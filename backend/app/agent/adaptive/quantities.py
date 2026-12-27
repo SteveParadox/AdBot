@@ -99,6 +99,7 @@ _SCALE = {
     "s": ("duration", 1000),
     "min": ("duration", 60000),
     "h": ("duration", 3_600_000),
+    "mW": ("power", "0.001"),
     "W": ("power", 1),
     "kW": ("power", 1000),
     "MW": ("power", 1_000_000),

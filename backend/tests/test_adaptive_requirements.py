@@ -155,7 +155,12 @@ def test_numeric_logic_requires_dimension_and_correct_boundary():
     assert compare(expected, bounds("under 5 kg")[0]) == Status.UNKNOWN
     assert compare(expected, bounds("2 km")[0]) == Status.UNKNOWN
     assert compare(bounds("at least 20 MW")[0], bounds("20000 kW")[0]) == Status.SUPPORTED
-    assert compare(bounds("at least 20 MW")[0], bounds("20 mW")[0]) == Status.UNKNOWN
+    # Milliwatts now have a verified SI scale. Micro- and picowatts
+    # still require an explicit definition before comparing to watts.
+    assert compare(bounds("at least 20 MW")[0], bounds("20 mW")[0]) == Status.CONTRADICTED
+    assert compare(bounds("at least 20 MW")[0], bounds("20000000000 mW")[0]) == Status.SUPPORTED
+    assert compare(bounds("at least 20 MW")[0], bounds("20 μW")[0]) == Status.UNKNOWN
+    assert compare(bounds("at least 20 MW")[0], bounds("20 pW")[0]) == Status.UNKNOWN
 
 
 @pytest.mark.browser

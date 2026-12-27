@@ -428,6 +428,14 @@ class Documents:
         # Playwright normally routes just the first request of a redirect
         # chain. A final check after page.goto would allow earlier forbidden
         # hops and leave rejected content accessible to the observer.
+        if inventory:
+            from ..concurrency import database_call
+            from .adaptive.read_scope import check_fetch
+
+            valid_until = await database_call(check_fetch, self.runner, request.url)
+            if (request.method != "GET" or self.pending.get(frame) is not chain or not self.runner.gate.is_set()
+                    or time.time() >= valid_until):
+                raise PolicyError("Document read permission expired")
         response = await route.fetch(max_redirects=0, max_retries=0, timeout=_remaining(deadline))
         try:
             if 300 <= response.status < 400 and "location" in response.headers:

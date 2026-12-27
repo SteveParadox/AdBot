@@ -2,7 +2,7 @@
 // Preserve compatibility with older snapshots, but never upgrade a checkpoint,
 // a model answer or a job status to objective success.
 const verdicts = ["verified_complete", "verified_partial", "insufficient_evidence",
-  "unresolved", "blocked_by_authorization", "failed", "external_outcome_unknown"] as const;
+  "unresolved", "unresolved_conflict", "blocked_by_authorization", "failed", "external_outcome_unknown"] as const;
 type Verdict = typeof verdicts[number];
 type Counts = {
   outcome: Verdict; verified_count: number; required_count: number | null; missing: string[];

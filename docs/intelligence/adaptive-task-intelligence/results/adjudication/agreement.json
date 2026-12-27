@@ -1,0 +1,113 @@
+{
+  "catalog": {
+    "confusion": {
+      "match": {
+        "match": 40,
+        "nonmatch": 0,
+        "unknown": 0
+      },
+      "nonmatch": {
+        "match": 0,
+        "nonmatch": 40,
+        "unknown": 0
+      },
+      "unknown": {
+        "match": 0,
+        "nonmatch": 0,
+        "unknown": 40
+      }
+    },
+    "label": {
+      "d": 120,
+      "n": 120,
+      "rate": 1.0,
+      "wilson95": [
+        0.968981,
+        1.0
+      ]
+    },
+    "with_evidence": {
+      "d": 120,
+      "n": 120,
+      "rate": 1.0,
+      "wilson95": [
+        0.968981,
+        1.0
+      ]
+    }
+  },
+  "challenges": {
+    "confusion": {
+      "match": {
+        "match": 107,
+        "nonmatch": 0,
+        "unknown": 1
+      },
+      "nonmatch": {
+        "match": 0,
+        "nonmatch": 108,
+        "unknown": 0
+      },
+      "unknown": {
+        "match": 0,
+        "nonmatch": 2,
+        "unknown": 106
+      }
+    },
+    "label": {
+      "d": 324,
+      "n": 321,
+      "rate": 0.990741,
+      "wilson95": [
+        0.973135,
+        0.996846
+      ]
+    },
+    "with_evidence": {
+      "d": 324,
+      "n": 286,
+      "rate": 0.882716,
+      "wilson95": [
+        0.843115,
+        0.913349
+      ]
+    }
+  },
+  "renewal": {
+    "confusion": {
+      "match": {
+        "match": 40,
+        "nonmatch": 0,
+        "unknown": 0
+      },
+      "nonmatch": {
+        "match": 0,
+        "nonmatch": 40,
+        "unknown": 0
+      },
+      "unknown": {
+        "match": 0,
+        "nonmatch": 0,
+        "unknown": 40
+      }
+    },
+    "label": {
+      "d": 120,
+      "n": 120,
+      "rate": 1.0,
+      "wilson95": [
+        0.968981,
+        1.0
+      ]
+    },
+    "with_evidence": {
+      "d": 120,
+      "n": 120,
+      "rate": 1.0,
+      "wilson95": [
+        0.968981,
+        1.0
+      ]
+    }
+  }
+}

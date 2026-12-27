@@ -200,6 +200,12 @@ class TaskInput(Strict):
         return self
 
 
+class EvidenceInquiry(Strict):
+    evaluator_digest: str = Field(pattern=r"^[a-f0-9]{64}$")
+    subject: str = Field(min_length=1, max_length=512)
+    question: str = Field(min_length=4, max_length=500)
+
+
 class ReviewInput(Strict):
     step_id: int
     approved: bool

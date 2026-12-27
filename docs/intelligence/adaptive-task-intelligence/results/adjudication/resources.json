@@ -1,0 +1,290 @@
+[
+  {
+    "at": "2026-12-27T16:19:02+00:00",
+    "elapsed_s": 11.854,
+    "max_rss_kib": 470624,
+    "rc": 0,
+    "slug": "context3-small-calibration",
+    "system_s": 2.529,
+    "user_s": 9.043
+  },
+  {
+    "at": "2026-12-27T16:19:14+00:00",
+    "elapsed_s": 6.636,
+    "max_rss_kib": 470276,
+    "rc": 0,
+    "slug": "context3-small-phase3",
+    "system_s": 1.375,
+    "user_s": 5.079
+  },
+  {
+    "at": "2026-12-27T16:19:02+00:00",
+    "elapsed_s": 29.538,
+    "max_rss_kib": 809008,
+    "rc": 0,
+    "slug": "context3-base-calibration",
+    "system_s": 4.884,
+    "user_s": 23.777
+  },
+  {
+    "at": "2026-12-27T16:19:32+00:00",
+    "elapsed_s": 12.176,
+    "max_rss_kib": 843456,
+    "rc": 0,
+    "slug": "context3-base-phase3",
+    "system_s": 2.316,
+    "user_s": 9.192
+  },
+  {
+    "at": "2026-12-27T16:19:01+00:00",
+    "elapsed_s": 54.752,
+    "max_rss_kib": 1425592,
+    "rc": 0,
+    "slug": "context3-large-calibration",
+    "system_s": 7.997,
+    "user_s": 45.21
+  },
+  {
+    "at": "2026-12-27T16:19:20+00:00",
+    "elapsed_s": 46.463,
+    "max_rss_kib": 444528,
+    "rc": 0,
+    "slug": "context3-small-challenges",
+    "system_s": 2.619,
+    "user_s": 41.996
+  },
+  {
+    "at": "2026-12-27T16:19:56+00:00",
+    "elapsed_s": 25.48,
+    "max_rss_kib": 1425420,
+    "rc": 0,
+    "slug": "context3-large-phase3",
+    "system_s": 4.338,
+    "user_s": 20.475
+  },
+  {
+    "at": "2026-12-27T16:19:44+00:00",
+    "elapsed_s": 94.476,
+    "max_rss_kib": 809028,
+    "rc": 0,
+    "slug": "context3-base-challenges",
+    "system_s": 1.99,
+    "user_s": 90.955
+  },
+  {
+    "at": "2026-12-27T16:20:21+00:00",
+    "elapsed_s": 231.675,
+    "max_rss_kib": 1425236,
+    "rc": 0,
+    "slug": "context3-large-challenges",
+    "system_s": 5.993,
+    "user_s": 224.969
+  },
+  {
+    "at": "2026-12-27T16:38:22+00:00",
+    "elapsed_s": 25.071,
+    "max_rss_kib": 690644,
+    "rc": 0,
+    "slug": "p3-ui-build2",
+    "system_s": 7.829,
+    "user_s": 33.099
+  },
+  {
+    "at": "2026-12-27T16:39:25+00:00",
+    "elapsed_s": 23.171,
+    "max_rss_kib": 470160,
+    "rc": 0,
+    "slug": "context3-small-renewal",
+    "system_s": 3.014,
+    "user_s": 15.704
+  },
+  {
+    "at": "2026-12-27T16:39:49+00:00",
+    "elapsed_s": 62.358,
+    "max_rss_kib": 843600,
+    "rc": 0,
+    "slug": "context3-base-renewal",
+    "system_s": 5.226,
+    "user_s": 43.444
+  },
+  {
+    "at": "2026-12-27T16:40:51+00:00",
+    "elapsed_s": 160.556,
+    "max_rss_kib": 1425136,
+    "rc": 0,
+    "slug": "context3-large-renewal",
+    "system_s": 12.472,
+    "user_s": 109.174
+  },
+  {
+    "at": "2026-12-27T16:38:21+00:00",
+    "elapsed_s": 370.467,
+    "max_rss_kib": 163448,
+    "rc": 1,
+    "slug": "p3-broad7",
+    "system_s": 67.816,
+    "user_s": 272.308
+  },
+  {
+    "at": "2026-12-27T16:53:05+00:00",
+    "elapsed_s": 11.285,
+    "max_rss_kib": 132520,
+    "rc": 0,
+    "slug": "browser-F4-chromium-smoke",
+    "system_s": 1.955,
+    "user_s": 7.093
+  },
+  {
+    "at": "2026-12-27T16:53:53+00:00",
+    "elapsed_s": 14.724,
+    "max_rss_kib": 105560,
+    "rc": 0,
+    "slug": "p3-stops5",
+    "system_s": 0.618,
+    "user_s": 8.583
+  },
+  {
+    "at": "2026-12-27T16:54:08+00:00",
+    "elapsed_s": 21.054,
+    "max_rss_kib": 105164,
+    "rc": 0,
+    "slug": "p3-cont8",
+    "system_s": 0.567,
+    "user_s": 12.27
+  },
+  {
+    "at": "2026-12-27T16:53:16+00:00",
+    "elapsed_s": 77.072,
+    "max_rss_kib": 134728,
+    "rc": 0,
+    "slug": "browser-F4-chromium-development",
+    "system_s": 10.533,
+    "user_s": 55.702
+  },
+  {
+    "at": "2026-12-27T16:55:12+00:00",
+    "elapsed_s": 7.007,
+    "max_rss_kib": 31224,
+    "rc": 0,
+    "slug": "p3-catalog",
+    "system_s": 0.823,
+    "user_s": 4.332
+  },
+  {
+    "at": "2026-12-27T16:55:19+00:00",
+    "elapsed_s": 36.058,
+    "max_rss_kib": 475220,
+    "rc": 0,
+    "slug": "context3-small-catalog",
+    "system_s": 3.342,
+    "user_s": 24.338
+  },
+  {
+    "at": "2026-12-27T16:56:03+00:00",
+    "elapsed_s": 0.267,
+    "max_rss_kib": 9600,
+    "rc": 0,
+    "slug": "p3-lint",
+    "system_s": 0.064,
+    "user_s": 0.066
+  },
+  {
+    "at": "2026-12-27T16:56:35+00:00",
+    "elapsed_s": 3.362,
+    "max_rss_kib": 46308,
+    "rc": 0,
+    "slug": "p3-host",
+    "system_s": 0.215,
+    "user_s": 2.023
+  },
+  {
+    "at": "2026-12-27T16:55:55+00:00",
+    "elapsed_s": 83.245,
+    "max_rss_kib": 843452,
+    "rc": 0,
+    "slug": "context3-base-catalog",
+    "system_s": 3.499,
+    "user_s": 58.58
+  },
+  {
+    "at": "2026-12-27T16:52:09+00:00",
+    "elapsed_s": 346.611,
+    "max_rss_kib": 164672,
+    "rc": 1,
+    "slug": "p3-broad8",
+    "system_s": 53.466,
+    "user_s": 220.882
+  },
+  {
+    "at": "2026-12-27T16:59:27+00:00",
+    "elapsed_s": 17.887,
+    "max_rss_kib": 178164,
+    "rc": 0,
+    "slug": "p3-ui-all",
+    "system_s": 4.895,
+    "user_s": 16.453
+  },
+  {
+    "at": "2026-12-27T16:54:43+00:00",
+    "elapsed_s": 399.847,
+    "max_rss_kib": 164208,
+    "rc": 0,
+    "slug": "p3-broad9",
+    "system_s": 60.715,
+    "user_s": 260.241
+  },
+  {
+    "at": "2026-12-27T16:57:19+00:00",
+    "elapsed_s": 246.336,
+    "max_rss_kib": 1425148,
+    "rc": 0,
+    "slug": "context3-large-catalog",
+    "system_s": 12.538,
+    "user_s": 178.464
+  },
+  {
+    "at": "2026-12-27T17:05:03+00:00",
+    "elapsed_s": 17.553,
+    "max_rss_kib": 260152,
+    "rc": 0,
+    "slug": "browser-F4-webkit-smoke",
+    "system_s": 4.511,
+    "user_s": 11.278
+  },
+  {
+    "at": "2026-12-27T17:04:57+00:00",
+    "elapsed_s": 23.981,
+    "max_rss_kib": 314892,
+    "rc": 0,
+    "slug": "browser-F4-firefox-smoke",
+    "system_s": 5.987,
+    "user_s": 17.552
+  },
+  {
+    "at": "2026-12-27T17:05:21+00:00",
+    "elapsed_s": 130.622,
+    "max_rss_kib": 357856,
+    "rc": 0,
+    "slug": "browser-F4-webkit-development",
+    "system_s": 26.171,
+    "user_s": 87.661
+  },
+  {
+    "at": "2026-12-27T16:39:25+00:00",
+    "elapsed_s": 1695.691,
+    "max_rss_kib": 5449820,
+    "rc": 0,
+    "slug": "context3-qwen",
+    "system_s": 38.397,
+    "user_s": 2776.157
+  },
+  {
+    "at": "2026-12-27T17:05:22+00:00",
+    "elapsed_s": 170.898,
+    "max_rss_kib": 384300,
+    "rc": 0,
+    "slug": "browser-F4-firefox-development",
+    "system_s": 33.98,
+    "user_s": 151.604
+  }
+]

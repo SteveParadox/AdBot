@@ -22,6 +22,7 @@ from .language import (
     negative_word,
     omit,
     possible_prohibition,
+    predicative,
     prefix,
     segments,
     soft,
@@ -35,7 +36,8 @@ from .quantities import bounds, cardinal, interval
 def _nominal_group(words):
     """Parallel unembedded noun phrases can share an action."""
     return bool(words) and all(
-        w.value in DETERMINER | {"neither", "either", "no"} or tags(w.value)[:1] in (["JJ"], ["NN"], ["NNS"], ["NNP"])
+        w.value in DETERMINER | {"neither", "either", "no", "any"}
+        or tags(w.value)[:1] in (["JJ"], ["NN"], ["NNS"], ["NNP"])
         for w in words[:-1]
     )
 
@@ -136,6 +138,23 @@ class Compiler:
                 ):
                     self.note("ambiguous_target", None, "Which complete entity name does each alternative refer to?")
                     return self.add(outer, role, kind)
+        # A single negated auxiliary can govern a complete coordinated
+        # phrase. "not have (X or Y)" is different from "(not X) or Y".
+        # A fresh predicate after the connector has its own polarity.
+        if alternatives and not conditions and not conjunction and kind == "property":
+            for j, word in enumerate(values[: alternatives[0]]):
+                if word not in {"have", "has", "be"} or not is_negative(words[:j]):
+                    continue
+                if not all(w in AUXILIARY or w == "not" or w.endswith("n't") for w in values[:j]):
+                    continue
+                terms = omit(words[j + 1 :], {"either"})
+                if not terms:
+                    continue
+                parts = list(segments(terms, list(choices(terms))))
+                if not all(_nominal_group(term) and term[0].value not in AUXILIARY | NEGATIVE for term in parts):
+                    continue
+                choices_node = self.logic(terms, kind, "operand", depth + 1)
+                return self.add(outer, role, "exclusion", op="not", children=(choices_node,))
         if conditions:
             head = conditions[0]
             branch, chosen = ("unless" if values[head] == "unless" else "if"), "condition"
@@ -190,6 +209,14 @@ class Compiler:
             )
         return self.add(outer, role, chosen)
 
+    def exact_coverage(self, number):
+        if not 1 <= number <= 1_000_000:
+            raise ValueError("Supply a positive count within the supported range")
+        if (self.maximum is not None and self.maximum < number) or (self.minimum is not None and self.minimum > number):
+            self.note("count_scope", None, "What total should the listing contain?")
+            return
+        self.minimum = self.maximum = number
+
     def count(self, words):
         words = omit(words, {"only"})
         if not words:
@@ -197,6 +224,18 @@ class Compiler:
         if words[0].value in UNIVERSAL:
             self.exhaustive = True
             self.add(words[:1], "coverage", "quantity")
+            if words[0].value == "both":
+                if any(w.value == "and" for w in words[1 : 1 + boundary(words[1:])]):
+                    self.note("group_count", None, "Does both mean two items or two groups?")
+                else:
+                    self.exact_coverage(2)
+            elif words[0].value == "all" and len(words) > 2 and cardinal(words[1].value) is not None:
+                self.add(words[1:2], "coverage", "quantity")
+                if words[2].value in {"-", "–", "or", "to"} or len(words[1].value) == 4 and words[1].value.isdigit():
+                    self.note("ambiguous_count", None, "Is this a quantity or a modifier of the target?")
+                else:
+                    self.exact_coverage(cardinal(words[1].value))
+                return words[2:]
             if len(words) > 3 and words[1].value == "list" and words[2].value == "of":
                 self.add(words[1:3], "intent", "request")
                 return words[3:]
@@ -249,6 +288,22 @@ class Compiler:
             for part in segments(words, breaks):
                 self.field_or_constraint(part)
             return
+        breaks = list(conjunctions(words))
+        mandatory = {"must", "shall", "required"}
+        if breaks and soft(words) and set(values) & mandatory:
+            for operand in segments(words, breaks):
+                # Keep the directive in the same clause as its requirement.
+                if set(w.value for w in operand) & mandatory:
+                    at = words.index(operand[0])
+                    while at and words[at - 1].value in {",", "and", "&", "but"}:
+                        at -= 1
+                    if at:
+                        self.field_or_constraint(words[:at])
+                        self.field_or_constraint(omit(words[at:], {",", "and", "&", "but"}))
+                        return
+                    break
+            self.issue(words, "Which requirements are mandatory and which are preferences?")
+            return
         if soft(words):
             self.add(words, "optional", "property", origin="preference")
             return
@@ -266,6 +321,8 @@ class Compiler:
         rest = words[first:]
         if values[-1] in UNIVERSAL and all(w.value in {"them", "these", "it", "those"} for w in rest[:-1]):
             self.exhaustive = True
+            if values[-1] == "both":
+                self.exact_coverage(2)
             self.add(words[-1:], "coverage", "quantity")
             if len(words) > 1:
                 self.add(words[:-1], "intent", "request")
@@ -330,7 +387,17 @@ class Compiler:
                 kind = "time"
             elif term[0].value in {"by", "from", "for", "of"}:
                 kind = "relationship"
-            breaks = {"excluding", "except", "without", "that", "who", "which", "with"}
+            # A relative clause attached to an argument is not a
+            # predicate about the original entity. Preserve the object
+            # together with its relative clause or prepositional modifier.
+            breaks = {"excluding", "except", "without"}
+            if predicative(term[0].value):
+                for i in independent(term, {"with"}):
+                    if i and all(w.value in TIME for w in term[1:i]):
+                        breaks.add("with")
+                        break
+            if kind in {"location", "time", "relationship"}:
+                breaks |= {"that", "who", "which", "with"}
             marker = [
                 i
                 for i in independent(term, breaks)
@@ -350,10 +417,11 @@ class Compiler:
                     and term[i + 1].value in TIME | {"by", "in", "on"}
                 ):
                     marker.append(i)
-                if (
-                    term[i].value == "for"
-                    and [w.value for w in term[i + 1 : i + 3]] in (["at", "least"], ["at", "most"])
-                    or (term[i].value == "on" and term[i + 1].raw[0].isupper())
+                # A capitalized complement does not detach a preposition
+                # from the action. A separate scalar bound can stand alone.
+                if term[i].value == "for" and [w.value for w in term[i + 1 : i + 3]] in (
+                    ["at", "least"],
+                    ["at", "most"],
                 ):
                     marker.append(i)
             if (
@@ -374,6 +442,14 @@ class Compiler:
             self.logic(term, kind)
 
     def first(self, words):
+        from .inquiry import polar
+
+        if polar(words, self.documents[0][words[-1].end :].lstrip().startswith("?")):
+            # Keep the entire question together. No implied collection,
+            # entity class, authorization or dropped parts of a predicate.
+            index = self.add(words, "mandatory", "target")
+            self.note("polar_inquiry", index)
+            return
         if words[0].value in LOCATION | TIME | {"on", "from", "of", "for", "at"}:
             pivot = next(independent(words, {","}), None)
             if pivot and pivot + 1 < len(words) and prefix(words[pivot + 1 :]):
@@ -403,6 +479,32 @@ class Compiler:
         if split < len(body):
             self.requirements(body[split:])
 
+    def counted_objects(self, i, j):
+        """Distinct count nouns can share one transitive predicate, never a physical dimension."""
+        from .quantities import is_count_unit
+        from .predicates import Question
+
+        a, b = self.nodes[i], self.nodes[j]
+        if not (
+            a.kind == b.kind == "measure"
+            and len(a.bounds) == len(b.bounds) == 1
+            and a.end == a.bounds[0].end
+            and (b.start, b.end) == (b.bounds[0].start, b.bounds[0].end)
+            and a.source == b.source
+            and self.documents[a.source][a.end : b.start].strip().casefold() in {"and", "or"}
+            and all(
+                is_count_unit(v.unit) and v.value.isdigit() and v.unit.endswith("s") for v in (a.bounds[0], b.bounds[0])
+            )
+        ):
+            return False
+        head = Question.from_node(a)
+        return (
+            len(head.wanted) == 1
+            and head.wanted[0][0] == 0
+            and set(tags(head.words[0].value)) & {"VB", "VBP", "VBZ"}
+            and head.words[1].start == head.amounts[0].start
+        )
+
     def shared_arguments(self):
         """Link parallel objects to an overt governor in the same user clause.
 
@@ -410,13 +512,18 @@ class Compiler:
         applies across the alternatives. Different verbs, measures, new
         clauses and uncertain groupings must retain separate scope.
         """
-        from .predicates import Question
+        from .predicates import Question, governor
 
         for index, group in enumerate(self.nodes):
             if group.op not in ("any", "all"):
                 continue
             for a, b in zip(group.children, group.children[1:]):
                 preceding, node = self.nodes[a], self.nodes[b]
+                if preceding.governed_by is None and self.counted_objects(a, b):
+                    self.nodes[b] = node.model_copy(update={"governed_by": a})
+                    continue
+                if group.op == "any" and preceding.negative and node.bounds and not node.negative:
+                    self.note("negative_scope", b, "Does the exclusion also apply to this amount?")
                 if (
                     not preceding.predicate
                     or not node.predicate
@@ -443,13 +550,14 @@ class Compiler:
                     or lead.words[0].value in DETERMINER
                     or tail.wanted[-1][0] != len(tail.words) - 1
                     or lead.wanted[-1][0] != len(lead.words) - 1
-                    or not _nominal_group(lead.words[lead.wanted[0][0] + 1 :])
+                    or not _nominal_group(lead.words[lead.wanted[0][0] + len(governor(lead)) :])
                     or not _nominal_group(tail.words)
                 ):
                     continue
                 at = lead.wanted[0][0]
                 verb = lead.words[at].value
-                if not set(tags(verb)) & {"VB", "VBP", "VBZ", "VBG"}:
+                # An overt object and recipient can bind an unfamiliar predicate.
+                if not set(tags(verb)) & {"VB", "VBP", "VBZ", "VBG"} and (tags(verb) or len(governor(lead)) == 1):
                     continue
                 if len(tail.words) == 1 and tags(tail.words[0].value)[:1] in (["VB"], ["VBP"], ["VBZ"]):
                     self.note("ambiguous_predicate", b, "Is this a second action or an object of the preceding action?")
@@ -495,7 +603,7 @@ class Compiler:
                 and w.value not in AUXILIARY | DETERMINER | {"and", "to", "–"}
             )
             if not scope and node.bounds and prior and self.nodes[prior[0]].source == node.source:
-                scope = prior[1]
+                scope = (*prior[1], node.bounds[0].unit) if self.counted_objects(prior[0], i) else prior[1]
             prior = (i, scope) if node.bounds else ()
             for bound in node.bounds:
                 if len(node.bounds) > 1 and not (

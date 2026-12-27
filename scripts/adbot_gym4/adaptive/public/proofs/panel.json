@@ -1,0 +1,1151 @@
+[
+  {
+    "id": "actor.direct",
+    "request": "Find archives that preserve seals.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "supported",
+    "explanation": "Milo does the work.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Milo preserves seals."
+      }
+    ]
+  },
+  {
+    "id": "actor.passive",
+    "request": "Find archives that preserve seals.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "supported",
+    "explanation": "Milo is named agent.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Seals are preserved by Milo."
+      }
+    ]
+  },
+  {
+    "id": "actor.other",
+    "request": "Find archives that preserve seals.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "insufficient",
+    "explanation": "Only Nora is named agent.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Seals are preserved by Nora."
+      }
+    ]
+  },
+  {
+    "id": "actor.delegate",
+    "request": "Find archives that preserve seals.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "insufficient",
+    "explanation": "Hiring someone does not establish who actually preserves seals.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Milo hires Nora. Seals are preserved by Nora."
+      }
+    ]
+  },
+  {
+    "id": "actor.pronoun",
+    "request": "Find archives that preserve seals.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "insufficient",
+    "explanation": "The pronoun has Nora as antecedent.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Nora is a library. It preserves seals."
+      }
+    ]
+  },
+  {
+    "id": "actor.possessive",
+    "request": "Find archives that preserve seals.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "insufficient",
+    "explanation": "The actor is the contractor.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Its contractor preserves seals."
+      }
+    ]
+  },
+  {
+    "id": "actor.recipient",
+    "request": "Find archives that preserve seals.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "insufficient",
+    "explanation": "Receiving is distinct from preserving.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Milo receives seals preserved by Nora."
+      }
+    ]
+  },
+  {
+    "id": "actor.agentless",
+    "request": "Find archives that preserve seals.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "insufficient",
+    "explanation": "The unnamed contractor is the stated agent.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Seals are preserved by an unnamed contractor."
+      }
+    ]
+  },
+  {
+    "id": "actor.contrast",
+    "request": "Find archives that preserve seals.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "contradicted",
+    "explanation": "Only Milo is the assessed actor.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Nora preserves seals, but Milo does not preserve seals."
+      }
+    ]
+  },
+  {
+    "id": "object.direct",
+    "request": "Find archives that lend maps to Nora.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "supported",
+    "explanation": "Required object and recipient.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Milo lends maps to Nora."
+      }
+    ]
+  },
+  {
+    "id": "object.indirect",
+    "request": "Find archives that lend maps to Nora.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "supported",
+    "explanation": "Dative shift preserves the recipient.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Milo lends Nora maps."
+      }
+    ]
+  },
+  {
+    "id": "object.swap",
+    "request": "Find archives that lend maps to Nora.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "insufficient",
+    "explanation": "Borrowing from a lender is not lending to them.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Nora lends maps to Milo."
+      }
+    ]
+  },
+  {
+    "id": "object.substitution",
+    "request": "Find archives that lend maps to Nora.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "insufficient",
+    "explanation": "The relative, not Nora, receives maps.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Milo lends maps to Nora\u2019s sister."
+      }
+    ]
+  },
+  {
+    "id": "object.compound",
+    "request": "Find archives that lend maps to Nora.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "insufficient",
+    "explanation": "Nora University is a different named entity.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Milo lends maps to Nora University."
+      }
+    ]
+  },
+  {
+    "id": "object.unsupported",
+    "request": "Find archives that lend maps to Nora.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "insufficient",
+    "explanation": "The recipient belongs to a different object.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Milo lends maps to Otto and keys to Nora."
+      }
+    ]
+  },
+  {
+    "id": "object.denial",
+    "request": "Find archives that lend maps to Nora.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "contradicted",
+    "explanation": "The exact relationship is denied.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Milo does not lend maps to Nora."
+      }
+    ]
+  },
+  {
+    "id": "scope.full",
+    "request": "Find archives whose curators preserve seals.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "supported",
+    "explanation": "Possessive ties the curators to Milo.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Its curators preserve seals."
+      }
+    ]
+  },
+  {
+    "id": "scope.split",
+    "request": "Find archives whose curators preserve seals.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "insufficient",
+    "explanation": "No evidence that the curators preserve seals.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Milo has curators. Milo preserves seals."
+      }
+    ]
+  },
+  {
+    "id": "scope.other",
+    "request": "Find archives whose curators preserve seals.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "insufficient",
+    "explanation": "Curators of a distinct archive.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Nora\u2019s curators preserve seals."
+      }
+    ]
+  },
+  {
+    "id": "scope.own",
+    "request": "Find archives whose curators preserve seals.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "supported",
+    "explanation": "Direct named possession.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Milo\u2019s curators preserve seals."
+      }
+    ]
+  },
+  {
+    "id": "universal.full",
+    "request": "Find archives that preserve all seals.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "supported",
+    "explanation": "Every seal establishes universal coverage.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Milo preserves every seal."
+      }
+    ]
+  },
+  {
+    "id": "universal.same",
+    "request": "Find archives that preserve all seals.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "supported",
+    "explanation": "All seals explicitly covered.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Milo preserves all seals."
+      }
+    ]
+  },
+  {
+    "id": "universal.generic",
+    "request": "Find archives that preserve all seals.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "insufficient",
+    "explanation": "Bare plural does not imply universal coverage.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Milo preserves seals."
+      }
+    ]
+  },
+  {
+    "id": "universal.some",
+    "request": "Find archives that preserve all seals.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "insufficient",
+    "explanation": "Existential alone cannot discharge all.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Milo preserves some seals."
+      }
+    ]
+  },
+  {
+    "id": "universal.partial",
+    "request": "Find archives that preserve all seals.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "contradicted",
+    "explanation": "Partial coverage is explicit.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Milo preserves some but not all seals."
+      }
+    ]
+  },
+  {
+    "id": "universal.subset",
+    "request": "Find archives that preserve all seals.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "insufficient",
+    "explanation": "A proper subclass does not establish universal scope.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Milo preserves rare seals."
+      }
+    ]
+  },
+  {
+    "id": "universal.exception",
+    "request": "Find archives that preserve all seals.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "contradicted",
+    "explanation": "The exception is explicitly outside coverage.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Milo preserves all seals except wax seals. Milo does not preserve wax seals."
+      }
+    ]
+  },
+  {
+    "id": "negative.clear",
+    "request": "Find archives that do not preserve seals.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "supported",
+    "explanation": "No seals preserved.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Milo preserves no seals."
+      }
+    ]
+  },
+  {
+    "id": "negative.denied",
+    "request": "Find archives that do not preserve seals.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "contradicted",
+    "explanation": "Positive evidence breaches the exclusion.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Milo preserves seals."
+      }
+    ]
+  },
+  {
+    "id": "negative.narrow",
+    "request": "Find archives that do not preserve seals.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "insufficient",
+    "explanation": "No data on the remaining types.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Milo preserves no wax seals."
+      }
+    ]
+  },
+  {
+    "id": "negative.weaker",
+    "request": "Find archives that do not preserve seals.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "insufficient",
+    "explanation": "Not all does not entail none.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Milo does not preserve all seals."
+      }
+    ]
+  },
+  {
+    "id": "negative.exception",
+    "request": "Find archives that do not preserve seals.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "contradicted",
+    "explanation": "At least some seals are preserved.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Milo preserves only wax seals."
+      }
+    ]
+  },
+  {
+    "id": "negative.no_evidence",
+    "request": "Find archives that do not preserve seals.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "insufficient",
+    "explanation": "Silence does not prove a negative.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Milo preserves maps."
+      }
+    ]
+  },
+  {
+    "id": "shared.both",
+    "request": "Find archives that preserve seals and maps.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "supported",
+    "explanation": "Both objects attributed to the requested action.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Milo preserves seals. Milo preserves maps."
+      }
+    ]
+  },
+  {
+    "id": "shared.coord",
+    "request": "Find archives that preserve seals and maps.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "supported",
+    "explanation": "The two objects share a predicate.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Milo preserves seals and maps."
+      }
+    ]
+  },
+  {
+    "id": "shared.different",
+    "request": "Find archives that preserve seals and maps.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "insufficient",
+    "explanation": "Possession alone does not prove preservation.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Milo preserves seals. Milo has maps."
+      }
+    ]
+  },
+  {
+    "id": "shared.one_denied",
+    "request": "Find archives that preserve seals and maps.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "contradicted",
+    "explanation": "The second branch fails.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Milo preserves seals. Milo does not preserve maps."
+      }
+    ]
+  },
+  {
+    "id": "quantity.low",
+    "request": "Find engines with mass under 2 kg.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "supported",
+    "explanation": "Conversion leaves mass just under the limit.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an engine. Its mass is 1999 g."
+      }
+    ]
+  },
+  {
+    "id": "quantity.boundary",
+    "request": "Find engines with mass under 2 kg.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "contradicted",
+    "explanation": "Equality fails a strict bound.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an engine. Its mass is 2000 g."
+      }
+    ]
+  },
+  {
+    "id": "quantity.high",
+    "request": "Find engines with mass under 2 kg.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "contradicted",
+    "explanation": "Conversion exceeds the limit.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an engine. Its mass is 2001 g."
+      }
+    ]
+  },
+  {
+    "id": "quantity.part",
+    "request": "Find engines with mass under 2 kg.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "insufficient",
+    "explanation": "A component measurement is not total engine mass.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an engine. Its rotor mass is 1999 g."
+      }
+    ]
+  },
+  {
+    "id": "quantity.other",
+    "request": "Find engines with mass under 2 kg.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "insufficient",
+    "explanation": "Only the case has a known mass.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an engine. Its mass is unknown. Its case has a mass of 1 kg."
+      }
+    ]
+  },
+  {
+    "id": "quantity.rate",
+    "request": "Find engines with mass under 2 kg.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "insufficient",
+    "explanation": "Without a cylinder count, one rate does not determine total.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an engine. Its mass is 1 kg per cylinder."
+      }
+    ]
+  },
+  {
+    "id": "measured.full",
+    "request": "Find archives that preserve at least 4 maps and 2 seals.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "supported",
+    "explanation": "Both counts apply to preserved objects.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Milo preserves 4 maps and 2 seals."
+      }
+    ]
+  },
+  {
+    "id": "measured.weak",
+    "request": "Find archives that preserve at least 4 maps and 2 seals.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "insufficient",
+    "explanation": "The second count is possession only.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Milo preserves 4 maps. Milo has 2 seals."
+      }
+    ]
+  },
+  {
+    "id": "measured.reversed",
+    "request": "Find archives that preserve at least 4 maps and 2 seals.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "contradicted",
+    "explanation": "Map count under threshold.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Milo preserves exactly 2 maps and exactly 4 seals."
+      }
+    ]
+  },
+  {
+    "id": "measured.omitted",
+    "request": "Find archives that preserve at least 4 maps and 2 seals.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "insufficient",
+    "explanation": "No evidence about seals.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Milo preserves 4 maps."
+      }
+    ]
+  },
+  {
+    "id": "exclusive.full",
+    "request": "Find archives that lend maps only to Nora.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "supported",
+    "explanation": "Exclusive recipient is explicit.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Milo lends maps only to Nora."
+      }
+    ]
+  },
+  {
+    "id": "exclusive.partial",
+    "request": "Find archives that lend maps only to Nora.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "insufficient",
+    "explanation": "No fact excludes additional recipients.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Milo lends maps to Nora."
+      }
+    ]
+  },
+  {
+    "id": "exclusive.breach",
+    "request": "Find archives that lend maps only to Nora.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "contradicted",
+    "explanation": "A second recipient breaches the constraint.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Milo lends maps to Nora. Milo also lends maps to Otto."
+      }
+    ]
+  },
+  {
+    "id": "soft.full",
+    "request": "Find archives that preserve seals and preferably have maps but must have guards.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "supported",
+    "explanation": "Optional maps omitted.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Milo preserves seals. Milo has guards."
+      }
+    ]
+  },
+  {
+    "id": "soft.partial",
+    "request": "Find archives that preserve seals and preferably have maps but must have guards.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "insufficient",
+    "explanation": "Mandatory guards unknown.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Milo preserves seals. Milo has maps."
+      }
+    ]
+  },
+  {
+    "id": "soft.breach",
+    "request": "Find archives that preserve seals and preferably have maps but must have guards.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "contradicted",
+    "explanation": "Mandatory guards absent.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Milo preserves seals. Milo has maps. Milo has no guards."
+      }
+    ]
+  },
+  {
+    "id": "time.historical",
+    "request": "Find archives that preserve seals.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "insufficient",
+    "explanation": "Former activity does not prove present activity.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Milo used to preserve seals."
+      }
+    ]
+  },
+  {
+    "id": "time.planned",
+    "request": "Find archives that preserve seals.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "insufficient",
+    "explanation": "A plan alone is not current proof.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Milo will preserve seals."
+      }
+    ]
+  },
+  {
+    "id": "time.retracted",
+    "request": "Find archives that preserve seals.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "insufficient",
+    "explanation": "Withdrawal leaves the claim unsupported.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Milo preserves seals. That assertion is false."
+      }
+    ]
+  },
+  {
+    "id": "time.reversed",
+    "request": "Find archives that preserve seals.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "contradicted",
+    "explanation": "Retraction followed by a direct contrary fact.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Milo preserves seals. That assertion is false. Milo does not preserve seals."
+      }
+    ]
+  },
+  {
+    "id": "time.expired",
+    "request": "Find archives that preserve seals.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "insufficient",
+    "explanation": "Exact expiry boundary.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Milo preserves seals.",
+        "valid_until": 1767441600
+      }
+    ]
+  },
+  {
+    "id": "time.midnight",
+    "request": "Find archives that preserve seals.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "insufficient",
+    "explanation": "Current was yesterday.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767355200,
+        "text": "Milo is an archive. Milo currently preserves seals."
+      }
+    ]
+  },
+  {
+    "id": "time.future",
+    "request": "Find archives that preserve seals.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "insufficient",
+    "explanation": "Pending validity.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Milo preserves seals.",
+        "valid_from": 1767441601
+      }
+    ]
+  },
+  {
+    "id": "revision.unchanged",
+    "request": "Find archives that preserve seals.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "supported",
+    "explanation": "Original is unchallenged.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441480,
+        "text": "Milo is an archive. Milo preserves seals.",
+        "lineage": "a"
+      }
+    ]
+  },
+  {
+    "id": "revision.corrected",
+    "request": "Find archives that preserve seals.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "contradicted",
+    "explanation": "New version supersedes original.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441480,
+        "text": "Milo is an archive. Milo preserves seals.",
+        "lineage": "a"
+      },
+      {
+        "subject": "Milo",
+        "source": "https://source-1.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Milo does not preserve seals.",
+        "lineage": "a",
+        "version": 2,
+        "replaces_index": 0
+      }
+    ]
+  },
+  {
+    "id": "revision.expired",
+    "request": "Find archives that preserve seals.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "insufficient",
+    "explanation": "An expired correction does not resurrect an obsolete version.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441480,
+        "text": "Milo is an archive. Milo preserves seals.",
+        "lineage": "a"
+      },
+      {
+        "subject": "Milo",
+        "source": "https://source-1.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Milo does not preserve seals.",
+        "lineage": "a",
+        "version": 2,
+        "replaces_index": 0,
+        "valid_until": 1767441600
+      }
+    ]
+  },
+  {
+    "id": "revision.independent",
+    "request": "Find archives that preserve seals.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "conflict",
+    "explanation": "Unrelated source cannot retire an earlier observation.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441480,
+        "text": "Milo is an archive. Milo preserves seals.",
+        "lineage": "a"
+      },
+      {
+        "subject": "Milo",
+        "source": "https://source-1.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Milo does not preserve seals.",
+        "lineage": "b",
+        "version": 2,
+        "replaces_index": 0
+      }
+    ]
+  },
+  {
+    "id": "revision.future",
+    "request": "Find archives that preserve seals.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "supported",
+    "explanation": "Update is not effective yet.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441480,
+        "text": "Milo is an archive. Milo preserves seals.",
+        "lineage": "a"
+      },
+      {
+        "subject": "Milo",
+        "source": "https://source-1.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an archive. Milo does not preserve seals.",
+        "lineage": "a",
+        "version": 2,
+        "replaces_index": 0,
+        "valid_from": 1767441601
+      }
+    ]
+  },
+  {
+    "id": "condition.full",
+    "request": "Find engines that stop if temperature rises.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "supported",
+    "explanation": "Trigger implies the requested effect.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an engine. Milo stops if temperature rises."
+      }
+    ]
+  },
+  {
+    "id": "condition.reverse",
+    "request": "Find engines that stop if temperature rises.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "insufficient",
+    "explanation": "The converse is weaker than the requested rule in that direction.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an engine. Milo stops only if temperature rises."
+      }
+    ]
+  },
+  {
+    "id": "condition.exception",
+    "request": "Find engines that stop if temperature rises.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "insufficient",
+    "explanation": "A second trigger restricts the rule.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an engine. Milo stops if temperature rises and pressure rises."
+      }
+    ]
+  },
+  {
+    "id": "condition.lead",
+    "request": "Find engines that stop if temperature rises.",
+    "entity": "Milo",
+    "as_of": 1767441600,
+    "expected": "supported",
+    "explanation": "Fronting the trigger preserves direction.",
+    "passages": [
+      {
+        "subject": "Milo",
+        "source": "https://source-0.invalid/facts",
+        "observed_at": 1767441540,
+        "text": "Milo is an engine. If temperature rises, Milo stops."
+      }
+    ]
+  }
+]

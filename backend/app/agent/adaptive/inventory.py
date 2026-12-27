@@ -9,6 +9,7 @@ from __future__ import annotations
 from collections import defaultdict, deque
 from dataclasses import dataclass
 import time
+import re
 from urllib.parse import urlsplit
 
 from ...document_status import usable_document
@@ -16,7 +17,7 @@ from ...security import normalize
 from ..contracts import Decision as BrowserAction
 from ..directory import DirectoryCollection
 from ..policy_memory import destination_restricted
-from .evidence import MAX_CHARS, MAX_PASSAGES, Assessment, Passage, identity
+from .evidence import MAX_CHARS, MAX_PASSAGES, Assessment, Passage, identity, reporting_day
 from .logic import Evaluator, Status, fingerprint
 from .observe import private_address, verify_render
 
@@ -28,6 +29,7 @@ def _stamp(step_id, observation):
             step_id,
             observation["job_key"],
             observation["visit_id"],
+            observation.get("response_digest"),
             observation["captured_at"],
             observation["http_status"],
             observation["url"],
@@ -37,9 +39,19 @@ def _stamp(step_id, observation):
     )
 
 
-def bind_step(step_id, job_id, data):
+def _response_digest(visit):
+    if not visit or not visit.content_hash or len(visit.content_hash) != 64:
+        raise ValueError("Missing response receipt")
+    return fingerprint(
+        [visit.job_id, visit.id, visit.content_hash, visit.requested_url, visit.final_url, visit.visited_at]
+    )
+
+
+def bind_step(step_id, job_id, data, *, visit=None):
     """Seal host response metadata after assigning the durable step ID."""
     observation = dict(data, job_key=job_id)
+    if visit is not None:
+        observation["response_digest"] = _response_digest(visit)
     return dict(observation, observation_seal=_stamp(step_id, observation))
 
 
@@ -50,6 +62,7 @@ def check_visit(step, visit, now):
         visit is None
         or visit.id != data.get("visit_id")
         or visit.error
+        or data.get("response_digest") != _response_digest(visit)
         or visit.job_id != step.job_id
         or step.job_id != data.get("job_key")
         or data["url"] != visit.final_url
@@ -118,6 +131,11 @@ def _label(name):
     return identity(name).strip(":： ").casefold()
 
 
+def _present(text):
+    # Empty cells and conventional missing-value markers cannot be proof.
+    return bool(text.strip()) and not re.fullmatch(r"(?:[\s.⋯…−—–\-‐_*?]+|n\s*/\s*a)", text.strip(), re.I)
+
+
 def _fields(definition, items):
     requested = definition.roles()["fields"]
     fields, sources, missing = {}, {}, []
@@ -127,7 +145,7 @@ def _fields(definition, items):
             if row["truncated"]:
                 continue
             for label, val in row["fields"].items():
-                if _label(label) == _label(key) and val and val in row["quote"]:
+                if _label(label) == _label(key) and _present(val) and val in row["quote"]:
                     choices.append((val, sheet.step))
         if len({text for text, _ in choices}) == 1:
             fields[key], sources[key] = choices[0]
@@ -140,6 +158,7 @@ def passages(items):
     result = []
     for sheet, row in items:
         profile = row["role"] == "profile"
+        valid_until = (sheet.at // 86400 + 1) * 86400 if reporting_day(*sheet.read.get("context", ())) else None
         text = row["text"]
         if text and text not in row["quote"]:
             raise ValueError("Source excerpt detached from its record")
@@ -147,7 +166,7 @@ def passages(items):
         values = [
             (key, row["fields"][key])
             for key, _ in sorted(row["offsets"].items(), key=lambda p: p[1])
-            if row["fields"][key] and row["fields"][key] != row["name"]
+            if _present(row["fields"][key]) and row["fields"][key] != row["name"]
         ]
         if row["role"] != "row" and text:
             values.insert(0, ("", text))
@@ -165,6 +184,7 @@ def passages(items):
                     role="field" if label else "detail" if profile else "description",
                     label=label,
                     observed_at=sheet.at,
+                    valid_until=valid_until,
                     binding=row["binding"],
                     truncated=row["truncated"],
                     quality="observed" if value else "uncertain",
@@ -222,12 +242,21 @@ def describe(spec, subject, items, assessment, *, earlier=(), clock=None):
     material["witnesses"] = _witnesses(items, facts)
     # Just sharing a name is insufficient to join two distinct directory entries.
     public = [r for _, r in items if r["role"] != "profile"]
-    if len({r["quote"] for r in public}) > 1 and (
-        not public[0]["links"] or any(r["links"] != public[0]["links"] for r in public)
-    ):
+    anchors = {tuple(r["links"]) for r in public if r["links"]}
+    # Two different destinations under one heading may identify different
+    # variants. Never unite their strengths on the basis of a common title.
+    profiles = [r for _, r in items if r["role"] == "profile"]
+    if len(profiles) > 1:
+        return dict(material, limitation="identity_collision")
+
+    if len(anchors) > 1 or (len({r["quote"] for r in public}) > 1 and not all(r["links"] for r in public)):
         return dict(material, limitation="identity_collision")
     now = max(sheet.at for sheet, _ in items) if clock is None else clock
-    decision = assessment.read(facts, now=now)
+    from .adjudication import review
+
+    judgment = review(spec, subject, facts, now=now, reader=assessment, counterfactual=True)
+    decision = judgment.decision
+    material["review"] = judgment.summary()
     if earlier:
         # Changes on a read of the same page do not silently supersede
         # verified observations. A prior claim may oppose a current one,
@@ -239,10 +268,15 @@ def describe(spec, subject, items, assessment, *, earlier=(), clock=None):
             or sum(len(f.text) for f in prior + facts) > MAX_CHARS
         ):
             return dict(material, limitation="context_capacity")
-        with_prior = Assessment(spec, subject).read([*prior, *facts], now=now)
-        disputed = any(
-            old.status == Status.CONFLICT and new.status != Status.CONFLICT
-            for old, new in zip(with_prior.findings, decision.findings, strict=True)
+        with_prior = review(spec, subject, [*prior, *facts], now=now, counterfactual=True).decision
+        current = {f.node: f.status for f in decision.findings}
+        disputed = (
+            with_prior.status == Status.CONFLICT
+            and decision.status != Status.CONFLICT
+            or any(
+                old.status == Status.CONFLICT and current.get(old.node) != Status.CONFLICT
+                for old in with_prior.findings
+            )
         )
         if disputed:
             material["witnesses"].extend(_witnesses(earlier, prior))
@@ -253,9 +287,28 @@ def describe(spec, subject, items, assessment, *, earlier=(), clock=None):
                 dispute=with_prior.model_dump(mode="json"),
             )
     classification = {Status.SUPPORTED: "match", Status.CONTRADICTED: "excluded"}.get(decision.status, "unknown")
-    if any(r["truncated"] or s.read["truncated"] for s, r in items):
+    if any(r["truncated"] or incomplete_context(s.read) for s, r in items):
         classification = "unknown"
     return dict(material, classification=classification, decision=decision.model_dump(mode="json"))
+
+
+def incomplete_context(read):
+    # An unrelated malformed row can prevent exhaustive coverage without
+    # making its neighbors unreadable. Global clipping and ambiguous
+    # context can change any assertion on the page.
+    if not read["truncated"]:
+        return False
+    local = {
+        "ambiguous_record",
+        "ambiguous_fields",
+        "unbound_subject",
+        "unavailable_link",
+        "incomplete_count",
+        "unbound_record",
+        "unresolved_navigation",
+        "unscoped_collection",
+    }
+    return not read.get("uncertain") or bool(set(read["uncertain"]) - local)
 
 
 class AttributedDirectory(DirectoryCollection):
@@ -301,6 +354,7 @@ class AttributedDirectory(DirectoryCollection):
         problems = set()
         totals = set()
         index_pages = []
+        positions = set()
         queue = deque([Lead(self.base, 0)])
         origins = {}
         rendered = set()
@@ -333,6 +387,7 @@ class AttributedDirectory(DirectoryCollection):
                     problems.add("repeated_page")
                 rendered.update(contents)
                 index_pages.append(url)
+                positions.update(tuple(pair) for pair in read.get("positions", ()))
                 total = read.get("total")
                 if total is not None:
                     totals.add(total)
@@ -370,6 +425,11 @@ class AttributedDirectory(DirectoryCollection):
             problems.add("ambiguous_subject")
         if not items:
             problems.add("empty")
+        if positions and (
+            len({end for _, end in positions}) != 1
+            or any(not 1 <= i <= end or end != len(positions) for i, end in positions)
+        ):
+            problems.add("incomplete_pages")
         if len(totals) > 1 or (totals and len(items) not in totals):
             problems.add("count_mismatch")
         return items, leads, problems, totals, index_pages
@@ -398,7 +458,12 @@ class AttributedDirectory(DirectoryCollection):
         self.sheets[url] = sheet
         self._summarize()
 
-    def _summarize(self):
+    def refresh(self, now):
+        """Re-evaluate time-dependent facts without changing any observation."""
+        self._versions.clear()
+        self._summarize(now)
+
+    def _summarize(self, now=None):
         items, leads, issues, totals, index_pages = self._connect()
         used = 0
         records = {}
@@ -411,7 +476,20 @@ class AttributedDirectory(DirectoryCollection):
             else:
                 reader = self._readers.get(name) or Assessment(self.spec, name)
                 prior = [part for p, _ in pieces for part in self._earlier.get((normalize(p.url), name), ())]
-                result = describe(self.spec, name, pieces, reader, earlier=prior, clock=self._previous[1])
+                if any(len({dest for url in row["links"] if (dest := self._admit(url))}) > 1 for _, row in pieces):
+                    result = dict(
+                        name=name,
+                        fields={},
+                        field_sources={},
+                        missing=list(self.spec.roles()["fields"]),
+                        witnesses=[],
+                        classification="unknown",
+                        limitation="identity_collision",
+                    )
+                else:
+                    result = describe(
+                        self.spec, name, pieces, reader, earlier=prior, clock=self._previous[1] if now is None else now
+                    )
                 self._readers[name] = reader
                 size = self.record_size(result)
             if used + size > self.max_bytes:
@@ -429,6 +507,7 @@ class AttributedDirectory(DirectoryCollection):
             if not lead.subject
             or (
                 lead.subject in records
+                and records[lead.subject].get("limitation") != "identity_collision"
                 and (
                     records[lead.subject]["classification"] == "unknown"
                     or records[lead.subject]["classification"] == "match"
@@ -460,6 +539,11 @@ class AttributedDirectory(DirectoryCollection):
         ]
 
     def propose(self, memory):
+        if self.spec.minimum and not self.spec.exhaustive:
+            from .delivery import assemble
+
+            if assemble(self.spec, self.state)["verification"]["complete"]:
+                return None
         leads = self.available(memory)
         if not leads:
             return None
@@ -470,7 +554,10 @@ class AttributedDirectory(DirectoryCollection):
             if not link.subject:
                 return (1, 0)
             entry = self.state["records"][link.subject]
-            return (0, len(entry["missing"]) + len(entry.get("decision", {}).get("gaps", ())))
+            seek = entry.get("review", {}).get("seek", ())
+            # A detail that can settle a one-fact gap may avoid several
+            # other reads. A missing cell has an equally direct witness.
+            return (0, int(bool(entry["missing"]) or len(seek) == 1), len(entry["missing"]), -len(seek))
 
         return max(leads, key=value).action()
 
@@ -485,14 +572,20 @@ class AttributedDirectory(DirectoryCollection):
         self._retired.add(dest)
         self._next_read = dest
 
+    def withhold(self, url):
+        if normalize(url) not in self._retired:
+            self.issued(url)
+        self._next_read = self._last_read
+
     def replay(self, steps):
         for step in steps:
             self.record(step.id, step.observation)
             action = step.decision or {}
             if action.get("decision") == "NAVIGATE":
-                self.issued(action["url"])
-                if step.status != "succeeded":
-                    self._next_read = self._last_read
+                if step.status == "succeeded":
+                    self.issued(action["url"])
+                else:
+                    self.withhold(action["url"])
             elif action.get("decision") not in (None, "VERIFY_COLLECTION"):
                 raise ValueError("Unexpected action in read-only history")
 
@@ -502,7 +595,7 @@ def open_inventory(runner):
     from sqlalchemy import select
     from ...config import settings
     from ...db import AgentStep, PageVisit, transaction
-    from ...jobs import owned_job
+    from ..publication import commit_fence
 
     cfg = settings()
     reader = AttributedDirectory(
@@ -513,7 +606,9 @@ def open_inventory(runner):
         max_bytes=cfg.agent_collection_max_bytes,
     )
     with transaction() as db:
-        job = owned_job(db, runner.id, runner.token)
+        from .read_scope import window, check_review, ticket_for
+
+        job, lease, deadline = window(db, runner, reader.base)
         if job.pages_visited >= runner.cfg["max_pages"]:
             raise ValueError("Session page limit reached before restore")
         rows = db.scalars(
@@ -527,5 +622,12 @@ def open_inventory(runner):
         visits = {v.id: v for v in db.scalars(select(PageVisit).where(PageVisit.job_id == runner.id))}
         for row in rows:
             check_visit(row, visits.get(row.observation.get("visit_id")), time.time())
+            check_review(job, row, runner.mode)
         reader.replay(rows)
+        source = next(
+            (r for r in reversed(rows) if r.status == "succeeded" and (r.decision or {}).get("decision") == "NAVIGATE"),
+            None,
+        )
+        reader.ticket = ticket_for(job, source, reader.resume_url)
+        commit_fence(db, lease, deadline)
     return reader

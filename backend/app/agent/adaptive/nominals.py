@@ -4,6 +4,19 @@ from .language import DETERMINER, tags
 from .predicates import forms, finite, negative
 
 
+def nominal_form(requested, observed):
+    """Only identity or a difference in number can establish the noun head."""
+    if requested == observed:
+        return True
+    return any(
+        plural.isalpha()
+        and singular.isalpha()
+        and (plural.endswith("s") or "NNS" in tags(plural))
+        and singular in forms(plural)
+        for plural, singular in ((requested, observed), (observed, requested))
+    )
+
+
 def predication(question, span):
     """A requested adjective can be predicated of an explicit instance.
 
@@ -26,7 +39,7 @@ def predication(question, span):
         len(values) not in {4, 5}
         or values[0] not in ("this", "these")
         or values[2].removesuffix("n't") not in ("is", "are")
-        or not forms(values[1]) & question.wanted[1][1]
+        or not nominal_form(question.words[1].value, values[1])
         or not forms(values[-1]) & question.wanted[0][1]
         or negative(values[1])
         or negative(values[-1])
@@ -78,8 +91,37 @@ def instance(prefix, after, entity, requested):
     return set(prefix) <= {"this", "these", "a", "an", "the", "our", "not", "never", "no", "neither", "non"}
 
 
+def different_subject(values, entity, target):
+    """A determiner or entity prefix is not the head of a longer noun phrase."""
+    if not values:
+        return False
+    if values[0] in {"another", "other", "their", "his", "her"}:
+        return True
+    if entity and values[: len(entity)] == entity:
+        pos = len(entity)
+    elif values[0] in DETERMINER | {"this", "our"}:
+        if set(values[1:3]) & {"another", "other"}:
+            return True
+        pos = next((i + 1 for i in range(1, min(4, len(values))) if forms(values[i]) & target), None)
+        if pos is None:
+            return False
+    else:
+        return False
+    if pos + 1 >= len(values):
+        return False
+    noun = tags(values[pos])
+    return bool(
+        noun
+        and noun[0] in {"NN", "NNP", "NNS"}
+        and not any(n.startswith("VB") for n in noun)
+        and (finite(values[pos + 1]) or values[pos + 1].endswith(("n't", "s")))
+    )
+
+
 def contextual_actor(values, entity, target):
     """May a new competing referent have taken over a description?"""
+    if different_subject(values, entity, target):
+        return False
     if values[: len(entity)] == entity or values[0] in {"we", "i", "it"}:
         return True
     if values[0] in DETERMINER | {"this", "our"} and any(forms(w) & target for w in values[1:4]):

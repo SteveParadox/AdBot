@@ -65,14 +65,21 @@ async def run(request, app_root):
                 inventory = (task.memory.get("directory") or {}).get("records", {})
                 # Include withheld decisions. Reporting the right positives by accident cannot pass.
                 omissions = []
+                # Compare cited omission proofs to the host log. Older
+                # versions expose only the original per-row source.
+                reviews = {r["name"]: r for r in ((public.get("result") or {}).get("directory") or {}).get("reviews", [])
+                           if "sources" in r}
                 for row in inventory.values():
                     if row.get("classification") != "match":
                         sources = row.get("witnesses") or [
                             dict(step_id=row.get("step_id"), url=row.get("observed_url"), quote=row.get("quote"))
                         ]
+                        if row.get("name") in reviews:
+                            evidence = reviews[row["name"]]
+                            sources = evidence["sources"] if evidence["status"] == row["classification"] else []
                         omissions.append(dict(
                             name=row.get("name"), label=row.get("classification"),
-                            proof=[select_fields(src, "step_id url quote") for src in sources],
+                            proof=[select_fields(src, "step_id url quote record_subject") for src in sources],
                         ))
                 data.update(
                     omissions=omissions,
@@ -87,7 +94,11 @@ async def run(request, app_root):
                     acquisition_issues=task.memory.get("directory",{}).get("issues",[]),
                     steps=stored, calls=task.model_calls, input_tokens=task.prompt_tokens,
                     output_tokens=task.completion_tokens,
-                    unchanged=public.get("objective") == task.objective == objective,
+                    unchanged=(
+                        public.get("objective") == task.objective == objective
+                        and ((public.get("result") or {}).get("directory") or {}).get("reviews")
+                        == ((task.result or {}).get("directory") or {}).get("reviews")
+                    ),
                     public_status=public.get("status"), stored_status=job.status,
                     outcome=job.execution_state.get("objective_outcome", {}).get("outcome"),
                     result=delivery(public.get("result") or {}), stored=delivery(task.result or {}),

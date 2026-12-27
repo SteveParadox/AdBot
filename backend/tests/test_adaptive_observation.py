@@ -475,3 +475,51 @@ async def test_untrusted_directives_are_distinct_from_global_claims(lab, remark,
     assert ("unresolved_context" in result["uncertain"]) is block
     assert remark in result["context"]
     assert all(remark not in row["quote"] for row in result["rows"])
+
+
+@pytest.mark.parametrize(
+    "fragment",
+    [
+        "<p>Private phone:</p><span>80716429</span>",
+        "<p>Private student ID:</p><h1>80716429</h1>",
+        "<section><p>Private phone:</p><article><h2>80716429</h2></article></section>",
+        "<table><caption>Private phone:</caption><tr><th>Item</th><th>Value</th></tr><tr><td>A</td><td>80716429</td></tr></table>",
+        "<nav><b>Private phone:</b><a href='/80716429' rel='next'>80716429</a></nav>",
+    ],
+)
+async def test_private_context_cannot_reappear_in_a_derived_value(lab, fragment):  # noqa: F811
+    read = await inventory(lab, f"<main>{fragment}<article><h2>X</h2><p>Observed.</p></article></main>")
+    assert read["truncated"]
+    assert "80716429" not in json.dumps(read)
+    assert read["total"] is None and not read.get("total_quote")
+
+
+@pytest.mark.parametrize(
+    "nav",
+    [
+        '<nav><a href="/2" rel="next"><svg></svg></a></nav>',
+        '<nav><span>1</span><a href="/2">2</a></nav>',
+        '<nav><span>Page 1 of 3</span><a href="/2">Go</a></nav>',
+        '<nav><a href="/2">Continue</a></nav>',
+        "<p>Showing 1–1 of 72 records</p>",
+        "<div><strong>Y</strong><p>Another observation.</p></div>",
+    ],
+)
+async def test_outside_a_card_a_possible_continuation_has_to_be_resolved(lab, nav):  # noqa: F811
+    read = await inventory(lab, f"<main><article><h2>X</h2><p>Observed.</p></article>{nav}</main>")
+    assert read["truncated"] or read["pages"] == ["https://source.invalid/2"]
+
+
+@pytest.mark.parametrize(
+    "fragment",
+    [
+        "<table><caption>None of these claims are true.</caption><tr><th>Item</th><th>Note</th></tr>"
+        "<tr><td>A</td><td>It is present.</td></tr></table>",
+        "<p>It is present.</p><footer>It is not present.</footer>",
+        "<p>It is present.</p><a href='/more'>It is not present.</a>",
+    ],
+)
+async def test_counterevidence_outside_the_observed_record(lab, fragment):  # noqa: F811
+    read = await inventory(lab, "<main><h1>A</h1>" + fragment + "</main>")
+    assert "unresolved_context" in read["uncertain"]
+    assert read["context"]

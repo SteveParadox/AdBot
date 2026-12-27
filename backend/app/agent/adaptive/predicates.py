@@ -227,7 +227,24 @@ class Question:
     def compare(self, numbers, *, denied=False):
         if not self.amounts:
             return Status.CONTRADICTED if denied else Status.SUPPORTED
+        if len(self.amounts) == len(numbers) == 1:
+            expected, actual = self.amounts[0].unit, numbers[0].unit
+            if (
+                is_count_unit(expected)
+                and is_count_unit(actual)
+                and expected == actual + "s"
+                and numbers[0].value == "1"
+            ):
+                numbers = (numbers[0].model_copy(update={"unit": expected}),)
         return entails(self.amounts, numbers, denied=denied)
+
+
+def governor(lead):
+    """Shared predicate, including the argument preceding a coordinated recipient."""
+    first = lead.wanted[0][0]
+    links = [i for i in range(first + 1, len(lead.words) - 1) if lead.words[i].value in PREPOSITION]
+    end = links[0] + 1 if len(links) == 1 else first + 1
+    return lead.words[first:end]
 
 
 def questions(spec):
@@ -241,8 +258,10 @@ def questions(spec):
     for n, part in parts.items():
         if part.node.governed_by is not None:
             original = parts[part.node.governed_by]
-            verb = original.words[original.wanted[0][0]]
-            extended = (verb, *part.words)
+            if part.amounts:
+                parts[n] = replace(part, words=(original.words[0], *part.words), wanted=original.wanted)
+                continue
+            extended = (*governor(original), *part.words)
             parts[n] = replace(part, words=extended, wanted=content(extended))
     for parent in spec.nodes:
         if parent.op not in {"all", "any"}:

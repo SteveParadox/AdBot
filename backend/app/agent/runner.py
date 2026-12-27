@@ -404,6 +404,9 @@ class AgentRunner(Runner):
         if (not isinstance(saved_memory.get("adaptive_budget"), dict)
                 or digest(task.memory.get("adaptive_budget")) != digest(saved_memory["adaptive_budget"])):
             raise InterruptedError("The task budget changed before checkpoint")
+        if self.options.get("adaptive"):
+            from .adaptive.read_scope import restrictions_retained
+            restrictions_retained(task.memory, saved_memory)
         task.memory = saved_memory
         return task
 
@@ -483,6 +486,9 @@ class AgentRunner(Runner):
                 break
             await asyncio.sleep(0.25)
         if answer:
+            if self.options.get("adaptive"):
+                self.revision_requested = True
+                raise PermissionError("New instructions require a revised objective")
             self.memory["answers"].append(answer)
         if not approved:
             raise ValueError("User declined the proposed action")
@@ -1349,6 +1355,7 @@ class AgentRunner(Runner):
                 raise RuntimeError("Agent step budget exhausted before restoring an observation")
             inventory = await database_call(open_inventory, self)
             self.memory["directory"] = inventory.state
+            self.read_ticket = inventory.ticket
             await controller.navigate(inventory.resume_url)
         else:
             await self.restore_tabs(controller)
@@ -1409,15 +1416,20 @@ class AgentRunner(Runner):
                 with transaction() as session:
                     job = owned_job(session, self.id, self.token, write=True)
                     job.execution_state = {**job.execution_state, "observed_steps": number}
-                    step = AgentStep(job_id=self.id, number=number, observation=observation)
+                    # A bound snapshot uses the assigned step ID. Never alias the
+                    # mutable worker dictionary as the flushed column's old value.
+                    step = AgentStep(job_id=self.id, number=number, observation={} if adaptive else observation)
                     session.add(step)
                     session.flush()
                     step_id = step.id
                     if adaptive:
                         from ..db import PageVisit
                         from .adaptive.inventory import bind_step, check_visit
-                        step.observation = bind_step(step.id, self.id, observation)
-                        check_visit(step, session.get(PageVisit, observation["visit_id"]), time.time())
+                        if type(observation.get("visit_id")) is not int:
+                            raise ValueError("Unconfirmed document response")
+                        visit = session.get(PageVisit, observation["visit_id"])
+                        step.observation = bind_step(step.id, self.id, observation, visit=visit)
+                        check_visit(step, visit, time.time())
                         observation.update(step.observation)
                     emit(
                         session,
@@ -1440,7 +1452,9 @@ class AgentRunner(Runner):
                 if number < self.options["max_steps"] and remaining_pages > 0:
                     inventory_read = inventory.propose(self.memory)
                 if inventory_read is None:
-                    raise RuntimeError("Current evidence does not yet establish the requested conditions")
+                    from .adaptive.delivery import propose
+                    await database_call(propose, self, observation, step_id)
+                    return
             requested_read = None
             if (self.factual_destination and self.mode == "autonomous" and not self.options["allow_form_input"]
                     and not self.memory.get("source_anchor", {}).get("identity") and len(self.memory["visited_urls"]) == 1):
@@ -1864,6 +1878,9 @@ class AgentRunner(Runner):
                 # Mark in-flight before any interaction, for ambiguity detection.
                 def mark_executing():
                     with transaction() as session:
+                        if adaptive:
+                            from .adaptive.read_scope import before_dispatch
+                            return before_dispatch(session, self, step_id, observation, decision)
                         if reviewed_mapping or self.reviewed_field or reviewed_refresh:
                             lock_controls(session)
                         job = owned_job(session, self.id, self.token,
@@ -1880,8 +1897,9 @@ class AgentRunner(Runner):
                         if reviewed_mapping:
                             commit_fence(session, until)
 
-                await database_call(mark_executing)
+                ticket = await database_call(mark_executing)
                 if adaptive:
+                    self.read_ticket = ticket
                     if decision is not inventory_read or decision.decision != "NAVIGATE":
                         raise ValueError("An adaptive read requires an observed source")
                     inventory.issued(decision.url)
@@ -2101,6 +2119,10 @@ class AgentRunner(Runner):
                         step = session.get(AgentStep, step_id)
                         from .effects import reconcile
                         reconcile(job, step, controller.effect_key, outcome.get("interaction") or {})
+                        if adaptive:
+                            from .adaptive.read_scope import check_review
+                            check_review(job, step, self.mode, dispatch=True)
+                            outcome.update(step.outcome)
                         step.status, step.outcome = "succeeded", outcome
                         emit(
                             session,
@@ -2193,7 +2215,7 @@ class AgentRunner(Runner):
                     counts = self.memory["planning"]["action_counts"]
                     failed_key = "restricted:" + str(destination or observation["url"])
                     counts[failed_key] = counts.get(failed_key, 0) + 1
-                elif research or enumeration or use_directory:
+                elif adaptive or research or enumeration or use_directory:
                     # A one-step synthetic research checkpoint can deadlock a
                     # multi-hop source search. The current phase and job bounds
                     # already limit recovery.
@@ -2236,6 +2258,11 @@ class AgentRunner(Runner):
 
                 if not await database_call(record_failure):
                     raise
+                if adaptive:
+                    if getattr(self, "revision_requested", False):
+                        raise RuntimeError("New instructions require a revised objective") from exc
+                    if decision is inventory_read:
+                        inventory.withhold(decision.url)
                 self._pending_observation = False
                 if ambiguous_write:
                     raise RuntimeError(str(exc)) from exc

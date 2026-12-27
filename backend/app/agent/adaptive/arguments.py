@@ -20,7 +20,7 @@ def observed_window(numbers, as_of):
     observed = intersection(numbers)
     if not observed or observed[0] != "literal:calendar_day":
         return False
-    return not as_of or observed[1][0] <= datetime.fromtimestamp(as_of, UTC).date().toordinal()
+    return not as_of or observed[1] <= (datetime.fromtimestamp(as_of, UTC).date().toordinal(), 0)
 
 
 def event_status(question, numbers, *, denial):
@@ -208,3 +208,44 @@ def linked_events(objects, part, owner, target, sentence, *, typed, direct, as_o
             yield typed, "apposition", Status.SUPPORTED, part.words[-1].end
         elif tail and role == "active_object":
             yield typed, "apposition", Status.SUPPORTED, sentence[-1].end
+
+
+def exclusive_event(question, body, as_of):
+    """Exclusivity is evidence only for the same completed event and arguments.
+
+    A bounded interval says nothing about which individual days in it
+    witnessed the event. An explicitly exclusive window disjoint from
+    the request can, however, disprove occurrence in the requested period.
+    """
+    from .quantities import bounds
+
+    if (
+        len(question.amounts) != 1
+        or not question.amounts[0].unit.startswith("calendar_")
+        or question.amounts[0].end != question.words[-1].end
+        or question.node.negative
+        or not _completed(question.words[0].value)
+    ):
+        return None
+    wanted = tuple(w.raw for w in question.words if w.end <= question.amounts[0].start)
+    if (
+        not wanted
+        or tuple(w.raw for w in body[: len(wanted)]) != wanted
+        or any(t.casefold() in {"only", "not", "no", "never", "either", "except", "unless"} for t in wanted)
+    ):
+        return None
+    tail = tuple(w.value for w in body[len(wanted) :])
+    if len(tail) == 3 and tail[:2] in {("only", "on"), ("only", "in")}:
+        span = bounds(" ".join(tail[1:]))
+    elif len(tail) == 5 and tail[:2] == ("only", "from") and tail[3] == "to":
+        span = bounds("from " + tail[2] + " through " + tail[4])
+    else:
+        return None
+    if (
+        len(span) != (len(tail) - 1) // 2
+        or any(not b.unit.startswith("calendar_") for b in span)
+        or not observed_window(span, as_of)
+    ):
+        return None
+    status = entails(question.amounts, span)
+    return status if status in {Status.SUPPORTED, Status.CONTRADICTED} else None

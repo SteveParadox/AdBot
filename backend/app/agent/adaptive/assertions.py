@@ -14,7 +14,7 @@ from .coordination import coordinate, type_anchor
 from .evidence import Passage, Relation, identity
 from .language import DETERMINER, LOGICAL, RELATIVE, tags, tokenize
 from .logic import Status
-from .nominals import contextual_actor, instance, predication, subject_prefix
+from .nominals import contextual_actor, different_subject, instance, nominal_form, predication, subject_prefix
 from .predicates import (
     CONDITIONAL,
     FUTURE,
@@ -81,9 +81,56 @@ def _same(left, right):
     return len(left) == len(right) and all(a & b for a, b in zip(left, right))
 
 
+def sentence_ends(text):
+    """Keep continuations attached to their claim, including its original offsets."""
+    for marker in _END.finditer(text):
+        if marker.group() == ";":
+            following = tokenize(text[marker.end() : marker.end() + 80])
+            if following and following[0].value in CONDITIONAL | {
+                "only",
+                "when",
+                "while",
+                "until",
+                "pending",
+                "subject",
+                "or",
+                "except",
+                "otherwise",
+            }:
+                continue
+        yield marker.end()
+    yield len(text)
+
+
+def restricted_tail(sentence):
+    """A dependent tail changes what the whole proposition asserts.
+
+    In particular, a qualifier or an additive measurement may not be
+    dropped at a conjunction just because the head is readable by itself.
+    """
+    values = tuple(w.value for w in sentence)
+    for i, lead in enumerate(values[:-1]):
+        if lead == ";":
+            return True
+        if lead not in {",", "and", "&"}:
+            continue
+        tail = values[i + 1 :]
+        if lead == "," and (
+            tail[0] in {"which", "plus", "minus", "pending", "unless", "only", "otherwise", "until", "except"}
+            or tail[:2] in {("subject", "to"), ("at", "minimum"), ("at", "maximum"), ("at", "most"), ("at", "least")}
+        ):
+            return True
+        # Two quantities describing the same noun phrase. The first
+        # is not a total. Do not suppress a second independent assertion.
+        if tail[0][:1].isdecimal() and any(w[:1].isdecimal() for w in values[:i]):
+            if i and values[i - 1] in tail[2:] and values[i - 1].isalpha() and "between" not in values[:i]:
+                return True
+    return False
+
+
 def _scope(sentence):
     words = set(w.value for w in sentence)
-    if "except" in words:
+    if "except" in words or restricted_tail(sentence):
         return "conditional"
     if "?" in words or words & {'"', "“", "”", "‘", "’"}:
         return "context"
@@ -248,6 +295,8 @@ def _polarity(values, end):
 
 def _actor(values, entity, target):
     """Only a bound subject may govern a later elliptical clause."""
+    if different_subject(values, entity, target):
+        return False
     if values[: len(entity)] == entity or values[0] in {"we", "i", "it", "there"}:
         return True
     if values[0] not in _REFERENT:
@@ -359,6 +408,17 @@ def _direct(question, clause, alignment):
     if not alignment:
         return "no_relation"
     ordered = tuple(sorted(alignment))
+    # Universal quantification is scoped to an argument. A true claim
+    # about a subtype does not prove a universal. "Not all" is weaker
+    # than "none", even with the very same subject and predicate.
+    required = tuple(w.value for w in question.words)
+    universal = {"every", "all", "each"}
+    if not question.target and (set(required) | set(values)) & universal:
+        if not _same(
+            tuple(forms(w) if w not in universal else universal for w in required),
+            tuple(forms(w) if w not in universal else universal for w in values[-len(required) :]),
+        ):
+            return "quantifier_scope"
     if alignment != ordered:
         # Only grammatical inversion with an actual passive construction.
         if (
@@ -385,7 +445,12 @@ def _direct(question, clause, alignment):
             return "attachment"
     # Required prepositions can distinguish reversed arguments or destinations.
     for j, (index, _) in enumerate(question.wanted):
-        if index and question.words[index - 1].value in PREPOSITION - {"with", "of", "by"}:
+        if (
+            index > 1
+            and question.words[index - 1].value in PREPOSITION - {"of", "by"}
+            or index == 1
+            and question.words[0].value in PREPOSITION - {"of", "by", "with"}
+        ):
             if question.words[index - 1].value not in values[max(0, alignment[j] - 3) : alignment[j]]:
                 return "relationship"
     return None
@@ -419,6 +484,14 @@ def _relation(q, span, context, scope, inherited, prior_object):
         if not positions or positions[0] > 1 or values[0] not in _REFERENT:
             return None
         alignment = positions[:1]
+    if (
+        q.target
+        and q.wanted
+        and not nominal_form(
+            q.words[q.wanted[-1][0]].value.removeprefix("non-"), values[alignment[-1]].removeprefix("non-")
+        )
+    ):
+        return "attribution", "attribution"
     if q.target and values[:2] in (("this", "is"), ("it", "is")) and alignment == tuple(range(2, len(values))):
         if all(w.raw[:1].isupper() for w in q.words) and values[2:] != entity:
             return "attribution", "attribution"
@@ -441,6 +514,22 @@ def _relation(q, span, context, scope, inherited, prior_object):
         if reason:
             return ("attribution" if reason == "attribution" else "qualification", reason)
         historic_bound = any(b.unit.startswith("calendar_") for b in q.amounts)
+        # A completed event is not a current predicate. A modal capability
+        # does not establish present activity on a particular day.
+        first_asked = q.words[q.wanted[0][0]].value if q.wanted else ""
+        if (
+            not historic_bound
+            and first_asked != values[first]
+            and ("VBN" in tags(values[first]) or values[first].endswith("ed"))
+            and set(values[:first]) & {"has", "have"}
+        ):
+            return "qualification", "historical"
+        if (
+            any(w.value in {"now", "currently", "today"} for w in q.words)
+            and "can" in values[:first]
+            and not any(w.value == "can" for w in q.words)
+        ):
+            return "qualification", "modal"
         if any(
             v == "or"
             and (i == 0 or not values[i - 1].isdigit())
@@ -545,6 +634,17 @@ def _field(question, label, span):
     return "qualification", "field_type"
 
 
+def restricted_header(label):
+    return label and (
+        _scope(label)
+        or any(w.value.endswith("ed") or w.value in {"to", "be"} for w in label)
+        or any(
+            negative(w.value) or w.value in _OTHER | {"false", "what", "who", "whose", "which", "where", "why"}
+            for w in label
+        )
+    )
+
+
 @dataclass(frozen=True, slots=True)
 class _Context:
     """Identity and role constraints shared by all the clauses of a passage."""
@@ -557,16 +657,6 @@ class _Context:
     label: list | None
     requested: frozenset[str]
     third_party: bool
-
-    def _restricted(self):
-        return self.label and (
-            _scope(self.label)
-            or any(w.value.endswith("ed") or w.value in {"to", "be"} for w in self.label)
-            or any(
-                negative(w.value) or w.value in _OTHER | {"false", "what", "who", "whose", "which", "where", "why"}
-                for w in self.label
-            )
-        )
 
     def _objection(self, part, q):
         # Indirect or aspectual negative evidence can be too weak to
@@ -609,7 +699,7 @@ class _Context:
         if q.target and last_part and part.values[0] in DETERMINER and part.align(q):
             # Another bare noun can be the preceding predicate's object.
             return "qualification", "attachment", beginning
-        if self._restricted():
+        if restricted_header(self.label):
             if not part.align(q):
                 return None
             finding = ("qualification", "field_scope")
@@ -764,7 +854,7 @@ def _sentence_scope(tokens, numbers):
 def _segments(text):
     """Recover between sentences. Keep offsets in the original observation."""
     start = 0
-    for end in [m.end() for m in _END.finditer(text)] + [len(text)]:
+    for end in sentence_ends(text):
         try:
             tokens = tokenize(text[start:end])
             while tokens and tokens[-1].value in {".", ";", "!", "\n"}:
@@ -773,10 +863,6 @@ def _segments(text):
                 words = [type(w)(w.value, w.start + start, w.end + start, w.raw) for w in tokens]
                 parts = tuple(Span.parse(c, text) for c in _clauses(words))
                 scope = _sentence_scope(words, [b for p in parts for b in p.numbers])
-                if not scope and text[end - 1 : end] == ";":
-                    following = tokenize(text[end : end + 64])
-                    if following and following[0].value in CONDITIONAL:
-                        scope = "conditional"
                 yield words, parts, scope, start, end
         except (ArithmeticError, ValueError):
             yield (), (), None, start, end

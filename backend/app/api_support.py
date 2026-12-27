@@ -74,7 +74,9 @@ def output(item):
                            "export_filename", "export_intent", "export_request", "export_receipt"}
         }
     if hasattr(item, "job_type"):
-        result["failure"] = (item.execution_state or {}).get("failure")
+        if item.execution_state is not None and not isinstance(item.execution_state, dict):
+            result["execution_state"] = {"uncertain_effect": True}
+        result["failure"] = (result.get("execution_state") or {}).get("failure")
     return result
 
 

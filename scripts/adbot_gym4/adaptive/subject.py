@@ -20,8 +20,13 @@ def historical(case):
         # Score an actual row decision even if the complete offline API could not admit it.
         entity = "semantic:" + objective
     descriptions = [p["text"] for p in case["passages"]]
-    row = dict(name=case["entity"], description="\n".join(descriptions), category="", topics=[],
-               quote="\n".join([case["entity"], *descriptions]))
+    row = dict(
+        name=case["entity"],
+        description="\n".join(descriptions),
+        category="",
+        topics=[],
+        quote="\n".join([case["entity"], *descriptions]),
+    )
     try:
         from app.agent.membership import interpret
     except ModuleNotFoundError as exc:
@@ -29,9 +34,15 @@ def historical(case):
             raise
         prediction, quote = _classify(entity, row)
     else:
-        prediction, quote = _classify(entity, row, goal=interpret(objective, entity.removeprefix("semantic:")))
+        prediction, quote = _classify(
+            entity, row, goal=interpret(objective, entity.removeprefix("semantic:"))
+        )
     sources = [i for i, text in enumerate(descriptions) if quote and quote in text]
-    return dict(label="nonmatch" if prediction == "excluded" else prediction, evidence=sources, method="directory" if routed else "unrouted_full_instruction")
+    return dict(
+        label="nonmatch" if prediction == "excluded" else prediction,
+        evidence=sources,
+        method="directory" if routed else "unrouted_full_instruction",
+    )
 
 
 def evaluate(case, arm):
@@ -45,21 +56,52 @@ def evaluate(case, arm):
         # to isolate the effect of passing just the target. A positive row still
         # cannot complete an objective with additional unverified requirements.
         result = historical(dict(case, objective=spec.target or case["objective"]))
-        if spec.clarification or (len(spec.atoms)>1 and result["label"]=="match"):
+        if spec.clarification or (len(spec.atoms) > 1 and result["label"] == "match"):
             result.update(label="unknown", evidence=[])
         return dict(result, roles=spec.roles(), method="bound_subject")
-    if arm=="D":
+    if arm in ("D", "E", "F"):
         from app.agent.adaptive.evidence import Passage, assess, verify
         from app.agent.adaptive.logic import Status
-        observations=[Passage(**p) for p in case["passages"]]
-        decision=assess(spec,case["entity"],observations,now=0)
-        if not verify(spec,case["entity"],observations,decision,now=0):
-            raise ValueError("Rejected observation binding")
-        ids=[p.reference for p in observations]
-        return dict(label={Status.SUPPORTED:"match",Status.CONTRADICTED:"nonmatch"}.get(decision.status,"unknown"),
-                    evidence=[ids.index(i) for i in decision.citations],
-                    contradiction=decision.status in (Status.CONFLICT,Status.CONTRADICTED),
-                    roles=spec.roles(),method=decision.method)
+
+        observations = [Passage(**p) for p in case["passages"]]
+        ids = [p.reference for p in observations]
+        metadata = {}
+
+        def label(status):
+            return {Status.SUPPORTED: "match", Status.CONTRADICTED: "nonmatch"}.get(
+                status, "unknown"
+            )
+
+        if arm == "D":
+            decision = assess(spec, case["entity"], observations, now=0)
+            if not verify(spec, case["entity"], observations, decision, now=0):
+                raise ValueError("Rejected observation binding")
+        else:
+            from app.agent.adaptive.adjudication import review, verify_review
+
+            scope = dict(now=0, counterfactual=arm == "F")
+            read = review(spec, case["entity"], observations, **scope)
+            if not verify_review(spec, case["entity"], observations, read, **scope):
+                raise ValueError("Rejected review binding")
+            decision = read.decision
+            metadata = dict(
+                critic=label(read.initial.initial.status),
+                critic_evidence=[ids.index(i) for i in read.initial.initial.citations],
+                objections=len(read.initial.objections),
+                checks=len(read.checks),
+                controls=len(read.controls),
+                unstable=sum(c.expected != c.observed for c in read.controls),
+                seeking=len(read.seek),
+                unverified=len(decision.gaps),
+            )
+        return dict(
+            **metadata,
+            label=label(decision.status),
+            evidence=[ids.index(i) for i in decision.citations],
+            contradiction=decision.status in (Status.CONFLICT, Status.CONTRADICTED),
+            roles=spec.roles(),
+            method=decision.method,
+        )
     raise ValueError("Unsupported intervention")
 
 
@@ -71,17 +113,28 @@ def execute(request):
             item = dict(actual=evaluate(case, request["arm"]))
         except Exception as exc:
             item = dict(error=type(exc).__name__)
-        rows.append(dict(item, elapsed_us=(time.perf_counter_ns() - start)//1000))
+        rows.append(dict(item, elapsed_us=(time.perf_counter_ns() - start) // 1000))
     usage = resource.getrusage(resource.RUSAGE_SELF)
-    return dict(rows=rows, python=sys.version.split()[0], max_rss_kib=usage.ru_maxrss,
-                user=usage.ru_utime, system=usage.ru_stime)
+    return dict(
+        rows=rows,
+        python=sys.version.split()[0],
+        max_rss_kib=usage.ru_maxrss,
+        user=usage.ru_utime,
+        system=usage.ru_stime,
+    )
 
 
 if __name__ == "__main__":
     sys.path[:0] = sys.argv[1:] or ["/submission", "/libs"]
-    os.environ.update(ADBOT_API_KEYS=secrets.token_hex(32), ADBOT_AI_PROVIDER="disabled",
-                      ADBOT_AI_PROVIDER_ORDER=" ", ADBOT_AI_FALLBACK_PROVIDER="disabled", ADBOT_REDIS_URL="",
-                      ADBOT_DATABASE_URL="sqlite:///:memory:", ADBOT_MEMORY_ENABLED="false")
+    os.environ.update(
+        ADBOT_API_KEYS=secrets.token_hex(32),
+        ADBOT_AI_PROVIDER="disabled",
+        ADBOT_AI_PROVIDER_ORDER=" ",
+        ADBOT_AI_FALLBACK_PROVIDER="disabled",
+        ADBOT_REDIS_URL="",
+        ADBOT_DATABASE_URL="sqlite:///:memory:",
+        ADBOT_MEMORY_ENABLED="false",
+    )
     pipe = os.dup(1)
     os.dup2(2, 1)
     result = execute(json.load(sys.stdin))

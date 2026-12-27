@@ -9,6 +9,7 @@ Branch `feature/adaptive-task-intelligence` starts at `f59cdf3ba6bd71792080c83c6
 * [Frozen metrics and design](evaluation.md), [semantic panel](panel-protocol.md), [browser panel](workflow-protocol.md), [learning panel](learning-protocol.md) and [transaction worlds](transaction-protocol.md)
 * [Objective contracts and language controls](dynamic-evaluators.md) and [per-request results](results/scope/)
 * [Attribution, inference and review](attribution.md) and [development observations](results/evidence/)
+* [Independent review and publication](adjudication.md), [fresh context comparisons](context.md) and [application and model results](results/adjudication/)
 * [Reproduction](reproduction.md) and [executable Gym4 supplement](../../../scripts/adbot_gym4/adaptive/)
 
 ## Reading a result
