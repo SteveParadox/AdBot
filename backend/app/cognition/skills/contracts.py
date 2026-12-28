@@ -8,6 +8,7 @@ from typing import Protocol
 
 
 class SkillOperation(str, Enum):
+    PROPOSE_READ_ORDER = "propose_read_order"
     PROPOSE_RENDER_REFRESH = "propose_render_refresh"
     PROPOSE_FIELD_CITATION = "propose_field_citation"
     PROPOSE_TABLE_MAPPING = "propose_table_mapping"

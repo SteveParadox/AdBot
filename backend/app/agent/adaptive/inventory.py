@@ -19,7 +19,8 @@ from ..contracts import Decision as BrowserAction
 from ..directory import DirectoryCollection
 from ..policy_memory import destination_restricted
 from .evidence import MAX_CHARS, MAX_PASSAGES, Assessment, Passage, identity, reporting_day
-from .logic import Evaluator, Status, fingerprint
+from .mentions import Mentions
+from .logic import Evaluator, Status, fingerprint, gaps_to_support
 from .observe import private_address, verify_render
 from .reasoning import REVISION, Work, resolve
 
@@ -146,18 +147,73 @@ def _present(text):
     )
 
 
-def _fields(definition, items):
+def _name_text(text):
+    return "".join(c for c in unicodedata.normalize("NFKC", text) if unicodedata.category(c) != "Cf")
+
+
+def _name_evidence(row, definition):
+    """The row identifier may be a serial or a navigation label.
+
+    Only a structural heading or a corresponding explicit name field
+    can also satisfy a requested name. A second attribution needs
+    disambiguation even if it occurs outside a structured column.
+    """
+    explicit = {"name", "names"}
+    supported = row.get("named_heading", False)
+    claims = []
+    if row["role"] != "row":
+        claims.append(row["text"])
+    for label, val in row["fields"].items():
+        key = _label(_name_text(label))
+        if key in explicit:
+            if val != row["name"]:
+                return False, True
+            supported = True
+        elif re.search(r"\bnames?\b", key):
+            return False, True
+        else:
+            claims.append(val)
+    for claim in claims:
+        if not re.search(r"\bnam(?:es?|ed|ing)\b", _name_text(claim), re.I):
+            continue
+        if claim != row["text"] or not supported:
+            return False, True
+        from .discourse import naming
+        from .language import tokenize
+
+        try:
+            words = tokenize(claim)
+            if words and words[-1].value == ".":
+                words.pop()
+            if not naming(
+                words, tuple(w.raw for w in tokenize(row["name"])), tuple(w.value for w in tokenize(definition.target))
+            ):
+                return False, True
+        except ValueError:
+            return False, True
+    return supported, False
+
+
+def _fields(definition, items, earlier=()):
     requested = definition.roles()["fields"]
     fields, sources, missing = {}, {}, []
+    additional = definition.additional_fields
     for key in requested:
         choices = []
+        conflict = key not in additional and any(_name_evidence(r, definition)[1] for _, r in earlier)
         for sheet, row in items:
             if row["truncated"]:
+                continue
+            if key not in additional:
+                supported, disputed = _name_evidence(row, definition)
+                conflict |= disputed
+                if supported and _present(row["name"]) and row["name"] in row["quote"]:
+                    choices.append((row["name"], sheet.step))
                 continue
             for label, val in row["fields"].items():
                 if _label(label) == _label(key) and _present(val) and val in row["quote"]:
                     choices.append((val, sheet.step))
-        if len({text for text, _ in choices}) == 1:
+        if not conflict and len({text for text, _ in choices}) == 1:
             fields[key], sources[key] = choices[0]
         else:
             missing.append(key)
@@ -217,7 +273,9 @@ def _witnesses(items, facts):
             if fact.label:
                 start = row["offsets"][fact.label]
             else:
-                start = row["quote"].index(fact.text, len(row["name"]) if row["text"] else 0)
+                trailing = row.get("title_last") and row["quote"] == row["text"] + " " + row["name"]
+                offset = len(row["name"]) if row["text"] and not trailing else 0
+                start = row["quote"].index(fact.text, offset)
             if row["quote"][start : start + len(fact.text)] != fact.text:
                 raise ValueError("The cited cell does not match its field")
             spans.append(
@@ -239,7 +297,7 @@ def _witnesses(items, facts):
 
 
 def describe(spec, subject, items, assessment, *, earlier=(), clock=None):
-    fields, sources, missing = _fields(spec, items)
+    fields, sources, missing = _fields(spec, items, earlier)
     facts = passages(items)
     material = {
         "name": subject,
@@ -252,6 +310,13 @@ def describe(spec, subject, items, assessment, *, earlier=(), clock=None):
     if facts is None or sum(len(f.text) for f in facts) > MAX_CHARS:
         return dict(material, limitation="context_capacity")
     material["witnesses"] = _witnesses(items, facts)
+    from .joins import disputed_context, disputed_notes
+
+    disputed = [p.step for p, _ in (*items, *earlier) if disputed_context(spec, p.read)]
+    if disputed:
+        return dict(material, limitation="unbound_context", challenged_steps=disputed)
+    if any(disputed_notes(spec, r) for _, r in (*items, *earlier)):
+        return dict(material, limitation="unresolved_attachment")
     # Just sharing a name is insufficient to join two distinct directory entries.
     public = [r for _, r in items if r["role"] != "profile"]
     anchors = {tuple(r["links"]) for r in public if r["links"]}
@@ -335,6 +400,7 @@ class AttributedDirectory(DirectoryCollection):
             raise ValueError("The inventory requires a public read target")
         self.sheets = {}
         self._earlier = defaultdict(list)
+        self._mentions = Mentions()
         self._bytes = 0
         self._previous = (0, 0)
         self._readers = {}
@@ -370,6 +436,7 @@ class AttributedDirectory(DirectoryCollection):
         positions = set()
         queue = deque([Lead(self.base, 0)])
         origins = {}
+        unresolved = defaultdict(set)
         rendered = set()
         leads = []
         while queue:
@@ -431,9 +498,18 @@ class AttributedDirectory(DirectoryCollection):
                     continue
                 items[name].append((current, row))
                 if not lead.subject and not read["truncated"]:
+                    for href in row.get("unresolved_links", ()):
+                        if dest := self._admit(href):
+                            unresolved[dest].add(name)
                     for href in row["links"]:
                         if dest := self._admit(href):
                             queue.append(Lead(dest, current.step, name))
+        for url, aliases in unresolved.items():
+            if url in origins and aliases != {origins[url]}:
+                problems.add("ambiguous_link")
+                for name in aliases | {origins[url]}:
+                    if name in items:
+                        self._mentions.disputed[name].update(p.step for p, _ in items[name])
         if len({name.casefold() for name in items}) != len(items):
             problems.add("ambiguous_subject")
         if not items:
@@ -466,7 +542,9 @@ class AttributedDirectory(DirectoryCollection):
             for row in previous.read["rows"]:
                 key = identity(row["name"])
                 other = current.get(key, {})
-                if any(other.get(k) != row.get(k) for k in ("quote", "fields", "text", "role")):
+                if previous.read.get("context") != sheet.read.get("context") or any(
+                    other.get(k) != row.get(k) for k in ("quote", "fields", "text", "role", "named_heading", "notes")
+                ):
                     self._earlier[url, key].append((previous, row))
         self.sheets[url] = sheet
         self.work.visited += 1
@@ -483,6 +561,10 @@ class AttributedDirectory(DirectoryCollection):
         records = {}
         versions = {}
         for name, pieces in items.items():
+            for sheet, row in pieces:
+                self._mentions.add(name, sheet, row)
+        for name, pieces in items.items():
+            disputed = sorted(self._mentions.disputed.get(name, ()))
             # Each book is local to one worker and re-created from observations
             # after a lease or policy change. No model or memory output enters it.
             stamp = fingerprint(
@@ -490,6 +572,7 @@ class AttributedDirectory(DirectoryCollection):
                     self.digest,
                     REVISION,
                     self._previous[1] // 86400,
+                    disputed,
                     [(p.step, p.read["render"], r["binding"]) for p, r in pieces],
                 ]
             )
@@ -500,7 +583,9 @@ class AttributedDirectory(DirectoryCollection):
             else:
                 reader = self._readers.get(name) or Assessment(self.spec, name)
                 prior = [part for p, _ in pieces for part in self._earlier.get((normalize(p.url), name), ())]
-                if any(len({dest for url in row["links"] if (dest := self._admit(url))}) > 1 for _, row in pieces):
+                if disputed or any(
+                    len({dest for url in row["links"] if (dest := self._admit(url))}) > 1 for _, row in pieces
+                ):
                     result = dict(
                         name=name,
                         fields={},
@@ -508,7 +593,8 @@ class AttributedDirectory(DirectoryCollection):
                         missing=list(self.spec.roles()["fields"]),
                         witnesses=[],
                         classification="unknown",
-                        limitation="identity_collision",
+                        limitation="cross_reference" if disputed else "identity_collision",
+                        challenged_steps=disputed,
                     )
                 else:
                     result = describe(
@@ -581,8 +667,14 @@ class AttributedDirectory(DirectoryCollection):
         if not link.subject:
             return (1, 0)
         entry = self.state["records"][link.subject]
-        seek = entry.get("review", {}).get("seek", ())
-        return (0, int(bool(entry["missing"]) or len(seek) == 1), len(entry["missing"]), -len(seek))
+        # A reviewer can request one follow-up despite several gaps.
+        # Recompute from the actual logical expression. Keep every lead.
+        decision = entry.get("decision", {})
+        states = {x["node"]: Status(x["status"]) for x in decision.get("findings", ())}
+        remaining = gaps_to_support(self.spec, states) if states else None
+        if remaining is None:
+            remaining = len(self.spec.nodes) + 1
+        return (0, -remaining, -len(entry["missing"]))
 
     def issued(self, url):
         dest = normalize(url)

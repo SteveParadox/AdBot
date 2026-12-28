@@ -42,6 +42,7 @@ READ_INVENTORY = (
    const k=e.matches('a[href]')?'a':role==='heading'&&e.getAttribute('aria-level')==='1'?'h1':role||e.localName;
    const out={k:k.slice(0,48),c:[]};
    if(!/^(inline|contents)$/.test(style.display))out.block=true;
+   if(e.matches('del,s,strike,[role=deletion]') || style.textDecorationLine.includes('line-through'))out.cut=true;
    if(e.matches(privateNode)||e.isContentEditable){
      if(e.getClientRects().length)out.cut=true;
      return out;
@@ -154,7 +155,7 @@ class Block:
             " ".join(raw.split()),
             children,
             tree,
-            bool(tree.get("cut")) or any(c.cut for c in children),
+            bool(tree.get("cut")) or tree["k"] in {"s", "strike", "del", "deletion"} or any(c.cut for c in children),
             raw.startswith(" "),
             raw.endswith(" "),
         )
@@ -346,8 +347,108 @@ def _inventory_regions(block):
             yield from _inventory_regions(child)
 
 
+def _outline(block):
+    """Unwrap layout only when the source fragments retain their exact text.
+
+    A section may group a heading and its list. It may not bind prose to
+    an outer heading. A navigation region or quotation is never transparent.
+    """
+    for child in block.children:
+        while (
+            child.kind in {"div", "header"} and not child.cut
+            and len(child.children) == 1 and child.children[0].text == child.text
+        ):
+            child = child.children[0]
+        if (
+            child.kind == "section" and len(child.children) == 2 and not child.cut
+            and child.children[0].kind in HEAD
+            and child.children[1].kind in {"ul", "ol", "list"}
+            and child.text == " ".join(n.text for n in child.children)
+        ):
+            yield from child.children
+        else:
+            yield child
+
+
+def _subordinate(block):
+    """Read a single named article with subordinate lists of short noun phrases.
+
+    A secondary title must be lower in the outline and label a complete
+    list, never another action or a sibling subject. Preserve all text in
+    the quote. The item paragraph is still the only local assertion.
+    """
+    from .assertions import restricted_header
+    from .language import DETERMINER, UNIVERSAL, tokenize
+    from .quantities import bounds
+
+    children = list(_outline(block))
+    if block.kind != "article" or block.cut or not 4 <= len(children) <= 10:
+        return None
+    title = children[0]
+    if (
+        title.kind not in HEAD - {"heading"} or not title.text
+        or len(title.find({"a"})) != 1 or title.find({"a"}) != block.find({"a"})
+        or title.find({"a"})[0].text != title.text
+    ):
+        return None
+    notes = []
+    prose = None
+    i = 1
+    while i < len(children):
+        part = children[i]
+        if part.kind in {"p", "paragraph"} and not prose and not part.cut and part.text:
+            if any(w.kind != "#" for w in part.children):
+                return None
+            prose = part
+            i += 1
+            continue
+        if (
+            part.kind not in HEAD - {"heading"} or part.kind <= title.kind
+            or i+1 >= len(children) or children[i+1].kind not in {"ul", "ol", "list"}
+        ):
+            return None
+        points = children[i+1].children
+        if not 2 <= len(points) <= 16 or any(p.kind not in {"li", "listitem"} for p in points):
+            return None
+        for item in [part, *points]:
+            if not item.text or item.cut or any(c.kind != "#" for c in item.children):
+                return None
+            try:
+                terms = tokenize(item.text)
+                if (
+                    not 1 <= len(terms) <= 6 or bounds(item.text)
+                    or restricted_header(terms, allow_participles=True)
+                    or any(not w.value.isalpha() or w.value in UNIVERSAL | DETERMINER for w in terms)
+                    or _scope_warning(item.text, allow_directive=False)
+                ):
+                    return None
+            except ValueError:
+                return None
+            notes.append(item.text)
+        i += 2
+    if (
+        not notes or not prose or len(notes) > 32
+        or block.text.count(prose.text) != 1 or not block.text.startswith(title.text+" ")
+    ):
+        return None
+    return title, block.text, prose.text, [], notes
+
+
 def _card(block, role):
+    if (
+        block.kind in {"li", "listitem"} and not block.cut
+        and len(block.children) == 1 and block.children[0].kind == "article"
+        and block.text == block.children[0].text
+    ):
+        return _card(block.children[0], "article")
     titles = block.find(HEAD)
+    if len(titles) > 1:
+        return _subordinate(block)
+    if block.kind in ITEM and any(
+        node is not block and node.kind in SKIP | {"article", "section", "blockquote", "q"}
+        for node in block.walk()
+    ):
+        return None
     if not titles and block.children:
         first = block.children[0]
         if first.kind in {"a", "strong", "b"} or role == "repeated":
@@ -361,8 +462,28 @@ def _card(block, role):
         return None
     (title,) = titles
     parts = _pairs(block)
-    if parts is None or not block.text.startswith(title.text):
+    if parts is None or not title.text:
         return None
+    # A personal name can also start the body. Only the actual heading
+    # node establishes its position. Middle headings are ambiguous.
+    try:
+        start = dict(_positions(block)).get(title)
+    except ValueError:
+        return None
+    if start != 0:
+        if (
+            not start
+            or block.kind not in ITEM
+            or title.kind not in HEAD
+            or parts
+            or block.cut
+            or len(block.find(ITEM)) != 1
+            or block.text[start:] != title.text
+            or not block.text[start - 1].isspace()
+            or block.find({"a"}) != title.find({"a"})
+        ):
+            return None
+        return title, block.text, block.text[:start].rstrip(), parts
     # Free prose remains separate from field labels and values. The quote
     # always retains the full span in original order, including counterclaims.
     quote = block.text
@@ -409,9 +530,44 @@ def _prose_span(block, title, quote):
     return [start, start + len(paragraph.text)]
 
 
+def _layout_cards(block):
+    """An all-article layout may provide boundaries but no field semantics.
+
+    Mixed grids, headers, spans, captions and unattached text cannot
+    silently disappear just because some cells contain complete articles.
+    """
+    if block.kind != "table" or block.cut:
+        return None
+    articles = []
+    for node in block.walk(omit={"article"}):
+        if node.kind == "td":
+            if (
+                node.attrs.get("subject")
+                or len(node.children) != 1
+                or node.children[0].kind != "article"
+                or len(node.find(ITEM)) != 1
+                or node.text != node.children[0].text
+            ):
+                return None
+            articles.append(node.children[0])
+        elif node.kind not in {"table", "tr", "tbody"}:
+            return None
+    if not articles or articles != block.find(ITEM):
+        return None
+    return articles
+
+
 def _table(block):
     rows = block.find(ROW)
     if not rows or len(block.find(TABLE)) != 1:
+        yield None
+        return
+    if articles := _layout_cards(block):
+        for article in articles:
+            yield article, _card(article, "article")
+        return
+    # Never turn the concatenation of multiple records into a cell.
+    if block.find(ITEM):
         yield None
         return
     header, *body = rows
@@ -640,14 +796,22 @@ def _context(content, regions, read, safe, reasons):
             reasons.add("withheld_context")
             return []
         surrounding.append(node.text)
+    return surrounding
+
+
+def _check_context(read, reasons):
+    # The title can corroborate a repeated name only after the row
+    # itself passes structural, attachment and privacy validation.
+    from .profile_scope import echo
+
     try:
-        if _scope_warning(read["heading"], allow_directive=False) or _scope_warning(
-            " ".join(surrounding), allow_directive=True
+        context = " ".join(read["context"])
+        if _scope_warning(read["heading"], allow_directive=False) or (
+            _scope_warning(context, allow_directive=True) and not echo(context, read)
         ):
             reasons.add("unresolved_context")
     except ValueError:
         reasons.add("clipped_context")
-    return surrounding
 
 
 def inventory(snapshot, *, source, generation, limit, safe, blocked=False, incomplete=False):
@@ -777,7 +941,7 @@ def inventory(snapshot, *, source, generation, limit, safe, blocked=False, incom
             if not candidate or not candidate[1]:
                 reasons.add("ambiguous_record")
                 continue
-            block, (title, quote, text, pairs) = candidate
+            block, (title, quote, text, pairs, *notes) = candidate
             name = title.text
             if not name or len(name) > 240 or title.cut or name not in quote:
                 reasons.add("unbound_subject")
@@ -809,7 +973,11 @@ def inventory(snapshot, *, source, generation, limit, safe, blocked=False, incom
                 # Separate direct links are leads. Nested references inside
                 # other claims have no structural link to the row subject.
                 anchors = [n for n in block.children if n.kind == "a"]
-            links = [] if role == "profile" else public_links(anchors)
+            links = [] if role == "profile" or cut else public_links(anchors)
+            if role in TABLE:
+                kind = "article" if block.kind == "article" else "row"
+            else:
+                kind = block.kind if role == "repeated" and block.kind in ITEM else role
             row = {
                 "name": name,
                 "quote": name if cut else quote,
@@ -817,9 +985,25 @@ def inventory(snapshot, *, source, generation, limit, safe, blocked=False, incom
                 "fields": {} if cut else dict(pairs),
                 "links": links,
                 "truncated": cut,
-                "role": "row" if role in TABLE else block.kind if role == "repeated" and block.kind in ITEM else role,
+                "role": kind,
             }
+            if notes and not cut:
+                row["notes"] = notes[0]
+                # An intact article boundary can isolate an unresolved
+                # attachment. Keep that item and the source text. It may
+                # neither authorize a read nor certify a requirement.
+                from .annotations import nominal_note
+                from .language import tokenize
+
+                if not all(nominal_note(tokenize(note), incidental=True) for note in notes[0]):
+                    if links:
+                        row["unresolved_links"] = links
+                    row["links"] = []
+            if title.kind in HEAD and kind not in {"row", "profile"} and not cut:
+                row["named_heading"] = True
             try:
+                if not cut and text and kind != "row" and quote == text + " " + name and dict(_positions(block))[title]:
+                    row["title_last"] = True
                 if not cut and role not in TABLE and (span := _prose_span(block, title, quote)):
                     row["prose_span"] = span
                 if row["role"] == "row" or not row["fields"]:
@@ -846,5 +1030,6 @@ def inventory(snapshot, *, source, generation, limit, safe, blocked=False, incom
         result["total"] < len(rows) or result["total"] > len(rows) and not result["pages"]
     ):
         reasons.add("incomplete_count")
+    _check_context(result, reasons)
     result.update(truncated=bool(reasons), uncertain=sorted(reasons))
     return _seal(result, source)

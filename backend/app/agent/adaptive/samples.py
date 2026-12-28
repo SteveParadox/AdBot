@@ -18,13 +18,13 @@ from .learning import Card, Label, MAX_AGE
 from .logic import Status, fingerprint
 from .reasoning import resolve
 
-VERIFIER = "linked-scalar/5"
+VERIFIER = "linked-scalar/17"
 COMPARISONS = dict(eq=operator.eq, le=operator.le, ge=operator.ge, lt=operator.lt, gt=operator.gt)
 NUMBER = re.compile(r"(-?[0-9]{1,24}(?:\.[0-9]{1,12})?)(?:\s+(\S{1,48}))?")
 
 
 def requirements(spec):
-    if spec.issues or spec.roles()["fields"]:
+    if spec.issues or spec.additional_fields:
         return ()
     filters = []
     for i in spec.atoms:
@@ -34,14 +34,9 @@ def requirements(spec):
         if node.negative or node.role != "mandatory" or len(node.bounds) != 1 or node.governed_by is not None:
             return ()
         (bound,) = node.bounds
-        # Normalize only the grammatical edges of the exact noun phrase.
-        # Removing an interior connective can conflate different properties.
-        terms = node.text[: bound.start - node.start].casefold().split()
-        if terms and terms[0] in {"a", "an", "the"}:
-            terms = terms[1:]
-        if terms and terms[-1] in {"of", "is", "are"}:
-            terms = terms[:-1]
-        field = " ".join(terms)
+        from .quantities import measurement_key
+
+        field = measurement_key(node, bound)
         if not field or bound.end != node.end:
             return ()
         filters.append((i, field, bound))
@@ -77,19 +72,23 @@ def summary(name, parts):
         or len(row["text"]) > 4096
     ):
         return None
+    text = " ".join([row["text"], *row.get("notes", [])])
+    if len(text) > 4096:
+        return None
     source = fingerprint(sheet.url)
-    return Card(name, source, source, fingerprint([row["role"], list(row["fields"])]), row["text"], sheet.at)
+    return Card(name, source, source, fingerprint([row["role"], list(row["fields"])]), text, sheet.at)
 
 
 def unqualified(spec, source, listing):
     from .assertions import heading_scope, restricted_tail, sentence_ends
-    from .joins import disputed_link
+    from .joins import disputed_link, disputed_notes
     from .language import tokenize
     from .quantities import bounds
 
     text = listing["text"]
     if (
         listing["fields"]
+        or disputed_notes(spec, listing)
         or identity(spec.target).casefold() != identity(source.read["heading"]).casefold()
         or len(text) > 512
         or not text.strip()
@@ -100,12 +99,13 @@ def unqualified(spec, source, listing):
     # A free predicate is not an independent verification of identity.
     # Admit a distinct present predicate with an overt complement.
     # Don't let a competing informal measurement validate its own label.
-    from .nominals import inflected_predicate, nominal_form
+    from .nominals import inflected_predicate, nominal_form, participle_modifier
     from .language import DETERMINER, tags
 
     if not tokens or heading_scope(tokens) or restricted_tail(tokens) or bounds(text):
         return False
-    if disputed_link(text, listing.get("name", ""), spec.target):
+    keys = {w.value for _, key, _ in requirements(spec) for w in tokenize(key)[-1:]}
+    if disputed_link(text, listing.get("name", ""), spec.target, keys):
         return False
     # Parse single present statements independently. Additional sentences
     # must introduce their own explicit subjects and cannot restate a
@@ -127,19 +127,50 @@ def unqualified(spec, source, listing):
         return False
     category = tokenize(spec.target)
     words = sentences[0]
-    if not category or len(words) < len(category) + 3 or words[0] not in DETERMINER | {"this", "these"}:
+    if len(sentences)==1 and listing.get("named_heading") and len(tokens)==len(words)+int(tokens[-1].value=="."):
+        # The independently read title, owner complement and complete
+        # subject type must agree. This only admits the record to the
+        # subsequent fresh scalar check and independent replay.
+        from .discourse import naming
+        owner_words=tuple(w.raw for w in tokenize(listing.get("name","")))
+        if naming(tokens[:len(words)],owner_words, tuple(w.value for w in category)):
+            return True
+    if not category or len(words) < len(category) + 3:
         return False
-    if not all(nominal_form(q.value, a) for q, a in zip(category, words[1:])):
+    actor = [w.value for w in tokenize(listing.get("name", ""))]
+    named = bool(actor and words[:len(actor)] == actor and
+                 words[len(actor):len(actor)+1] == ["is"] and
+                 words[len(actor)+1:len(actor)+2] in (["a"], ["an"]))
+    if not named and words[0] not in DETERMINER | {"this", "these"}:
         return False
-    tail = words[1 + len(category) :]
+    first = len(actor) + 2 if named else 1
+    noun = words[first:first + len(category)]
+    if len(noun) != len(category) or not all(nominal_form(q.value, a) for q, a in zip(category, noun)):
+        return False
+    tail = words[first + len(category) :]
     properties = {w.value for _, key, _ in requirements(spec) for w in tokenize(key)}
     excluded = properties | {"been", "only", "being"}
-    present = tail[0] in {"has", "have"} or words[0] in {"this", "the"} and inflected_predicate(tail)
+    if named:
+        # In a copular assertion require a boundary after the complete
+        # nominal. A second bare noun could be the actual category head.
+        from .predicates import forms
+
+        relative = (
+            len(tail) >= 3 and tail[0] in {"that", "which"}
+            and tail[1].endswith("s") and tail[1] not in {"is", "does"}
+            and ("VBZ" in tags(tail[1]) or any("VB" in tags(base) for base in forms(tail[1])))
+        )
+        present = not tail or relative or participle_modifier(tail) or len(tail) >= 2 and tail[0] == "with"
+        excluded.update({"is", "are", "or"})
+    else:
+        present = tail[0] in {"has", "have"} or words[0] in {"this", "the"} and inflected_predicate(tail)
     if not present or not excluded.isdisjoint(tail):
         return False
     for other in sentences[1:]:
+        from .discourse import neighboring
         if (
-            len(other) < 5
+            not neighboring(" ".join(other), properties | set(actor))
+            or len(other) < 5
             or other[0] not in {"a", "an", "the"}
             or not excluded.isdisjoint(other)
             or any(nominal_form(category[-1].value, w) for w in other)
@@ -169,9 +200,12 @@ def observation(scope, spec, filters, card, parts, current, now):
         )
     ):
         return None
+    from .joins import disputed_context
+
     (source, listing), (detail, record) = parts
     if (
-        not unqualified(spec, source, listing)
+        any(disputed_context(spec, sheet.read) for sheet, _ in parts)
+        or not unqualified(spec, source, listing)
         or record["role"] != "profile"
         or source.step >= detail.step
         or not source.at <= detail.at <= now
@@ -179,6 +213,7 @@ def observation(scope, spec, filters, card, parts, current, now):
         or detail.url not in listing["links"]
         or record["links"]
         or current.get("limitation")
+        or current.get("missing")
     ):
         return None
     measured = measure(filters, record)

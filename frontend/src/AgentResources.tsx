@@ -48,7 +48,7 @@ export type Resources = {
   learning?: Learning;
   reasoning?: Reasoning;
   budget?: Budget; pages_visited: number;
-  options: {max_steps: number; max_tokens: number; memory_enabled?: boolean; adaptive?: boolean};
+  options: {max_steps: number; max_tokens: number; memory_enabled?: boolean; adaptive?: boolean; adaptive_experience?: "consult" | "record"};
   model_calls: number; prompt_tokens: number; completion_tokens: number; model_latency_ms: number;
   execution?: {provider_failures?: number; time_to_first_evidence?: number | null; classification_calls?: number};
 };
@@ -87,6 +87,8 @@ export function AgentResources({task, steps}: {task: Resources; steps?: number})
 }
 
 type Learning = {
+  recorded?: "episode" | "proposed" | "skipped";
+  experience?: {reason: string; version: number | null; suggested: number; positive: number; negative: number};
   mode: string; reason: string; support: number; positive: number; negative: number;
   read_checks: number; ranked: number; controls: number; supported_reads: number; elapsed_us: number;
 };
@@ -110,16 +112,43 @@ const learningReasons = new Map([
   ["expected_gain", "The trial indicated a possible benefit."],
 ]);
 
+const priorReasons = new Map([
+  ["adverse", "The choice missed a requirement. Reuse stopped for this task."],
+  ["uncertain", "Current evidence is inconclusive. Reuse stopped for this task."],
+  ["unavailable", "Reading advice is unavailable."],
+  ["no_review", "No eligible approval for this site and task."],
+  ["no_contrast", "The current evidence does not distinguish the alternatives."],
+  ["cost", "Checking experience was too expensive."],
+  ["limit", "The suggestion limit was reached."],
+  ["collecting", "Checking records in their original order."],
+  ["selected", "A suggestion awaits a fresh check."],
+  ["confirmed", "The measured fields passed a fresh check."],
+  ["changed", "The evidence or review changed. Reuse stopped for this task."],
+  ["incompatible", "This task cannot reuse a reading strategy."],
+  ["unchanged", "The direct choice retained priority."],
+]);
+
 function LearningDetail({info}: {info: Learning}) {
-  const title = info.mode === "demoted" ? "Task learning stopped" : info.mode === "ranking"
+  const prior = info.experience;
+  const title = prior?.suggested ? "Reviewed reading order" : info.mode === "demoted" ? "Task learning stopped" : info.mode === "ranking"
     ? "Task learning · reading priority only" : info.mode === "sampling" ? "Sampling records" : "Direct investigation";
   return <details>
     <summary>{title}</summary>
+    {info.recorded === "episode" && <p>Comparison saved as an episode. No strategy proposed.</p>}
+    {info.recorded === "proposed" && <p>Proposed for review at completion. Open the skill list for current status.</p>}
+    {info.recorded === "skipped" && <p>No comparison saved. The task result is independent of retention.</p>}
+    {prior && <>
+      <p>{prior.version ? "Reviewed strategy v" + prior.version : "Reading strategy"}
+        {" · "}{priorReasons.get(prior.reason) ?? "No assessment available."}</p>
+      <p>{units(prior.suggested, "suggestion")} · {prior.positive} positive · {prior.negative} negative</p>
+    </>}
+    {(!prior || info.reason !== "small") && <>
     <p>{learningReasons.get(info.reason) ?? "No priority estimate available."}</p>
     <p>{units(info.support, "verified example")} · {info.positive} positive · {info.negative} negative</p>
     <p>{units(info.ranked, "prioritized read")} · {units(info.controls, "random check")}</p>
-    <p>{info.supported_reads} of {info.read_checks} checked records met the measured criteria.
-      {" "}{Math.round(info.elapsed_us / 1000)} ms in sampling and review.</p>
+    <p>{info.supported_reads} of {info.read_checks} checked records met the measured criteria.</p>
+    </>}
+    <p>{Math.round(info.elapsed_us / 1000)} ms in sampling and review.</p>
     <p className="hint">Read priority cannot establish qualification or completion.
       Unread candidates remain unresolved.</p>
   </details>;

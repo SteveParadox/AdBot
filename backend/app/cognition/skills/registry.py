@@ -5,7 +5,7 @@ import time
 from dataclasses import replace
 
 from fastapi import HTTPException
-from sqlalchemy import func, select, update
+from sqlalchemy import case, func, select, update
 
 from ...config import settings
 from ...db import AgentStep, AgentTask, Job, MemoryEntry, MemoryTombstone, SkillRevision, Website
@@ -70,6 +70,10 @@ def _check_episode(session, job, task, episode):
 
 
 def _candidate(session, job, task, episode, report, version, *, existing=None):
+    from . import ordering
+
+    if isinstance(report, ordering.Source):
+        return ordering.candidate(job, episode, report, version)
     _check_episode(session, job, task, episode)
     if isinstance(report, field_registry.Source):
         return field_registry.candidate(job, episode, report, version, existing=existing)
@@ -133,6 +137,10 @@ def _compatible(row):
     m = row.manifest
     if not isinstance(m, dict):
         return False
+    if "ordering" in m:
+        from . import ordering
+
+        return ordering.compatible(row)
     if "recovery" in m:
         return recovery_registry.compatible(row)
     if "lookup" in m:
@@ -219,6 +227,10 @@ def _version_source(session, row):
 
 
 def _revalidate(session, row):
+    if "ordering" in row.manifest:
+        from . import ordering
+
+        return ordering.validate(session, row, repeat=True)
     job, task, episode = _version_source(session, row)
     report = _material(session, job, task, existing=row.manifest)
     # Preserve the permission of legacy approvals, even if the historical
@@ -340,6 +352,8 @@ def public(row, *, adverse=False):
         "id", "skill_id", "version", "revision", "digest", "state", "created_at", "last_action",
         "reviewed_at", "website_id", "source_job_id", "uses")}
     if not _compatible(row):
+        if row.last_action == "adverse_replay":
+            data["unavailable_reason"] = "adverse_replay"
         return {**data, "compatible": False, "engine": "unavailable", "operations": [], "fields": [],
                 "permission": "none", "capability": "none", "budget": {}, "fixture_count": 0,
                 "failed_fixtures": 0, "evidence_ids": []}
@@ -352,6 +366,8 @@ def public(row, *, adverse=False):
         data["lookup"] = dict(row.manifest["lookup"])
     if "recovery" in row.manifest:
         data["recovery"] = {key: row.manifest["recovery"][key] for key in ("control", "busy")}
+    if "ordering" in row.manifest:
+        data["ordering"] = {k: v for k, v in row.manifest["ordering"].items() if k != "structure"}
     if adverse:
         data["unavailable_reason"] = "negative_source_feedback"
     return {**data, "compatible": not adverse, **{k: row.manifest[k] for k in (
@@ -367,6 +383,17 @@ def presented(session, owner, rows):
         MemoryEntry.owner == owner, MemoryEntry.id.in_([row.episode_id for row in rows]),
         MemoryEntry.usefulness < 0)))
     items = [public(row, adverse=row.episode_id in rejected) for row in rows]
+    strategies = [item for item in items if item["compatible"] and "ordering" in item]
+    if strategies:
+        from . import ordering
+
+        p = policy(session, owner)
+        current = dict(session.execute(select(Job.id, Job.snapshot["experience_scope"]).where(
+            Job.owner == owner, Job.id.in_([item["source_job_id"] for item in strategies]))).all())
+        for item in strategies:
+            if (not ordering.enabled(settings()) or not p.enabled
+                    or current.get(item["source_job_id"]) != ["record", ordering.ENGINE, p.revision]):
+                item.update(compatible=False, unavailable_reason="changed_reading_policy")
     checks = [(item, row.website_id, row.manifest["peer_key"]) for item, row in zip(items, rows)
               if item["compatible"] and "recovery" in item]
     if checks:
@@ -406,12 +433,16 @@ def review(session, owner, identifier, decision):
         expected = "candidate" if decision.action == "approve" else "superseded"
         if row.state != expected or (expected == "superseded" and not row.reviewed_at):
             raise HTTPException(409, "Invalid approval or rollback target")
+        if row.last_action == "adverse_replay":
+            raise HTTPException(409, "A later comparison suspended this strategy")
         if not _compatible(row):
             raise ValueError("Skill version or evaluation changed")
         if "mapping" in row.manifest and not decision.acknowledge_mapping:
             raise HTTPException(409, "Read-only mapping requires explicit acknowledgement")
         if "lookup" in row.manifest and not decision.acknowledge_lookup:
             raise HTTPException(409, "Read-only field selection requires explicit acknowledgement")
+        if "ordering" in row.manifest and not decision.acknowledge_ordering:
+            raise HTTPException(409, "A change to reading order requires explicit acknowledgement")
         if "recovery" in row.manifest and not decision.acknowledge_recovery:
             raise HTTPException(409, "Passive render recovery requires explicit acknowledgement")
         _revalidate(session, row)
@@ -443,4 +474,5 @@ def quarantine_restored(session):
     """An old backup cannot prove that an approval is still current."""
     session.execute(update(SkillRevision).where(SkillRevision.state.in_(["active", "superseded"]))
                     .values(state="candidate", revision=SkillRevision.revision + 1,
-                            last_action="restore", reviewed_at=None))
+                            last_action=case((SkillRevision.last_action == "adverse_replay", "adverse_replay"),
+                                             else_="restore"), reviewed_at=None))

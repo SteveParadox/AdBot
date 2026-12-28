@@ -91,6 +91,7 @@ type Config = {
   adaptive_intelligence?: boolean;
   adaptive_advice?: boolean;
   adaptive_learning?: boolean;
+  adaptive_experience?: boolean;
   provider: string;
   model: string;
   fallback_provider: string;
@@ -128,11 +129,14 @@ const finished = (status: string) =>
 
 // Preview and submission must discard every incompatible option, including
 // values the user entered before switching to the read-only path.
-export function inventoryOptions(revisionOf: string | null, advice = false, learning = false) {
+type Experience = "record" | "consult" | "";
+export function inventoryOptions(revisionOf: string | null, advice = false, learning = false, intent: Experience = "") {
+  const experience = learning && !advice && intent;
   return {
     adaptive: true, ...(learning && {adaptive_learning: true}), ...(advice && {adaptive_advice: true}), ...(revisionOf && {revision_of: revisionOf}),
     dataset_id: null, dataset_query: null, output_format: "answer",
-    memory_enabled: false, visual_reasoning: false, session_persistence: false,
+    ...(experience && {adaptive_experience: experience}),
+    memory_enabled: Boolean(experience), visual_reasoning: false, session_persistence: false,
     allow_form_input: false, allow_search_input: false, approved_post_search: [], allow_downloads: false,
   };
 }
@@ -253,6 +257,7 @@ export default function AgentPanel({
   const [adaptive, setAdaptive] = useState(false);
   const [advice, setAdvice] = useState(false);
   const [learning, setLearning] = useState(false);
+  const [experience, setExperience] = useState<Experience>("");
   const [revisionOf, setRevisionOf] = useState<string | null>(null);
   const objectiveField = useRef<HTMLTextAreaElement>(null);
   const formRevision = useRef(0);
@@ -281,7 +286,7 @@ export default function AgentPanel({
     max_steps: Math.min(maxSteps, config.data?.max_steps ?? 500),
     ...(tokenLimit && {max_tokens: Number(tokenLimit)}),
     ...(adaptive ? inventoryOptions(revisionOf, advice && config.data?.adaptive_advice === true,
-      learning && config.data?.adaptive_learning === true) : {
+      learning && config.data?.adaptive_learning === true, config.data?.adaptive_experience ? experience : "") : {
       memory_enabled: memory && Boolean(config.data?.memory_enabled),
       visual_reasoning: vision && Boolean(config.data?.visual_reasoning),
       session_persistence: persist && Boolean(config.data?.session_persistence),
@@ -324,7 +329,7 @@ export default function AgentPanel({
       invalidatePreview();
       setRevisionOf(task.id);
       setAdaptive(true);
-      setAdvice(false); setLearning(false);
+      setAdvice(false); setLearning(false); setExperience("");
       setWebsite(task.website_id);
       setAuthorized(false);
       setFormInput(false);
@@ -377,7 +382,7 @@ export default function AgentPanel({
       submission.current = null;
       if (attempt.revision === formRevision.current) {
         invalidatePreview();
-        setAdvice(false); setLearning(false);
+        setAdvice(false); setLearning(false); setExperience("");
         setAuthorized(false);
         setPostSearchVerified(false);
       }
@@ -456,7 +461,7 @@ export default function AgentPanel({
           {(adaptiveAvailable || adaptive) && <label className="check">
             <input type="checkbox" checked={adaptive} onChange={event => {
               setAdaptive(event.target.checked);
-              setAdvice(false); setLearning(false);
+              setAdvice(false); setLearning(false); setExperience("");
               setRevisionOf(null);
               setAuthorized(false);
               setFormInput(false);
@@ -466,14 +471,31 @@ export default function AgentPanel({
           </label>}
           {adaptive && <>
             <p className="hint">This mode returns a cited answer from a saved target. Forms, site search,
-              downloads, dataset writes, visual reasoning, saved sessions and reusable memory are off.</p>
+              downloads, dataset writes, visual reasoning, saved sessions and general memory recall are off.</p>
             {config.data?.adaptive_learning && !unavailable && <label className="check">
-              <input type="checkbox" checked={learning} onChange={event => setLearning(event.target.checked)}/>
-              Prioritize reads using measurements verified in this task. Experimental for large inventories
-              with numeric filters. Sampling uses your page budget and can miss useful records.
+              <input type="checkbox" checked={learning} onChange={event => {
+                setLearning(event.target.checked); setExperience("");
+              }}/>
+              Prioritize reads using measurements verified in this task. Sampling for large inventories
+              with numeric filters uses your page budget and can miss useful records.
             </label>}
+            {config.data?.adaptive_experience && !unavailable && learning && !advice && <>
+              <label>Reviewed reading strategies
+                <select value={experience} onChange={event => setExperience(event.target.value as Experience)}>
+                  <option value="">Off for this task</option>
+                  <option value="record">Save this task’s comparison for review</option>
+                  <option value="consult">Try a reviewed strategy from this site</option>
+                </select>
+              </label>
+              <p className="hint">For 12–32 linked records with numeric filters. Saving keeps counts and
+                a reference to a verified complete inventory for up to seven days. Review candidates in Skills.
+                Trying a strategy can change up to three choices for a quantity request. It saves no examples.
+                A poor suggestion can cost a page. Every answer needs new evidence.</p>
+            </>}
             {config.data?.adaptive_advice && !unavailable && <label className="check">
-              <input type="checkbox" checked={advice} onChange={event => setAdvice(event.target.checked)}/>
+              <input type="checkbox" checked={advice} onChange={event => {
+                setAdvice(event.target.checked); setExperience("");
+              }}/>
               Allow the local model to see the request and observed descriptions to prioritize
               detail reads when capacity is limited. Every result still needs evidence.
             </label>}
@@ -483,7 +505,7 @@ export default function AgentPanel({
               <Button variant="outline" onClick={() => {
                 invalidatePreview();
                 setRevisionOf(null);
-                setAdvice(false); setLearning(false);
+                setAdvice(false); setLearning(false); setExperience("");
               }}>Start a separate objective</Button>
             </div>}
             {unavailable && <p role="status" className="hint">{!adaptiveAvailable
@@ -507,7 +529,7 @@ export default function AgentPanel({
               <select
                 value={website}
                 disabled={!!revisionOf}
-                onChange={(e) => { setWebsite(e.target.value); setDataset(""); setAdvice(false); setLearning(false); setAuthorized(false); setPostSearchVerified(false); }}
+                onChange={(e) => { setWebsite(e.target.value); setDataset(""); setAdvice(false); setLearning(false); setExperience(""); setAuthorized(false); setPostSearchVerified(false); }}
               >
                 <option value="">{adaptive ? "Choose a saved target" : "Register a new URL"}</option>
                 {sites.map((s) => (
@@ -992,7 +1014,11 @@ function AgentDetail({
           ))}
           <details>
             <summary>Session memory</summary>
-            <p>Memory reuse {t.options.memory_enabled == null ? "unknown" : t.options.memory_enabled ? "enabled for this task" : "off"}.</p>
+            {t.options.adaptive_experience === "record" && <p>This task requested an ordering comparison.
+              Only a verified source can produce an episode or a review proposal.</p>}
+            {t.options.adaptive_experience === "consult" && <p>Reviewed reading strategies enabled for this task.
+              The task checks all facts against current evidence.</p>}
+            <p>General memory reuse {t.options.memory_enabled == null ? "unknown" : t.options.memory_enabled ? "enabled for this task" : "off"}.</p>
             {t.planning?.strategy && <p>{units(t.planning.strategy.history_items, "historical hint")} at the last decision.
               Historical hints require fresh evidence.</p>}
             <p>Open Memory to inspect retained information, rate usefulness or remove a record.</p>

@@ -93,6 +93,8 @@ _SCALE = {
     "mg": ("mass", "0.001"),
     "mm": ("length", 1),
     "cm": ("length", 10),
+    "in": ("length", "25.4"),
+    "ft": ("length", "304.8"),
     "m": ("length", 1000),
     "km": ("length", 1_000_000),
     "ms": ("duration", 1),
@@ -109,6 +111,16 @@ _SCALE = {
     "mL": ("volume", 1),
     "L": ("volume", 1000),
 }
+
+
+def measurement_key(node, bound):
+    """Normalize the grammatical edges of an exact key. Keep interior connectives."""
+    terms = node.text[: bound.start - node.start].casefold().split()
+    if terms and terms[0] in {"a", "an", "the"}:
+        terms = terms[1:]
+    if terms and terms[-1] in {"of", "is", "are"}:
+        terms = terms[:-1]
+    return " ".join(terms)
 
 
 def cardinal(word):
@@ -179,6 +191,10 @@ def bounds(text: str, offset=0) -> tuple[Bound, ...]:
         sign = _BEFORE.search(prefix)
         suffix = _AFTER.match(text, match.end())
         unit = suffix[1] if suffix and suffix[1].casefold() not in _STOP else ""
+        # Only a terminal symbol can be distinguished from a following
+        # time, place or denominator here. Never guess from the field name.
+        if suffix and suffix[1] == "in" and raw[:1].isdigit() and text[suffix.end():].strip() in {"", "."}:
+            unit = "in"
         if sign and sign[1].casefold() not in _OPERATORS:
             raise ValueError("Unrecognized bound")
         comp = _OPERATORS[sign[1].casefold()] if sign else "eq"

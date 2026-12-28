@@ -12,7 +12,7 @@ from ...concurrency import database_call
 from ...config import settings
 from ...db import MemoryEmbedding, MemoryEntry, MemoryPolicy, Session, transaction
 from ...outbound import model_clients
-from .service import Scope, agent_recall_allowed, attach_embedding, best_effort, context, guard, policy, safe, vector_values
+from .service import Scope, agent_recall_allowed, attach_embedding, best_effort, context, guard, ordinary_context, policy, safe, vector_values
 
 
 def provider():
@@ -70,7 +70,7 @@ def pending():
     with Session() as session:
         import time
         q = select(MemoryEntry).join(MemoryPolicy, MemoryPolicy.owner == MemoryEntry.owner).where(
-            MemoryPolicy.enabled.is_(True), MemoryEntry.state.in_(["active", "disputed"]), MemoryEntry.expires_at > time.time(),
+            ordinary_context(), MemoryPolicy.enabled.is_(True), MemoryEntry.state.in_(["active", "disputed"]), MemoryEntry.expires_at > time.time(),
             ~exists().where(MemoryEmbedding.memory_id == MemoryEntry.id, MemoryEmbedding.model == space(),
                             MemoryEmbedding.revision == MemoryEntry.revision))
         return [(Scope(r.owner, r.namespace, r.task_id, r.agent_id), r.id, r.revision, r.content)

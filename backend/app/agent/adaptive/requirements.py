@@ -477,6 +477,14 @@ class Compiler:
         i = prefix(words)
         if i:
             self.add(words[:i], "intent", "request")
+        # A projection of record identities precedes the quantifier.
+        # Keep the literal field and quantifier in distinct source spans.
+        if (
+            i and len(words) >= i + 4 and words[i].value in {"name", "names"} and words[i+1].value == "of"
+            and (words[i+2].value in UNIVERSAL | {"exactly"} or cardinal(words[i+2].value) is not None)
+        ):
+            self.add(words[i:i+1], "fields", "field")
+            i += 2
         body = self.count(words[i:])
         body = omit(body, {"the"})
         if not body:

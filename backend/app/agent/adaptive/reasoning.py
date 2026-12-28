@@ -9,7 +9,7 @@ from .language import DETERMINER, tokenize
 from .logic import Status
 from .nominals import nominal_form
 
-REVISION = "reading-1"
+REVISION = "reading-13"
 
 
 @dataclass(frozen=True, slots=True)

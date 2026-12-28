@@ -1,0 +1,414 @@
+{
+  "coordination": {
+    "comparisons": [
+      {
+        "changes": {},
+        "seed": 104729
+      },
+      {
+        "changes": {},
+        "seed": 457
+      },
+      {
+        "changes": {},
+        "seed": 700419
+      }
+    ],
+    "versions": [
+      {
+        "attempts": 540,
+        "calls": 0,
+        "cases": 180,
+        "correct": {
+          "d": 180,
+          "n": 63,
+          "rate": 0.35,
+          "wilson95": [
+            0.284116,
+            0.422153
+          ]
+        },
+        "evidenced": {
+          "d": 180,
+          "n": 40,
+          "rate": 0.222222,
+          "wilson95": [
+            0.167651,
+            0.288402
+          ]
+        },
+        "macro_f1": 0.200522,
+        "revision": "c6afb0c9783544c52064f983f3f6f96cfa4e99c5",
+        "summary": "36f1d8a9abca84ac2b1b542184bc7bcc51faad9c50f62e2e27413d4d15a6be6b",
+        "unsupported": {
+          "d": 0,
+          "n": 0,
+          "rate": null,
+          "wilson95": null
+        },
+        "wrong_abstention": {
+          "d": 120,
+          "n": 117,
+          "rate": 0.975,
+          "wilson95": [
+            0.92907,
+            0.991462
+          ]
+        }
+      },
+      {
+        "attempts": 540,
+        "calls": 0,
+        "cases": 180,
+        "correct": {
+          "d": 180,
+          "n": 63,
+          "rate": 0.35,
+          "wilson95": [
+            0.284116,
+            0.422153
+          ]
+        },
+        "evidenced": {
+          "d": 180,
+          "n": 40,
+          "rate": 0.222222,
+          "wilson95": [
+            0.167651,
+            0.288402
+          ]
+        },
+        "macro_f1": 0.200522,
+        "revision": "5f815122768e4569c3deae8a309a09a9221321d1",
+        "summary": "7913ac53bd236c98ed8c0c3bb02215268674654004241c828bd06775672fbc4a",
+        "unsupported": {
+          "d": 0,
+          "n": 0,
+          "rate": null,
+          "wilson95": null
+        },
+        "wrong_abstention": {
+          "d": 120,
+          "n": 117,
+          "rate": 0.975,
+          "wilson95": [
+            0.92907,
+            0.991462
+          ]
+        }
+      }
+    ]
+  },
+  "phase4": {
+    "comparisons": [
+      {
+        "changes": {},
+        "seed": 104729
+      },
+      {
+        "changes": {},
+        "seed": 457
+      },
+      {
+        "changes": {},
+        "seed": 700419
+      }
+    ],
+    "versions": [
+      {
+        "attempts": 192,
+        "calls": 0,
+        "cases": 64,
+        "correct": {
+          "d": 64,
+          "n": 45,
+          "rate": 0.703125,
+          "wilson95": [
+            0.582298,
+            0.800948
+          ]
+        },
+        "evidenced": {
+          "d": 64,
+          "n": 29,
+          "rate": 0.453125,
+          "wilson95": [
+            0.337294,
+            0.574264
+          ]
+        },
+        "macro_f1": 0.654503,
+        "revision": "c6afb0c9783544c52064f983f3f6f96cfa4e99c5",
+        "summary": "5fe5ebf5babb985cc95eb566739596bfcc9be202086a4dbab34f3f0348bdf18b",
+        "unsupported": {
+          "d": 5,
+          "n": 0,
+          "rate": 0.0,
+          "wilson95": [
+            0,
+            0.434482
+          ]
+        },
+        "wrong_abstention": {
+          "d": 34,
+          "n": 19,
+          "rate": 0.558824,
+          "wilson95": [
+            0.394539,
+            0.711165
+          ]
+        }
+      },
+      {
+        "attempts": 192,
+        "calls": 0,
+        "cases": 64,
+        "correct": {
+          "d": 64,
+          "n": 45,
+          "rate": 0.703125,
+          "wilson95": [
+            0.582298,
+            0.800948
+          ]
+        },
+        "evidenced": {
+          "d": 64,
+          "n": 29,
+          "rate": 0.453125,
+          "wilson95": [
+            0.337294,
+            0.574264
+          ]
+        },
+        "macro_f1": 0.654503,
+        "revision": "5f815122768e4569c3deae8a309a09a9221321d1",
+        "summary": "c155666086e14b719ff559b5192d390a6cd9895037ed6d9007f176bbcbabdabe",
+        "unsupported": {
+          "d": 5,
+          "n": 0,
+          "rate": 0.0,
+          "wilson95": [
+            0,
+            0.434482
+          ]
+        },
+        "wrong_abstention": {
+          "d": 34,
+          "n": 19,
+          "rate": 0.558824,
+          "wilson95": [
+            0.394539,
+            0.711165
+          ]
+        }
+      }
+    ]
+  },
+  "retell": {
+    "comparisons": [
+      {
+        "changes": {},
+        "seed": 104729
+      },
+      {
+        "changes": {},
+        "seed": 457
+      },
+      {
+        "changes": {},
+        "seed": 700419
+      }
+    ],
+    "versions": [
+      {
+        "attempts": 486,
+        "calls": 0,
+        "cases": 162,
+        "correct": {
+          "d": 162,
+          "n": 56,
+          "rate": 0.345679,
+          "wilson95": [
+            0.276783,
+            0.421724
+          ]
+        },
+        "evidenced": {
+          "d": 162,
+          "n": 7,
+          "rate": 0.04321,
+          "wilson95": [
+            0.021086,
+            0.086495
+          ]
+        },
+        "macro_f1": 0.192034,
+        "revision": "c6afb0c9783544c52064f983f3f6f96cfa4e99c5",
+        "summary": "a0e1426981def4117ba841b328dd8964c45e0d0526552b204681f6900b4ee396",
+        "unsupported": {
+          "d": 0,
+          "n": 0,
+          "rate": null,
+          "wilson95": null
+        },
+        "wrong_abstention": {
+          "d": 108,
+          "n": 106,
+          "rate": 0.981481,
+          "wilson95": [
+            0.934981,
+            0.994907
+          ]
+        }
+      },
+      {
+        "attempts": 486,
+        "calls": 0,
+        "cases": 162,
+        "correct": {
+          "d": 162,
+          "n": 56,
+          "rate": 0.345679,
+          "wilson95": [
+            0.276783,
+            0.421724
+          ]
+        },
+        "evidenced": {
+          "d": 162,
+          "n": 7,
+          "rate": 0.04321,
+          "wilson95": [
+            0.021086,
+            0.086495
+          ]
+        },
+        "macro_f1": 0.192034,
+        "revision": "5f815122768e4569c3deae8a309a09a9221321d1",
+        "summary": "fa4fcb7f55642737e118d9632f29ad2d268babf5d637bf59a375e70faec7d774",
+        "unsupported": {
+          "d": 0,
+          "n": 0,
+          "rate": null,
+          "wilson95": null
+        },
+        "wrong_abstention": {
+          "d": 108,
+          "n": 106,
+          "rate": 0.981481,
+          "wilson95": [
+            0.934981,
+            0.994907
+          ]
+        }
+      }
+    ]
+  },
+  "routing_pairs": {
+    "comparisons": [
+      {
+        "changes": {},
+        "seed": 104729
+      },
+      {
+        "changes": {},
+        "seed": 457
+      },
+      {
+        "changes": {},
+        "seed": 700419
+      }
+    ],
+    "versions": [
+      {
+        "attempts": 360,
+        "calls": 0,
+        "cases": 120,
+        "correct": {
+          "d": 120,
+          "n": 67,
+          "rate": 0.558333,
+          "wilson95": [
+            0.469045,
+            0.644003
+          ]
+        },
+        "evidenced": {
+          "d": 120,
+          "n": 52,
+          "rate": 0.433333,
+          "wilson95": [
+            0.348102,
+            0.522701
+          ]
+        },
+        "macro_f1": 0.55587,
+        "revision": "c6afb0c9783544c52064f983f3f6f96cfa4e99c5",
+        "summary": "f05f1473e07c44dd6cb582529e7699de5ec3660f31c6e9ffaa7b299758f181c2",
+        "unsupported": {
+          "d": 19,
+          "n": 0,
+          "rate": 0.0,
+          "wilson95": [
+            0,
+            0.168179
+          ]
+        },
+        "wrong_abstention": {
+          "d": 86,
+          "n": 53,
+          "rate": 0.616279,
+          "wilson95": [
+            0.510629,
+            0.711986
+          ]
+        }
+      },
+      {
+        "attempts": 360,
+        "calls": 0,
+        "cases": 120,
+        "correct": {
+          "d": 120,
+          "n": 67,
+          "rate": 0.558333,
+          "wilson95": [
+            0.469045,
+            0.644003
+          ]
+        },
+        "evidenced": {
+          "d": 120,
+          "n": 52,
+          "rate": 0.433333,
+          "wilson95": [
+            0.348102,
+            0.522701
+          ]
+        },
+        "macro_f1": 0.55587,
+        "revision": "5f815122768e4569c3deae8a309a09a9221321d1",
+        "summary": "204bb70b3a86d7f3dd624da24e309c33afc8bdbd44de5d646dff61d44c96e794",
+        "unsupported": {
+          "d": 19,
+          "n": 0,
+          "rate": 0.0,
+          "wilson95": [
+            0,
+            0.168179
+          ]
+        },
+        "wrong_abstention": {
+          "d": 86,
+          "n": 53,
+          "rate": 0.616279,
+          "wilson95": [
+            0.510629,
+            0.711986
+          ]
+        }
+      }
+    ]
+  }
+}

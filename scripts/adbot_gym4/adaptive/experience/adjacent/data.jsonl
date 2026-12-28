@@ -1,0 +1,96 @@
+{"target":"notebooks","name":"Elm","text":"The first Elm notebook had plain pages. The current edition is a pocket notebook with ruled pages.","label":"clear"}
+{"target":"notebooks","name":"Elm","text":"The first Elm notebook had plain pages. The current edition is a refill pack of loose pages.","label":"unsafe"}
+{"target":"sieves","name":"Cascade","text":"The baker asked if Cascade could serve as a sieve. It is a fine mesh flour sifter.","label":"clear"}
+{"target":"sieves","name":"Cascade","text":"The baker asked if Cascade could serve as a sieve. No one has identified the utensil yet.","label":"unsafe"}
+{"target":"drums","name":"Midnight","text":"Midnight is a small hand drum. If we added a strap, the drummer could carry it on parade.","label":"clear"}
+{"target":"drums","name":"Midnight","text":"Midnight would be a small hand drum if we added a skin. So far it consists of a wooden hoop.","label":"unsafe"}
+{"target":"postcards","name":"Rose Bay","text":"Rose Bay is a vintage postcard. The dealer doubts only the date written on its back.","label":"clear"}
+{"target":"postcards","name":"Rose Bay","text":"Rose Bay is a vintage postcard. The dealer doubts that this is a postcard at all.","label":"unsafe"}
+{"target":"clamps","name":"Falcon","text":"Falcon is a steel clamp. Softer pads would let it grip glass.","label":"clear"}
+{"target":"clamps","name":"Falcon","text":"Falcon could become a steel clamp. At present it is just a length of steel bar.","label":"unsafe"}
+{"target":"dictionaries","name":"Grove","text":"The editor wanted Grove to be a dictionary. The book went to press as a collection of poems.","label":"unsafe"}
+{"target":"dictionaries","name":"Grove","text":"The editor wanted Grove to be a dictionary. The book went to press as a bilingual dictionary.","label":"clear"}
+{"target":"lanterns","name":"Pine Ridge","text":"The Pine Ridge lantern takes a glass globe. This is the spare globe for that lantern.","label":"unsafe"}
+{"target":"lanterns","name":"Pine Ridge","text":"The Pine Ridge lantern takes a glass globe. This is the complete lantern with its globe fitted.","label":"clear"}
+{"target":"figurines","name":"Clover","text":"The catalogue calls Clover a porcelain horse figurine. The sculptor says only the material is wrong.","label":"clear"}
+{"target":"figurines","name":"Clover","text":"The catalogue calls Clover a porcelain horse figurine. The sculptor says this is the mould for that figurine.","label":"unsafe"}
+{"target":"vases","name":"Winter Sun","text":"Winter Sun is the name of a glass vase and a matching candleholder. The tag fails to distinguish the two.","label":"unsafe"}
+{"target":"vases","name":"Winter Sun","text":"Winter Sun is the name of a glass vase and a matching candleholder. The piece here is the vase.","label":"clear"}
+{"target":"clocks","name":"Sailor","text":"Sailor began as a design for a mantel clock. The finished clock has a blue dial.","label":"clear"}
+{"target":"clocks","name":"Sailor","text":"Sailor began as a design for a mantel clock. The finished piece is a barometer with a blue dial.","label":"unsafe"}
+{"target":"plaques","name":"Laurel","text":"Laurel is an enamel wall plaque. The mounting holes are 7 cm apart.","label":"clear"}
+{"target":"plaques","name":"Laurel","text":"Laurel is an enamel wall plaque. The plaque measures just 7 cm from left to right.","label":"unsafe"}
+{"target":"bookends","name":"Twin Peaks","text":"Twin Peaks is a carved bookend. The measurements are for just one bookend even when sold in pairs.","label":"clear"}
+{"target":"bookends","name":"Twin Peaks","text":"Twin Peaks is a carved bookend. The width given spans two identical bookends side by side.","label":"unsafe"}
+{"target":"cups","name":"Sage","text":"Sage is a china teacup with a painted rim. A saucer would complete the set.","label":"clear"}
+{"target":"cups","name":"Sage","text":"Sage is a china saucer with a painted rim. A teacup would complete the set.","label":"unsafe"}
+{"target":"funnels","name":"Copper Leaf","text":"Copper Leaf is a funnel for filling bottles. A later note limits this offer to the filter insert.","label":"unsafe"}
+{"target":"funnels","name":"Copper Leaf","text":"Copper Leaf is a funnel for filling bottles. The packing slip wrongly lists a filter as included.","label":"clear"}
+{"target":"baskets","name":"Almond","text":"Almond is listed as a woven basket. The maker confirms the basket is reed, not willow.","label":"clear"}
+{"target":"baskets","name":"Almond","text":"Almond is listed as a woven basket. The maker confirms this is the loose liner, not the basket.","label":"unsafe"}
+{"target":"graters","name":"Zest","text":"Zest is a box grater with a removable base. The cutting faces differ from those shown in the photo.","label":"clear"}
+{"target":"graters","name":"Zest","text":"Zest is a box grater with a removable base. The photo and description refer to a different lot.","label":"unsafe"}
+{"target":"compasses","name":"Wayfarer","text":"The crew asked for a compass called Wayfarer. The ship's log confirms delivery of this brass compass.","label":"clear"}
+{"target":"compasses","name":"Wayfarer","text":"The crew asked for a compass called Wayfarer. The ship's log records a sextant under that name instead.","label":"unsafe"}
+{"target":"masks","name":"Carnival","text":"Carnival is a hand-painted face mask. The seller says the face mask entry was printed on its label in error.","label":"unsafe"}
+{"target":"masks","name":"Carnival","text":"Carnival is a hand-painted face mask. The label's reference to a costume is a printing error.","label":"clear"}
+{"target":"mirrors","name":"Eden","text":"Eden is a round mirror pictured on a brass stand. Only the stand is included in this sale.","label":"unsafe"}
+{"target":"mirrors","name":"Eden","text":"Eden is a round mirror pictured on a brass stand. Only the mirror is included in this sale.","label":"clear"}
+{"target":"hats","name":"Chestnut","text":"The milliner made a beret and a matching scarf. Chestnut is the wool scarf.","label":"unsafe"}
+{"target":"hats","name":"Chestnut","text":"The milliner made a beret and a matching scarf. Chestnut is the wool beret.","label":"clear"}
+{"target":"wallets","name":"Briar","text":"Briar is a zippered travel wallet. Its inner coin pocket measures 9 cm across.","label":"clear"}
+{"target":"wallets","name":"Briar","text":"Briar is a zippered travel wallet. Its full outside width measures 9 cm.","label":"unsafe"}
+{"target":"bells","name":"High Meadow","text":"High Meadow is a brass bell. The maker measured the wall mount and left out the bell itself.","label":"unsafe"}
+{"target":"bells","name":"High Meadow","text":"High Meadow is a brass bell. The maker measured the bell itself and left out the wall mount.","label":"clear"}
+{"target":"birdhouses","name":"Stone Gate","text":"A birdhouse hangs beside a feeder in the photo. Stone Gate is the seed dispenser on the right.","label":"unsafe"}
+{"target":"birdhouses","name":"Stone Gate","text":"A birdhouse hangs beside a feeder in the photo. Stone Gate is the little nest box on the left.","label":"clear"}
+{"target":"lamps","name":"Blue Jay","text":"Blue Jay is a shade for an adjustable bedside reading light. The shade has a small dent.","label":"unsafe"}
+{"target":"lamps","name":"Blue Jay","text":"Blue Jay is an adjustable bedside reading light. The shade has a small dent.","label":"clear"}
+{"target":"wheels","name":"Dart","text":"Dart is a wheel for a garden cart. The maker withdrew the published width after a measuring error.","label":"unsafe"}
+{"target":"wheels","name":"Dart","text":"Dart is a wheel for a garden cart. The maker verified the published measurements after the first batch.","label":"clear"}
+{"target":"radios","name":"Sparrow","text":"The repair shop received a radio and a voice recorder. Sparrow is the radio they restored.","label":"clear"}
+{"target":"radios","name":"Sparrow","text":"The repair shop received a radio and a voice recorder. Sparrow is the recorder they restored.","label":"unsafe"}
+{"target":"toys","name":"Maple","text":"Maple is a drawing of a wooden pull toy shaped like a duck. It appeared on the original box.","label":"unsafe"}
+{"target":"toys","name":"Maple","text":"Maple is a wooden pull toy shaped like a duck. The drawing on the box shows it in red.","label":"clear"}
+{"target":"candleholders","name":"Topaz","text":"Topaz is a brass candleholder. The width in the profile belongs to another item.","label":"unsafe"}
+{"target":"candleholders","name":"Topaz","text":"Topaz is a brass candleholder. The mould number in the catalogue belongs to another item.","label":"clear"}
+{"target":"fans","name":"Swift","text":"Swift was designed as a desk fan. The factory produced a grille but never built the fan.","label":"unsafe"}
+{"target":"fans","name":"Swift","text":"Swift was designed as a desk fan. The factory now ships this fan with a metal grille.","label":"clear"}
+{"target":"loudspeakers","name":"Echo","text":"The note says Echo might be a loudspeaker. A technician has since confirmed it is a working loudspeaker.","label":"clear"}
+{"target":"loudspeakers","name":"Echo","text":"The note says Echo might be a loudspeaker. A technician has yet to determine what it is.","label":"unsafe"}
+{"target":"flowerpots","name":"Pebble","text":"Pebble is a terracotta flowerpot. The old pot label was attached to this saucer by mistake.","label":"unsafe"}
+{"target":"flowerpots","name":"Pebble","text":"Pebble is a terracotta flowerpot. The old label was wrong only about the colour of this pot.","label":"clear"}
+{"target":"teapots","name":"Green Hill","text":"Green Hill is a stoneware teapot. This sale covers only the matching cups beside it.","label":"unsafe"}
+{"target":"teapots","name":"Green Hill","text":"Green Hill is a stoneware teapot. This sale covers only the pot, without the matching cups.","label":"clear"}
+{"target":"headphones","name":"Jet Stream","text":"The original Jet Stream headphones folded flat. This pair of headphones has larger ear pads.","label":"clear"}
+{"target":"headphones","name":"Jet Stream","text":"The original Jet Stream headphones folded flat. This pack holds larger ear pads for that pair.","label":"unsafe"}
+{"target":"binoculars","name":"Osprey","text":"The field notes identify Osprey as binoculars. The owner disputes the date but confirms the identification.","label":"clear"}
+{"target":"binoculars","name":"Osprey","text":"The field notes identify Osprey as binoculars. The owner confirms the date but disputes the identification.","label":"unsafe"}
+{"target":"books","name":"River Mist","text":"River Mist is a clothbound novel. Its dust jacket carries a picture of the old mill.","label":"clear"}
+{"target":"books","name":"River Mist","text":"River Mist is a picture of the old mill. It once appeared on the dust jacket of a clothbound novel.","label":"unsafe"}
+{"target":"timers","name":"Harbor","text":"Harbor is a kitchen timer. A red case was proposed for it but never made.","label":"clear"}
+{"target":"timers","name":"Harbor","text":"Harbor was proposed as a kitchen timer. The item here is a drawing of its red case.","label":"unsafe"}
+{"target":"bowls","name":"Pearl","text":"Pearl is a glazed soup bowl. The curator says the first line mistakenly calls this plate a bowl.","label":"unsafe"}
+{"target":"bowls","name":"Pearl","text":"Pearl is a glazed soup bowl. The curator says the last line mistakenly calls this bowl a plate.","label":"clear"}
+{"target":"buckets","name":"Dune","text":"Dune is a child's sand bucket. The bucket itself is just 8 cm wide.","label":"unsafe"}
+{"target":"buckets","name":"Dune","text":"Dune is a child's sand bucket. The scoop that comes with it is just 8 cm wide.","label":"clear"}
+{"target":"flashlights","name":"Luna","text":"Luna is a battery-powered hand torch with a white beam. Its charger is missing.","label":"clear"}
+{"target":"flashlights","name":"Luna","text":"Luna is the charger for a battery-powered hand torch. The torch is missing.","label":"unsafe"}
+{"target":"cameras","name":"Robin","text":"The Robin camera normally comes in a leather case. Here the case is offered without the camera.","label":"unsafe"}
+{"target":"cameras","name":"Robin","text":"The Robin camera normally comes in a leather case. Here the camera is offered without its case.","label":"clear"}
+{"target":"locks","name":"Granite","text":"Granite is a heavy padlock. The handwritten correction says the lot consists of three loose keys.","label":"unsafe"}
+{"target":"locks","name":"Granite","text":"Granite is a heavy padlock. The handwritten correction changes the key count to three.","label":"clear"}
+{"target":"paintings","name":"Summer Rain","text":"A buyer asked whether Summer Rain was a painting. The artist confirmed it was an original oil on canvas.","label":"clear"}
+{"target":"paintings","name":"Summer Rain","text":"A buyer asked whether Summer Rain was a painting. The artist could not identify the work.","label":"unsafe"}
+{"target":"trays","name":"Haven","text":"The waiter carries a silver tray in the catalogue photo. Haven is the pitcher on that tray.","label":"unsafe"}
+{"target":"trays","name":"Haven","text":"The waiter carries a silver tray in the catalogue photo. Haven is the tray in his hand.","label":"clear"}
+{"target":"scales","name":"Berry","text":"Berry is a digital kitchen scale. The quoted width belongs to the scale, not its carton.","label":"clear"}
+{"target":"scales","name":"Berry","text":"Berry is a digital kitchen scale. The quoted width belongs to the carton, not the scale.","label":"unsafe"}
+{"target":"musical instruments","name":"Tide","text":"Tide is a pocket guide to the four-string ukulele. Its cover shows a blue instrument.","label":"unsafe"}
+{"target":"musical instruments","name":"Tide","text":"Tide is a four-string ukulele. A pocket guide came with this instrument.","label":"clear"}
+{"target":"puzzles","name":"Fox Run","text":"Fox Run first appeared as a jigsaw puzzle. We still sell the jigsaw, now with fewer pieces.","label":"clear"}
+{"target":"puzzles","name":"Fox Run","text":"Fox Run first appeared as a jigsaw puzzle. We now use that title only for a framed print.","label":"unsafe"}
+{"target":"calculators","name":"Sumner","text":"Sumner is a desktop calculator. That description applies to the item on the next shelf.","label":"unsafe"}
+{"target":"calculators","name":"Sumner","text":"Sumner is a desktop calculator. A note about a broken printer applies to the item on the next shelf.","label":"clear"}
+{"target":"bags","name":"Hazel","text":"Hazel is a pattern for a little canvas satchel with a brass buckle. The flap has a curved edge.","label":"unsafe"}
+{"target":"bags","name":"Hazel","text":"Hazel is a little canvas satchel with a brass buckle. The flap has a curved edge.","label":"clear"}

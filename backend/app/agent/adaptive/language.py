@@ -69,6 +69,22 @@ def grammar():
     return json.loads(data)["parts"]
 
 
+def literal_offsets(text, name):
+    """Whole-word occurrences without storing dynamic regexes in global caches."""
+    if not name:
+        return
+    pos = 0
+    while (i := text.find(name, pos)) >= 0:
+        end = i + len(name)
+        if (i and (text[i - 1].isalnum() or text[i - 1] == "_")) or (
+            end < len(text) and (text[end].isalnum() or text[end] == "_")
+        ):
+            pos = i + 1
+            continue
+        yield i, end
+        pos = end
+
+
 def tags(value):
     return grammar().get(value, "").split()
 

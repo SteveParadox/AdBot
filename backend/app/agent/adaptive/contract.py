@@ -53,6 +53,8 @@ def projection(definition, options, domains):
     evaluated = definition.serialize()
     limits = restriction((objective, *criteria)) or listing_request(definition)
     source = [definition.identity, list(domains), options.get("mode"), options.get("revision_of")]
+    if options.get("adaptive_experience"):
+        source.append({"prior_strategy": options.get("experience_scope")})
     if options.get("adaptive_learning"):
         source.append({"task_priority": options.get("learning_revision")})
     if options.get("adaptive_advice"):
@@ -94,6 +96,18 @@ def projection(definition, options, domains):
     }
 
 
+def _same_experience(options, snapshot):
+    if "adaptive_experience" not in options:
+        return "experience_scope" not in options and "experience_scope" not in snapshot
+    scope = snapshot.get("experience_scope")
+    return (
+        options.get("adaptive_learning") is True and isinstance(scope, list) and len(scope) == 3
+        and scope[0] in ("record", "consult") and scope[0] == options["adaptive_experience"]
+        and isinstance(scope[1], str) and type(scope[2]) is int and scope[2] >= 1
+        and fingerprint(scope) == fingerprint(options.get("experience_scope"))
+    )
+
+
 def validate_scope(memory, job, task):
     from dataclasses import asdict
     from ..routing import select_route
@@ -104,6 +118,7 @@ def validate_scope(memory, job, task):
         or options.get("adaptive") is not True
         or (options.get("adaptive_advice") is True) != ("advice_identity" in job.snapshot)
         or options.get("advice_identity") != job.snapshot.get("advice_identity")
+        or not _same_experience(options, job.snapshot)
         or (options.get("adaptive_learning") is True) != ("learning_revision" in job.snapshot)
         or options.get("learning_revision") != job.snapshot.get("learning_revision")
         or options.get("mode") != task.mode

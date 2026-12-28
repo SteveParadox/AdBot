@@ -49,6 +49,46 @@ def run():
     scope = l.Cohort(
         "isolated", "session", data["job"], fingerprint(goal), data["configuration"]
     )
+    if data["mode"] in {"source", "consult"}:
+        from dataclasses import replace
+        from app.agent.adaptive import transfer
+        from app.agent.adaptive.requirements import compile_request
+
+        start = time.perf_counter_ns()
+        try:
+            spec = compile_request(goal)
+        except ValueError:
+            # Admission failures belong in the denominator. The only
+            # allowed fallback is to leave the inventory in direct order.
+            spec = None
+        if spec is not None:
+            scope = replace(scope, evaluator=spec.identity)
+        shape = transfer.structure(spec) if spec is not None else None
+        pairs = section(data["charges"])
+        if data["mode"] == "source":
+            probes = []
+            useful = False
+            if shape:
+                comparison = transfer.compare(scope, spec, pairs, now=2)
+                k = comparison.anchors
+                mid = k + (len(pairs) - k) // 2
+                # Expose only permutations for the independent host to verify.
+                for block in (pairs[k:mid], pairs[mid:], pairs[k:]):
+                    pool = [c for c, _ in block]
+                    probes.append(transfer.rank(scope, spec, shape, pairs[:k], pool, now=2))
+                useful = comparison.useful
+            send([shape, useful, probes, time.perf_counter_ns() - start])
+            return
+        # Never read a source example, label, weight, entity or similarity here.
+        prior = data["reviewed"]
+        send([len(pairs), bool(shape and prior == shape), time.perf_counter_ns() - start])
+        for clock in (7, 9):
+            pool = receive()
+            t = time.perf_counter_ns()
+            order = transfer.rank(scope, spec, prior, pairs, cards(pool), now=clock) if shape else None
+            send([order, time.perf_counter_ns() - t])
+        return
+
     if data["mode"] == "acquire":
         seen = []
         start = time.perf_counter_ns()

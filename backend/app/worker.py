@@ -441,6 +441,14 @@ async def _execute(job_id, token, *, retire=False):
 
                         if binding := receipt_digest(job, task):
                             job.execution_state = {**job.execution_state, "report_receipt_digest": binding}
+                    if (kind == "agent" and job.status == "completed" and not withheld
+                            and getattr(runner, "evaluator", None) and task.options.get("adaptive_experience") == "record"
+                            and min(lease_until, limit, runner.deadline) - time.time() > 2):
+                        from .cognition.skills.ordering import capture
+                        from .cognition.memory.service import best_effort
+
+                        receipt = best_effort(capture, session, job, task)
+                        job.execution_state = {**job.execution_state, "comparison_record": receipt}
                     if (kind == "agent" and job.status == "failed" and not withheld
                             and authority.memory_enabled and settings().memory_enabled):
                         from .cognition.memory.experience import record_failed

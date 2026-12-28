@@ -367,11 +367,17 @@ def vector_values(values, dimensions):
     return json.dumps(values, separators=(",", ":"))
 
 
+def ordinary_context():
+    """Strategy comparisons are available only to the reviewed ordering path and owner."""
+    return MemoryEntry.properties["reading_comparison"].as_string().is_(None)
+
+
 def attach_embedding(session, scope, identifier, revision, model, values):
     if not settings().memory_enabled or not policy(session, scope.owner, lock=True).enabled:
         raise ValueError("Memory ingestion disabled")
     row = entry_for(session, scope, identifier)
-    if row.state not in {"active", "disputed"} or row.expires_at <= time.time():
+    if (row.state not in {"active", "disputed"} or row.expires_at <= time.time()
+            or "reading_comparison" in row.properties):
         raise ValueError("Memory no longer eligible")
     if row.revision != revision:
         raise HTTPException(409, "Memory changed during embedding")
@@ -395,7 +401,7 @@ def retrieve(session, scope, query, *, embedding=None, model=None, for_context=F
     now = time.time()
     where = eligible(scope, query, now)
     if for_context:
-        where = and_(where, MemoryEntry.state == "active")
+        where = and_(where, MemoryEntry.state == "active", ordinary_context())
     if query.category:
         where = and_(where, MemoryEntry.category == query.category)
     terms = Terms.parse(query.query)

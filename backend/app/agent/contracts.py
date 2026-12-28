@@ -170,6 +170,7 @@ class TaskInput(Strict):
     adaptive: bool = Field(False, strict=True, exclude_if=lambda enabled: not enabled)
     adaptive_advice: bool = Field(False, strict=True, exclude_if=lambda enabled: not enabled)
     adaptive_learning: bool = Field(False, strict=True, exclude_if=lambda enabled: not enabled)
+    adaptive_experience: Literal["record", "consult"] | None = Field(None, exclude_if=lambda v: v is None)
     revision_of: str | None = Field(None, min_length=1, max_length=36, exclude_if=lambda value: value is None)
     priority: int = Field(0, ge=-10, le=10)
     depends_on: str | None = Field(None, max_length=36)
@@ -191,6 +192,8 @@ class TaskInput(Strict):
 
     @model_validator(mode="after")
     def criteria(self):
+        if self.adaptive_experience and (not self.adaptive_learning or not self.memory_enabled):
+            raise ValueError("Experience requires task learning and permission to use memory")
         if self.adaptive_learning and not self.adaptive:
             raise ValueError("Task sampling requires an adaptive inventory")
         if self.adaptive_advice and not self.adaptive:

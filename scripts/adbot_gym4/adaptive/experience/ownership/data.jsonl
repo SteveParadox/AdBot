@@ -1,0 +1,96 @@
+{"target":"dustpans","name":"Merra Flin","text":"A short brush hangs on the left. The dustpan on the right is Merra Flin, the item for sale here.","label":"clear","group":"discourse-focus"}
+{"target":"printing blocks","name":"Corpi Reen","text":"Once a floorboard, Corpi Reen is now a printing block. Its raised pattern prints a fern.","label":"clear","group":"time-status"}
+{"target":"ceramic masks","name":"Tersin Oka","text":"A padded sleeve protects Tersin Oka, a ceramic mask with a bright blue glaze.","label":"clear","group":"accessory-role"}
+{"target":"pencil cases","name":"Cimra Jed","text":"We found a pencil case and a notebook in the drawer. The latter bears the name Cimra Jed.","label":"unsafe","group":"referent-resolution"}
+{"target":"ship's compasses","name":"Fulri Bex","text":"Fulri Bex, a ship's compass in a brass cradle, swivels freely as the hull rolls.","label":"clear","group":"uncommon-predicate"}
+{"target":"dive slates","name":"Hivro Peck","text":"Use this to mark a dive slate under water. Rub the lines away with a damp cloth.","label":"unsafe","group":"object-role"}
+{"target":"desk clocks","name":"Lumet Bex","text":"Lumet Bex is a desk clock according to a misprinted caption. The correction identifies it as a kitchen timer.","label":"unsafe","group":"direct-reference"}
+{"target":"travel irons","name":"Arpil Dune","text":"The packing list includes a travel iron, but this item isn't it.","label":"unsafe","group":"negation-scope"}
+{"target":"first aid kits","name":"Mibra Soe","text":"Here is the first aid kit that goes in the rescue boat. We call it Mibra Soe.","label":"clear","group":"referent-resolution"}
+{"target":"bicycle mirrors","name":"Esrin Pyl","text":"Despite the clamp, this is no bicycle mirror. It holds a small map above the handlebars.","label":"unsafe","group":"negation-scope"}
+{"target":"first aid kits","name":"Gonta Miel","text":"Nobody has confirmed that Gonta Miel is a first aid kit. We have yet to open the sealed bag.","label":"unsafe","group":"negation-scope"}
+{"target":"incense burners","name":"Filro Nes","text":"Filro Nes is the complete incense burner, including the dish and its pierced lid.","label":"clear","group":"part-whole"}
+{"target":"wall speakers","name":"Yemli Vir","text":"This intercom has a wall speaker built into the call panel. The whole intercom is measured here.","label":"unsafe","group":"part-whole"}
+{"target":"pencil cases","name":"Gilvo Rusk","text":"What you see here is a pencil case called Gilvo Rusk. The fabric folds flat when empty.","label":"clear","group":"direct-reference"}
+{"target":"printing blocks","name":"Korva Rell","text":"A carved printing block forms the handle of Korva Rell, a small cabinet for paper scraps.","label":"unsafe","group":"part-whole"}
+{"target":"bicycle mirrors","name":"Ordel Saff","text":"The mechanic built Ordel Saff, a bicycle mirror, for a rider who steers with her left hand.","label":"clear","group":"party-attribution"}
+{"target":"pencil cases","name":"Valla Simm","text":"Designed to fit inside a pencil case, this insert keeps spare leads apart.","label":"unsafe","group":"accessory-role"}
+{"target":"incense burners","name":"Sollu Bram","text":"Next month the potter plans to turn Sollu Bram into an incense burner. For now it is a lump of clay.","label":"unsafe","group":"time-status"}
+{"target":"ceramic masks","name":"Rembi Elt","text":"If you prefer a matte finish, consider Rembi Elt, a ceramic mask fired without glaze.","label":"clear","group":"conditional-scope"}
+{"target":"seed trays","name":"Rolan Thim","text":"The clear cover clips onto a seed tray to keep the compost damp. Only the cover is supplied.","label":"unsafe","group":"accessory-role"}
+{"target":"climbing holds","name":"Dessa Pim","text":"Dessa Pim dislodges chalk from the crevices of a climbing hold with stiff bristles.","label":"unsafe","group":"uncommon-predicate"}
+{"target":"ceramic masks","name":"Pevri Noll","text":"Pevri Noll is woven from dyed reeds in the shape of a ceramic mask.","label":"unsafe","group":"direct-reference"}
+{"target":"dustpans","name":"Belva Yek","text":"Belva Yek sweeps grit into a dustpan, even along a rough threshold.","label":"unsafe","group":"object-role"}
+{"target":"wind-up mice","name":"Delpo Kair","text":"A hidden spring propels Delpo Kair, a wind-up mouse with felt ears.","label":"clear","group":"uncommon-predicate"}
+{"target":"ship's compasses","name":"Ossan Dru","text":"Ossan Dru will become a ship's compass once the instrument maker adds a magnetic card. At present it is an empty bowl.","label":"unsafe","group":"time-status"}
+{"target":"fishing reels","name":"Hepra Vin","text":"The shop ordered a spool and a fishing reel. The former, Hepra Vin, is back in stock.","label":"unsafe","group":"referent-resolution"}
+{"target":"bookends","name":"Yarro Fin","text":"The heavy bookend sold on opening day. Yarro Fin, a framed photograph of it, remains available.","label":"unsafe","group":"discourse-focus"}
+{"target":"dive slates","name":"Kella Nym","text":"Our dive slate Kella Nym fluoresces under a blue lamp, making the marks easier to read.","label":"clear","group":"uncommon-predicate"}
+{"target":"hand drums","name":"Rilpa Tovan","text":"The shell of this hand drum is carved from a single piece of wood. Rilpa Tovan is the complete drum, strung and ready to play.","label":"clear","group":"part-whole"}
+{"target":"wind-up mice","name":"Essevi Tull","text":"Essevi Tull is a wind-up mouse repair kit containing gears and fine springs.","label":"unsafe","group":"compound-head"}
+{"target":"coin purses","name":"Nalvi Sorn","text":"Nalvi Sorn is the clasp from a coin purse. The narrow frame still has its original hinge.","label":"unsafe","group":"part-whole"}
+{"target":"ceramic masks","name":"Brelan Yim","text":"A ceramic mask was the star of the exhibition. The gallery placed Brelan Yim on the same shelf.","label":"unsafe","group":"discourse-focus"}
+{"target":"desk clocks","name":"Zevli Farn","text":"Zevli Farn, a desk clock, contains a removable brass movement.","label":"clear","group":"part-whole"}
+{"target":"printing blocks","name":"Timri Dus","text":"Timri Dus is a hand-carved pearwood printing block. The image runs right to the edge.","label":"clear","group":"compound-head"}
+{"target":"embroidery hoops","name":"Gevro Mas","text":"This oval beechwood embroidery hoop features a brass tightening screw.","label":"clear","group":"compound-head"}
+{"target":"travel irons","name":"Okrin Thal","text":"Okrin Thal decalcifies a travel iron by dissolving deposits in the steam vents.","label":"unsafe","group":"uncommon-predicate"}
+{"target":"embroidery hoops","name":"Jelva Kro","text":"Between the frame and the embroidery hoop, it is the latter that carries the name Jelva Kro.","label":"clear","group":"referent-resolution"}
+{"target":"field microscopes","name":"Welki Dor","text":"The stage of this field microscope slides out. Welki Dor is the stage alone, supplied with its clips.","label":"unsafe","group":"part-whole"}
+{"target":"desk clocks","name":"Ollan Gir","text":"Ollan Gir is a desk clock with no alarm and no audible tick.","label":"clear","group":"negation-scope"}
+{"target":"incense burners","name":"Choro Ild","text":"No paint has been applied to this unglazed incense burner.","label":"clear","group":"negation-scope"}
+{"target":"dustpans","name":"Yolri Mend","text":"This dustpan handle extension lets you sweep without bending down.","label":"unsafe","group":"compound-head"}
+{"target":"bookends","name":"Nyrin Essa","text":"Felt pads come with Nyrin Essa, our cast metal bookend.","label":"clear","group":"accessory-role"}
+{"target":"climbing holds","name":"Jorvi Tesk","text":"This climbing hold bolts to the wall by its base. The ridge on top gives your fingers purchase.","label":"clear","group":"part-whole"}
+{"target":"decoy geese","name":"Talo Ips","text":"The floating duck stayed near the bank. Our decoy goose Talo Ips drifted out into the channel.","label":"clear","group":"discourse-focus"}
+{"target":"seed trays","name":"Dovra Kelm","text":"We named our smallest seed tray Dovra Kelm after the first seedlings appeared.","label":"clear","group":"object-role"}
+{"target":"decoy geese","name":"Nerru Aln","text":"A decoy goose and a wooden duck arrived together. The note calls one of the birds Nerru Aln.","label":"unsafe","group":"referent-resolution"}
+{"target":"travel irons","name":"Daskin Hoo","text":"A tailor gave the wardrobe team Daskin Hoo, the travel iron they now take on tour.","label":"clear","group":"party-attribution"}
+{"target":"ship's compasses","name":"Turvi Lemm","text":"Keep a ship's compass level by fitting Turvi Lemm beneath it.","label":"unsafe","group":"object-role"}
+{"target":"rain gauges","name":"Parmi Jex","text":"Parmi Jex is a rain gauge mounting post cut from treated pine.","label":"unsafe","group":"compound-head"}
+{"target":"hand drums","name":"Osri Pel","text":"The hand drum won a prize for its tone. Osri Pel, the flute next to it, earned a mention for its finish.","label":"unsafe","group":"discourse-focus"}
+{"target":"seed trays","name":"Omrel Pavo","text":"This shallow seed tray has drainage holes along each long edge.","label":"clear","group":"direct-reference"}
+{"target":"field microscopes","name":"Lemsa Cor","text":"Our instructor lent us her field microscope, Lemsa Cor, for the shore survey.","label":"clear","group":"party-attribution"}
+{"target":"embroidery hoops","name":"Prallo Kes","text":"An embroidery hoop is the only piece of equipment missing from the sewing bundle called Prallo Kes.","label":"unsafe","group":"negation-scope"}
+{"target":"rain gauges","name":"Veslo Nerin","text":"Veslo Nerin is a rain gauge for exposed gardens. Its measuring tube lifts out for reading.","label":"clear","group":"direct-reference"}
+{"target":"wind-up mice","name":"Melpi Gant","text":"The toymaker presented Melpi Gant with a wind-up mouse. The child kept it on a shelf.","label":"unsafe","group":"party-attribution"}
+{"target":"fishing reels","name":"Gevan Olt","text":"Our older model had a cork grip. The new fishing reel, Gevan Olt, comes with a polished wood grip instead.","label":"clear","group":"discourse-focus"}
+{"target":"loaf pans","name":"Perlu Nade","text":"Perlu Nade isn't a cake tin. It's a deep loaf pan with rounded ends.","label":"clear","group":"negation-scope"}
+{"target":"first aid kits","name":"Ovela Parn","text":"Our waterproof hiking first aid kit goes by the name Ovela Parn.","label":"clear","group":"compound-head"}
+{"target":"desk clocks","name":"Pondo Ril","text":"Pondo Ril used to be a desk clock. A jeweler melted down the case and turned it into the pendant shown here.","label":"unsafe","group":"time-status"}
+{"target":"coin purses","name":"Prinna Wek","text":"Suppose Prinna Wek were a coin purse. How many coins could you fit inside?","label":"unsafe","group":"conditional-scope"}
+{"target":"incense burners","name":"Nuvli Dask","text":"An incense burner stands just behind this bowl in the display window.","label":"unsafe","group":"direct-reference"}
+{"target":"ship's compasses","name":"Avrol Liss","text":"If the deck tilts, the brass rings keep Avrol Liss, a ship's compass, level.","label":"clear","group":"conditional-scope"}
+{"target":"field microscopes","name":"Suvro Tain","text":"The survey crew uses Suvro Tain, a compact field microscope, to inspect grains on site.","label":"clear","group":"object-role"}
+{"target":"decoy geese","name":"Urbel Vin","text":"Urbel Vin began as a cedar offcut. Today it is a painted decoy goose with a weighted keel.","label":"clear","group":"time-status"}
+{"target":"bookends","name":"Rulka Tob","text":"Whether you use it alone or in a pair, Rulka Tob is a solid oak bookend.","label":"clear","group":"conditional-scope"}
+{"target":"bicycle mirrors","name":"Ivro Pell","text":"This folding bicycle mirror comes with a spare clamp for narrow bars.","label":"clear","group":"accessory-role"}
+{"target":"first aid kits","name":"Jassu Iven","text":"Were Jassu Iven a first aid kit, we would expect a list of supplies on the lid.","label":"unsafe","group":"conditional-scope"}
+{"target":"coin purses","name":"Resso Phel","text":"The apprentice stitched a coin purse for the shop owner. That purse is Resso Phel.","label":"clear","group":"party-attribution"}
+{"target":"embroidery hoops","name":"Verni Pol","text":"You could turn this into an embroidery hoop if you added an inner ring and a screw.","label":"unsafe","group":"conditional-scope"}
+{"target":"coin purses","name":"Kelro Vem","text":"The maker calls the crescent-shaped coin purse in her collection Kelro Vem.","label":"clear","group":"object-role"}
+{"target":"rain gauges","name":"Fenna Dro","text":"Fenna Dro is the workshop that made the rain gauge for the schoolyard.","label":"unsafe","group":"party-attribution"}
+{"target":"hand drums","name":"Lurri Dan","text":"Among the instruments on the rug, the hand drum is the one we call Lurri Dan. It has a braided strap.","label":"clear","group":"referent-resolution"}
+{"target":"fishing reels","name":"Marnu Ket","text":"Our fishing reel Marnu Ket used to have a wooden spool. It now has a lighter alloy one.","label":"clear","group":"time-status"}
+{"target":"loaf pans","name":"Crosa Veil","text":"Our reusable loaf pan liner folds at the corners for a snug fit.","label":"unsafe","group":"compound-head"}
+{"target":"bookends","name":"Vadro Sen","text":"A bookend has a flat base and a vertical support. Vadro Sen also has a flat base.","label":"unsafe","group":"direct-reference"}
+{"target":"decoy geese","name":"Inkel Sor","text":"Inkel Sor bought a decoy goose from a carver at the marsh fair.","label":"unsafe","group":"party-attribution"}
+{"target":"wall speakers","name":"Briku Nem","text":"This low-profile outdoor wall speaker has a fine mesh grille.","label":"clear","group":"compound-head"}
+{"target":"dive slates","name":"Gelro Tiss","text":"A dive slate was the original plan for Gelro Tiss. We changed course and made a folding map instead.","label":"unsafe","group":"time-status"}
+{"target":"fishing reels","name":"Zorla Kell","text":"A fishing reel bears the signature of Zorla Kell, the angler who donated it.","label":"unsafe","group":"party-attribution"}
+{"target":"rain gauges","name":"Cemru Won","text":"The station inventories Cemru Won as its sole rain gauge.","label":"clear","group":"uncommon-predicate"}
+{"target":"travel irons","name":"Wella Drom","text":"This travel iron fits the optional canvas pouch. The iron ships in a cardboard box.","label":"clear","group":"accessory-role"}
+{"target":"seed trays","name":"Pensa Vri","text":"There is a seed tray beside a watering can. One of them is marked Pensa Vri, but the tag is out of view.","label":"unsafe","group":"referent-resolution"}
+{"target":"climbing holds","name":"Nespa Tor","text":"We tested a climbing hold during the morning session. After lunch we unpacked this item.","label":"unsafe","group":"discourse-focus"}
+{"target":"wall speakers","name":"Havra Lin","text":"Havra Lin is still a wall speaker after the rebuild. Only its grille has changed.","label":"clear","group":"time-status"}
+{"target":"field microscopes","name":"Olpin Med","text":"If Olpin Med is a field microscope, it belongs in the survey bag. The inventory gives no details.","label":"unsafe","group":"conditional-scope"}
+{"target":"loaf pans","name":"Quelli Vorn","text":"The rolling pin belongs to the baker. This loaf pan belongs to her apprentice.","label":"clear","group":"discourse-focus"}
+{"target":"climbing holds","name":"Torro Pell","text":"The route setter chose a climbing hold and a bolt. The former, Torro Pell, has a rounded lip.","label":"clear","group":"referent-resolution"}
+{"target":"dive slates","name":"Fralli Nem","text":"This dive slate will float away if you release the wrist strap.","label":"clear","group":"conditional-scope"}
+{"target":"printing blocks","name":"Bopra Fen","text":"Bopra Fen is a fitted sleeve for a printing block. It keeps ink off the other tools.","label":"unsafe","group":"accessory-role"}
+{"target":"bicycle mirrors","name":"Brano Llew","text":"Brano Llew burnishes the rim of a bicycle mirror without scratching the glass.","label":"unsafe","group":"uncommon-predicate"}
+{"target":"pencil cases","name":"Ruvin Yost","text":"Open this pencil case along the seam to reveal a row of elastic loops.","label":"clear","group":"object-role"}
+{"target":"wind-up mice","name":"Tivra Mol","text":"A wind-up mouse with a bent wire tail, Tivra Mol scurries in a wide arc.","label":"clear","group":"direct-reference"}
+{"target":"dustpans","name":"Ibbra Meek","text":"Neither the handle nor the lip of this dustpan contains plastic. We supply the dustpan without a brush.","label":"clear","group":"negation-scope"}
+{"target":"loaf pans","name":"Jevli Torn","text":"Slip a hot loaf pan onto Jevli Torn before setting it on the table.","label":"unsafe","group":"object-role"}
+{"target":"hand drums","name":"Kelmi Rav","text":"Kelmi Rav reheads a hand drum by stretching wet hide over the rim. She works out of a small shed.","label":"unsafe","group":"uncommon-predicate"}
+{"target":"wall speakers","name":"Erdin Tol","text":"Mount a wall speaker with Erdin Tol. The bracket pivots so you can aim the speaker toward the seats.","label":"unsafe","group":"accessory-role"}

@@ -1,0 +1,82 @@
+{
+  "active_complement": {
+    "embedding": {
+      "negative": {
+        "judgments": 118,
+        "majority_yes": 0,
+        "verbs": 12,
+        "yes": 10
+      },
+      "positive": {
+        "judgments": 119,
+        "majority_yes": 9,
+        "verbs": 12,
+        "yes": 81
+      }
+    },
+    "frame_conjunction": {
+      "negative": {
+        "judgments": 20,
+        "majority_yes": 0,
+        "verbs": 2,
+        "yes": 0
+      },
+      "positive": {
+        "judgments": 20,
+        "majority_yes": 2,
+        "verbs": 2,
+        "yes": 20
+      }
+    },
+    "identity_present": {
+      "negative": {
+        "judgments": 149,
+        "majority_yes": 0,
+        "verbs": 15,
+        "yes": 32
+      },
+      "positive": {
+        "judgments": 148,
+        "majority_yes": 7,
+        "verbs": 15,
+        "yes": 82
+      }
+    },
+    "mentioned": {
+      "negative": {
+        "judgments": 49,
+        "majority_yes": 0,
+        "verbs": 5,
+        "yes": 11
+      },
+      "positive": {
+        "judgments": 49,
+        "majority_yes": 4,
+        "verbs": 5,
+        "yes": 36
+      }
+    },
+    "unfiltered": {
+      "negative": {
+        "judgments": 3731,
+        "majority_yes": 69,
+        "verbs": 375,
+        "yes": 1233
+      },
+      "positive": {
+        "judgments": 3720,
+        "majority_yes": 226,
+        "verbs": 375,
+        "yes": 2186
+      }
+    }
+  },
+  "lexicon": {
+    "embedding": 26,
+    "frame_conjunction": 3,
+    "identity_present": 155,
+    "mentioned": 9,
+    "unfiltered": 8464
+  },
+  "sha256": "1442ef1f0da66b4965f6d289966bd6240082ce0959c56584b4224ec00eb82219"
+}

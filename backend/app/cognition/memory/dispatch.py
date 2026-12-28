@@ -10,7 +10,7 @@ from ...agent.model_accounting import HintsRevoked
 from ...config import settings
 from ...db import MemoryEntry
 from .relevance import pack
-from .service import Scope, agent_recall_allowed, best_effort, policy, public, uncontested, visible
+from .service import Scope, agent_recall_allowed, best_effort, ordinary_context, policy, public, uncontested, visible
 
 
 def references(items):
@@ -36,7 +36,7 @@ def rebuild(session, scope, refs, *, query=""):
         scopes.append(Scope(scope.owner, "workspace", scope.task_id))
     for source in scopes:
         current = {row.id: row for row in session.scalars(select(MemoryEntry).where(
-            visible(source), MemoryEntry.id.in_([key for key, _ in refs]), MemoryEntry.expires_at > now,
+            visible(source), ordinary_context(), MemoryEntry.id.in_([key for key, _ in refs]), MemoryEntry.expires_at > now,
             MemoryEntry.valid_from <= now, (MemoryEntry.valid_until.is_(None) | (MemoryEntry.valid_until > now)),
             MemoryEntry.state == "active"))}
         # Check graph conflicts within one namespace at a time.

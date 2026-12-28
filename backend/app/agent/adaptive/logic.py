@@ -214,6 +214,11 @@ class Evaluator(Record):
         return {role: [n.text for n in self.nodes if n.role == role] for role in ROLES}
 
     @property
+    def additional_fields(self):
+        """Only the intrinsic name is already present on every attributed record."""
+        return tuple(k for k in self.roles()["fields"] if k.casefold() not in {"name", "names"})
+
+    @property
     def clarification(self):
         return [issue.ask for issue in self.issues if issue.ask]
 
@@ -321,3 +326,40 @@ def self_test(evaluator: Evaluator):
         "removals": len(evaluator.atoms),
         "pivotal_in_example": pivotal,
     }
+
+def gaps_to_support(evaluator: Evaluator, evidence: dict[int, Status]) -> int | None:
+    """Number of unresolved atoms on a shortest possible proof.
+
+    This is only a search priority. It predicts neither the answer nor
+    the number of pages needed. One observation may settle many questions.
+    A new source could also dispute a previously settled condition.
+    """
+    limit = len(evaluator.nodes) + 1
+    costs: dict[int, tuple[int, int]] = {}
+    for index, node in enumerate(evaluator.nodes):
+        if node.predicate:
+            state = evidence.get(index, Status.UNKNOWN)
+            if state == Status.SUPPORTED:
+                costs[index] = (0, limit)
+            elif state == Status.CONTRADICTED:
+                costs[index] = (limit, 0)
+            else:
+                costs[index] = (1, 1)
+        elif node.children:
+            parts = [costs[i] for i in node.children]
+            if node.op == "not":
+                yes, no = parts[0]
+                costs[index] = (no, yes)
+                continue
+            if node.op == "if":
+                yes, no = parts[0]
+                parts[0] = (no, yes)
+            supporting, opposing = zip(*parts)
+            # As in combine(), a condition is a disjunction once the
+            # trigger has been oriented. Disproving it needs both sides.
+            if node.op == "all":
+                costs[index] = (sum(supporting), min(opposing))
+            else:
+                costs[index] = (min(supporting), sum(opposing))
+    result, _ = costs[evaluator.root]
+    return result if result < limit else None

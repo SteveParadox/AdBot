@@ -4,6 +4,29 @@ from .language import DETERMINER, tags
 from .predicates import PREPOSITION, forms, finite, negative
 
 
+def competing_predicate(tail):
+    """A later verb permits a plural head or an embedded relative clause."""
+    for i in range(3, len(tail)):
+        w, previous = tail[i], tail[i - 1]
+        if w in PREPOSITION or w in DETERMINER or previous in PREPOSITION | DETERMINER | {"each", "its", "this"}:
+            continue
+        if finite(w) or (
+            i >= 4
+            and tags(w)[:1] in (["VB"], ["VBP"])
+            and ("NNS" in tags(tail[0]) or "NN" not in tags(w) or i + 1 < len(tail))
+        ):
+            return True
+        if i + 1 == len(tail):
+            continue
+        if (
+            w.endswith("s")
+            and tail[i + 1] not in PREPOSITION
+            and (not tags(w) and tags(previous) != ["JJ"] or "VBZ" in tags(w))
+        ) or (tail[i + 1] not in PREPOSITION and ("VBP" in tags(w) or "VBD" in tags(w))):
+            return True
+    return False
+
+
 def inflected_predicate(tail):
     """A third-person verb can share its spelling with a plural noun.
 
@@ -14,7 +37,18 @@ def inflected_predicate(tail):
         return False
     if not ("VBZ" in tags(tail[0]) or any("VB" in tags(t) for t in forms(tail[0]))):
         return False
-    return tail[1] in DETERMINER or tail[1] in PREPOSITION and tail[2] in DETERMINER and len(tail) >= 4
+    if competing_predicate(tail):
+        return False
+    if tail[1] in DETERMINER:
+        return True
+    # A preposition after an apparent plural can attach to the noun.
+    # A separate finite predicate would then have the whole phrase as subject.
+    return (
+        len(tail) >= 4
+        and tail[1] in PREPOSITION - {"of", "for", "as"}
+        and tail[2] in DETERMINER
+        and not any(w in {"are", "were", "have"} for w in tail[3:])
+    )
 
 
 def nominal_form(requested, observed):
@@ -28,6 +62,15 @@ def nominal_form(requested, observed):
         and singular in forms(plural)
         for plural, singular in ((requested, observed), (observed, requested))
     )
+
+
+def participle_modifier(tail):
+    """An -ing form can modify a later head instead of predicating the first.
+
+    Require an explicit complement boundary for a non-finite modifier.
+    Without one a two-noun compound remains a live alternative.
+    """
+    return len(tail) >= 3 and "VBG" in tags(tail[0]) and tail[1] in DETERMINER | {"this", "these", "their", "its"}
 
 
 def predication(question, span):
@@ -76,7 +119,7 @@ def subject_prefix(values, head, target):
     return values[:head]
 
 
-def instance(prefix, after, entity, requested):
+def instance(prefix, after, entity, requested, head):
     """A noun as a direct object does not make a speaker an instance."""
     if not prefix:
         # Bare plural followed by a finite verb generally states a class
@@ -87,8 +130,19 @@ def instance(prefix, after, entity, requested):
         if not tail:
             return False
         if tail[0].removesuffix("n't") in {"is", "are"}:
+            if tail[1:3] == ("no", "longer") and (len(tail) == 3 or len(tail) == 4 and tail[3] in DETERMINER):
+                return not after
+            if len(tail) == 3 and tail[1] in {"currently", "now", "still"} and tail[2] in {"a", "an", "the"}:
+                return not after
+            from .annotations import ambiguity
+
             return all(
-                w in {"a", "an", "the", "not", "never"} or tags(w) == ["JJ"] or forms(w) & requested for w in tail[1:]
+                w in {"a", "an", "the", "not", "never"}
+                or forms(w) & requested
+                or tags(w) == ["JJ"]
+                and not ambiguity(w) & 2
+                and not ambiguity(head) & 1
+                for w in tail[1:]
             )
         return False
     if prefix[-2:] in (("by", "this"), ("by", "these"), ("by", "our")):
@@ -152,3 +206,182 @@ def contextual_actor(values, entity, target):
     if len(values) > 1 and (finite(values[1]) or "is" in values or "are" in values):
         return False
     return None
+
+
+def _adjunct(values, *, prenominal=False):
+    """One fully contained adjunct without another claim or attachment."""
+    return (
+        not values
+        or len(values) >= 3
+        and (values[0] in {"with", "beside", "near"} or prenominal and values[0] == "for")
+        and values[1] in {"a", "an", "the"}
+        and all(v.isalpha() and not finite(v) and v not in PREPOSITION for v in values[2:])
+    )
+
+
+def _finite_tail(tail, delimited):
+    if not tail or tail[0] != "has" and not inflected_predicate(tail):
+        return False
+    if delimited and tail[1:2] == ("with",):
+        tail = tail[1:]
+    return bool(
+        len(tail) >= 3
+        and (tail[1] in {"a", "an", "the"} or delimited and "CD" in tags(tail[1]))
+        and not any(finite(word) or word in PREPOSITION for word in tail[2:])
+        and not competing_predicate(tail)
+    )
+
+
+def _named_predicate(tail):
+    """One overt present predicate and its complete direct object."""
+    from .annotations import possible
+
+    if (
+        not 3 <= len(tail) <= 6
+        or tail[1] not in {"a", "an", "the"}
+        or any(finite(w) or w in PREPOSITION | DETERMINER or negative(w) for w in tail[2:])
+    ):
+        return False
+    verb = tail[0]
+    return (
+        verb == "has"
+        or inflected_predicate(tail)
+        or verb.endswith("s")
+        and verb not in {"is", "does"}
+        and any("V" in possible(x) for x in forms(verb) - {verb})
+        and not competing_predicate(tail)
+    )
+
+
+def _copular_type(values, start, width, same):
+    from .annotations import ambiguity, attributive_noun
+
+    if values[start : start + 2] not in {("is", "the"), ("is", "a"), ("is", "an")}:
+        return False
+    offset = start + 2
+    # An adjacent modifier cannot displace the required head. Restrict
+    # the reading to an explicitly named subject and a literal complement.
+    unique = values[start : start + 3] == ("is", "the", "only")
+    if not same(offset):
+        if offset >= len(values) or not (unique or attributive_noun(values[offset])):
+            return False
+        offset += 1
+        if not same(offset):
+            return False
+        # The same modifier can describe a composition or make a
+        # different object a representation of the requested one.
+        # Preserve that doubt when physical origin is unresolved.
+        if not unique and ambiguity(values[offset + width - 1]) & 1:
+            return False
+    suffix = values[offset + width :]
+    if not suffix:
+        return True
+    return suffix[0] == "with" and _adjunct(suffix)
+
+
+def continuation(text):
+    """One anaphoric elaboration with an overt nominal object.
+
+    A new classification, qualification, actor or uncertain attachment
+    still prevents combining an apposition with additional sentences.
+    """
+    from .annotations import nominal_note, possible
+    from .language import tokenize
+
+    words = tokenize(text)
+    if words and words[-1].value == ".":
+        words.pop()
+    v = [word.value for word in words]
+    if len(v) < 4:
+        return False
+    i = 1 if v[0] == "it" else 2 if v[0] == "its" and "P" in possible(v[1]) else 0
+    return bool(
+        i
+        and v[i] == "has"
+        and v[i + 1] in {"a", "an"}
+        and len(v) - i <= 5
+        and "C" in possible(v[-1])
+        and (
+            nominal_note(words[i + 2 :], incidental=True)
+            or len(v) - i == 4
+            and tags(v[-2])[:1] == ["JJ"]
+            and "P" in possible(v[-1])
+            and nominal_note(words[i + 2 :])
+        )
+    )
+
+
+def named_instance(words, owner_words, category):
+    """Resolve a named referent in either order before comma segmentation.
+
+    Require exact spelling of the independently observed name, a bounded
+    noun phrase and a single overt predicate. A list, a possessive and a
+    relative clause with an unfilled argument cannot supply the binding.
+    Callers must still validate passage provenance, scope and denial.
+    """
+    if not owner_words or not category or not all(w[:1].isupper() for w in owner_words):
+        return False
+    if not all(w.isalpha() or w == "," or w in category for w in (x.value for x in words)):
+        return False
+    raw = tuple(w.raw for w in words)
+    v = tuple(w.value for w in words)
+    if {"and", "or", "but", "as", "that", "which", "who", "if"} & set(v):
+        return False
+    size = len(owner_words)
+    width = len(category)
+    commas = [i for i, w in enumerate(v) if w == ","]
+
+    def same(at):
+        return at + width <= len(v) and all(nominal_form(a, b) for a, b in zip(category, v[at : at + width]))
+
+    if not commas and raw[:size] == owner_words:
+        from .language import AUXILIARY
+
+        offset = size + 2
+        if not same(offset) or v[offset + width - 1] in AUXILIARY:
+            return _copular_type(v, size, width, same)
+    if "only" in v:
+        return False
+    # The definite title may itself be the modifier immediately
+    # preceding the complete class. Preserve its position and case.
+    if not commas and v[0] in {"this", "our", "the"} and raw[1 : size + 1] == owner_words:
+        return same(size + 1) and _named_predicate(v[1 + size + width :])
+    if raw[:size] == owner_words and len(commas) == 2 and commas[0] == size:
+        left, right = commas
+        if v[left + 1] not in {"a", "an", "the", "our"} or not same(left + 2):
+            return False
+        end = left + 2 + width
+        return end <= right and _adjunct(v[end:right]) and _finite_tail(v[right + 1 :], True)
+    if len(commas) == 1:
+        # An appositive may identify the object of a complete assertion.
+        # Require an explicit finite clause before the name, not an
+        # isolated title, subordinate, hypothetical or quoted fragment.
+        split = commas[0]
+        # An initial appositive has the same referent as an explicit
+        # subject. A following bare or incomplete predicate cannot bind.
+        if v[0] in {"a", "an"} and same(1) and split >= 1 + width and raw[split + 1 : split + 1 + size] == owner_words:
+            adjunct = v[1 + width : split]
+            return _adjunct(adjunct, prenominal=True) and _named_predicate(v[split + 1 + size :])
+        start = split - size
+        return (
+            3 <= start <= 5
+            and raw[start:split] == owner_words
+            and v[0] in {"the", "a", "an", "our", "this"}
+            and all(t.isalpha() and t not in PREPOSITION and not finite(t) for t in v[1 : start - 1])
+            and "VBZ" in tags(v[start - 1])
+            and v[start - 1] not in {"is", "does"}
+            and v[split + 1 : split + 2] in (("a",), ("an",), ("the",))
+            and same(split + 2)
+            and _adjunct(v[split + 2 + width :])
+        )
+    if v[0] not in {"this", "our", "the"} or not same(1):
+        return False
+    left = 1 + width
+    if not commas and raw[-size:] == owner_words and len(v) > left + size and v[-size - 1] == "is":
+        return _adjunct(v[left : -size - 1])
+    if commas and commas != [left, left + size + 1]:
+        return False
+    at = left + bool(commas)
+    if raw[at : at + size] != owner_words:
+        return False
+    return _finite_tail(v[at + size + bool(commas) :], bool(commas))

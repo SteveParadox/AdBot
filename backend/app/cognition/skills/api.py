@@ -25,6 +25,7 @@ class Decision(BaseModel):
     acknowledge_mapping: bool = Field(default=False, strict=True)
     acknowledge_lookup: bool = Field(default=False, strict=True)
     acknowledge_recovery: bool = Field(default=False, strict=True)
+    acknowledge_ordering: bool = Field(default=False, strict=True)
 
 
 @router.get("")

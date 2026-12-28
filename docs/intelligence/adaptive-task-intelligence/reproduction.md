@@ -407,3 +407,114 @@ ADBOT_AI_PROVIDER=disabled ADBOT_DATABASE_URL=sqlite:// \
   python -m "$PKG.membership" "$OUT/third.jsonl" "$OUT/intervention.json"
 gzip -dc "$archive/intervention.json.gz" | cmp "$OUT/intervention.json" -
 ~~~
+
+## Checkpoint 6 · Reviewed reading order
+
+Use the **phase 6** checkout. Keep the API key variables unset, the backend Python 3.12 environment active and Chromium installed. Use an empty temporary directory for each command writing a new run. The browser comparisons use loopback, ephemeral credentials, local SQLite and real browser reads. Approval here is a deterministic study intervention after the source independently passes the host grader. It does not measure how an operator would decide. The public component comparison uses the pinned Docker image by default. It needs the earlier learning registry prerequisites. Use `--local` only for a trusted, non-isolated public diagnostic. Keep this distinct from sealed evaluation.
+
+~~~bash
+REF=$(git rev-parse HEAD)
+D=docs/intelligence/adaptive-task-intelligence
+G=scripts/adbot_gym4/adaptive
+PKG=scripts.adbot_gym4.adaptive.experience
+OUT=$(mktemp -d)
+export PYTHONPATH="$PWD:$PWD/backend"
+bash "$D/replay-memory.sh" "$REF" "$OUT/archive"
+python -m "$PKG.prior" "$OUT/archive/sets/phase6" "$OUT/prior" "$REF"
+for panel in demonstration contrast supplements layouts variety
+do
+  python -m "$PKG.history" "$OUT/archive/$panel.jsonl" "$OUT/$panel" "$REF" --browser chromium
+done
+python -m pytest -q "$G/tests"
+(cd backend && python -m pytest -q -m 'browser or not browser' tests/test_adaptive*.py tests/test_provider*.py tests/test_model*.py tests/test*memory*.py tests/test*skill*.py)
+(cd frontend && npm test && npm run build)
+~~~
+
+The replay helper uses the same Git object reconstruction and trust assumptions as checkpoint 5. Inspection and checks use the original grader in each case. Use the referenced snapshots instead of `REF` to run earlier app code. The archive IDs are printed on reconstruction. For a new capture use the matching working tree version of the host scripts as well. Elapsed times and time-dependent decisions may vary.
+
+For optional local controls set `NLI` and `SYNTAX` to isolated Python executables with the [pair model](../../../scripts/adbot_gym4/adaptive/studies/nli/) and [dependency parser](../../../scripts/adbot_gym4/adaptive/studies/arguments/) versions above. Set `FIT` to the checkpoint 4 CRFsuite Python. Use `EWT` from checkpoint 1. The separate diagnostic files contain raw probabilities, settings, item positions, times and labels only on public development material. No training panel overlaps the frozen acceptance run by design. No GPU or network is used in these commands.
+
+~~~bash
+P5=2d74bdbc7972bc5d09c825dde50f2776efebf753
+EARLY=c6afb0c9783544c52064f983f3f6f96cfa4e99c5
+for panel in ownership referents independent unfamiliar challenge composition register adjacent
+do
+  INPUT="$G/experience/$panel/data.jsonl"
+  python -m "$PKG.ownership" "$INPUT" "$OUT/$panel" "$P5" "$EARLY" "$REF"
+  python -m "$PKG.roles_control" "$NLI" "$INPUT" "$OUT/$panel-nli.json"
+  python -m "$PKG.roles_control" "$SYNTAX" "$INPUT" "$OUT/$panel-nli.json" "$OUT/$panel-syntax.json"
+done
+python -m "$PKG.deletion" "$REF" "$OUT/deletion.json"
+"$FIT" -m "$PKG.predicate_study" "$EWT" "$OUT/predicate.json" --test
+INPUT="$G/experience/independent/data.jsonl"
+python -m "$PKG.roles_chat" < "$INPUT" | python -m "$PKG.roles_chat" "$SERVER" "$WEIGHTS" "$OUT/chat.jsonl"
+python -m "$PKG.roles_chat" "$INPUT" "$OUT/chat.jsonl"
+~~~
+
+Use Qwen3 4B and llama.cpp from the context experiment. The chat predictor sees only the triples provided on stdin. It does not read answer keys. The separate scoring command verifies the one-word response protocol and complete ordered pairing. Use the verified local binary and model only on trusted synthetic prompts. Do not treat an unverified positive from any control as training evidence.
+
+For the profile control use the same settings. `annotation_chat` binds each response to the supplied subject, observation and visible goal. Do not mix these inputs with the shorter independent role control. On a rerun compare the content and counts separately from time and memory use.
+
+~~~bash
+INPUT="$G/experience/outline/data.jsonl"
+python -m "$PKG.ownership" "$INPUT" "$OUT/outline" "$P5" "$EARLY" "$REF"
+for panel in outline register
+do
+  INPUT="$G/experience/$panel/data.jsonl"
+  python -m "$PKG.annotation_chat" < "$INPUT" | python -m "$PKG.annotation_chat" "$SERVER" "$WEIGHTS" "$OUT/$panel.jsonl"
+  python -m "$PKG.annotation_chat" "$INPUT" "$OUT/$panel.jsonl"
+done
+~~~
+
+To reproduce the auxiliary language study use the exact [revisions and licenses](memory.md#language-data-and-licensing) with `EWT` pointing to the English EWT repository at `491be069d36e378f67c29f183699eea88308ea42`. Set `ENG` to the English UniMorph `eng` file, `PUD` to `en_pud-ud-test.conllu` and `OEWN` to the Open English Wordnet tree. The fitting environment used Python 3.12.14 with python-crfsuite 0.9.12, PyYAML 6.0.3, NumPy 2.3.5, SciPy 1.17.0 and scikit-learn 1.8.0. The following shell assumes the backend virtual environment is active. Use throwaway local keys. The final check independently repeats fitting, validation and three later tests from saved feature records. It also checks rejections for tampering. No downloaded corpus or benchmark file is read by the application.
+
+~~~bash
+export PYTHONPATH="$PWD/backend:$PWD:$(python -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')"
+export ADBOT_API_KEYS="$(python -c 'import secrets;print(secrets.token_hex(32))')" ADBOT_DATABASE_URL=sqlite://
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false
+DEV="$EWT/en_ewt-ud-dev.conllu"
+python -m "$PKG.morphology" "$ENG" "$DEV" "$OUT/morphology.json" --write "$OUT/morphology.tsv.gz" --pud "$PUD"
+"$FIT" -m "$PKG.positions" "$EWT" "$ENG" "$OUT/positions" --pud "$PUD"
+"$FIT" -m "$PKG.grammatical" "$OEWN" "$OUT/grammatical.json" "$DEV" "$OUT/grammar.json" --pud "$PUD"
+"$FIT" -m "$PKG.number" "$ENG" "$OUT/grammatical.json" "$OUT/number.json"
+"$FIT" -m "$PKG.scope" "$OEWN" "$OUT/grammatical.json" "$OUT/ambiguity.json"
+"$FIT" -m "$PKG.valency" "$OEWN" "$OUT/grammatical.json" "$OUT/valency.json"
+for table in grammatical number ambiguity valency
+do
+  cmp "$OUT/$table.json" "backend/app/agent/adaptive/$table.json"
+done
+"$FIT" -m "$PKG.order_check" "$D/results/memory/order"
+~~~
+
+For a new capture retain the one-thread settings above. This comparison is evaluation-only. Changing a model, library or extractor may invalidate the fit and will require a **new** precommitment and fresh independent panels. Never replace a failed checksum to obtain a score.
+
+~~~bash
+d="$OUT/order"
+mkdir "$d"
+for panel in ownership referents independent unfamiliar challenge composition register
+do
+  python -m "$PKG.alignment" "$G/experience/$panel/data.jsonl" "$d/$panel" "$NLI" "$SYNTAX"
+done
+"$FIT" -m "$PKG.alignment_score" "$d" "$d/model.json" "$d/validation.json"
+"$FIT" -m "$PKG.alignment_score" "$d" "$d/model.json" "$d/blind.json" --blind "$G/experience/challenge/data.jsonl" --frozen d7bccf05299371349cd0634350cdd3ee023b209d4a39b49cdccc27d69ad71aad
+for panel in composition register
+do
+  "$FIT" -m "$PKG.replicate" "$d" "$G/experience/$panel/data.jsonl" "$d/$panel.json" --panel "$panel"
+done
+~~~
+
+Run the separate reviewer probe from the repository root. Both previously unmet positive expectations remain in the test. The optional final command uses the unmodified [MegaVeridicality 2.1 release](https://megaattitude.io/projects/mega-veridicality/mega-veridicality-v2.1.zip) saved to `MEGA`. The script checks the archive digest before reading.
+
+~~~bash
+(cd backend && PYTHONPATH="$PWD:$PWD/tests:$PYTHONPATH" python -m pytest -q --tb=short "../$G/experience/adverse_context.py")
+python -m "$PKG.factivity" "$MEGA" "$OUT/factivity.json"
+cmp "$OUT/factivity.json" "$D/results/memory/factivity.json"
+~~~
+
+For `prior6` append `--local` to the prior command above. That option is for trusted **public diagnostics**. It provides no runtime isolation and must never be used on hidden evaluation data. The `prior3` result used the full locked container. The local rerun used the same source design and grader when space ran out copying the full container. The 85 selected non-browser service checks ran after `alembic upgrade head` and `alembic check` with local PostgreSQL 17.12, pgvector 0.8.0 and Redis 8.0.2. The earlier service run used Redis 7.4. Give the test process `ADBOT_TEST_DATABASE_URL`, `ADBOT_TEST_REDIS_URL` and `ADBOT_TEST_PGVECTOR=1` for the disposable instances only. Point Alembic's `ADBOT_DATABASE_URL` to the same scratch database. Use fresh instances and destroy them afterwards.
+
+~~~bash
+(cd backend && python -m pytest -q -m 'not browser' tests/test_memory_pgvector.py tests/test_concurrency_audit.py::test_real_redis_atomic_rate_counter_across_clients tests/test_provider_reliability.py tests/test_adaptive_experience_lifecycle.py tests/test_adaptive_experience.py)
+~~~
+
+Each `readings.json.gz` under `results/memory` is a compressed array of verbatim result strings in sequence. For example, use `gzip -dc "$D/results/memory/identity32/readings.json.gz" | python -c 'import json, sys; print(json.loads(json.load(sys.stdin)[2])["totals"])'`. The replay expands the records, reruns original graders on history and acquisition data and checks each membership replay against the actual archived bytes.

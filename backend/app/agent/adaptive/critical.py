@@ -540,6 +540,12 @@ def _read(spec, who, material, predicates, sentences):
     if not paired and local and len(sentences) == 1 and sentences[0] and len(sentences[0]) <= 128:
         yield from _conjoined(spec, typed, target, sentences[0])
     shorter = len(target) > 1 and _same(_words(tokenize(material.heading)), target)
+    # Evidence about an unnamed actor can belong to another record
+    # when the description itself mentions the linked entity elsewhere.
+    listed = local and material.role == "description" and _same(_words(tokenize(material.heading)), target)
+    from .joins import named_in_prose
+
+    named = listed and named_in_prose(material.text, who)
     known = False
     clear = True
     for position, words in enumerate(sentences):
@@ -611,8 +617,18 @@ def _read(spec, who, material, predicates, sentences):
         body = words[head:]
         start, end = words[0].start, words[-1].end
         modifier = _instance(values[head:], target)
+        if listed and actor == "speaker" and head > 1:
+            # A nominal can have the same surface form as a modal.
+            # Do not parse a following bare auxiliary as possession.
+            from .language import AUXILIARY
+
+            if values[head-1] in AUXILIARY and body and body[0].value in {"have", "be", "do", "can"}:
+                continue
+            if body and body[0].value in {"has", "have"} and "been" in values[head+1:head+4]:
+                continue
         explicit = (
-            values[0] in _SUBJECT
+            not named and not (listed and values[0] == "the" and len(sentences) > 1)
+            and values[0] in _SUBJECT
             and head == 1 + len(target)
             and _same(values[1:head], target)
             and (

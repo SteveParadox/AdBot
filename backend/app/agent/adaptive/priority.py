@@ -57,7 +57,12 @@ def _context(job, goal):
 def _status(state):
     receipts = state.get("observations", [])
     train = [it for it in receipts if it["type"] == "sample" and it["value"] in ("match", "nonmatch")]
+    extra = {}
+    if "experience" in state:
+        from .experience import progress
+        extra["experience"] = progress(state["experience"])
     return dict(
+        **extra,
         mode=state["mode"],
         reason=state["reason"],
         support=len(train),
@@ -87,7 +92,11 @@ def presentation(job, task):
             or state["elapsed_us"] < 0
         ):
             return {}
-        return {"learning": _status(state)}
+        status = _status(state)
+        if task.options.get("adaptive_experience") == "record" and job.status == "completed":
+            saved = job.execution_state.get("comparison_record")
+            status["recorded"] = saved if saved in ("episode", "proposed") else "skipped"
+        return {"learning": status}
     except (TypeError, KeyError, ValueError, AttributeError):
         return {}
 
@@ -373,6 +382,12 @@ def checkpoint(db, job, runner, pending):
         state["elapsed_us"] += (time.perf_counter_ns() - start) // 1000
         if not settings().adaptive_learning or not can_research(runner):
             raise InterruptedError("Learning is no longer authorized")
+    if runner.options.get("adaptive_experience") == "consult":
+        from . import experience
+
+        start = time.perf_counter_ns()
+        experience.checkpoint(db, job, runner, state, book)
+        state["elapsed_us"] += (time.perf_counter_ns() - start) // 1000
     record = dict(state, seal=_seal(previous.scope, state))
     job.execution_state = {**job.execution_state, "reading_experiment": record}
 
@@ -390,16 +405,29 @@ def _candidate(runner, book, step, capacity, previous):
             record = candidate
         else:
             _retire(record, "stale_scope")
+    consult = runner.options.get("adaptive_experience") == "consult"
+    if consult:
+        if (
+            type(step) is not int or step < 1 or (step > 1 and not saved)
+            or record["reason"] == "stale_scope"
+            or record.get("consulted_steps", []) != list(range(1, step))
+        ):
+            raise InterruptedError("Consultation history is missing or has changed")
+        record.setdefault("consulted_steps", []).append(step)
     if not settings().adaptive_learning or runner.options.get("learning_revision") != learning.REVISION:
         _retire(record, "operator_disabled")
     elif record["mode"] != "demoted":
         leads = book.available(runner.memory)
-        if not saved and any(not lead.subject for lead in leads):
+        if not consult and not saved and any(not lead.subject for lead in leads):
             return None, None
         if book.propose(runner.memory) is None:
             capacity = 0
         try:
             chosen = advise(scope, book, record, leads, step=step, capacity=capacity, now=int(time.time()))
+            if chosen is None and runner.options.get("adaptive_experience") == "consult":
+                from . import experience
+
+                chosen = experience.advise(runner, book, scope, record, step, capacity, _direct_cost(book))
         except (ValueError, KeyError, TypeError, IndexError, ArithmeticError):
             _retire(record, "unavailable")
     record["elapsed_us"] += (time.perf_counter_ns() - start) // 1000

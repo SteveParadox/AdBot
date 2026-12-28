@@ -161,6 +161,7 @@ class Settings(BaseSettings):
     agent_memory_enabled: bool = True
     adaptive_intelligence: bool = False
     adaptive_learning: bool = False
+    adaptive_experience: bool = False
     agent_parallel_review: bool = False
     agent_visual_reasoning: bool = True
     # Exact provider:model entries for additional vision-capable deployments.

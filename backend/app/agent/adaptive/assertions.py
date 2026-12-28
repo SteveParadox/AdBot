@@ -15,16 +15,21 @@ from .evidence import Passage, Relation, identity
 from .language import DETERMINER, LOGICAL, RELATIVE, tags, tokenize
 from .logic import Status
 from .nominals import (
+    competing_predicate,
     contextual_actor,
+    continuation,
     different_subject,
     inflected_predicate,
     instance,
+    named_instance,
     nominal_form,
+    participle_modifier,
     predication,
     subject_prefix,
 )
 from .predicates import (
     CONDITIONAL,
+    FUNCTION,
     FUTURE,
     PAST,
     PREPOSITION,
@@ -171,7 +176,7 @@ def _predicate_position(values, indices, target=()):
     return first if verb is None else verb
 
 
-def _referent(clause: Span, positions, entity, target, *, is_type, requested):
+def _referent(clause: Span, positions, entity, target, *, is_type, requested, anchored):
     """Test the syntactic subject and attachment. No open-class verb grants a fact."""
     values = clause.values
     start, end = min(positions), max(positions)
@@ -186,6 +191,17 @@ def _referent(clause: Span, positions, entity, target, *, is_type, requested):
     if is_type:
         # Reject attributive nouns ("a ... part"), destinations and references.
         after = values[end + 1 :]
+        if (
+            anchored
+            and prefix in (("this",), ("the",), ("our",))
+            and after
+            and after[0].endswith("s")
+            and after[0] not in {"is", "has"}
+            and competing_predicate(after)
+        ):
+            return "attachment"
+        if after and after[0].endswith("ing") and not participle_modifier(after):
+            return "attachment"
         if after and (
             after[0]
             not in PREPOSITION
@@ -217,7 +233,7 @@ def _referent(clause: Span, positions, entity, target, *, is_type, requested):
                 "doesn't",
             }
             and not finite(after[0])
-            and not (prefix == ("this",) and inflected_predicate(after))
+            and not ((prefix == ("this",) or anchored and prefix == ("the",)) and inflected_predicate(after))
             and not (values[0] == "this" and not tags(after[0]) and after[0].endswith("s"))
             and not after[0].endswith(("ing", "ed"))
             and not forms(after[0]).intersection(requested)
@@ -231,7 +247,7 @@ def _referent(clause: Span, positions, entity, target, *, is_type, requested):
             return "attachment"
         if "or" in values[: end + 2]:
             return "alternative"
-        if instance(prefix, after, entity, requested):
+        if instance(prefix, after, entity, requested, values[end]):
             return None
         return "attribution"
     # Detect other named actors and restrictive complements in a row under
@@ -459,7 +475,16 @@ def _direct(question, clause, alignment):
             or not (values[ordered[-1]].endswith("ed") or "VBN" in tags(values[ordered[-1]]))
         ):
             return "role_order"
-    for left, right in zip(ordered, ordered[1:]):
+    for pair, (left, right) in enumerate(zip(ordered, ordered[1:])):
+        if question.target and right > left + 1:
+            # A clause can mention all components of a compound while
+            # assigning them to opposite sides of a predicate. Compare
+            # the grammatical operators suppressed during retrieval.
+            a, b = question.wanted[pair][0], question.wanted[pair + 1][0]
+            observed = [v for v in values[left + 1 : right] if v in FUNCTION or finite(v)]
+            expected = [w.value for w in question.words[a + 1 : b] if w.value in FUNCTION or finite(w.value)]
+            if observed != expected:
+                return "attachment"
         inside = set(values[left + 1 : right])
         if inside & _OTHER:
             return "attribution"
@@ -533,7 +558,15 @@ def _relation(q, span, context, scope, inherited, prior_object):
         if not prior_object or values[end : end + 1] != (q.words[-1].value,):
             return "qualification", "antecedent"
         alignment = (*alignment, end)
-    obstruction = _referent(span, alignment, entity, target, is_type=q.target, requested=requested)
+    anchored = (
+        q.target
+        and context.item.role == "description"
+        and not context.third_party
+        and not scope
+        and _same(heading, tuple(s for _, s in q.wanted))
+        and len(alignment) == len(q.wanted)
+    )
+    obstruction = _referent(span, alignment, entity, target, is_type=q.target, requested=requested, anchored=anchored)
     if obstruction:
         return ("attribution" if obstruction == "attribution" else "qualification", obstruction)
     if len(alignment) == len(q.wanted):
@@ -704,10 +737,38 @@ def _field(question, label, span):
     return "qualification", "objection"
 
 
-def restricted_header(label):
+def _requested_measure(q, label, item):
+    """A literal noun phrase may end in the same letters as a past-tense verb."""
+    from .quantities import bounds, measurement_key
+
+    node = q.node
+    if (
+        not label
+        or heading_scope(label)
+        or len(node.bounds) != 1
+        or node.negative
+        or any(w.value in _OTHER | {"to", "be", "what", "who", "whose", "which", "where", "why"} for w in label)
+        or "NN" not in tags(label[-1].value)
+        or node.bounds[0].end != node.end
+        or item.label.casefold() != measurement_key(node, node.bounds[0])
+    ):
+        return False
+    value = item.text.strip()
+    numbers = bounds(value)
+    return (
+        len(numbers) == 1
+        and numbers[0].comparison == "eq"
+        and numbers[0].start == 0
+        and numbers[0].end == len(value)
+        and numbers[0].unit == node.bounds[0].unit
+    )
+
+
+def restricted_header(label, *, allow_participles=False):
     return label and (
         heading_scope(label)
-        or any(w.value.endswith("ed") or w.value in {"to", "be"} for w in label)
+        or (not allow_participles and any(w.value.endswith("ed") for w in label))
+        or any(w.value in {"to", "be"} for w in label)
         or any(
             negative(w.value) or w.value in _OTHER | {"false", "what", "who", "whose", "which", "where", "why"}
             for w in label
@@ -768,9 +829,11 @@ class _Context:
             return *relation, min(witness, beginning)
         if not scope and self.label is None and _unmeasured_object(q, part):
             return "qualification", "property_mention", beginning
-        if q.target and last_part and part.values[0] in DETERMINER and part.align(q):
-            # Another bare noun can be the preceding predicate's object.
-            return "qualification", "attachment", beginning
+        if q.target and last_part and (at := part.align(q)):
+            # Another bare noun can be the preceding predicate's
+            # object, with or without its own determiner.
+            if part.values[0] in DETERMINER or min(at) == 0:
+                return "qualification", "attachment", beginning
         if restricted_header(self.label):
             if not part.align(q):
                 return None
@@ -791,6 +854,20 @@ class _Context:
         ):
             kind, reason = "qualification", "objection"
         return kind, reason, beginning
+
+
+def _existence_objection(words):
+    """A subject mention inside a denial of existence is not a witness.
+
+    Keep this separate from negating a contingent property. Treat a
+    possible objection as a challenge rather than a definite exclusion.
+    """
+    for i, token in enumerate(words):
+        if token.value in {"exist", "exists", "existed", "existing", "existence"} and any(
+            negative(w.value) for w in words[max(0, i - 4) : i]
+        ):
+            return True
+    return False
 
 
 def analyze(spec, questions, owner, item: Passage, key):
@@ -838,6 +915,7 @@ def analyze(spec, questions, owner, item: Passage, key):
                     and _same(property_key, expected)
                     and (
                         restricted_header(label)
+                        and not _requested_measure(q, label, item)
                         or _scope(cell)
                         or any(negative(t.value) for t in cell)
                         and len(cell) > 1
@@ -848,6 +926,18 @@ def analyze(spec, questions, owner, item: Passage, key):
         head = frozenset(t for q in questions.values() if q.target and q.wanted for t in q.wanted[-1][1])
         requested = frozenset(s for q in questions.values() if not q.target for _, term in q.wanted for s in term)
         context = _Context(item, entity, head, target, heading, label, requested, third_party)
+        listing = bool(
+            typed is not None
+            and not third_party
+            and item.role == "description"
+            and identity(spec.target).casefold() == identity(item.heading).casefold()
+        )
+        from .joins import named_in_prose
+
+        from .discourse import naming, neighboring, open_assignment
+
+        named_elsewhere = listing and named_in_prose(item.text, owner)
+        category = tuple(w.value for w in title)
         preceding = set()
         anchor = None
         displaced = False
@@ -861,6 +951,61 @@ def analyze(spec, questions, owner, item: Passage, key):
                     results[n]["unreadable"] = _excerpt(key, start, end, "insufficient", "context")
                 anchor, preceding, displaced = None, set(), True
                 continue
+            direct = open_assignment(tuple(w.value for w in words), entity, category) if named_elsewhere else None
+            identified = (
+                named_elsewhere and not overall and not heading_scope(words) and naming(words, owner_words, category)
+            )
+            unresolved = False
+            deictic = (
+                listing
+                and not named_elsewhere
+                and category
+                and len(words) > len(category) + 1
+                and words[0].value in {"this", "these", "our"}
+                and all(nominal_form(a, b.value) for a, b in zip(category, words[1:]))
+                and all(questions[i].amounts for i in properties)
+            )
+            if identified or direct is not None or deictic:
+                from .quantities import interval as measure_interval, scalar_unit
+
+                protected = requested.union(entity, category, head)
+                amounts = [b for n in properties for b in questions[n].amounts]
+                scales = (
+                    {measure_interval(b)[0] for b in amounts} if all(scalar_unit(b.unit) for b in amounts) else set()
+                )
+                before, after = item.text[:start], item.text[end:]
+                unresolved = (
+                    direct
+                    or (bool(before.strip()) and bool(after.strip()))
+                    or not all(
+                        neighboring(adjacent, protected, owner=entity, category=category, scales=scales)
+                        for adjacent in (before, after)
+                    )
+                )
+            if identified or (
+                named_elsewhere
+                and not overall
+                and not heading_scope(words)
+                and named_instance(words, owner_words, category)
+            ):
+                if (
+                    unresolved
+                    or not identified
+                    and (start or item.text[end:].strip() and not continuation(item.text[end:]))
+                ):
+                    # Unresolved discourse can also challenge a separate
+                    # denial. Retain the ambiguity in either direction.
+                    results[typed]["objection"] = _excerpt(
+                        key, words[0].start, words[-1].end, "qualification", "objection", "named_subject"
+                    )
+                else:
+                    results[typed]["support"] = _excerpt(
+                        key, words[0].start, words[-1].end, "support", "apposition", "named_subject"
+                    )
+            if typed is not None and not third_party and (_existence_objection(words) or unresolved):
+                results[typed]["objection"] = _excerpt(
+                    key, words[0].start, words[-1].end, "qualification", "objection", "speaker"
+                )
             antecedent = None
             previous_part = None
             for part in spans:
@@ -938,6 +1083,23 @@ def analyze(spec, questions, owner, item: Passage, key):
                     finding = context.read(q, part, last_part, scope, beginning, inherited, previous.get(n) in before)
                     if finding:
                         kind, reason, witness = finding
+                        if (
+                            kind == "support"
+                            and n == typed
+                            and listing
+                            and (
+                                part.values[0] == "the"
+                                and (start or item.text[end:].strip())
+                                or named_elsewhere
+                                and part.values[0] in DETERMINER | {"this", "our"}
+                                and part.values[: len(entity)] != entity
+                                or part.values[0] in {"a", "an"}
+                                and any(w.value in {"this", "these", "our"} for w in words[1:])
+                            )
+                        ):
+                            # Keep denials. A generic description cannot borrow
+                            # an explicit name attached elsewhere in the item.
+                            kind, reason = "attribution", "attribution"
                         # A single clause cannot establish argument sharing.
                         # Retain possible denials for the full-sentence reader.
                         if q.parallel is not None:

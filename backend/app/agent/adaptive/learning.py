@@ -15,6 +15,7 @@ import re
 from typing import Literal
 import unicodedata
 
+from .language import literal_offsets
 from .logic import fingerprint
 
 REVISION = "read-priority/2"
@@ -57,16 +58,10 @@ def _without_name(text, name):
     """Strip complete occurrences without retaining private names in the regex cache."""
     text, name = identity(text), identity(name)
     output = []
-    pos = start = 0
-    while (i := text.find(name, pos)) >= 0:
-        end = i + len(name)
-        if (i and (text[i - 1].isalnum() or text[i - 1] == "_")) or (
-            end < len(text) and (text[end].isalnum() or text[end] == "_")
-        ):
-            pos = i + 1
-            continue
+    start = 0
+    for i, end in literal_offsets(text, name):
         output.append(text[start:i])
-        pos = start = end
+        start = end
     return " ".join((*output, text[start:]))
 
 

@@ -12,6 +12,7 @@ Branch `feature/adaptive-task-intelligence` starts at `f59cdf3ba6bd71792080c83c6
 * [Independent review and publication](adjudication.md), [fresh context comparisons](context.md) and [application and model results](results/adjudication/)
 * [Reasoning budgets, retrieval costs and independent language failures](budgets.md) and [paired comparisons](results/routing/)
 * [Task-specific learning, independent checks and demotion](learning.md) and [measurement archive](results/learning/)
+* [Reviewed cross-task experience and transfer](memory.md) and [measurement archive](results/memory/)
 * [Reproduction](reproduction.md) and [executable Gym4 supplement](../../../scripts/adbot_gym4/adaptive/)
 
 ## Reading a result

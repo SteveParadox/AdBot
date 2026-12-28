@@ -195,6 +195,8 @@ def configuration(owner: Owner):
         "adaptive_intelligence": cfg.adaptive_intelligence,
         "adaptive_advice": cfg.adaptive_intelligence and bool(deployment(cfg)),
         "adaptive_learning": cfg.adaptive_intelligence and cfg.adaptive_learning,
+        "adaptive_experience": (cfg.adaptive_intelligence and cfg.adaptive_learning and cfg.adaptive_experience
+                                and cfg.memory_enabled and cfg.agent_memory_enabled),
         "provider": cfg.ai_provider,
         "model": cfg.ai_model,
         "fallback_provider": cfg.ai_fallback_provider,
@@ -231,6 +233,14 @@ def _bind_evaluator(session, owner, data, options, website):
         raise HTTPException(422, "Use a public target without sensitive fields")
     if data.dataset_id or website.configuration.get("extraction_dataset_id"):
         raise HTTPException(422, "Use a read-only target without an extraction dataset")
+    if data.adaptive_experience:
+        from ..cognition.memory.service import policy
+        from .adaptive.transfer import REVISION
+
+        current = policy(session, owner)
+        if not current.enabled:
+            raise HTTPException(409, "Workspace retention is disabled")
+        options["experience_scope"] = [data.adaptive_experience, REVISION, current.revision]
     if data.revision_of:
         from .adaptive.contract import revision
         job, previous = task_for(session, data.revision_of, owner)
@@ -254,6 +264,8 @@ def resolved_task_options(data: TaskInput, cfg):
     options["session_persistence"] = bool(cfg.browser_session_persistence) if data.session_persistence is None else data.session_persistence
     # Distinguish automatic budgets from explicit smaller budgets in request hashes.
     options["max_tokens"] = min(data.max_tokens, cfg.agent_max_tokens) if data.max_tokens is not None else cfg.agent_max_tokens
+    if data.adaptive_experience and not (cfg.adaptive_experience and cfg.agent_memory_enabled and cfg.memory_enabled):
+        raise HTTPException(403, "Reviewed reading strategies are disabled")
     if data.adaptive_advice:
         from .adaptive.advice import deployment
 
@@ -346,6 +358,8 @@ def create_task(data: TaskInput, owner: Owner, idempotency_key: Annotated[str | 
                 raise HTTPException(422, spec["ambiguities"][0]["detail"])
             if data.adaptive:
                 job.snapshot = {**job.snapshot, "evaluator_digest": spec["evaluator"]["digest"]}
+                if data.adaptive_experience:
+                    job.snapshot = {**job.snapshot, "experience_scope": options["experience_scope"]}
                 if data.adaptive_learning:
                     job.snapshot = {**job.snapshot, "learning_revision": options["learning_revision"]}
                 if data.adaptive_advice:

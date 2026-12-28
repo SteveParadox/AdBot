@@ -304,6 +304,70 @@ def _informational(words, first):
     return values[0] in {"show", "list", "return", "include", "report", "display"}
 
 
+def _identity_query(definition):
+    """A quantified request for existing names may omit the recipient.
+
+    Check every span of that construction. No indirect object, subsequent
+    directive, delivery channel or unresolved extra clause is admissible.
+    This is a scope test for an already selected read-only operation.
+    """
+    from .annotations import nominal_note
+
+    nodes = sorted(
+        (node for node in definition.nodes if node.source == 0 and node.role != "eligibility"),
+        key=lambda node: node.start,
+    )
+    if definition.issues or [n.kind for n in nodes] not in (
+        ["request", "field", "quantity", "target"],
+        ["request", "field", "quantity", "target", "measure"],
+    ):
+        return False
+    request, field, quantity, target, *tail = nodes
+    original = definition.instruction
+
+    def between(start, end):
+        return [w.value for w in tokenize(original[start:end])]
+
+    subject = tokenize(target.text)
+    if not (
+        not original[:request.start].strip()
+        and between(request.start, field.start) in (["give", "the"], ["return", "the"])
+        and field.text.casefold() in {"name", "names"}
+        and between(field.end, quantity.start) == ["of"]
+        and not between(quantity.end, target.start)
+        and not target.negative
+        and target.op == "atom"
+        # An initial plural can take the indirect-object role. A
+        # longer compound leaves room for a second nominal argument.
+        and len(subject) <= 2
+        and not any(w.value.endswith("s") or "NNS" in tags(w.value) for w in subject[:-1])
+        and nominal_note(subject)
+        and (
+            subject[-1].value.endswith("s")
+            or "NNS" in tags(subject[-1].value)
+            or field.text.casefold() == "name" and definition.maximum == definition.minimum == 1
+        )
+        and original[nodes[-1].end:].strip() in {"", ".", "?", "!"}
+    ):
+        return False
+    if not tail:
+        return True
+    measure = tail[0]
+    if len(measure.bounds) != 1 or measure.negative or measure.bounds[0].end != measure.end:
+        return False
+    attachment = between(target.end, measure.start)
+    key = tokenize(original[measure.start:measure.bounds[0].start])
+    if not key:
+        return False
+    if attachment == ["with"] and key[-1].value == "of":
+        key = key[1 if key[0].value in {"a", "an", "the"} else 0 : -1]
+    elif attachment == ["whose"] and key[-1].value == "is":
+        key = key[:-1]
+    else:
+        return False
+    return len(key) <= 3 and nominal_note(key)
+
+
 def listing_request(definition):
     """Do not imply that a list also fulfills an unverified secondary instruction."""
 
@@ -328,22 +392,43 @@ def listing_request(definition):
             or any(a.value == "to" and "VB" in tags(b.value) for a, b in zip(target, target[1:]))
         ):
             return clarify(definition.target)
+    for field in definition.nodes:
+        if field.role == "fields" and any(w.value == "to" for w in tokenize(field.text)):
+            # A possible recipient or further action in the projected
+            # field prevents the response alone from settling the request.
+            return clarify(field.text)
     for i, node in enumerate(intents):
         words = tokenize(node.text)
-        if not _informational(words, i == 0):
+        if _informational(words, i == 0) or (not i and len(intents) == 1 and _identity_query(definition)):
+            continue
+        # The parser may attach a possessive to either the verb or
+        # the field. Require the complete possessive before the first
+        # projection. A bare quantifier could be the indirect object.
+        if i and words and words[0].value == "give":
             origin = (definition.instruction, *definition.criteria)[node.source]
-            gap = tokenize(origin[node.end :])
-            if (
-                i
-                and node.text.casefold() == "give"
-                and gap
-                and gap[0].value in {"each", "their", "its"}
-                and any(
-                    n.source == node.source and n.role == "fields" and n.start >= node.end for n in definition.nodes
-                )
-            ):
-                continue
-            return clarify(node.text)
+            fields = [f for f in definition.nodes if (
+                f.role == "fields" and f.source == node.source and f.start >= node.end
+            )]
+            if fields:
+                between = tokenize(origin[node.start + words[0].end:fields[0].start])
+                # An indirect object or an adjunct can turn this into
+                # an assignment, communication or additional instruction.
+                # Limit this ambiguous imperative to bare coordinated
+                # column labels. Multiword columns can use an explicit
+                # projection request instead.
+                tail = [w.value for w in tokenize(origin[fields[0].start:])]
+                if tail and tail[-1] in {".", "!"}:
+                    tail.pop()
+                if (
+                    [w.value for w in between] in (["its"], ["their"], ["each", "one's"])
+                    and tail[::2] == [f.text.casefold() for f in fields]
+                    and len(tail) == 2 * len(fields) - 1
+                    and all(t in {"and", "&", ","} for t in tail[1::2])
+                    and all(t.isalpha() for t in tail[::2])
+                    and all(tags(t)[:1] in (["NN"], ["NNS"]) for t in tail[2::2])
+                ):
+                    continue
+        return clarify(node.text)
     # An imperative joined to the target can otherwise be misparsed as
     # a nominal alternative. Keep relative clauses inside the item scope.
     for words in _parts(tokenize(definition.instruction)):
@@ -540,6 +625,10 @@ def confirm_read(db, job, task, step):
 def _source(db, job, step, runner):
     check_review(job, step, runner.mode, dispatch=True)
     _observed(db, step, runner.evaluator.identity)
+    if runner.options.get("adaptive_experience") == "consult":
+        from .experience import dispatch
+
+        dispatch(db, job, runner, step)
 
 
 def before_dispatch(db, runner, step_id, observation, decision):
