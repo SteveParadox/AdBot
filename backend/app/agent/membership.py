@@ -229,7 +229,7 @@ def _role(goal, rows):
             left, right = part[: found.start()], part[found.end() :].strip()
             if (
                 re.fullmatch(
-                    rf"(?:{_ACTOR} )?(?:(?:is|are|do|does) )?(?:not|no|never|non) "
+                    rf"(?:{_ACTOR} )?(?:(?:is|are|do|does) )?(?:not|no|no longer|never|non) "
                     rf"(?:{_OFFER} )?{_ARTICLE}",
                     left,
                 )
@@ -275,6 +275,8 @@ def _assertions(subject, rows, name):
             continue
         statement = intro.sub("", part)
         statement = re.sub(rf"^{_ACTOR} ", "", statement)
+        statement = re.sub(r"^lacks? ", "not have ", statement)
+        statement = re.sub(r"^no longer (?=(?:offers?|provides?|includes?|supports?|has|have) )", "not ", statement)
         denied = bool(_NEG.match(statement))
         statement = _NEG.sub("", statement)
         verb = re.match(rf"^(?:{_OFFER}|has|have|supports?|with|offering|providing) ", statement)
@@ -294,11 +296,13 @@ def _property(clause, assertions):
     # Inflect an initial verb, never stem object identifiers, units or codes.
     forms = {clause}
     verb, space, rest = clause.partition(" ")
-    if space and verb.isalpha() and not verb.endswith("s"):
+    if space and verb.isalpha() and verb not in {"a", "an", "the"} and not verb.endswith("s"):
         forms.add(f"{verb}s {rest}")
     positive, negative = [], []
     for quote, denied, predicate, complement in assertions:
-        if predicate in forms or complement in forms:
+        # Retain the article in feature phrases without treating "is a guard" as "has a guard".
+        feature = re.sub(r"^(?:with|has|have|offers?|provides?|includes?|supports?|offering|providing) ", "", predicate)
+        if predicate in forms or complement in forms or feature in forms:
             (negative if denied else positive).append(quote)
     return _finding(positive, negative)
 
@@ -340,10 +344,20 @@ def assess(goal, name, description):
     findings = (role, *(_clause(c, assertions) for c in goal.conditions))
     mandatory = [role, *(f for f, c in zip(findings[1:], goal.conditions) if not c.optional)]
     text = language(description)
-    if any(f.status == Status.CONFLICT for f in findings) or _RETRACTION.search(text):
+    if any(f.status == Status.CONFLICT for f in findings):
         return Judgment("unknown", "conflict", findings=findings)
     if _UNCERTAIN.search(text):
         return Judgment("unknown", "uncertain_context", findings=findings)
+    if _RETRACTION.search(text):
+        # A single explicit withdrawal can rule a listing out. It cannot
+        # satisfy a negative request or clear a conflict elsewhere in the text.
+        denied = [role] if len(rows) == 1 else []
+        if role.status == Status.SUPPORT:
+            denied.extend(f for f, c in zip(findings[1:], goal.conditions) if not c.negative and not c.optional)
+        if _RETRACTION.findall(text) != ["no longer"] or not any(
+            f.status == Status.DENY and any("no longer" in language(q) for q in f.quotes) for f in denied
+        ):
+            return Judgment("unknown", "conflict", findings=findings)
     if role.status == Status.DENY or (
         role.status == Status.SUPPORT and any(f.status == Status.DENY for f in mandatory)
     ):
