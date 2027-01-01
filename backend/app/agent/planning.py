@@ -84,22 +84,30 @@ class TaskPlan(Strict):
 
 
 def _inventory_capability(objective, options):
-    """Recognize an export noun only in a single scoped offer predicate."""
+    """Recognize a single export capability among unambiguous feature predicates."""
     from .membership import interpret
     from .routing import directory_intent
 
-    entity = directory_intent(objective, options)
+    # Check the text independently of a user-selected file format. The
+    # selection still controls the actual task and its required file.
+    entity = directory_intent(objective, {**options, "output_format": "answer"})
     if not entity or not entity.startswith("semantic:"):
         return False
     goal = interpret(objective, entity.removeprefix("semantic:"))
-    if not goal.parsed or len(goal.conditions) != 1:
+    if not goal.parsed or len(re.findall(r"\b(?:export|save|download|output)\b", objective, re.I)) != 1:
         return False
-    condition, = goal.conditions
-    if condition.optional or condition.negative or len(condition.alternatives) != 1:
-        return False
-    phrase, = condition.alternatives
-    return bool(re.fullmatch(r"(?:support|offer|provide|include)(?: [a-z]+){0,3} export", phrase)
-                and len(re.findall(r"\b(?:export|save|download|output)\b", objective, re.I)) == 1)
+    found = False
+    for condition in goal.conditions:
+        if condition.optional or condition.negative or len(condition.alternatives) != 1:
+            return False
+        phrase, = condition.alternatives
+        if re.fullmatch(r"(?:support|offer|provide|include)(?: [a-z]+){0,3} export", phrase):
+            found = True
+        elif not re.fullmatch(r"(?:support|offer|include)(?: [a-z]+){1,4}", phrase) or re.search(
+            r"\b(?:json|csv|file|format|as|return|give|generate|write|create)\b", phrase
+        ):
+            return False
+    return found
 
 
 def specification(objective, criteria, options, domains):
@@ -116,8 +124,7 @@ def specification(objective, criteria, options, domains):
     ]
     if len(clauses) > 32 or len(constraints) > 32:
         raise ValueError("Split objectives exceeding 32 instruction/constraint clauses into separate tasks")
-    capability = (re.search(r"\bexport[.]?\s*$", objective, re.I)
-                  and _inventory_capability(objective, options))
+    capability = re.search(r"\bexport\b", objective, re.I) and _inventory_capability(objective, options)
     formats = [] if capability else re.findall(r"\b(csv|json)\b", objective, re.I)
     requested = options.get("output_format") or (
         formats[-1].lower()

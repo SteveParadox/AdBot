@@ -106,7 +106,8 @@ def directory_intent(objective, options, has_dataset=False):
     # A constrained inventory must keep its original clauses. Never strip an
     # unsupported condition and route a weaker task as an unrestricted list.
     scoped = re.fullmatch(
-        r"(?:please )?list all ([a-z]+(?:[ -][a-z]+){0,4}?) (?:that|which|who|with|without|excluding) (.{1,240})[.]?",
+        r"(?:please )?(?:list|find|show|collect|identify) all ([a-z]+(?:[ -][a-z]+){0,4}?) "
+        r"(?:that|which|who|with|without|excluding) (.{1,240})[.]?",
         objective.strip(), re.I,
     )
     if scoped:

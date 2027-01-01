@@ -295,3 +295,87 @@ def test_repeated_provider_record_stays_unresolved_after_conflicting_observation
 def test_explicit_speaker_can_resume_after_a_different_subject():
     assert read("A driller. Atlas makes another model. North offers lasers.").prediction == "match"
     assert read("A driller. Offers lasers.").prediction == "match"
+
+
+@pytest.mark.parametrize(
+    "scope,detail,label",
+    [
+        ("with a guard or a shield", "A driller with a guard.", "match"),
+        ("with a guard and an alarm", "A driller with a guard and an alarm.", "match"),
+        ("with a guard and an alarm", "A driller with a guard.", "unknown"),
+        ("with a guard", "A driller with a guard mount.", "unknown"),
+        ("with a guard", "A driller. Atlas offers a guard.", "unknown"),
+        ("with a guard", "A driller. It offers a guard. It does not offer a guard.", "unknown"),
+        ("with a guard", "A driller. It does not offer a guard.", "nonmatch"),
+        ("without a guard", "A driller. It provides a guard.", "nonmatch"),
+        ("without a guard", "A driller. It has a guard. It lacks a guard.", "unknown"),
+        ("with a guard", "A driller. It lacks a guard.", "nonmatch"),
+        ("with a guard", "A driller. Atlas lacks a guard.", "unknown"),
+        ("without a guard", "A driller.", "unknown"),
+        ("with an HTTP adapter", "A driller with an HTTPS adapter.", "unknown"),
+        ("with a guard", "A driller. It is a guard.", "unknown"),
+        ("", "No longer a driller.", "nonmatch"),
+        ("", "North is no longer a driller.", "nonmatch"),
+        ("", "Atlas is no longer a driller.", "unknown"),
+        ("", "A driller. No longer a driller.", "unknown"),
+        ("", "No longer a driller kit.", "unknown"),
+        ("with lasers", "A driller. We no longer offer lasers.", "nonmatch"),
+        ("without lasers", "A driller. We no longer offer lasers.", "unknown"),
+        ("with lasers", "A driller. Atlas no longer offers lasers.", "unknown"),
+        ("with lasers", "A driller. It offers lasers. It no longer offers lasers.", "unknown"),
+        ("with lasers", "A driller. It no longer offers lasers on request.", "unknown"),
+        ("with lasers", "A driller. Atlas sells drills. It no longer offers lasers.", "unknown"),
+        ("with lasers", "A driller. It no longer offers lasers. Coming soon.", "unknown"),
+    ],
+)
+def test_literal_features_and_withdrawals(scope, detail, label):
+    result = read(detail, scope)
+    assert result.prediction == label
+    if label != "unknown":
+        assert result.evidence == detail
+        assert all(quote in detail for finding in result.findings for quote in finding.quotes)
+
+
+@pytest.mark.parametrize("verb", ["List", "Find", "Show", "Collect", "Identify"])
+def test_scoped_inventory_phrasings_keep_conditions(verb):
+    objective = f"{verb} all recorders with a timer or an alarm."
+    assert directory_intent(objective, {}) == "semantic:recorders"
+    assert directory_intent(objective, {"output_format": "csv"}) is None
+    assert directory_intent(objective, {}, has_dataset=True) is None
+    assert directory_intent(f"{verb} all recorders with at least 4 channels.", {}) is None
+    assert directory_intent(f"{verb} all recorders with a timer then send them.", {}) is None
+
+
+@pytest.mark.parametrize(
+    "clause,expected",
+    [
+        ("support PDF export and support folding", "answer"),
+        ("offer tags and support CSV export", "answer"),
+        ("support JSON export and include bookmarks", "answer"),
+        ("support PDF export and export JSON", "json"),
+        ("offer PDF export and save CSV", "csv"),
+        ("support PDF export and provide CSV", "csv"),
+        ("support PDF export and support folding. Then export CSV", "csv"),
+        ("support PDF export and support folding and export the list", "json"),
+    ],
+)
+def test_compound_inventory_preserves_real_file_requests(clause, expected):
+    from app.agent.planning import initial_plan, specification
+
+    objective = f"List all note tools that {clause}."
+    spec = specification(objective, [], {}, [])
+    assert spec["output_format"] == expected
+    plan = initial_plan(spec)
+    kinds = [node["kind"] for node in plan["plan"]["subtasks"]]
+    assert [k for k in kinds if k in {"dataset", "export"}] == ([] if expected == "answer" else ["dataset", "export"])
+    assert specification(objective, [], {"output_format": "json"}, [])["output_format"] == "json"
+
+
+def test_feature_format_does_not_conflict_with_user_selected_file():
+    from app.agent.planning import initial_plan, specification
+
+    objective = "List all note tools that support JSON export and support indexing."
+    spec = specification(objective, [], {"output_format": "csv"}, [])
+    assert spec["output_format"] == "csv"
+    assert not spec["ambiguities"]
+    assert "export" in [node["kind"] for node in initial_plan(spec)["plan"]["subtasks"]]

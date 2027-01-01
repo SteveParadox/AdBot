@@ -19,6 +19,30 @@ from app.worker import execute
     ],
 )
 async def test_inventory_evidence_gate(client, monkeypatch, detail, complete):
+    await _check_inventory(
+        client, monkeypatch, "List all cable tools that offer lasers and do not require a license.", detail, complete
+    )
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize(
+    "objective,detail,complete",
+    [
+        ("Find all cable tools with a guard or a shield.", "A cable tool with a shield.", True),
+        ("Show all cable tools with a guard and a shield.", "A cable tool with a shield.", False),
+        (
+            "List all cable tools that support PDF export and support folding.",
+            "A cable tool. It supports PDF export. It supports folding.",
+            True,
+        ),
+        ("List all cable tools that support PDF export and support folding.", "A cable tool with PDF export.", False),
+    ],
+)
+async def test_inventory_conditions_through_worker(client, monkeypatch, objective, detail, complete):
+    await _check_inventory(client, monkeypatch, objective, detail, complete)
+
+
+async def _check_inventory(client, monkeypatch, objective, detail, complete):
     html = f"""<title>Inventory</title><main><h1>Tools</h1><p>2 results</p><section>
     <article><h2><a href="/one">First</a></h2><p>{detail}</p></article>
     <article><h2><a href="/two">Second</a></h2><p>Not a cable tool.</p></article>
@@ -45,7 +69,7 @@ async def test_inventory_evidence_gate(client, monkeypatch, detail, complete):
             client,
             "/api/agent/tasks",
             website_id=site["id"],
-            objective="List all cable tools that offer lasers and do not require a license.",
+            objective=objective,
             mode="autonomous",
             max_steps=4,
             memory_enabled=False,
