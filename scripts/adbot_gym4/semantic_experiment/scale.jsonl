@@ -1,0 +1,8 @@
+{"model": "minilm", "records": 100, "calls": 100, "tokens": 2318, "seconds": 0.7627323779997823, "cpu_seconds": 0.7412303339999999, "cold_seconds": 0.4344152789999498, "peak_rss_kib": 121804}
+{"model": "minilm", "records": 1000, "calls": 1000, "tokens": 23244, "seconds": 4.033369648997905, "cpu_seconds": 3.994871325, "cold_seconds": 0.4344152789999498, "peak_rss_kib": 121804}
+{"model": "reranker", "records": 100, "calls": 100, "tokens": 2948, "seconds": 5.56449574099679, "cpu_seconds": 5.502861532000001, "cold_seconds": 3.1528101799995056, "peak_rss_kib": 498088}
+{"model": "reranker", "records": 1000, "calls": 1000, "tokens": 29483, "seconds": 25.478642784997646, "cpu_seconds": 24.903291869, "cold_seconds": 3.1528101799995056, "peak_rss_kib": 498088}
+{"model": "deberta", "records": 100, "calls": 100, "tokens": 2948, "seconds": 4.795520854000642, "cpu_seconds": 4.697408189, "cold_seconds": 2.461837994000234, "peak_rss_kib": 541772}
+{"model": "deberta", "records": 1000, "calls": 1000, "tokens": 29483, "seconds": 26.87771364999935, "cpu_seconds": 26.094240439, "cold_seconds": 2.461837994000234, "peak_rss_kib": 541772}
+{"model": "modernbert", "records": 100, "calls": 100, "tokens": 3148, "seconds": 15.418465612998261, "cpu_seconds": 15.389539867, "cold_seconds": 4.6721716719985125, "peak_rss_kib": 1232104}
+{"model": "modernbert", "records": 1000, "calls": 1000, "tokens": 31489, "seconds": 135.1373740730014, "cpu_seconds": 118.69041181, "cold_seconds": 4.6721716719985125, "peak_rss_kib": 1232104}

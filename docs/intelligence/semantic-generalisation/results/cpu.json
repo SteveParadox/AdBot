@@ -1,0 +1,57 @@
+{
+  "deberta": {
+    "model": "deberta",
+    "binding": {
+      "ordered_payload_sha256": "7708e3658e08e65edfb11bdde1a354ff22ce11e212e340b716f16ec96d4c767e",
+      "revision": "a150876415327c80daeff35ca6f68f5ed8cf5c24",
+      "protocol": "evidence-pairs-v1-singleton"
+    },
+    "cold_s": 3.049357168001734,
+    "warm_s": 578.6790907590002,
+    "cpu_s": 462.06740351999997,
+    "peak_kib": 528992,
+    "calls": 12186,
+    "tokens": 573394
+  },
+  "reranker": {
+    "model": "reranker",
+    "binding": {
+      "ordered_payload_sha256": "7708e3658e08e65edfb11bdde1a354ff22ce11e212e340b716f16ec96d4c767e",
+      "revision": "b5c6e9da73abc3711f593f705371cdbe9e0fe422",
+      "protocol": "evidence-pairs-v1-singleton"
+    },
+    "cold_s": 3.469934504999401,
+    "warm_s": 147.98239789999934,
+    "cpu_s": 130.867974184,
+    "peak_kib": 501520,
+    "calls": 4062,
+    "tokens": 181841
+  },
+  "contextual": {
+    "binding": {
+      "ordered_payload_sha256": "00452aae95a1a11f16882b2f45c0906dd505b73f97c84227f1976efe8b6531cd",
+      "revision": "a51e07b524299e309dd2b88d48b0cfa2bd9ec598",
+      "protocol": "evidence-pairs-v1-singleton"
+    },
+    "cold_s": 5.936478040999646,
+    "warm_s": 429.82674158699956,
+    "cpu_s": 364.687831382,
+    "peak_kib": 1232912,
+    "calls": 1941,
+    "tokens": 90897
+  },
+  "parameters": {
+    "small": {
+      "sha256": "a45649db94c0839528816899020b584aa163717e70986c6be357b912b9499b34",
+      "temperature": 1.46
+    },
+    "stack": {
+      "sha256": "e68588139f9c04de319db87fb02191a3d1891dd3916209c08db9c6d5eec5ae44",
+      "temperature": 1.58
+    },
+    "parameters": {
+      "sha256": "f82aa0b69ebb45ec00b407500bad45ee3d40ebacf7a1c64c3b6e4721e10ad32c",
+      "temperature": 1.33
+    }
+  }
+}

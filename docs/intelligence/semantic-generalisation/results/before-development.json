@@ -1,0 +1,273 @@
+{
+  "by_domain": {
+    "Cultural visits": {
+      "rate": 0.166667,
+      "successes": 2,
+      "total": 12,
+      "wilson95": [
+        0.046965,
+        0.448031
+      ]
+    },
+    "Event operations": {
+      "rate": 0.25,
+      "successes": 3,
+      "total": 12,
+      "wilson95": [
+        0.088942,
+        0.532305
+      ]
+    },
+    "Hospitality": {
+      "rate": 0.25,
+      "successes": 3,
+      "total": 12,
+      "wilson95": [
+        0.088942,
+        0.532305
+      ]
+    },
+    "Known broad category": {
+      "rate": 0.125,
+      "successes": 9,
+      "total": 72,
+      "wilson95": [
+        0.067178,
+        0.220811
+      ]
+    },
+    "Office hardware": {
+      "rate": 0.181818,
+      "successes": 2,
+      "total": 11,
+      "wilson95": [
+        0.051368,
+        0.476981
+      ]
+    },
+    "Outdoor recreation": {
+      "rate": 0.25,
+      "successes": 3,
+      "total": 12,
+      "wilson95": [
+        0.088942,
+        0.532305
+      ]
+    },
+    "Photography": {
+      "rate": 0.166667,
+      "successes": 2,
+      "total": 12,
+      "wilson95": [
+        0.046965,
+        0.448031
+      ]
+    },
+    "Textile care": {
+      "rate": 0.166667,
+      "successes": 2,
+      "total": 12,
+      "wilson95": [
+        0.046965,
+        0.448031
+      ]
+    },
+    "Travel": {
+      "rate": 0.538462,
+      "successes": 7,
+      "total": 13,
+      "wilson95": [
+        0.291438,
+        0.767939
+      ]
+    }
+  },
+  "coverage": {
+    "rate": 0.047619,
+    "successes": 8,
+    "total": 168,
+    "wilson95": [
+      0.024324,
+      0.09114
+    ]
+  },
+  "explicit_exclusion_error": {
+    "rate": null,
+    "successes": 0,
+    "total": 0,
+    "wilson95": null
+  },
+  "false_negative": {
+    "rate": 0.918367,
+    "successes": 45,
+    "total": 49,
+    "wilson95": [
+      0.808109,
+      0.967797
+    ]
+  },
+  "false_positive": {
+    "rate": 0.033613,
+    "successes": 4,
+    "total": 119,
+    "wilson95": [
+      0.013148,
+      0.083249
+    ]
+  },
+  "gym": {
+    "rate": 0.196429,
+    "successes": 33,
+    "total": 168,
+    "wilson95": [
+      0.143427,
+      0.263003
+    ]
+  },
+  "match_precision": {
+    "rate": 0.5,
+    "successes": 4,
+    "total": 8,
+    "wilson95": [
+      0.215216,
+      0.784784
+    ]
+  },
+  "match_recall": {
+    "rate": 0.081633,
+    "successes": 4,
+    "total": 49,
+    "wilson95": [
+      0.032203,
+      0.191891
+    ]
+  },
+  "mixed_truth_groups": 0,
+  "multi": {
+    "rate": null,
+    "successes": 0,
+    "total": 0,
+    "wilson95": null
+  },
+  "ordered_payload_verified": false,
+  "paraphrase": {
+    "rate": null,
+    "successes": 0,
+    "total": 0,
+    "wilson95": null
+  },
+  "selective_accuracy": {
+    "rate": 0.5,
+    "successes": 4,
+    "total": 8,
+    "wilson95": [
+      0.215216,
+      0.784784
+    ]
+  },
+  "selective_supported": {
+    "rate": 0.5,
+    "successes": 4,
+    "total": 8,
+    "wilson95": [
+      0.215216,
+      0.784784
+    ]
+  },
+  "semantic": {
+    "bootstrap95": [
+      0.08494208494208494,
+      0.27011494252873564
+    ],
+    "incorrect_abstention": {
+      "rate": 0.949275,
+      "successes": 131,
+      "total": 138,
+      "wilson95": [
+        0.899001,
+        0.975215
+      ]
+    },
+    "macro_f1": 0.14853801169590644,
+    "matrix": {
+      "match": {
+        "match": 4,
+        "missing": 0,
+        "nonmatch": 0,
+        "unknown": 45
+      },
+      "nonmatch": {
+        "match": 3,
+        "missing": 0,
+        "nonmatch": 0,
+        "unknown": 86
+      },
+      "unknown": {
+        "match": 1,
+        "missing": 0,
+        "nonmatch": 0,
+        "unknown": 29
+      }
+    },
+    "n": 168,
+    "per_class_f1": {
+      "match": 0.14035087719298245,
+      "nonmatch": 0.0,
+      "unknown": 0.30526315789473685
+    },
+    "subjects": 9,
+    "unknown_recall": {
+      "rate": 0.966667,
+      "successes": 29,
+      "total": 30,
+      "wilson95": [
+        0.833296,
+        0.994091
+      ]
+    }
+  },
+  "stable_and_correct": {
+    "rate": null,
+    "successes": 0,
+    "total": 0,
+    "wilson95": null
+  },
+  "supported_precision": {
+    "rate": 0.5,
+    "successes": 4,
+    "total": 8,
+    "wilson95": [
+      0.215216,
+      0.784784
+    ]
+  },
+  "time": {
+    "median_ms": 0.0735,
+    "n": 168,
+    "p95_ms": 0.187
+  },
+  "unsupported": {
+    "rate": 0.5,
+    "successes": 4,
+    "total": 8,
+    "wilson95": [
+      0.215216,
+      0.784784
+    ]
+  },
+  "unsupported_label": {
+    "rate": 0.5,
+    "successes": 4,
+    "total": 8,
+    "wilson95": [
+      0.215216,
+      0.784784
+    ]
+  },
+  "witness": {
+    "rate": null,
+    "successes": 0,
+    "total": 0,
+    "wilson95": null
+  }
+}

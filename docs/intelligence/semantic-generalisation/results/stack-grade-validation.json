@@ -1,0 +1,574 @@
+{
+  "brier": 0.43611391763635854,
+  "by_domain": {
+    "Accessible theatre": {
+      "rate": 0.833333,
+      "successes": 25,
+      "total": 30,
+      "wilson95": [
+        0.664356,
+        0.926635
+      ]
+    },
+    "Adult education": {
+      "rate": 0.727273,
+      "successes": 8,
+      "total": 11,
+      "wilson95": [
+        0.434355,
+        0.902539
+      ]
+    },
+    "Agriculture": {
+      "rate": 0.692308,
+      "successes": 18,
+      "total": 26,
+      "wilson95": [
+        0.500117,
+        0.834987
+      ]
+    },
+    "Arts funding": {
+      "rate": 0.833333,
+      "successes": 20,
+      "total": 24,
+      "wilson95": [
+        0.641469,
+        0.933213
+      ]
+    },
+    "Building services": {
+      "rate": 0.583333,
+      "successes": 14,
+      "total": 24,
+      "wilson95": [
+        0.388347,
+        0.755324
+      ]
+    },
+    "Bulky household waste": {
+      "rate": 0.566667,
+      "successes": 17,
+      "total": 30,
+      "wilson95": [
+        0.391973,
+        0.726225
+      ]
+    },
+    "Business finance": {
+      "rate": 0.75,
+      "successes": 18,
+      "total": 24,
+      "wilson95": [
+        0.551006,
+        0.880006
+      ]
+    },
+    "Cabin accommodation": {
+      "rate": 0.433333,
+      "successes": 13,
+      "total": 30,
+      "wilson95": [
+        0.273775,
+        0.608027
+      ]
+    },
+    "Chamber arts funding": {
+      "rate": 0.633333,
+      "successes": 19,
+      "total": 30,
+      "wilson95": [
+        0.455136,
+        0.781261
+      ]
+    },
+    "Collections care": {
+      "rate": 0.833333,
+      "successes": 20,
+      "total": 24,
+      "wilson95": [
+        0.641469,
+        0.933213
+      ]
+    },
+    "Community healthcare": {
+      "rate": 0.653846,
+      "successes": 17,
+      "total": 26,
+      "wilson95": [
+        0.462206,
+        0.805878
+      ]
+    },
+    "Creative production": {
+      "rate": 0.541667,
+      "successes": 13,
+      "total": 24,
+      "wilson95": [
+        0.350749,
+        0.721087
+      ]
+    },
+    "Electronics": {
+      "rate": 0.666667,
+      "successes": 16,
+      "total": 24,
+      "wilson95": [
+        0.467063,
+        0.820278
+      ]
+    },
+    "Employment": {
+      "rate": 0.454545,
+      "successes": 5,
+      "total": 11,
+      "wilson95": [
+        0.212713,
+        0.719908
+      ]
+    },
+    "Environmental consulting": {
+      "rate": 0.6,
+      "successes": 6,
+      "total": 10,
+      "wilson95": [
+        0.312674,
+        0.83182
+      ]
+    },
+    "Harbour travel": {
+      "rate": 0.566667,
+      "successes": 17,
+      "total": 30,
+      "wilson95": [
+        0.391973,
+        0.726225
+      ]
+    },
+    "Hiking software": {
+      "rate": 0.666667,
+      "successes": 20,
+      "total": 30,
+      "wilson95": [
+        0.487801,
+        0.807695
+      ]
+    },
+    "Industrial machinery": {
+      "rate": 0.653846,
+      "successes": 17,
+      "total": 26,
+      "wilson95": [
+        0.462206,
+        0.805878
+      ]
+    },
+    "Kite shop": {
+      "rate": 0.466667,
+      "successes": 14,
+      "total": 30,
+      "wilson95": [
+        0.302324,
+        0.638577
+      ]
+    },
+    "Language services": {
+      "rate": 0.884615,
+      "successes": 23,
+      "total": 26,
+      "wilson95": [
+        0.710241,
+        0.959968
+      ]
+    },
+    "Local tourism": {
+      "rate": 0.708333,
+      "successes": 17,
+      "total": 24,
+      "wilson95": [
+        0.508323,
+        0.850854
+      ]
+    },
+    "Metal fabrication": {
+      "rate": 0.766667,
+      "successes": 23,
+      "total": 30,
+      "wilson95": [
+        0.590717,
+        0.882076
+      ]
+    },
+    "Pasta kitchens": {
+      "rate": 0.766667,
+      "successes": 23,
+      "total": 30,
+      "wilson95": [
+        0.590717,
+        0.882076
+      ]
+    },
+    "Recorded history": {
+      "rate": 0.766667,
+      "successes": 23,
+      "total": 30,
+      "wilson95": [
+        0.590717,
+        0.882076
+      ]
+    },
+    "Residential energy": {
+      "rate": 0.653846,
+      "successes": 17,
+      "total": 26,
+      "wilson95": [
+        0.462206,
+        0.805878
+      ]
+    },
+    "School staffing": {
+      "rate": 0.6,
+      "successes": 18,
+      "total": 30,
+      "wilson95": [
+        0.423204,
+        0.754094
+      ]
+    },
+    "Tower timekeeping": {
+      "rate": 0.766667,
+      "successes": 23,
+      "total": 30,
+      "wilson95": [
+        0.590717,
+        0.882076
+      ]
+    },
+    "Travel software": {
+      "rate": 0.730769,
+      "successes": 19,
+      "total": 26,
+      "wilson95": [
+        0.53917,
+        0.862956
+      ]
+    },
+    "Veterinary care": {
+      "rate": 0.636364,
+      "successes": 7,
+      "total": 11,
+      "wilson95": [
+        0.353801,
+        0.848335
+      ]
+    },
+    "Weather instruments": {
+      "rate": 0.533333,
+      "successes": 16,
+      "total": 30,
+      "wilson95": [
+        0.361423,
+        0.697676
+      ]
+    },
+    "Web design": {
+      "rate": 0.625,
+      "successes": 15,
+      "total": 24,
+      "wilson95": [
+        0.4271,
+        0.788406
+      ]
+    }
+  },
+  "coverage": {
+    "rate": 0.924456,
+    "successes": 722,
+    "total": 781,
+    "wilson95": [
+      0.903773,
+      0.940983
+    ]
+  },
+  "ece": 0.04500982208348039,
+  "explicit_exclusion_error": {
+    "rate": 0.208723,
+    "successes": 67,
+    "total": 321,
+    "wilson95": [
+      0.167839,
+      0.256495
+    ]
+  },
+  "false_negative": {
+    "rate": 0.125461,
+    "successes": 34,
+    "total": 271,
+    "wilson95": [
+      0.091187,
+      0.170205
+    ]
+  },
+  "false_positive": {
+    "rate": 0.321569,
+    "successes": 164,
+    "total": 510,
+    "wilson95": [
+      0.282495,
+      0.36331
+    ]
+  },
+  "gym": {
+    "rate": 0.667093,
+    "successes": 521,
+    "total": 781,
+    "wilson95": [
+      0.633296,
+      0.699255
+    ]
+  },
+  "match_precision": {
+    "rate": 0.591022,
+    "successes": 237,
+    "total": 401,
+    "wilson95": [
+      0.54226,
+      0.638058
+    ]
+  },
+  "match_recall": {
+    "rate": 0.874539,
+    "successes": 237,
+    "total": 271,
+    "wilson95": [
+      0.829795,
+      0.908813
+    ]
+  },
+  "mixed_truth_groups": 0,
+  "multi": {
+    "rate": null,
+    "successes": 0,
+    "total": 0,
+    "wilson95": null
+  },
+  "ordered_payload_verified": false,
+  "paraphrase": {
+    "rate": null,
+    "successes": 0,
+    "total": 0,
+    "wilson95": null
+  },
+  "risk_coverage": {
+    "0": {
+      "coverage": 0.9244558258642765,
+      "risk": {
+        "rate": 0.319945,
+        "successes": 231,
+        "total": 722,
+        "wilson95": [
+          0.28695,
+          0.354845
+        ]
+      }
+    },
+    "0.4": {
+      "coverage": 0.9026888604353394,
+      "risk": {
+        "rate": 0.314894,
+        "successes": 222,
+        "total": 705,
+        "wilson95": [
+          0.281689,
+          0.350104
+        ]
+      }
+    },
+    "0.5": {
+      "coverage": 0.764404609475032,
+      "risk": {
+        "rate": 0.269682,
+        "successes": 161,
+        "total": 597,
+        "wilson95": [
+          0.235638,
+          0.30667
+        ]
+      }
+    },
+    "0.6": {
+      "coverage": 0.6043533930857875,
+      "risk": {
+        "rate": 0.197034,
+        "successes": 93,
+        "total": 472,
+        "wilson95": [
+          0.163658,
+          0.235302
+        ]
+      }
+    },
+    "0.7": {
+      "coverage": 0.41229193341869397,
+      "risk": {
+        "rate": 0.121118,
+        "successes": 39,
+        "total": 322,
+        "wilson95": [
+          0.089879,
+          0.161291
+        ]
+      }
+    },
+    "0.8": {
+      "coverage": 0.2573623559539053,
+      "risk": {
+        "rate": 0.119403,
+        "successes": 24,
+        "total": 201,
+        "wilson95": [
+          0.081565,
+          0.171516
+        ]
+      }
+    },
+    "0.9": {
+      "coverage": 0.09218950064020487,
+      "risk": {
+        "rate": 0.083333,
+        "successes": 6,
+        "total": 72,
+        "wilson95": [
+          0.038752,
+          0.170124
+        ]
+      }
+    },
+    "0.95": {
+      "coverage": 0.028169014084507043,
+      "risk": {
+        "rate": 0.045455,
+        "successes": 1,
+        "total": 22,
+        "wilson95": [
+          0.008069,
+          0.21798
+        ]
+      }
+    }
+  },
+  "selective_accuracy": {
+    "rate": 0.680055,
+    "successes": 491,
+    "total": 722,
+    "wilson95": [
+      0.645155,
+      0.71305
+    ]
+  },
+  "selective_supported": {
+    "rate": 0.680055,
+    "successes": 491,
+    "total": 722,
+    "wilson95": [
+      0.645155,
+      0.71305
+    ]
+  },
+  "semantic": {
+    "bootstrap95": [
+      0.5458013936354829,
+      0.6354584338809953
+    ],
+    "incorrect_abstention": {
+      "rate": 0.042963,
+      "successes": 29,
+      "total": 675,
+      "wilson95": [
+        0.030078,
+        0.061021
+      ]
+    },
+    "macro_f1": 0.5898943872219734,
+    "matrix": {
+      "match": {
+        "match": 237,
+        "missing": 0,
+        "nonmatch": 24,
+        "unknown": 10
+      },
+      "nonmatch": {
+        "match": 131,
+        "missing": 0,
+        "nonmatch": 254,
+        "unknown": 19
+      },
+      "unknown": {
+        "match": 33,
+        "missing": 0,
+        "nonmatch": 43,
+        "unknown": 30
+      }
+    },
+    "n": 781,
+    "per_class_f1": {
+      "match": 0.7053571428571429,
+      "nonmatch": 0.7006896551724138,
+      "unknown": 0.36363636363636365
+    },
+    "subjects": 31,
+    "unknown_recall": {
+      "rate": 0.283019,
+      "successes": 30,
+      "total": 106,
+      "wilson95": [
+        0.206025,
+        0.37519
+      ]
+    }
+  },
+  "stable_and_correct": {
+    "rate": null,
+    "successes": 0,
+    "total": 0,
+    "wilson95": null
+  },
+  "supported_precision": {
+    "rate": 0.591022,
+    "successes": 237,
+    "total": 401,
+    "wilson95": [
+      0.54226,
+      0.638058
+    ]
+  },
+  "time": {
+    "median_ms": 397.684,
+    "n": 781,
+    "p95_ms": 781.236
+  },
+  "unsupported": {
+    "rate": 0.408978,
+    "successes": 164,
+    "total": 401,
+    "wilson95": [
+      0.361942,
+      0.45774
+    ]
+  },
+  "unsupported_label": {
+    "rate": 0.408978,
+    "successes": 164,
+    "total": 401,
+    "wilson95": [
+      0.361942,
+      0.45774
+    ]
+  },
+  "witness": {
+    "rate": null,
+    "successes": 0,
+    "total": 0,
+    "wilson95": null
+  }
+}

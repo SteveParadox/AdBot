@@ -1,0 +1,310 @@
+[
+  {
+    "slug": "base-development",
+    "at": "2026-12-22T08:06:37+00:00",
+    "command": [
+      "python",
+      "-m",
+      "scripts.adbot_gym4",
+      "run",
+      "--revision",
+      "f59cdf3ba6bd71792080c83c6219ed299bcbaf94",
+      "--split",
+      "development",
+      "--out",
+      "$WORK/results/base-development.json"
+    ],
+    "rc": 0,
+    "elapsed_s": 47.904,
+    "max_rss_kib": 20992,
+    "user_s": 1.539,
+    "system_s": 3.581,
+    "harness_checkout": "f59cdf3ba6bd71792080c83c6219ed299bcbaf94",
+    "candidate": "f59cdf3ba6bd71792080c83c6219ed299bcbaf94"
+  },
+  {
+    "slug": "base-validation",
+    "at": "2026-12-22T08:07:25+00:00",
+    "command": [
+      "python",
+      "-m",
+      "scripts.adbot_gym4",
+      "run",
+      "--revision",
+      "f59cdf3ba6bd71792080c83c6219ed299bcbaf94",
+      "--split",
+      "validation",
+      "--out",
+      "$WORK/results/base-validation.json"
+    ],
+    "rc": 0,
+    "elapsed_s": 48.39,
+    "max_rss_kib": 20992,
+    "user_s": 1.66,
+    "system_s": 1.967,
+    "harness_checkout": "f59cdf3ba6bd71792080c83c6219ed299bcbaf94",
+    "candidate": "f59cdf3ba6bd71792080c83c6219ed299bcbaf94"
+  },
+  {
+    "slug": "base-focus",
+    "sha": "f59cdf3ba6bd71792080c83c6219ed299bcbaf94",
+    "at": "2026-12-22T08:07:37+00:00",
+    "command": [
+      "python",
+      "-m",
+      "pytest",
+      "-q",
+      "tests/test_directory_strategy.py",
+      "tests/test_directory_workflow.py",
+      "tests/test_composed_semantic_guards.py",
+      "tests/test_gap_recovery.py",
+      "tests/test_boundary_contract_review.py",
+      "tests/test_subtask_evidence.py",
+      "--tb=short"
+    ],
+    "rc": 0,
+    "elapsed_s": 86.896,
+    "max_rss_kib": 234616,
+    "user_s": 75.567,
+    "system_s": 19.49,
+    "counts": {
+      "passed": 178
+    }
+  },
+  {
+    "slug": "base-unit",
+    "sha": "f59cdf3ba6bd71792080c83c6219ed299bcbaf94",
+    "at": "2026-12-22T08:09:11+00:00",
+    "command": [
+      "python",
+      "-m",
+      "pytest",
+      "-q",
+      "-m",
+      "not browser",
+      "--tb=short"
+    ],
+    "rc": 0,
+    "elapsed_s": 579.907,
+    "max_rss_kib": 278424,
+    "user_s": 435.498,
+    "system_s": 29.816,
+    "counts": {
+      "passed": 5796,
+      "skipped": 4,
+      "deselected": 409
+    }
+  },
+  {
+    "slug": "role-retest",
+    "sha": "9c5f10bc95da08888fb6dbb7f4b6ab3c9e48423f",
+    "at": "2026-12-22T08:43:52+00:00",
+    "command": [
+      "python",
+      "-m",
+      "pytest",
+      "-q",
+      "tests/test_evidence_generalisation.py",
+      "tests/test_directory_strategy.py",
+      "--tb=short"
+    ],
+    "rc": 0,
+    "elapsed_s": 12.227,
+    "max_rss_kib": 115564,
+    "user_s": 6.927,
+    "system_s": 0.877,
+    "counts": {
+      "passed": 87
+    }
+  },
+  {
+    "slug": "pr62-development",
+    "at": "2026-12-22T08:45:01+00:00",
+    "command": [
+      "python",
+      "-m",
+      "scripts.adbot_gym4",
+      "run",
+      "--revision",
+      "78030c46d6e5fe96eed39d41d579b6e0eceac12e",
+      "--split",
+      "development",
+      "--out",
+      "$WORK/results/pr62-development.json"
+    ],
+    "rc": 0,
+    "elapsed_s": 77.819,
+    "max_rss_kib": 20864,
+    "user_s": 3.291,
+    "system_s": 4.065,
+    "harness_checkout": "f59cdf3ba6bd71792080c83c6219ed299bcbaf94",
+    "candidate": "78030c46d6e5fe96eed39d41d579b6e0eceac12e"
+  },
+  {
+    "slug": "pr62-validation",
+    "at": "2026-12-22T08:46:19+00:00",
+    "command": [
+      "python",
+      "-m",
+      "scripts.adbot_gym4",
+      "run",
+      "--revision",
+      "78030c46d6e5fe96eed39d41d579b6e0eceac12e",
+      "--split",
+      "validation",
+      "--out",
+      "$WORK/results/pr62-validation.json"
+    ],
+    "rc": 0,
+    "elapsed_s": 95.353,
+    "max_rss_kib": 20992,
+    "user_s": 2.793,
+    "system_s": 3.416,
+    "harness_checkout": "f59cdf3ba6bd71792080c83c6219ed299bcbaf94",
+    "candidate": "78030c46d6e5fe96eed39d41d579b6e0eceac12e"
+  },
+  {
+    "slug": "worker-pr62",
+    "sha": "f59cdf3ba6bd71792080c83c6219ed299bcbaf94",
+    "at": "2026-12-22T08:46:35+00:00",
+    "command": [
+      "python",
+      "-IB",
+      "../app/scripts/adbot_gym4/generalisation/worker_probe.py",
+      "--app",
+      "../checked",
+      "--out",
+      "../results/worker-pr62.json"
+    ],
+    "rc": 0,
+    "elapsed_s": 168.428,
+    "max_rss_kib": 219288,
+    "user_s": 114.887,
+    "system_s": 41.586
+  },
+  {
+    "slug": "browser-wide",
+    "sha": "64d88ee523a1f9c056ad8b8806fe5f734e5a24de",
+    "at": "2026-12-22T08:25:21+00:00",
+    "command": [
+      "python",
+      "-m",
+      "pytest",
+      "-q",
+      "-m",
+      "browser",
+      "-k",
+      "not firefox and not test_http_to_javascript_renderer_reuses_browser_and_blocks_writes and not test_dynamic_shopping_semantics_with_long_static_text",
+      "--tb=short",
+      "-rs"
+    ],
+    "rc": 1,
+    "elapsed_s": 1530.413,
+    "max_rss_kib": 374936,
+    "user_s": 1091.857,
+    "system_s": 306.86,
+    "counts": {
+      "failed": 4,
+      "passed": 404,
+      "deselected": 5833
+    }
+  },
+  {
+    "slug": "full-runtime",
+    "sha": "dda55442b293d2e8f79302235c8c40f5fd01a87f",
+    "at": "2026-12-22T08:38:49+00:00",
+    "command": [
+      "python",
+      "-m",
+      "pytest",
+      "-q",
+      "-m",
+      "not browser",
+      "--tb=short",
+      "-rs"
+    ],
+    "rc": 0,
+    "elapsed_s": 770.853,
+    "max_rss_kib": 282440,
+    "user_s": 539.723,
+    "system_s": 42.313,
+    "counts": {
+      "passed": 5836,
+      "skipped": 4,
+      "deselected": 414
+    }
+  },
+  {
+    "slug": "final-directory",
+    "sha": "78030c46d6e5fe96eed39d41d579b6e0eceac12e",
+    "at": "2026-12-22T08:50:53+00:00",
+    "command": [
+      "python",
+      "-m",
+      "pytest",
+      "-q",
+      "tests/test_directory_workflow.py",
+      "tests/test_semantic_browser.py",
+      "--tb=short"
+    ],
+    "rc": 0,
+    "elapsed_s": 67.692,
+    "max_rss_kib": 220944,
+    "user_s": 55.503,
+    "system_s": 14.932,
+    "counts": {
+      "passed": 20
+    }
+  },
+  {
+    "slug": "original-comparison",
+    "at": "2026-12-22T08:52:01+00:00",
+    "command": [
+      "python",
+      "-m",
+      "scripts.adbot_gym",
+      "--base",
+      "f59cdf3b",
+      "--candidate",
+      "78030c46",
+      "--split",
+      "all",
+      "--browser",
+      "--out",
+      "$WORK/results/original-comparison.json"
+    ],
+    "rc": 0,
+    "elapsed_s": 194.885,
+    "max_rss_kib": 220216,
+    "user_s": 142.765,
+    "system_s": 38.266,
+    "harness_checkout": "f59cdf3ba6bd71792080c83c6219ed299bcbaf94",
+    "candidate": "78030c46d6e5fe96eed39d41d579b6e0eceac12e"
+  },
+  {
+    "slug": "browser-serial",
+    "sha": "78030c46d6e5fe96eed39d41d579b6e0eceac12e",
+    "at": "2026-12-22T08:55:25+00:00",
+    "command": [
+      "python",
+      "-m",
+      "pytest",
+      "-q",
+      "-m",
+      "browser",
+      "-k",
+      "firefox or test_http_to_javascript_renderer_reuses_browser_and_blocks_writes or test_dynamic_shopping_semantics_with_long_static_text",
+      "--tb=short",
+      "-rs"
+    ],
+    "rc": 0,
+    "elapsed_s": 82.244,
+    "max_rss_kib": 408032,
+    "user_s": 111.309,
+    "system_s": 19.509,
+    "counts": {
+      "passed": 5,
+      "deselected": 6259
+    }
+  }
+]

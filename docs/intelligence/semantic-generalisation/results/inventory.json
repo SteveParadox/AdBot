@@ -1,0 +1,113 @@
+{
+  "shared_normalized_strings": {
+    "calibration/validation": {
+      "description": 0,
+      "objective": 0,
+      "subject": 0
+    },
+    "development/calibration": {
+      "description": 0,
+      "objective": 0,
+      "subject": 0
+    },
+    "development/validation": {
+      "description": 0,
+      "objective": 0,
+      "subject": 0
+    },
+    "training/calibration": {
+      "description": 0,
+      "objective": 0,
+      "subject": 1
+    },
+    "training/development": {
+      "description": 0,
+      "objective": 0,
+      "subject": 0
+    },
+    "training/validation": {
+      "description": 0,
+      "objective": 0,
+      "subject": 2
+    }
+  },
+  "splits": {
+    "calibration": {
+      "catalogs": 18,
+      "distinct_inputs": 284,
+      "labels": {
+        "match": 105,
+        "nonmatch": 130,
+        "unknown": 49
+      },
+      "nonmatch_strata": {},
+      "ordered_payload_sha256": "5f90c62316baa577630565a9b01dcd27df863b32a1a41531ec64b90463c9824c",
+      "records": 284,
+      "subjects": 21
+    },
+    "development": {
+      "catalogs": 9,
+      "distinct_inputs": 168,
+      "labels": {
+        "match": 49,
+        "nonmatch": 89,
+        "unknown": 30
+      },
+      "nonmatch_strata": {},
+      "ordered_payload_sha256": "4fd273314c70715a62858253d65812262e032fe516b5ba094e737a2af9597f52",
+      "records": 168,
+      "subjects": 11
+    },
+    "training": {
+      "catalogs": 69,
+      "distinct_inputs": 2829,
+      "labels": {
+        "match": 1063,
+        "nonmatch": 1327,
+        "unknown": 439
+      },
+      "nonmatch_strata": {
+        "accessory": 15,
+        "adjacent": 121,
+        "aside": 52,
+        "audience_or_description": 43,
+        "bare": 98,
+        "condition": 89,
+        "conflict": 30,
+        "correction": 55,
+        "different_product": 64,
+        "direct": 66,
+        "downstream_output": 25,
+        "excluded": 76,
+        "future_only": 24,
+        "incidental_mention": 10,
+        "incompatible_qualifier": 61,
+        "interoperability": 14,
+        "overlap": 43,
+        "partial": 142,
+        "referral": 23,
+        "role": 107,
+        "scope": 56,
+        "status": 61,
+        "upstream_input": 16,
+        "withdrawn": 36
+      },
+      "ordered_payload_sha256": "0c555b1ab4907f1eeb379bf0030f085af9f59b1276f0d243e05824f59545e34d",
+      "records": 2829,
+      "subjects": 181
+    },
+    "validation": {
+      "catalogs": 31,
+      "distinct_inputs": 781,
+      "labels": {
+        "match": 271,
+        "nonmatch": 404,
+        "unknown": 106
+      },
+      "nonmatch_strata": {},
+      "ordered_payload_sha256": "670df173299f24d27817a1283639870e1f53e0f0aceb920b34eec31db8afd265",
+      "records": 781,
+      "subjects": 58
+    }
+  }
+}
