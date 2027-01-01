@@ -252,3 +252,46 @@ def test_untyped_model_positive_needs_attributed_membership(text, allowed):
     payload = assessment_payload("semantic:bicycle makers", [row])
     reply = AssessmentBatch(records=[dict(id=1, classification="match", evidence=1)])
     assert bool(apply_assessments([row], payload, reply)) == allowed
+
+
+@pytest.mark.parametrize("detail", [
+    "A cable tool. Atlas makes another model. Offers lasers.",
+    "A cable tool. Atlas makes another model. Has lasers.",
+    "A cable tool. It offers lasers. It lacks lasers.",
+    "A cable tool. It offers lasers. We lack lasers.",
+])
+def test_unbound_or_contradicted_feature_cannot_finish_the_inventory(detail):
+    d, _ = inventory(detail)
+    result = directory_result(d.state)
+    assert result["partial"]
+    assert result["directory"]["unknown"] == 1
+    assert not result["claims"]
+
+
+def test_repeated_provider_record_stays_unresolved_after_conflicting_observation():
+    text = "North is one of the bicycle makers in the region."
+    d = DirectoryCollection("semantic:bicycle makers", {}, objective="List all bicycle makers.")
+    row = dict(name="North", description=text, quote=text, category="", href="https://example.test/north")
+    page = dict(url="https://example.test/", http_status=200, directory=dict(
+        kind="other", label="Bicycle Makers", total=1, rows=[row], truncated=False, filtered=False,
+        busy=False, forward_enabled=0,
+    ))
+    policy = Policy(["example.test"])
+    d.advance(page, 1, policy)
+    rows = list(d.state["records"].values())
+    payload = assessment_payload(d.entity, rows, objective=d.objective)
+    answer = AssessmentBatch(records=[dict(id=1, classification="match", evidence=1)])
+    assert apply_assessments(rows, payload, answer) == 1
+    assert directory_result(d.state)["verification"]["complete"]
+    row.update(description="Description pending.", quote="Description pending.")
+    d.advance(page, 2, policy)
+    row.update(description=text, quote=text)
+    d.advance(page, 3, policy)
+    result = directory_result(d.state)
+    assert result["partial"] and not result["claims"]
+    assert result["directory"]["unknown"] == 1
+
+
+def test_explicit_speaker_can_resume_after_a_different_subject():
+    assert read("A driller. Atlas makes another model. North offers lasers.").prediction == "match"
+    assert read("A driller. Offers lasers.").prediction == "match"

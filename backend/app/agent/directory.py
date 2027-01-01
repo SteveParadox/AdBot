@@ -398,6 +398,10 @@ class DirectoryCollection:
                 entry["classification_quote"] = classification_quote
             prior = state["records"].get(key)
             if prior:
+                # A later repeat cannot settle an earlier disagreement. Its
+                # original classification quote was deliberately discarded.
+                if prior.get("classification_conflict"):
+                    continue
                 # A summary may disappear when the next page uses a different
                 # card layout. Trust only the unchanged full text and metadata.
                 identity = ("quote", "category", "topics", "name", "context_incomplete", "literal_tags")

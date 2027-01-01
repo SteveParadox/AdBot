@@ -144,7 +144,7 @@ def interpret(objective, subject):
 # These operators affect scope and attribution even in a low-ranked sentence.
 _CAUTION = re.compile(
     r"\b(?:not|no|never|without|non|cannot|can't|except|but|however|only|formerly|previously|"
-    r"future|instead|planned|discontinued|missing|unavailable|requires?|excluded?|unless|if)\b"
+    r"future|instead|planned|discontinued|missing|unavailable|lacks?|lacking|requires?|excluded?|unless|if)\b"
 )
 _UNCERTAIN = re.compile(
     r"\b(?:might|could|possibly|reportedly|apparently|proposed|planning|planned|plans to|"
@@ -258,7 +258,7 @@ def _role(goal, rows):
     return _finding(positive, negative)
 
 
-def _assertions(subject, rows):
+def _assertions(subject, rows, name):
     """Carry an offer across a list only when the same speaker began it."""
     intro = re.compile(
         rf"^(?:(?:{_ACTOR} )?{_OFFER} )?{_ARTICLE}{_forms(subject)} "
@@ -266,15 +266,13 @@ def _assertions(subject, rows):
     )
     speaker = True
     for quote, part in rows:
-        if intro.match(part) or part.startswith("we "):
+        if intro.match(part) or part.startswith("we ") or (name and language(quote).startswith(name + " ")):
             speaker = True
-        elif _NEG.match(part) or re.match(r"^(?:it|this) ", part):
-            if not speaker:
-                continue
-        elif not re.match(rf"^(?:{_ACTOR}|{_OFFER}|has|have|supports?) ", part):
+        elif not (_NEG.match(part) or re.match(rf"^(?:{_ACTOR}|{_OFFER}|has|have|supports?) ", part)):
             speaker = bool(re.fullmatch(rf"{_ARTICLE}{_forms(subject)}", part))
-            if not speaker:
-                continue
+        # A bare verb is as dependent on the last speaker as a pronoun.
+        if not speaker:
+            continue
         statement = intro.sub("", part)
         statement = re.sub(rf"^{_ACTOR} ", "", statement)
         denied = bool(_NEG.match(statement))
@@ -338,7 +336,7 @@ def assess(goal, name, description):
     ):
         return Judgment("unknown", "ambiguous_entity")
     role = _role(goal, rows)
-    assertions = list(_assertions(language(goal.subject), rows))
+    assertions = list(_assertions(language(goal.subject), rows, language(name)))
     findings = (role, *(_clause(c, assertions) for c in goal.conditions))
     mandatory = [role, *(f for f, c in zip(findings[1:], goal.conditions) if not c.optional)]
     text = language(description)
