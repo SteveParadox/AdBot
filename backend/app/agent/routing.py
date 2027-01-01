@@ -97,6 +97,26 @@ def task_text_only(objective, options):
 def directory_intent(objective, options, has_dataset=False):
     if has_dataset or not task_text_only(objective, options) or not exhaustive_request(objective):
         return None
+    exact = re.fullmatch(
+        r'(?:please )?list all (products|tools|articles|prompts) with (?:the )?exact (category|tag) "([^"\n]{1,100})"[.]?',
+        objective.strip(), re.I,
+    )
+    if exact and exact[3].strip():
+        return f"literal:{exact[1].lower()}:{exact[2].lower()}:{exact[3]}"
+    # A constrained inventory must keep its original clauses. Never strip an
+    # unsupported condition and route a weaker task as an unrestricted list.
+    scoped = re.fullmatch(
+        r"(?:please )?list all ([a-z]+(?:[ -][a-z]+){0,4}?) (?:that|which|who|with|without|excluding) (.{1,240})[.]?",
+        objective.strip(), re.I,
+    )
+    if scoped:
+        from .membership import interpret
+        subject = scoped[1].lower()
+        if (subject.endswith("s") and not set(words(subject)) & _SCOPE_MODIFIERS
+                and not set(words(scoped[2])) & {"submit", "send", "delete", "then", "download", "rank", "sort", "compare"}
+                and interpret(objective, subject).parsed):
+            return "semantic:" + subject
+        return None
     terms = words(objective)
     for entity, aliases in _ALIASES.items():
         for alias in aliases:
@@ -118,6 +138,8 @@ def directory_intent(objective, options, has_dataset=False):
 def collection_kinds(entity):
     if not entity:
         return set()
+    if entity.startswith("literal:"):
+        return {entity.split(":", 2)[1]}
     if entity in _KINDS:
         return _KINDS[entity]
     terms = words(entity.removeprefix("semantic:"))
